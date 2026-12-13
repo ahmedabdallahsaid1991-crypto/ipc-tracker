@@ -183,7 +183,9 @@ window.IPCAdmin = (function () {
   function cloudReady() { return !!(window.IPCCloud && window.IPCCloud.ready); }
   function refreshCloud() {
     if (!cloudReady()) return Promise.resolve();
-    return window.IPCCloud.ready.then(function (r) {
+    /* لازم نقرا العضوية من جديد: ready بتتحسب مرة واحدة وقت تحميل الصفحة، قبل تسجيل الدخول */
+    var st = window.IPCCloud.reload ? window.IPCCloud.reload() : window.IPCCloud.ready;
+    return st.then(function (r) {
       var m = r && r.member;
       /* المشرف بقى اللي السيرفر بيقوله، مش هاش الإيميل على الجهاز */
       if (m) adminFlag = (m.role === 'admin' && m.status === 'active');
@@ -466,7 +468,11 @@ window.IPCAdmin = (function () {
   } catch (e) {}
 
   return {
-    open: function () { state.view = 'list'; return checkAdmin().then(render).then(function () { return refreshCloud(); }); },
+    open: function () {
+      state.view = 'list';
+      return refreshCloud().then(function () { return checkAdmin(); }).then(render)
+        .catch(function () { return checkAdmin().then(render); });
+    },
     openFacility: function () { state.view = 'facility'; return checkAdmin().then(render); },
     allowlist: allowlist,
     addAllow: addAllow,
