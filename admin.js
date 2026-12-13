@@ -278,7 +278,7 @@ window.IPCAdmin = (function () {
     var facName = a && a.facility ? a.facility : (profile().name || 'غير مدخل');
     var role = isAdmin() ? 'مشرف' : 'منشأة';
     return '<div class="ad-bar"><button type="button" class="ad-exit" data-ad="exit">خروج</button>' +
-      '<div class="ad-pill"><b>' + role + '</b> — ' + esc(facName) + ' · ' + esc(a && a.status === 'active' ? 'مفعل' : 'بانتظار الموافقة') + '</div></div>';
+      '<div class="ad-pill"><b>' + role + '</b> — ' + esc(facName) + ' · ' + esc(!a ? '' : (a.status === 'active' ? 'مفعل' : (a.status === 'revoked' ? 'موقوف' : 'بانتظار الموافقة'))) + '</div></div>';
   }
 
   function renderList() {
@@ -362,7 +362,8 @@ window.IPCAdmin = (function () {
     records().forEach(function (r) { var m = String(r.date || '').slice(0, 7); if (m) months[m] = 1; });
     var monthKeys = Object.keys(months).sort().reverse();
 
-    if (isAdmin()) html += '<div class="card ad-card"><h3>المرورات والنسب</h3>' +
+    if (isAdmin()) {
+    html += '<div class="card ad-card"><h3>المرورات والنسب</h3>' +
       '<div class="ad-filters">' +
       '<select id="adMonth" class="ad-inp"><option value="">كل الشهور</option>' +
       monthKeys.map(function (m) { return '<option value="' + m + '"' + (state.month === m ? ' selected' : '') + '>' + monthLabel(m) + '</option>'; }).join('') +
@@ -394,6 +395,8 @@ window.IPCAdmin = (function () {
         html += '<div class="ad-tr"><span>' + esc(f) + '</span><span>' + esc(l ? (KIND_LABEL[l.kind] || l.kind) : '—') + '</span><span>' + esc(l ? dmy(l.date) : '—') + '</span><span class="ad-pct">' + (p == null ? '—' : p + '٪') + '</span></div>';
       });
       html += '</div>';
+    }
+    html += '</div>';
     }
     html += '</div>';
     return html;
