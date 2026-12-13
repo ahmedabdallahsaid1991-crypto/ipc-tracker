@@ -1,0 +1,304 @@
+/* IPC tracker — «مرورات المكافحة»: المرور اليومي على المستشفيات والوحدات.
+   البنود من الملف الحرفي (rounds.json). نعم = 2، لا = 1، NA بره المقام خالص.
+   النسبة = الدرجة ÷ (2 × عدد البنود القابلة للتطبيق) × 100. */
+window.IPCRounds = (function () {
+  'use strict';
+
+  var D = null, loadErr = '';
+  var data = { visits: [] };
+  var state = { view: 'daily', kind: 'daily_hosp', visit: null, noteOpen: {} };
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
+  function uid() { return 'v' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+  function today() { return new Date().toISOString().slice(0, 10); }
+  function dmy(iso) { var p = String(iso || '').split('-'); return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : ''; }
+  function toISO(txt) {
+    var t = String(txt || '').trim();
+    var m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(t);
+    if (m) return m[3] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[1]).slice(-2);
+    m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(t);
+    if (m) return t;
+    return '';
+  }
+
+  function load() {
+    var d = null;
+    try { d = IPCStore.getBlob ? IPCStore.getBlob('rounds') : null; } catch (e) { d = null; }
+    data = d && typeof d === 'object' ? d : { visits: [] };
+    if (!Array.isArray(data.visits)) data.visits = [];
+  }
+  function save() { try { if (IPCStore.setBlob) IPCStore.setBlob('rounds', data); } catch (e) {} }
+
+  function loadDef() {
+    return fetch('./rounds.json?t=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
+      .then(function (j) { D = j; loadErr = ''; })
+      .catch(function (e) { loadErr = 'ملف البنود مش محمّل: ' + e.message; });
+  }
+
+  function form(kind) { return D ? D[kind] : null; }
+  function totalItems(f) { var n = 0; (f.sections || []).forEach(function (s) { n += s.items.length; }); return n; }
+
+  function score(v) {
+    var f = form(v.kind);
+    if (!f) return { yes: 0, no: 0, na: 0, score: 0, applicable: 0, pct: null };
+    var yes = 0, no = 0, na = 0;
+    (f.sections || []).forEach(function (s, si) {
+      s.items.forEach(function (it, ii) {
+        var a = (v.answers || {})[si + ':' + ii];
+        if (a === 'y') yes++;
+        else if (a === 'n') no++;
+        else if (a === 'na') na++;
+      });
+    });
+    var applicable = yes + no, sc = yes * 2 + no;
+    return { yes: yes, no: no, na: na, score: sc, applicable: applicable, pct: applicable ? Math.round(sc * 1000 / (2 * applicable)) / 10 : null };
+  }
+
+  function newVisit(kind) {
+    return { id: uid(), kind: kind, date: today(), facility: '', person: '', answers: {}, notes: {}, problems: [], createdAt: Date.now() };
+  }
+
+  function listView() {
+    var html = '<div class="card rn-block"><div class="rn-bh">المرور اليومي</div>' +
+      '<div class="rn-two"><button class="btn btn-primary" type="button" data-rn-new="daily_hosp">مرور جديد — المستشفيات</button>' +
+      '<button class="btn" type="button" data-rn-new="daily_units">مرور جديد — الوحدات</button></div>';
+    if (D) {
+      html += '<div class="rn-tr"><span>المستشفيات</span><span>' + totalItems(form('daily_hosp')) + ' بند · ' + (totalItems(form('daily_hosp')) * 2) + ' درجة</span></div>';
+      html += '<div class="rn-tr"><span>الوحدات</span><span>' + totalItems(form('daily_units')) + ' بند · ' + (totalItems(form('daily_units')) * 2) + ' درجة</span></div>';
+    }
+    html += '</div>';
+    var vs = data.visits.filter(function (v) { return v.kind === 'daily_hosp' || v.kind === 'daily_units'; });
+    html += '<div class="card rn-block"><div class="rn-bh">المرورات المحفوظة (' + vs.length + ')</div>';
+    if (!vs.length) html += '<div class="hint">مفيش مرور محفوظ لسه.</div>';
+    vs.slice().reverse().forEach(function (v) {
+      var s = score(v);
+      html += '<div class="rn-row"><div class="rn-r1"><b>' + esc(v.facility || 'بدون اسم') + '</b><small>' + esc(dmy(v.date)) + ' · ' + esc(v.kind === 'daily_units' ? 'وحدات' : 'مستشفيات') + '</small></div>' +
+        '<span class="rn-pct">' + (s.pct == null ? '—' : s.pct + '٪') + '</span>' +
+        '<button class="rn-x" type="button" data-rn-open="' + v.id + '">فتح</button></div>';
+    });
+    html += '</div>';
+    return html;
+  }
+
+  function visitView() {
+    var v = state.visit, f = form(v.kind);
+    if (!f) return '<div class="card rn-block">' + (loadErr || 'بيتحمّل…') + '</div>';
+    var s = score(v);
+    var html = '<button class="back" type="button" data-rn-back="1" style="padding:6px 0">→ رجوع للمرورات</button>';
+    html += '<div class="card rn-block"><div class="rn-bh">بيانات المرور</div>' +
+      '<div class="rn-two"><div class="fld"><label>التاريخ</label><input id="rn-date" type="text" inputmode="numeric" class="rn-in" placeholder="يوم/شهر/سنة" value="' + esc(dmy(v.date)) + '"></div>' +
+      '<div class="fld"><label>المنشأة</label><input id="rn-fac" class="rn-in" value="' + esc(v.facility) + '" placeholder="اسم المستشفى / الوحدة" autocomplete="off"></div></div>' +
+      '<div class="fld"><label>القائم بالمرور</label><input id="rn-person" class="rn-in" value="' + esc(v.person) + '" autocomplete="off"></div>' +
+      '<div class="rn-hint">النموذج المطبوع مالوش غلاف — الحقول دي مضافة في التطبيق.</div></div>';
+
+    html += '<div class="card rn-block rn-sum"><div class="rn-s1"><b id="rn-pct">' + (s.pct == null ? 'مش محدد' : s.pct + '٪') + '</b><small>النسبة (محسوبة)</small></div>' +
+      '<div><b id="rn-score">' + s.score + '</b><small>الدرجة</small></div>' +
+      '<div><b id="rn-appl">' + s.applicable + '</b><small>بنود مطبقة</small></div>' +
+      '<div><b id="rn-nac">' + s.na + '</b><small>NA (بره المقام)</small></div></div>';
+
+    f.sections.forEach(function (sec, si) {
+      var done = 0, secNa = 0;
+      sec.items.forEach(function (it, ii) {
+        var a = (v.answers || {})[si + ':' + ii];
+        if (a && a !== 'na') done++;
+        if (a === 'na') secNa++;
+      });
+      html += '<div class="card rn-block"><div class="rn-sec">' + esc(sec.t) + ' <i>' + done + '/' + sec.items.length + (secNa ? ' · NA ' + secNa : '') + '</i></div>';
+      sec.items.forEach(function (it, ii) {
+        var k = si + ':' + ii, a = (v.answers || {})[k];
+        var note = (v.notes || {})[k] || '';
+        html += '<div class="rn-item"><div class="rn-q"><span class="rn-n">' + it.n + '.</span>' + esc(it.t) + '</div>' +
+          '<div class="rn-yn">' +
+          '<button class="rn-b' + (a === 'y' ? ' on y' : '') + '" type="button" data-rn-a="y" data-rn-k="' + k + '">نعم ٢</button>' +
+          '<button class="rn-b' + (a === 'n' ? ' on n' : '') + '" type="button" data-rn-a="n" data-rn-k="' + k + '">لا ١</button>' +
+          '<button class="rn-b' + (a === 'na' ? ' on na' : '') + '" type="button" data-rn-a="na" data-rn-k="' + k + '">NA</button>' +
+          '<button class="rn-b rn-nb' + (note ? ' has' : '') + '" type="button" data-rn-note="' + k + '">ملاحظة</button>' +
+          '</div>' +
+          (state.noteOpen[k] ? '<input class="rn-notein" data-rn-notein="' + k + '" value="' + esc(note) + '" placeholder="ملاحظة على البند" autocomplete="off">' : '') +
+          '</div>';
+      });
+      html += '</div>';
+    });
+
+    html += '<div class="card rn-block"><div class="rn-bh">المشاكل (' + (v.problems || []).length + ')</div>';
+    (v.problems || []).forEach(function (p, i) {
+      html += '<div class="rn-row"><div class="rn-r1"><b>' + esc(p.t) + '</b><small>' + esc(p.sec) + '</small></div>' +
+        '<button class="rn-x" type="button" data-rn-pdel="' + i + '">✕</button></div>';
+    });
+    html += '<div class="rn-two" style="margin-top:8px"><select id="rn-psec" class="rn-in">' +
+      f.sections.map(function (sec) { return '<option>' + esc(sec.t) + '</option>'; }).join('') + '</select>' +
+      '<input id="rn-ptext" class="rn-in" placeholder="اكتب المشكلة" autocomplete="off"></div>' +
+      '<button class="btn" type="button" data-rn-padd="1" style="width:100%;margin-top:6px">أضف مشكلة</button></div>';
+
+    html += '<div class="rn-two"><button class="btn btn-primary" type="button" data-rn-save="1">حفظ المرور</button>' +
+      '<button class="btn" type="button" data-rn-back="1">رجوع</button></div>';
+    return html;
+  }
+
+  function placeholder(name, kind) {
+    var f = form(kind);
+    var n = f ? totalItems(f) : 0;
+    return '<div class="card rn-block"><div class="rn-bh">' + esc(name) + '</div>' +
+      '<div class="hint">البنود اتحملت (' + n + ' بند) والشاشة بتتبني. المرور اليومي شغال دلوقتي.</div></div>';
+  }
+
+  function render() {
+    var root = $('rnRoot');
+    if (!root) return;
+    var chips = [['daily', 'المرور اليومي'], ['monthly', 'الشهري'], ['nicu', 'الرعاية'], ['iso', 'العزل']]
+      .map(function (c) { return '<button class="chip-btn' + (state.view === c[0] ? ' on' : '') + '" type="button" data-rn-view="' + c[0] + '">' + c[1] + '</button>'; }).join('');
+    var html = '<div class="chips" style="margin-bottom:10px">' + chips + '</div>';
+    if (loadErr) { root.innerHTML = html + '<div class="card rn-block">' + esc(loadErr) + '</div>'; return; }
+    if (state.view === 'daily') html += state.visit ? visitView() : listView();
+    else if (state.view === 'monthly') html += '<div id="mnRoot"></div>';
+    else if (state.view === 'nicu') html += '<div id="crRoot"></div>';
+    else html += '<div id="isoRoot"></div>';
+    root.innerHTML = html;
+    if (state.view === 'monthly' && window.IPCMonthly) { try { IPCMonthly.open(); } catch (e) {} }
+    if (state.view === 'nicu' && window.IPCCare) { try { IPCCare.open(); } catch (e) {} }
+    if (state.view === 'iso' && window.IPCIsolation) { try { IPCIsolation.open(); } catch (e) {} }
+  }
+
+  function cur() { return state.visit; }
+
+  function bind() {
+    var root = $('rnRoot');
+    if (!root || root._bound) return;
+    root._bound = true;
+    root.addEventListener('click', function (e) {
+      var t = e.target.closest('[data-rn-view],[data-rn-new],[data-rn-open],[data-rn-back],[data-rn-a],[data-rn-note],[data-rn-padd],[data-rn-pdel],[data-rn-save]');
+      if (!t) return;
+      if (t.hasAttribute('data-rn-view')) { state.view = t.getAttribute('data-rn-view'); state.visit = null; render(); return; }
+      if (t.hasAttribute('data-rn-new')) { state.visit = newVisit(t.getAttribute('data-rn-new')); render(); window.scrollTo(0, 0); return; }
+      if (t.hasAttribute('data-rn-open')) {
+        var id = t.getAttribute('data-rn-open');
+        data.visits.forEach(function (v) { if (v.id === id) state.visit = v; });
+        render(); window.scrollTo(0, 0); return;
+      }
+      if (t.hasAttribute('data-rn-back')) { state.visit = null; render(); window.scrollTo(0, 0); return; }
+      if (t.hasAttribute('data-rn-a')) {
+        var v = cur(); if (!v) return;
+        var k = t.getAttribute('data-rn-k'), a = t.getAttribute('data-rn-a');
+        v.answers = v.answers || {};
+        v.answers[k] = v.answers[k] === a ? '' : a;
+        var grp = t.parentNode;
+        var bs = grp.querySelectorAll('[data-rn-a]');
+        for (var i = 0; i < bs.length; i++) {
+          var bb = bs[i];
+          bb.className = 'rn-b' + (bb.getAttribute('data-rn-a') === v.answers[k] ? ' on ' + (v.answers[k] === 'y' ? 'y' : v.answers[k] === 'n' ? 'n' : 'na') : '');
+        }
+        var sc = score(v);
+        if ($('rn-pct')) $('rn-pct').textContent = sc.pct == null ? 'مش محدد' : sc.pct + '٪';
+        if ($('rn-score')) $('rn-score').textContent = sc.score;
+        if ($('rn-appl')) $('rn-appl').textContent = sc.applicable;
+        if ($('rn-nac')) $('rn-nac').textContent = sc.na;
+        return;
+      }
+      if (t.hasAttribute('data-rn-note')) {
+        var kk = t.getAttribute('data-rn-note');
+        state.noteOpen[kk] = !state.noteOpen[kk];
+        var item = t.closest('.rn-item');
+        var ex = item.querySelector('[data-rn-notein]');
+        if (state.noteOpen[kk] && !ex) {
+          var inp = document.createElement('input');
+          inp.className = 'rn-notein';
+          inp.setAttribute('data-rn-notein', kk);
+          inp.placeholder = 'ملاحظة على البند';
+          inp.value = (cur() && cur().notes && cur().notes[kk]) || '';
+          item.appendChild(inp);
+          inp.focus();
+        } else if (!state.noteOpen[kk] && ex) { ex.parentNode.removeChild(ex); }
+        return;
+      }
+      if (t.hasAttribute('data-rn-padd')) {
+        var vv = cur(); if (!vv) return;
+        var txt = (($('rn-ptext') || {}).value || '').trim();
+        if (!txt) { toast('اكتب المشكلة'); return; }
+        vv.problems = vv.problems || [];
+        vv.problems.push({ t: txt, sec: ($('rn-psec') || {}).value || '' });
+        render(); return;
+      }
+      if (t.hasAttribute('data-rn-pdel')) { var v2 = cur(); if (!v2) return; v2.problems.splice(Number(t.getAttribute('data-rn-pdel')), 1); render(); return; }
+      if (t.hasAttribute('data-rn-save')) {
+        var v3 = cur(); if (!v3) return;
+        var iso2 = toISO(($('rn-date') || {}).value || '');
+        if (iso2) v3.date = iso2;
+        v3.facility = (($('rn-fac') || {}).value || '').trim();
+        v3.person = (($('rn-person') || {}).value || '').trim();
+        if (!v3.facility) { toast('اكتب اسم المنشأة'); return; }
+        var found = -1;
+        data.visits.forEach(function (x, i) { if (x.id === v3.id) found = i; });
+        if (found >= 0) data.visits[found] = v3; else data.visits.push(v3);
+        save(); state.visit = null; render(); toast('المرور اتحفظ');
+        return;
+      }
+    });
+    root.addEventListener('input', function (e) {
+      var el = e.target;
+      if (state.visit && (el.id === 'rn-fac' || el.id === 'rn-person' || el.id === 'rn-date')) {
+        if (el.id === 'rn-fac') state.visit.facility = el.value;
+        if (el.id === 'rn-person') state.visit.person = el.value;
+        if (el.id === 'rn-date') { var iso = toISO(el.value); if (iso) state.visit.date = iso; }
+        return;
+      }
+      if (el.hasAttribute && el.hasAttribute('data-rn-notein')) {
+        var v = cur(); if (!v) return;
+        v.notes = v.notes || {};
+        v.notes[el.getAttribute('data-rn-notein')] = el.value;
+        return;
+      }
+    });
+  }
+
+  function toast(m) {
+    var t = $('toast');
+    if (!t) return;
+    t.textContent = m; t.classList.add('on');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function () { t.classList.remove('on'); }, 2400);
+  }
+
+  function css() {
+    if ($('rn-style')) return;
+    var st = document.createElement('style');
+    st.id = 'rn-style';
+    st.textContent = [
+      '.rn-block{padding:12px 13px;margin-bottom:10px}',
+      '.rn-bh{font-size:12.5px;font-weight:800;color:var(--teal-d);margin-bottom:8px}',
+      '.rn-two{display:grid;grid-template-columns:1fr 1fr;gap:7px}',
+      '.rn-in{width:100%;min-height:44px;border:1px solid var(--line);border-radius:11px;background:#f8fbfc;color:var(--ink);padding:9px 11px;font-size:12.5px;font-weight:600;font-family:inherit}',
+      '.rn-hint{font-size:10.5px;color:var(--muted);margin-top:6px}',
+      '.rn-tr{display:flex;justify-content:space-between;gap:8px;font-size:11.5px;padding:6px 0;border-bottom:1px dotted #e6eef2}',
+      '.rn-tr span:last-child{font-weight:800;color:var(--teal-d)}',
+      '.rn-sum{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center;position:sticky;top:0;z-index:5;background:#fff}',
+      '.rn-sum b{display:block;font-size:17px;font-weight:800;color:var(--teal-d)}',
+      '.rn-sum small{display:block;font-size:9px;color:var(--muted);line-height:1.3}',
+      '.rn-sec{font-size:12px;font-weight:800;color:var(--ink);margin-bottom:8px;line-height:1.5}',
+      '.rn-sec i{font-style:normal;font-size:10px;color:var(--muted);font-weight:700}',
+      '.rn-item{border-bottom:1px dotted #eef3f6;padding:8px 0}',
+      '.rn-q{font-size:11.5px;line-height:1.65;font-weight:600;margin-bottom:6px}',
+      '.rn-n{color:var(--muted);font-weight:800;margin-inline-end:4px}',
+      '.rn-yn{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}',
+      '.rn-b{min-height:40px;border:1px solid var(--line);background:#f8fbfc;color:var(--muted);border-radius:10px;font-size:11px;font-weight:800;font-family:inherit}',
+      '.rn-b.on.y{background:#e6f4ec;border-color:#8fcfae;color:#0f5132}',
+      '.rn-b.on.n{background:#fdeceb;border-color:#e3a9a4;color:#9b1c1c}',
+      '.rn-b.on.na{background:#eef2f5;border-color:#b9c6cf;color:#41535e}',
+      '.rn-b.has{border-color:var(--teal);color:var(--teal-d)}',
+      '.rn-notein{width:100%;margin-top:6px;min-height:38px;border:1px solid var(--line);border-radius:9px;padding:7px 9px;font-size:11.5px;font-family:inherit;background:#fff}',
+      '.rn-row{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px dotted #eef3f6}',
+      '.rn-r1{flex:1;min-width:0}.rn-r1 b{display:block;font-size:12px}.rn-r1 small{display:block;font-size:10px;color:var(--muted)}',
+      '.rn-pct{font-size:12px;font-weight:800;color:var(--teal-d)}',
+      '.rn-x{border:1px solid var(--line);background:#fff;color:var(--teal-d);border-radius:9px;padding:6px 9px;font-size:11px;font-weight:800;font-family:inherit}'
+    ].join('');
+    document.head.appendChild(st);
+  }
+
+  return {
+    open: function () {
+      css(); load(); bind();
+      if (!D) { render(); loadDef().then(render); } else render();
+    }
+  };
+})();

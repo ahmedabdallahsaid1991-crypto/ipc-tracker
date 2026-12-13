@@ -1,0 +1,422 @@
+/* IPC tracker — «لوحة المشرف» و«بيانات المنشأة والتعريفات».
+   محلي بالكامل: السجل في localStorage، مفيش بريد ولا بيانات حقيقية في ملفات الريبو.
+   المزامنة مع Firestore متصممة بس مش مفعّلة (شوف admin_design.md). */
+window.IPCAdmin = (function () {
+  'use strict';
+
+  var RKEY = 'ipc_admin_registry_v1';
+  var FKEY = 'ipc_facility_profile_v1';
+  var MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+  var KIND_LABEL = {
+    hh: 'غسل الأيدى', si: 'الحقن الآمن', at: 'الأساليب', bd: 'الحزم',
+    monthly_d: 'مرور شهري — نموذج د', monthly_h: 'مرور شهري — نموذج هـ',
+    monthly_units: 'مرور الوحدة الصحية الشهري', iso_fac: 'تقييم عزل — منشأة',
+    iso_pat: 'متابعة عزل — مريض', care: 'الرعاية', hygiene: 'نظافة وتطهير الأيدى'
+  };
+  var state = { view: 'list', fac: null, month: '', q: '' };
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+    });
+  }
+  function today() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function dmy(iso) { var p = String(iso || '').split('-'); return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : ''; }
+  function monthLabel(key) {
+    var p = String(key || '').split('-');
+    if (p.length < 2) return key || '';
+    return (MONTHS[Number(p[1]) - 1] || p[1]) + ' ' + p[0];
+  }
+
+  /* ---------- السجل (منشآت + حسابات) ---------- */
+  function reg() {
+    var r = null;
+    try { r = JSON.parse(localStorage.getItem(RKEY) || 'null'); } catch (e) { r = null; }
+    if (!r || !Array.isArray(r.accounts)) r = { version: 1, ownerUid: '', accounts: [] };
+    return r;
+  }
+  function saveReg(r) { try { localStorage.setItem(RKEY, JSON.stringify(r)); } catch (e) {} }
+
+  function me() {
+    try { return (window.IPCAuth && IPCAuth.current && IPCAuth.current()) || null; } catch (e) { return null; }
+  }
+  function myAccount() {
+    var u = me(); if (!u) return null;
+    var r = reg();
+    for (var i = 0; i < r.accounts.length; i++) if (r.accounts[i].uid === u.uid) return r.accounts[i];
+    return null;
+  }
+  /* المشرف بيتحدد بهاش إيميله، مش بإيميل صريح — الريبو عام.
+     هاش = SHA-256(salt + إيميل صغير الحروف). القايمة الثابتة هنا، وأي إضافة بتتخزن على الجهاز كهاش برضه. */
+  var AKEY = 'ipc_admin_allow_v1';
+  var SALT = 'ipc-tracker-admin-v1';
+  var ADMIN_HASHES = ['8aee0b212776f85d081b3af8f5a3d83d2eb5b2686f25fe6f6343d8cfe5f06d2c'];
+  var adminFlag = false;
+
+  function sha256hex(str) {
+    try {
+      if (window.crypto && window.crypto.subtle && window.TextEncoder) {
+        return window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(str)).then(function (buf) {
+          var b = new Uint8Array(buf), h = '';
+          for (var i = 0; i < b.length; i++) h += ('0' + b[i].toString(16)).slice(-2);
+          return h;
+        });
+      }
+    } catch (e) {}
+    return Promise.resolve('');
+  }
+  /* تطبيع واحد في كل حاجة: NFKC + شيل المحارف الخفية + trim + lowercase (UTF-8) */
+  function normEmail(email) {
+    var v = String(email == null ? '' : email);
+    try { if (v.normalize) v = v.normalize('NFKC'); } catch (e) {}
+    v = v.replace(/[\u200B-\u200F\uFEFF\u00A0]/g, '');
+    return v.trim().toLowerCase();
+  }
+  function hashOf(email) { return sha256hex(SALT + normEmail(email)); }
+  function localHashes() {
+    try {
+      var l = JSON.parse(localStorage.getItem(AKEY) || '[]');
+      return Object.prototype.toString.call(l) === '[object Array]' ? l : [];
+    } catch (e) { return []; }
+  }
+  function allowlist() {
+    var env = [];
+    try { if (Object.prototype.toString.call(window.IPC_ADMIN_HASHES) === '[object Array]') env = window.IPC_ADMIN_HASHES; } catch (e) {}
+    var seen = {}, out = [];
+    ADMIN_HASHES.concat(env).concat(localHashes()).forEach(function (x) {
+      var v = String(x || '').trim().toLowerCase();
+      if (v && !seen[v]) { seen[v] = 1; out.push(v); }
+    });
+    return out;
+  }
+  function addAllow(email) {
+    return hashOf(email).then(function (h) {
+      if (!h) return false;
+      var l = localHashes();
+      if (l.indexOf(h) < 0) l.push(h);
+      try { localStorage.setItem(AKEY, JSON.stringify(l)); } catch (e) {}
+      return checkAdmin();
+    });
+  }
+  function isAdmin() { return adminFlag; }
+  /* يقارن هاش إيميل الحساب الداخل بقايمة المشرفين، ويضبط الدور */
+  function checkAdmin() {
+    var u = me();
+    if (!u || !u.email) { adminFlag = false; return Promise.resolve(false); }
+    return hashOf(u.email).then(function (h) {
+      adminFlag = !!h && allowlist().indexOf(h) >= 0;
+      if (adminFlag) syncRole();
+      return adminFlag;
+    });
+  }
+  function syncRole() {
+    var u = me(); if (!u) return null;
+    var r = reg(), a = null;
+    for (var i = 0; i < r.accounts.length; i++) if (r.accounts[i].uid === u.uid) a = r.accounts[i];
+    if (adminFlag) {
+      if (!a) { a = { uid: u.uid, email: u.email || '', facility: '', requestedAt: today() }; r.accounts.push(a); }
+      a.role = 'admin'; a.status = 'active';
+      if (!a.approvedAt) a.approvedAt = today();
+      r.ownerUid = u.uid;
+      saveReg(r);
+    }
+    return a;
+  }
+  function claimAdmin() { return adminFlag; }
+  /* أي تسجيل جديد: طلب بانتظار الموافقة على منشأته */
+  function requestAccount(facility, email) {
+    var u = me(); if (!u) return null;
+    var r = reg();
+    for (var i = 0; i < r.accounts.length; i++) {
+      if (r.accounts[i].uid === u.uid) {
+        r.accounts[i].facility = facility || r.accounts[i].facility;
+        r.accounts[i].email = email || r.accounts[i].email;
+        saveReg(r); return r.accounts[i];
+      }
+    }
+    var a = { uid: u.uid, email: email || u.email || '', facility: facility || '', role: 'facility', status: 'pending', requestedAt: today() };
+    r.accounts.push(a); saveReg(r);
+    return a;
+  }
+  function approve(uid) {
+    if (!isAdmin()) return false;
+    var r = reg();
+    for (var i = 0; i < r.accounts.length; i++) if (r.accounts[i].uid === uid) {
+      r.accounts[i].status = 'active';
+      r.accounts[i].approvedAt = today();
+      saveReg(r); return true;
+    }
+    return false;
+  }
+  function revoke(uid) {
+    if (!isAdmin()) return false;
+    var r = reg();
+    for (var i = 0; i < r.accounts.length; i++) if (r.accounts[i].uid === uid && r.accounts[i].uid !== r.ownerUid) {
+      r.accounts[i].status = 'pending';
+      delete r.accounts[i].approvedAt;
+      saveReg(r); return true;
+    }
+    return false;
+  }
+
+  /* ---------- بيانات المنشأة والتعريفات ---------- */
+  function profile() {
+    var p = null;
+    try { p = JSON.parse(localStorage.getItem(FKEY) || 'null'); } catch (e) { p = null; }
+    if (!p) p = { name: '', date: '', member: '' };
+    return p;
+  }
+  function saveProfile(p) {
+    p.updatedAt = Date.now();
+    try { localStorage.setItem(FKEY, JSON.stringify(p)); } catch (e) {}
+  }
+  /* نسخة تُحفظ جوه المرور وقت الحفظ — فتعديل البيانات بعد كده مش بيغيّر المحفوظ */
+  function coverSnapshot() {
+    var p = profile();
+    return { name: p.name || '', date: p.date || '', member: p.member || '', stampedAt: today() };
+  }
+
+  /* ---------- البيانات المحلية ---------- */
+  function records() {
+    try { return (window.IPCStore && IPCStore.list ? IPCStore.list() : []) || []; } catch (e) { return []; }
+  }
+  function pctOf(r) {
+    if (r == null) return null;
+    if (typeof r.pct === 'number') return r.pct;
+    if (r.score && typeof r.score.pct === 'number') return r.score.pct;
+    if (r.totals && typeof r.totals.pct === 'number') return r.totals.pct;
+    return null;
+  }
+  function myFacility() {
+    var a = myAccount();
+    return a && a.facility ? String(a.facility) : '';
+  }
+  function filtered() {
+    var mine = isAdmin() ? '' : myFacility();
+    var fac = (state.fac || '').trim();
+    var m = state.month || '';
+    var q = (state.q || '').trim();
+    return records().filter(function (r) {
+      if (mine && String(r.hospital || '') !== mine) return false;
+      if (m && String(r.date || '').slice(0, 7) !== m) return false;
+      if (fac && String(r.hospital || '') !== fac) return false;
+      if (q) {
+        var hay = [r.hospital, r.department, KIND_LABEL[r.kind] || r.kind, r.date].join(' ');
+        if (hay.indexOf(q) < 0) return false;
+      }
+      return true;
+    });
+  }
+  function facilities() {
+    var seen = {}, out = [];
+    records().forEach(function (r) {
+      var n = String(r.hospital || '').trim();
+      if (n && !seen[n]) { seen[n] = 1; out.push(n); }
+    });
+    var p = profile();
+    if (p.name && !seen[p.name]) out.push(p.name);
+    if (!isAdmin()) { var mf = myFacility(); return mf ? [mf] : []; }
+    return out.sort();
+  }
+  function lastOf(fac) {
+    var rs = records().filter(function (r) { return String(r.hospital || '') === fac; });
+    return rs.length ? rs[0] : null;
+  }
+
+  /* ---------- الرسم ---------- */
+  function pill() {
+    var a = myAccount();
+    var facName = a && a.facility ? a.facility : (profile().name || 'غير مدخل');
+    var role = isAdmin() ? 'عرض كمشرف' : 'عرض كمنشأة';
+    return '<div class="ad-bar"><button type="button" class="ad-exit" data-ad="exit">خروج</button>' +
+      '<div class="ad-pill"><b>' + role + '</b> — ' + esc(facName) + ' · ' + esc(a && a.status === 'active' ? 'مفعل' : 'بانتظار الموافقة') + '</div></div>';
+  }
+
+  function renderList() {
+    var r = reg(), u = me();
+    if (!u) return '<div class="card ad-card">لازم تسجيل دخول الأول.</div>';
+    var pending = r.accounts.filter(function (a) { return a.status === 'pending'; });
+    var active = r.accounts.filter(function (a) { return a.status === 'active'; });
+
+    var html = '<div class="ad-head"><h2>لوحة المشرف</h2><p>الموافقة على حسابات المنشآت والاطلاع على بيانات أي منشأة</p></div>' + pill();
+    html += '<div class="card ad-card" style="border-color:#e0cfa8;background:#fffdf6">' +
+      '<div style="font-size:11.5px;font-weight:800;color:#8a5a12;margin-bottom:6px">تشخيص مؤقت — حساب المشرف</div>' +
+      '<div id="adDiag" style="font-size:11.5px;line-height:1.9;color:#4a4a4a">بيتحسب…</div></div>';
+
+    if (isAdmin()) {
+      html += '<div class="card ad-card"><h3>إيميلات المشرف</h3>' +
+        '<div class="ad-note">المشرف الأساسي محدد جوه التطبيق بهاش إيميله (مش الإيميل نفسه). إيميلات إضافية على الجهاز: <b>' + localHashes().length + '</b></div>' +
+        '<input id="adAllowMail" class="ad-inp" placeholder="إضافة إيميل مشرف تاني" inputmode="email" dir="ltr" style="margin-top:8px">' +
+        '<button type="button" class="btn" data-ad="addAllow" style="width:100%;margin-top:8px">إضافة</button></div>';
+    }
+
+    if (!myAccount()) {
+      html += '<div class="card ad-card"><h3>سجّل منشأتك</h3><p style="margin:4px 0 8px;font-size:12.5px;color:#5b6b6b">اسم المنشأة بيتبعت للمشرف للموافقة، وبعدها بس تظهر بياناتها.</p>' +
+        '<label class="ad-fld"><span>اسم المنشأة الصحية</span><input id="adRegName" class="ad-inp" placeholder="مستشفى / وحدة صحية"></label>' +
+        '<label class="ad-fld"><span>البريد الإلكتروني للحساب</span><input id="adRegMail" class="ad-inp" value="' + esc((me() || {}).email || '') + '"></label>' +
+        '<button type="button" class="btn" data-ad="reqAcc" style="width:100%">إرسال طلب الموافقة</button></div>';
+    }
+
+    if (!isAdmin()) {
+      var mineA = myAccount();
+      html += '<div class="card ad-card"><h3>حالة حسابك</h3><div class="ad-note">' + (mineA ? (mineA.status === 'active' ? 'حسابك مفعّل ومربوط على منشأة: ' + esc(mineA.facility || '—') : 'حسابك بانتظار موافقة المشرف.') : 'سجّل منشأتك من الكارت اللي فوق.') + '</div></div>';
+    }
+    if (isAdmin()) html += '<div class="card ad-card"><h3>طلبات بانتظار الموافقة <span class="ad-cnt">' + pending.length + '</span></h3>';
+    if (!pending.length) html += '<div class="ad-empty">مفيش طلبات بانتظار الموافقة.</div>';
+    else {
+      html += '<div class="ad-tbl"><div class="ad-tr ad-th"><span>اسم المنشأة</span><span>البريد الإلكتروني</span><span>تاريخ الطلب</span><span></span></div>';
+      pending.forEach(function (a) {
+        html += '<div class="ad-tr"><span>' + esc(a.facility || '—') + '</span><span class="ad-mail">' + esc(a.email || '—') + '</span><span>' + esc(dmy(a.requestedAt)) + '</span>' +
+          '<span>' + (isAdmin() ? '<button type="button" class="btn ad-ok" data-ad="approve" data-uid="' + esc(a.uid) + '">موافقة</button>' : '<span class="ad-wait">بانتظار المشرف</span>') + '</span></div>';
+      });
+      html += '</div>';
+    }
+    html += '</div>';
+
+    if (isAdmin()) html += '<div class="card ad-card"><h3>المنشآت المفعلة <span class="ad-cnt">' + active.length + '</span></h3>';
+    if (!active.length) html += '<div class="ad-empty">مفيش منشآت مفعلة.</div>';
+    else {
+      html += '<div class="ad-tbl"><div class="ad-tr ad-th"><span>اسم المنشأة</span><span>البريد الإلكتروني</span><span>الدور</span><span></span></div>';
+      active.forEach(function (a) {
+        html += '<div class="ad-tr"><span>' + esc(a.facility || '—') + '</span><span class="ad-mail">' + esc(a.email || '—') + '</span><span>' + (a.role === 'admin' ? 'مشرف' : 'منشأة') + '</span>' +
+          '<span><button type="button" class="btn ad-open" data-ad="fac" data-fac="' + esc(a.facility || '') + '">بياناتها</button>' +
+          (isAdmin() && a.role !== 'admin' ? ' <button type="button" class="ad-rev" data-ad="revoke" data-uid="' + esc(a.uid) + '">إيقاف</button>' : '') + '</span></div>';
+      });
+      html += '</div>';
+    }
+    html += '</div>';
+
+    /* المنشآت والمرورات */
+    var facs = facilities();
+    var months = {};
+    records().forEach(function (r) { var m = String(r.date || '').slice(0, 7); if (m) months[m] = 1; });
+    var monthKeys = Object.keys(months).sort().reverse();
+
+    html += '<div class="card ad-card"><h3>المرورات والنسب</h3>' +
+      '<div class="ad-filters">' +
+      '<select id="adMonth" class="ad-inp"><option value="">كل الشهور</option>' +
+      monthKeys.map(function (m) { return '<option value="' + m + '"' + (state.month === m ? ' selected' : '') + '>' + monthLabel(m) + '</option>'; }).join('') +
+      '</select>' +
+      '<select id="adFac" class="ad-inp"><option value="">كل المنشآت</option>' +
+      facs.map(function (f) { return '<option value="' + esc(f) + '"' + (state.fac === f ? ' selected' : '') + '>' + esc(f) + '</option>'; }).join('') +
+      '</select></div>';
+
+    var list = filtered();
+    if (!list.length) html += '<div class="ad-empty">مفيش مرورات بالفلتر ده.</div>';
+    else {
+      html += '<div class="ad-tbl"><div class="ad-tr ad-th"><span>المرور</span><span>المنشأة / القسم</span><span>التاريخ</span><span>النسبة</span></div>';
+      list.slice(0, 60).forEach(function (r) {
+        var p = pctOf(r);
+        html += '<div class="ad-tr"><span>' + esc(KIND_LABEL[r.kind] || r.kind || '—') + '</span>' +
+          '<span>' + esc(r.hospital || '—') + (r.department ? ' / ' + esc(r.department) : '') + '</span>' +
+          '<span>' + esc(dmy(r.date)) + '</span>' +
+          '<span class="ad-pct">' + (p == null ? '—' : p + '٪') + '</span></div>';
+      });
+      html += '</div>';
+      if (list.length > 60) html += '<div class="ad-empty">بيظهر أول 60 مرور من ' + list.length + '.</div>';
+    }
+
+    /* آخر مرور لكل منشأة */
+    if (facs.length) {
+      html += '<div class="ad-sub">آخر مرور لكل منشأة</div><div class="ad-tbl"><div class="ad-tr ad-th"><span>المنشأة</span><span>آخر مرور</span><span>التاريخ</span><span>النسبة</span></div>';
+      facs.forEach(function (f) {
+        var l = lastOf(f), p = pctOf(l);
+        html += '<div class="ad-tr"><span>' + esc(f) + '</span><span>' + esc(l ? (KIND_LABEL[l.kind] || l.kind) : '—') + '</span><span>' + esc(l ? dmy(l.date) : '—') + '</span><span class="ad-pct">' + (p == null ? '—' : p + '٪') + '</span></div>';
+      });
+      html += '</div>';
+    }
+    html += '</div>';
+    return html;
+  }
+
+  function renderFacility() {
+    var p = profile();
+    var f = function (id, label, val, ph, area) {
+      return '<label class="ad-fld"><span>' + label + '</span>' +
+        (area ? '<textarea id="' + id + '" rows="2" class="ad-inp" placeholder="' + ph + '">' + esc(val) + '</textarea>'
+          : '<input id="' + id + '" class="ad-inp" value="' + esc(val) + '" placeholder="' + ph + '">') + '</label>';
+    };
+    return '<div class="ad-head"><h2>بيانات المنشأة والتعريفات</h2><p>بيانات الغلاف، التعريفات، ودليل المعدلات</p></div>' + pill() +
+      '<div class="card ad-card"><h3>بيانات المنشأة والتقرير</h3>' +
+      f('fpName', 'اسم المنشأة', p.name, 'مستشفى / وحدة صحية') +
+      f('fpDate', 'التاريخ', p.date, 'YYYY-MM-DD') +
+      f('fpMember', 'اسم عضو الفريق', p.member, 'اسم عضو فريق مكافحة العدوى') +
+      '<div class="ad-note">البيانات دي بتتكتب مرة واحدة، وبتنزل تلقائي على غلاف كل استمارة وتقرير جديد. تعديلها هنا بيسري على الجاي بس، والمرورات المحفوظة بتفضل بغلافها القديم.</div>' +
+      '<button type="button" class="btn" data-ad="saveProfile" style="width:100%;margin-top:8px">حفظ البيانات</button>' +
+      '</div>';
+  }
+
+  function hostFor() { return $(state.view === 'facility' ? 'adFacRoot' : 'adRoot'); }
+  function fillDiag() {
+    var box = $('adDiag'); if (!box) return;
+    var u = me();
+    if (!u) { box.textContent = 'مفيش حساب داخل دلوقتي.'; return; }
+    var em = normEmail(u.email);
+    hashOf(u.email).then(function (h) {
+      var known = allowlist().indexOf(h) >= 0;
+      box.innerHTML = 'الإيميل: <b dir="ltr" style="display:inline-block">' + esc(em || '—') + '</b> (طول ' + em.length + ')<br>' +
+        'الهاش: <b dir="ltr" style="display:inline-block">' + esc((h || 'فاضي').slice(0, 8)) + '…</b><br>' +
+        'النتيجة: <b style="color:' + (known ? '#0f5132' : '#a4453f') + '">' + (known ? 'مشرف' : 'منشأة') + '</b>' +
+        (known ? '' : '<br><span style="color:#8a5a12">لو ده إيميلك كمشرف: اضغط «إعداد مشرف الجهاز» تحت زرار الدخول وسجّل الإيميل ده.</span>');
+    });
+  }
+  function render() {
+    var host = hostFor(); if (!host) return;
+    host.innerHTML = state.view === 'facility' ? renderFacility() : renderList();
+    bind();
+    fillDiag();
+  }
+  function bind() {
+    var host = hostFor(); if (!host) return;
+    host.querySelectorAll('[data-ad]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var a = b.getAttribute('data-ad');
+        if (a === 'addAllow') {
+          var v = ($('adAllowMail') || {}).value || '';
+          if (String(v).indexOf('@') > 0) { addAllow(v).then(function () { render(); }); }
+          else { alert('اكتب إيميل صح'); }
+        }
+        else if (a === 'reqAcc') { requestAccount(($('adRegName') || {}).value || '', ($('adRegMail') || {}).value || ''); render(); }
+        else if (a === 'approve') { approve(b.getAttribute('data-uid')); render(); }
+        else if (a === 'revoke') { revoke(b.getAttribute('data-uid')); render(); }
+        else if (a === 'fac') { state.fac = b.getAttribute('data-fac') || ''; state.view = 'list'; render(); }
+        else if (a === 'exit') { try { IPCAuth.signOut(); } catch (e) {} location.reload(); }
+        else if (a === 'saveProfile') {
+          saveProfile({
+            name: ($('fpName') || {}).value || '', date: ($('fpDate') || {}).value || '',
+            member: ($('fpMember') || {}).value || ''
+          });
+          var m = $('adMsg');
+          if (m) { m.textContent = 'اتحفظت.'; m.style.display = 'block'; setTimeout(function () { m.style.display = 'none'; }, 2200); }
+        }
+      });
+    });
+    var mm = $('adMonth'); if (mm) mm.addEventListener('change', function () { state.month = mm.value; render(); });
+    var ff = $('adFac'); if (ff) ff.addEventListener('change', function () { state.fac = ff.value; render(); });
+  }
+
+  try {
+    window.addEventListener('ipc-auth', function () {
+      try { checkAdmin().then(function () { if ($('adRoot') && state.view === 'list') render(); if ($('adFacRoot') && state.view === 'facility') render(); }); } catch (e) {}
+    });
+  } catch (e) {}
+
+  return {
+    open: function () { state.view = 'list'; return checkAdmin().then(render); },
+    openFacility: function () { state.view = 'facility'; return checkAdmin().then(render); },
+    allowlist: allowlist,
+    addAllow: addAllow,
+    hashOf: hashOf,
+    normEmail: normEmail,
+    checkAdmin: checkAdmin,
+    syncRole: syncRole,
+    cover: coverSnapshot,
+    profile: profile,
+    saveProfile: saveProfile,
+    isAdmin: isAdmin,
+    myAccount: myAccount,
+    requestAccount: requestAccount,
+    claimAdmin: claimAdmin
+  };
+})();

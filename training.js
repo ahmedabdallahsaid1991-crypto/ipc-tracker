@@ -1,0 +1,729 @@
+/* IPC tracker — نصف التدريب: الوحدات، محتوى الوحدة، الأسئلة، أسئلة الأقسام، سجل المتدربين.
+   بنك الأسئلة بيتحمّل من questions.json كملف واحد قابل للاستبدال. كل حاجة على الجهاز. */
+window.IPCTraining = (function () {
+  'use strict';
+
+  var UNITS = [
+    { id: 'u00', n: 0, t: 'مقدمة', p: 2 },
+    { id: 'u01', n: 1, t: 'نظافة وتطهير اليدين', p: 7 },
+    { id: 'u02', n: 2, t: 'أدوات الوقاية الشخصية', p: 14 },
+    { id: 'u03', n: 3, t: 'الاحتياطات الصحية التنفسية وآداب السعال', p: 21 },
+    { id: 'u04', n: 4, t: 'تطبيقات أساليب العمل', p: 23 },
+    { id: 'u05', n: 5, t: 'الحقن الآمن', p: 33 },
+    { id: 'u06', n: 6, t: 'إعادة معالجة الآلات والمعدات الطبية', p: 41 },
+    { id: 'u07', n: 7, t: 'تنظيف وتطهير البيئة', p: 56 },
+    { id: 'u08', n: 8, t: 'إعادة معالجة المنسوجات', p: 62 },
+    { id: 'u09', n: 9, t: 'إدارة مخلفات الرعاية الصحية', p: 68 },
+    { id: 'u10', n: 10, t: 'ترصد العدوى المكتسبة من المنشآت الصحية', p: 71 },
+    { id: 'u11', n: 11, t: 'جناح العمليات', p: 82 },
+    { id: 'u12', n: 12, t: 'المبسترين', p: 85 },
+    { id: 'u13', n: 13, t: 'العناية المركزة', p: 91 },
+    { id: 'u14', n: 14, t: 'إجراءات الأمان بالمعمل', p: 93 },
+    { id: 'u15', n: 15, t: 'بنك الدم', p: 97 },
+    { id: 'u16', n: 16, t: 'احتياطات العزل', p: 100 }
+  ];
+
+  var CATS = ['طبيب بشري', 'طبيب أسنان', 'صيدلي', 'علاج طبيعي', 'تمريض', 'فني', 'عمال', 'فئات أخرى'];
+
+  /* التعريف الحرفي من نموذج (٤) */
+  var DEF = 'من استوفوا تدريبهم = ( من أتم التدريب على الاحتياطات القياسية + احتياطات العزل + التدريبات الخاصة بالقسم الذي يعمل به ) في أي وقت من بداية استلامه العمل حتى تاريخه';
+
+  var STD = ['u01', 'u02', 'u03', 'u04', 'u05'];
+  var ISO = 'u16';
+
+  var state = { view: 'units', unitId: null, traineeId: null };
+  var bank = { sections: [] };
+  var data = { trainees: [], headcount: {}, content: {}, unitBank: {} };
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+    });
+  }
+  function uid() { return 't' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+  function pct(a, b) { return b ? Math.round((a / b) * 1000) / 10 : null; }
+  function pctTxt(v) { return v == null ? '—' : (v % 1 ? v.toFixed(1) : String(v)) + '٪'; }
+  function unitOf(id) { for (var i = 0; i < UNITS.length; i++) if (UNITS[i].id === id) return UNITS[i]; return null; }
+  function traineeOf(id) { for (var i = 0; i < data.trainees.length; i++) if (data.trainees[i].id === id) return data.trainees[i]; return null; }
+  function cur() { return traineeOf(state.traineeId); }
+
+  function load() {
+    var d = null;
+    try { d = IPCStore.getBlob ? IPCStore.getBlob('training') : null; } catch (e) { d = null; }
+    data = d && typeof d === 'object' ? d : { trainees: [], headcount: {}, content: {}, unitBank: {} };
+    if (!Array.isArray(data.trainees)) data.trainees = [];
+    if (!data.headcount) data.headcount = {};
+    if (!data.content) data.content = {};
+    if (!data.unitBank) data.unitBank = {};
+    if (!data.keys || typeof data.keys !== 'object') data.keys = {};
+  }
+  function save() { try { if (IPCStore.setBlob) IPCStore.setBlob('training', data); } catch (e) {} }
+
+  /* ===== بنك الأسئلة ===== */
+  function normSection(s) {
+    return {
+      id: s.id, type: s.type || '', title: s.title || s.id, instruction: s.instruction || '',
+      items: (s.items || []).map(function (it) {
+        return {
+          id: it.id, n: it.global_number || it.number || 0,
+          q: it.question || it.term || '', term_en: it.term_en || '',
+          options: it.options || [], answer: (it.correct_index == null ? null : it.correct_index),
+          model: it.model_answer || '', flag: it.flag || '', type: s.type || ''
+        };
+      })
+    };
+  }
+
+  function loadBank() {
+    return fetch('./questions.json?t=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) {
+        var arr = Array.isArray(j) ? j : (j && Array.isArray(j.sections) ? j.sections : []);
+        bank.sections = arr.map(normSection);
+        applyKeys();
+      })
+      .catch(function () {});
+  }
+
+  function applyKeys() {
+    var K = data.keys || {};
+    bank.sections.forEach(function (s) {
+      s.items.forEach(function (it) {
+        var o = K[it.id];
+        if (!o) { it.approved = false; return; }
+        if (o.answer != null) it.answer = o.answer;
+        if (o.model != null && o.model !== '') it.model = o.model;
+        it.approved = !!o.approved;
+      });
+    });
+  }
+  function approvedCount() { return allItems().filter(function (i) { return !!i.approved; }).length; }
+
+  function allItems() {
+    var out = [];
+    bank.sections.forEach(function (s) { s.items.forEach(function (i) { out.push(i); }); });
+    return out;
+  }
+  function itemsOfSections(ids) {
+    var out = [];
+    bank.sections.forEach(function (s) { if (!ids || ids.indexOf(s.id) >= 0) s.items.forEach(function (i) { out.push(i); }); });
+    return out;
+  }
+  function itemsForUnit(unitId) {
+    var ids = (data.unitBank || {})[unitId] || [];
+    return ids.length ? itemsOfSections(ids) : [];
+  }
+  /* مفيش أسئلة مخصوصة لكل قسم في ملف أحمد — القسم بيتحدد من المتدرب، ونتيجته بتتسجل باسم قسمه */
+  function deptItems(name) { return allItems(); }
+  function flaggedCount() { return allItems().filter(function (i) { return !!i.flag; }).length; }
+
+  /* ===== حساب الإنجاز ===== */
+  function progressOf(t, setId, items) {
+    var empty = { answered: 0, total: 0, correct: 0, scorable: 0, pct: null, done: false };
+    if (!t) return empty;
+    var mark = (t.marks || {})[setId] || {};
+    var ans = mark.answers || {};
+    var answered = 0, correct = 0, scorable = 0;
+    items.forEach(function (it) {
+      var g = ans[it.n];
+      if (g != null) {
+        answered++;
+        if (it.answer != null) { scorable++; if (g === it.answer) correct++; }
+      }
+    });
+    var done = !!mark.done || (items.length > 0 && answered >= items.length);
+    var p = items.length ? (done ? 100 : pct(answered, items.length)) : (mark.done ? 100 : null);
+    return { answered: answered, total: items.length, correct: correct, scorable: scorable, pct: p, done: done };
+  }
+
+  function unitProgress(t, unitId) { return progressOf(t, 'unit:' + unitId, itemsForUnit(unitId)); }
+  function deptProgress(t) { return progressOf(t, 'dept:' + (t ? t.dept : ''), deptItems(t ? t.dept : '')); }
+  function bankProgress(t) { return progressOf(t, 'bank', allItems()); }
+
+  function stdDone(t) {
+    if (!t) return false;
+    return STD.every(function (u) { return unitProgress(t, u).done; });
+  }
+  function isoDone(t) { return !!t && unitProgress(t, ISO).done; }
+  function allDone(t) { return stdDone(t) && isoDone(t) && deptProgress(t).done; }
+
+  function traineeOverall(t) {
+    var sum = 0, n = 0;
+    UNITS.forEach(function (u) {
+      var p = unitProgress(t, u.id);
+      if (p.pct != null) { sum += p.pct; n++; }
+    });
+    return n ? Math.round((sum / n) * 10) / 10 : null;
+  }
+
+  function coverage() {
+    var out = [], totH = 0, totDone = 0, totReg = 0;
+    CATS.forEach(function (c) {
+      var list = data.trainees.filter(function (t) { return t.category === c; });
+      var done = list.filter(allDone).length;
+      var h = Number(data.headcount[c] || 0);
+      totH += h; totDone += done; totReg += list.length;
+      out.push({ cat: c, head: h, reg: list.length, done: done, pct: pct(done, h) });
+    });
+    return { rows: out, head: totH, done: totDone, reg: totReg, pct: pct(totDone, totH) };
+  }
+
+  /* ===== عناصر مشتركة ===== */
+  function nav() {
+    var v = state.view;
+    function b(k, t) { return '<button class="chip-btn' + (v === k ? ' on' : '') + '" type="button" data-tr-nav="' + k + '">' + t + '</button>'; }
+    return '<div class="chips" style="margin-bottom:10px">' + b('units', 'الوحدات') + b('bank', 'بنك الأسئلة') + b('keys', 'الإجابات') + b('dept', 'أسئلة الأقسام') + b('register', 'السجل') + '</div>';
+  }
+
+  function whoCard() {
+    var t = cur();
+    return '<div class="card tr-who"><div><small>المتدرب الحالي</small><b>' +
+      (t ? esc(t.name) + ' · ' + esc(t.category) + (t.dept ? ' · ' + esc(t.dept) : '') : 'مفيش متدرب مختار') +
+      '</b></div><button class="btn small" type="button" data-tr-nav="register">' + (t ? 'تغيير' : 'اختار') + '</button></div>';
+  }
+
+  function bankNote() {
+    if (!allItems().length) return '';
+    var fl = flaggedCount(), ap = approvedCount(), tot = allItems().length;
+    return '<div class="tr-note"><b>الإجابات مقترحة — غير معتمدة.</b> الإجابات النموذجية في الملف مكتوبة مننا ومش من ورق أحمد، وأي نتيجة بتتحسب عليها مبدئية لحد ما تراجعها وتعتمدها.' +
+      (fl ? ' فيه ' + fl + ' بند متعلّم ⚑ محتاج تصحيح.' : '') +
+      ' <button class="btn small" type="button" data-tr-nav="keys" style="margin-top:6px">راجع الإجابات (' + ap + ' معتمد من ' + tot + ')</button></div>';
+  }
+
+  function keysView() {
+    if (!allItems().length) return '<div class="empty">بنك الأسئلة لسه ما وصلش.</div>';
+    var tot = allItems().length, ap = approvedCount();
+    var html = '<div class="card tr-head"><b>الإجابات النموذجية</b><small>' + ap + ' معتمد من ' + tot + ' · الباقي مقترح</small></div>';
+    html += '<div class="tr-note">غيّر الإجابة الصح أو اكتب نص الإجابة النموذجية، وبعدين علّم «معتمد» على البند اللي راجعته. لحد ما تعتمد، النتائج مبدئية.</div>';
+    bank.sections.forEach(function (s) {
+      html += '<div class="card tr-block"><div class="tr-bh">' + esc(s.title) + ' (' + s.items.length + ')</div>';
+      s.items.forEach(function (it) {
+        var badge = it.approved ? '<span class="tr-ok">✓ معتمد</span>' : '<span class="tr-pend">مقترح</span>';
+        html += '<div class="tr-q"><div class="tr-qh"><span class="tr-gn">' + it.n + '</span>' + badge + '</div>' +
+          '<p>' + esc(it.q) + (it.term_en ? ' <small class="tr-en">' + esc(it.term_en) + '</small>' : '') + '</p>';
+        if (it.options && it.options.length) {
+          html += '<div class="tr-opts">' + it.options.map(function (o, oi) {
+            return '<button class="tr-opt' + (it.answer === oi ? ' correct' : '') + '" type="button" data-key-set="' + esc(it.id) + '|' + oi + '">' + esc(o) + '</button>';
+          }).join('') + '</div>';
+        } else {
+          html += '<div class="fld"><label>الإجابة النموذجية</label><textarea class="tr-ta" data-key-model="' + esc(it.id) + '" rows="3">' + esc(it.model) + '</textarea></div>';
+        }
+        html += '<div class="tr-two" style="margin-top:8px"><button class="btn' + (it.approved ? '' : ' btn-primary') + '" type="button" data-key-approve="' + esc(it.id) + '">' + (it.approved ? 'إلغاء الاعتماد' : 'معتمد ✓') + '</button></div>';
+        if (it.flag) html += '<div class="tr-flagnote">' + esc(it.flag) + '</div>';
+        html += '</div>';
+      });
+      html += '</div>';
+    });
+    return html;
+  }
+
+  /* ===== الوحدات ===== */
+  function unitsView() {
+    var t = cur(), html = '';
+    html += '<div class="hint">البرنامج ١٧ وحدة من ملفه (مقدمة + ١٦ موضوع). الوحدة بتتفتح كموديول: محتوى، وبعده أسئلة.</div>';
+    html += '<div class="tr-list">';
+    UNITS.forEach(function (u) {
+      var p = unitProgress(t, u.id), qn = itemsForUnit(u.id).length, c = contentOf(u.id);
+      var status, cls = '';
+      if (!t) status = 'اختار متدرب';
+      else if (p.done) { status = 'خلص'; cls = 'ok'; }
+      else if (p.total) status = p.answered + ' من ' + p.total;
+      else if (c) { status = 'محتوى بس'; cls = 'warn'; }
+      else status = 'فاضية';
+      html += '<button class="tr-row" type="button" data-tr-unit="' + u.id + '">' +
+        '<span class="tr-num">' + u.n + '</span>' +
+        '<span class="tr-t">' + esc(u.t) + '<small>ص ' + u.p + (qn ? ' · ' + qn + ' سؤال' : '') + '</small></span>' +
+        '<span class="tr-s ' + cls + '">' + esc(status) + '</span></button>';
+    });
+    html += '</div>';
+    return html;
+  }
+
+  function contentOf(unitId) { return data.content[unitId] || null; }
+  function ytId(url) {
+    var m = String(url || '').match(/(?:youtu\.be\/|v=|embed\/)([A-Za-z0-9_-]{6,})/);
+    return m ? m[1] : '';
+  }
+
+  function linkerHTML(unitId) {
+    var ids = (data.unitBank || {})[unitId] || [];
+    if (!bank.sections.length) return '<div class="hint">الأسئلة لسه ما وصلتش.</div>';
+    var chips = bank.sections.map(function (s) {
+      var on = ids.indexOf(s.id) >= 0;
+      return '<button class="chip-btn' + (on ? ' on' : '') + '" type="button" data-tr-link="' + unitId + '|' + s.id + '">' + esc(s.title) + ' (' + s.items.length + ')</button>';
+    }).join('');
+    return '<div class="hint">الوحدة دي ملهاش أسئلة مخصوصة لسه. اختار من بنك الأسئلة اللي يخصها:</div><div class="chips">' + chips + '</div>';
+  }
+
+  function unitView() {
+    var u = unitOf(state.unitId), t = cur();
+    if (!u) return unitsView();
+    var c = contentOf(u.id), items = itemsForUnit(u.id), p = unitProgress(t, u.id);
+    var html = '<button class="back" type="button" data-tr-nav="units" style="padding:6px 0">→ كل الوحدات</button>';
+    html += '<div class="card tr-head"><b>' + u.n + '. ' + esc(u.t) + '</b><small>صفحة ' + u.p + ' من البرنامج' + (t ? ' · ' + esc(t.name) : '') + '</small></div>';
+
+    html += '<div class="card tr-block"><div class="tr-bh">المحتوى</div>';
+    if (c) {
+      if (c.type === 'youtube' && ytId(c.url)) {
+        html += '<div class="tr-video"><iframe src="https://www.youtube.com/embed/' + ytId(c.url) + '" title="' + esc(u.t) + '" allowfullscreen loading="lazy"></iframe></div>';
+      } else if (c.type === 'file') {
+        html += '<div class="tr-file">📎 ' + esc(c.name || 'عرض') + ' <button class="btn small" type="button" data-tr-open="' + u.id + '">افتح</button></div>';
+      } else {
+        html += '<div class="tr-file">🔗 <a href="' + esc(c.url) + '" target="_blank" rel="noopener">' + esc(String(c.url).slice(0, 60)) + '</a></div>';
+      }
+      html += '<button class="mini-x" type="button" data-tr-clear="' + u.id + '">غيّر المحتوى</button>';
+    } else {
+      html += '<div class="hint">مفيش محتوى للوحدة دي لسه. حط رابط يوتيوب، أو ارفع العرض التقديمي.</div>';
+      html += '<div class="fld"><label>رابط يوتيوب</label><input id="yt-' + u.id + '" type="url" placeholder="https://youtu.be/..." inputmode="url"></div>';
+      html += '<div class="tr-two"><button class="btn" type="button" data-tr-setyt="' + u.id + '">حفظ الرابط</button>' +
+        '<button class="btn" type="button" data-tr-up="' + u.id + '">ارفع عرض</button></div>' +
+        '<input type="file" id="file-' + u.id + '" class="hide" accept=".pdf,.ppt,.pptx,.doc,.docx,video/*">';
+    }
+    html += '</div>';
+
+    html += '<div class="card tr-block"><div class="tr-bh">أسئلة الوحدة' + (items.length ? ' (' + p.answered + ' من ' + items.length + ')' : '') + '</div>';
+    if (!items.length) html += linkerHTML(u.id);
+    else html += questionsHTML(items, (t && t.marks && t.marks['unit:' + u.id] && t.marks['unit:' + u.id].answers) || {}, 'unit:' + u.id);
+    html += '</div>';
+
+    html += '<div class="card tr-block"><div class="tr-bh">الخلاص</div>' +
+      '<div class="hint">التطبيق بيسجّل الإنجاز، يوتيوب مابيسجّلش. خلّص الأسئلة أو دوس «خلصت».</div>' +
+      '<button class="btn ' + (p.done ? '' : 'btn-primary') + '" type="button" data-tr-done="' + u.id + '"' + (p.done ? ' disabled' : '') + '>' +
+      (p.done ? '✓ الوحدة خلصت' : 'خلصت') + '</button>' +
+      (p.scorable ? '<div class="hint" style="margin-top:8px">صح: ' + p.correct + ' من ' + p.scorable + ' (إجابات مبدئية، محتاجة اعتماد)</div>' : '') +
+      '</div>';
+    return html;
+  }
+
+  /* ===== بنك الأسئلة ===== */
+  function bankView() {
+    var t = cur();
+    if (!bank.sections.length) return '<div class="empty">بنك الأسئلة لسه ما وصلش.</div>';
+    var html = bankNote();
+    var bp = bankProgress(t);
+    html += '<div class="card tr-head"><b>بنك الأسئلة</b><small>' + allItems().length + ' سؤال في ' + bank.sections.length + ' أقسام' + (t ? ' · ' + esc(t.name) + ': ' + bp.answered + ' من ' + bp.total : '') + '</small></div>';
+    bank.sections.forEach(function (s) {
+      var p = progressOf(t, 'bank', s.items);
+      html += '<div class="card tr-block"><div class="tr-bh">' + esc(s.title) + ' (' + s.items.length + ')' + (p.answered ? ' · ' + p.answered + ' اتجاوب' : '') + '</div>';
+      if (s.instruction) html += '<div class="hint" style="margin-bottom:8px">' + esc(s.instruction) + '</div>';
+      html += questionsHTML(s.items, (t && t.marks && t.marks['bank'] && t.marks['bank'].answers) || {}, 'bank');
+      html += '</div>';
+    });
+    return html;
+  }
+
+  /* ===== الأسئلة ===== */
+  function questionsHTML(items, answers, setId) {
+    return '<div class="tr-qs">' + items.map(function (it) {
+      var given = answers[it.n];
+      var head = '<div class="tr-qh"><span class="tr-gn">' + it.n + '</span>' +
+        (it.flag ? '<span class="tr-flag">⚑ محتاج مراجعة</span>' : '') + '</div>';
+      var title = '<p>' + esc(it.q) + (it.term_en ? ' <small class="tr-en">' + esc(it.term_en) + '</small>' : '') + '</p>';
+
+      if (it.options && it.options.length) {
+        var opts = it.options.map(function (o, oi) {
+          var cls = '';
+          if (given != null) {
+            if (it.answer != null && oi === it.answer) cls = ' correct';
+            else if (oi === given) cls = ' wrong';
+          }
+          return '<button class="tr-opt' + cls + '" type="button" data-tr-ans="' + setId + '|' + it.n + '|' + oi + '"' + (given != null ? ' disabled' : '') + '>' + esc(o) + '</button>';
+        }).join('');
+        return '<div class="tr-q">' + head + title + '<div class="tr-opts">' + opts + '</div>' +
+          (it.flag ? '<div class="tr-flagnote">' + esc(it.flag) + '</div>' : '') + '</div>';
+      }
+
+      var revealed = state.revealed && state.revealed[setId + '|' + it.n];
+      var body;
+      if (given != null) {
+        body = '<div class="tr-model">' + esc(it.model) + '</div><div class="tr-self">' + (given === 1 ? '✓ عرفتها' : '✗ مش متأكد') + '</div>';
+      } else if (revealed) {
+        body = '<div class="tr-model">' + esc(it.model) + '</div>' +
+          '<div class="tr-two"><button class="btn" type="button" data-tr-ans="' + setId + '|' + it.n + '|1">عرفتها</button>' +
+          '<button class="btn" type="button" data-tr-ans="' + setId + '|' + it.n + '|0">مش متأكد</button></div>';
+      } else {
+        body = '<button class="btn" type="button" data-tr-reveal="' + setId + '|' + it.n + '">شوف الإجابة</button>';
+      }
+      return '<div class="tr-q">' + head + title + body +
+        (it.flag ? '<div class="tr-flagnote">' + esc(it.flag) + '</div>' : '') + '</div>';
+    }).join('') + '</div>';
+  }
+
+  /* ===== أسئلة الأقسام ===== */
+  function deptView() {
+    var t = cur();
+    if (!t) return '<div class="empty">اختار متدرب الأول من السجل.</div>';
+    var items = deptItems(t.dept), p = deptProgress(t);
+    var html = '<div class="card tr-head"><b>أسئلة قسم ' + esc(t.dept || '—') + '</b><small>' + esc(t.name) + ' · ' + esc(t.category) + '</small></div>';
+    html += '<div class="card tr-block"><div class="tr-bh">الأسئلة' + (items.length ? ' (' + p.answered + ' من ' + items.length + ')' : '') + '</div>';
+    if (!items.length) html += '<div class="hint">مفيش أسئلة مخصوصة للقسم ده في الملف اللي وصل. لو التدريب الخاص بالقسم اتعمل، علّمه من تحت.</div>';
+    else html += questionsHTML(items, (t.marks && t.marks['dept:' + t.dept] && t.marks['dept:' + t.dept].answers) || {}, 'dept:' + t.dept);
+    html += '<button class="btn ' + (p.done ? '' : 'btn-primary') + '" style="margin-top:10px" type="button" data-tr-deptdone="' + t.id + '"' + (p.done ? ' disabled' : '') + '>' + (p.done ? '✓ تدريب القسم تم' : 'علّم إن تدريب القسم تم') + '</button>';
+    html += '</div>';
+    return html;
+  }
+
+  /* ===== السجل ===== */
+  function bankScoreTxt(x) {
+    var p = bankProgress(x);
+    if (!p.scorable) return 'بنك —';
+    var ap = approvedCount(), tot = allItems().length;
+    return 'بنك ' + p.correct + '/' + p.scorable + (ap === tot && tot ? '' : ' مبدئي');
+  }
+
+  function registerView() {
+    var cov = coverage(), t = cur(), html = '';
+    html += '<div class="card tr-block"><div class="tr-bh">نسبة التغطية (نموذج ٤)</div>';
+    html += '<div class="tr-cov"><div><b>' + pctTxt(cov.pct) + '</b><small>التغطية الإجمالية</small></div>' +
+      '<div><b>' + cov.done + '</b><small>أتموا التدريب</small></div>' +
+      '<div><b>' + cov.head + '</b><small>القوة الكلية</small></div></div>';
+    html += '<div class="tr-tbl"><div class="tr-th"><span>الفئة</span><span>القوة</span><span>أتموا</span><span>التغطية</span></div>';
+    cov.rows.forEach(function (r) {
+      html += '<div class="tr-tr"><span class="tr-cat">' + esc(r.cat) + '<small>' + r.reg + ' مسجل</small></span>' +
+        '<span><input class="tr-hc" type="number" inputmode="numeric" min="0" data-tr-head="' + esc(r.cat) + '" value="' + (r.head || '') + '" placeholder="0"></span>' +
+        '<span>' + r.done + '</span><span>' + pctTxt(r.pct) + '</span></div>';
+    });
+    html += '<div class="tr-tr tr-total"><span class="tr-cat">الإجمالي<small>' + cov.reg + ' مسجل</small></span><span>' + cov.head + '</span><span>' + cov.done + '</span><span>' + pctTxt(cov.pct) + '</span></div></div>';
+    html += '<div class="hint" style="margin-top:10px">' + esc(DEF) + '</div>';
+    html += '</div>';
+
+    html += '<div class="card tr-block"><div class="tr-bh">المتدربون (' + data.trainees.length + ')</div>';
+    if (!data.trainees.length) html += '<div class="hint">مفيش متدربين مسجلين. ضيف أول واحد من تحت.</div>';
+    data.trainees.forEach(function (x) {
+      var ov = traineeOverall(x), done = allDone(x);
+      html += '<div class="tr-trainee' + (t && t.id === x.id ? ' on' : '') + '">' +
+        '<button class="tr-pick" type="button" data-tr-pick="' + x.id + '"><b>' + esc(x.name) + '</b><small>' + esc(x.category) + (x.dept ? ' · ' + esc(x.dept) : '') + '</small></button>' +
+        '<span class="tr-ov">' + pctTxt(ov) + '</span>' +
+        '<span class="tr-ov" style="font-size:10px">' + bankScoreTxt(x) + '</span>' +
+        '<span class="tr-done ' + (done ? 'ok' : '') + '">' + (done ? 'أتم' : 'ناقص') + '</span>' +
+        '<button class="tr-x" type="button" data-tr-del="' + x.id + '" aria-label="امسح">✕</button></div>';
+      if (t && t.id === x.id) html += traineeDetail(x);
+    });
+    html += '</div>';
+
+    html += '<div class="card tr-block"><div class="tr-bh">ضيف متدرب</div>' +
+      '<div class="fld"><label>الاسم</label><input id="nt-name" type="text" autocomplete="off"></div>' +
+      '<div class="tr-two"><div class="fld"><label>الفئة</label><select id="nt-cat">' + CATS.map(function (c) { return '<option>' + c + '</option>'; }).join('') + '</select></div>' +
+      '<div class="fld"><label>القسم</label><input id="nt-dept" type="text" list="dl-dept" autocomplete="off"></div></div>' +
+      '<div class="fld"><label>الوظيفة (اختياري)</label><input id="nt-role" type="text" autocomplete="off"></div>' +
+      '<button class="btn btn-primary" type="button" data-tr-add="1" style="margin-top:10px">ضيف</button></div>';
+    return html;
+  }
+
+  function traineeDetail(x) {
+    var html = '<div class="tr-detail"><div class="tr-parts">' +
+      partChip('الاحتياطات القياسية', stdDone(x)) +
+      partChip('احتياطات العزل', isoDone(x)) +
+      partChip('تدريب القسم', deptProgress(x).done) + '</div><div class="tr-modtbl">';
+    UNITS.forEach(function (u) {
+      var p = unitProgress(x, u.id);
+      var lab = p.pct == null ? '—' : pctTxt(p.pct);
+      if (p.done && p.total && p.answered < p.total) lab = pctTxt(100) + ' (' + p.answered + '/' + p.total + ')';
+      html += '<div class="tr-mrow"><span>' + u.n + '. ' + esc(u.t) + '</span><span class="' + (p.done ? 'ok' : '') + '">' + lab + '</span></div>';
+    });
+    html += '</div></div>';
+    return html;
+  }
+  function partChip(t, on) { return '<span class="tr-part ' + (on ? 'ok' : '') + '">' + (on ? '✓ ' : '○ ') + t + '</span>'; }
+  /* ===== ستايل ===== */
+  function injectCSS() {
+    if (document.getElementById('tr-style')) return;
+    var st = document.createElement('style');
+    st.id = 'tr-style';
+    st.textContent = [
+      '.tr-who{display:flex;align-items:center;gap:10px;padding:11px 13px;margin-bottom:10px}',
+      '.tr-who small{display:block;font-size:10px;color:var(--muted)}',
+      '.tr-who b{display:block;font-size:13px}',
+      '.tr-who .btn{margin-inline-start:auto;min-height:40px;flex:none}',
+      '.tr-list{display:grid;gap:7px}',
+      '.tr-row{display:flex;align-items:center;gap:10px;width:100%;text-align:right;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 12px;min-height:58px}',
+      '.tr-num{width:28px;height:28px;border-radius:9px;background:var(--teal-soft);color:var(--teal-d);display:grid;place-items:center;font-size:12px;font-weight:800;flex:none}',
+      '.tr-t{flex:1;min-width:0;font-size:13px;font-weight:600;line-height:1.4}',
+      '.tr-t small{display:block;font-size:10px;color:var(--muted);font-weight:400}',
+      '.tr-s{font-size:10.5px;font-weight:700;color:var(--muted);white-space:nowrap}',
+      '.tr-s.ok{color:var(--green)}.tr-s.warn{color:var(--amber)}',
+      '.tr-head{padding:13px 14px;margin-bottom:10px}',
+      '.tr-head b{display:block;font-size:15px}',
+      '.tr-head small{display:block;font-size:11px;color:var(--muted);margin-top:3px}',
+      '.tr-block{padding:13px 14px;margin-bottom:10px}',
+      '.tr-bh{font-size:12px;font-weight:800;color:var(--teal-d);margin-bottom:9px}',
+      '.tr-video{position:relative;padding-top:56%;border-radius:12px;overflow:hidden;background:#000}',
+      '.tr-video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}',
+      '.tr-file{font-size:13px;padding:10px 0;word-break:break-all}',
+      '.mini-x{border:0;background:transparent;color:var(--muted);font-size:11px;font-weight:700;padding:6px 0;text-decoration:underline}',
+      '.tr-two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}',
+      '.tr-qs{display:grid;gap:12px}',
+      '.tr-q p{font-size:13px;font-weight:600;line-height:1.55;margin:0 0 8px}',
+      '.tr-opts{display:grid;gap:6px}',
+      '.tr-opt{text-align:right;min-height:46px;border:1px solid var(--line);background:#f8fbfc;border-radius:11px;padding:10px 12px;font-size:13px;color:var(--ink);font-weight:600}',
+      '.tr-opt.correct{background:#e6f4ec;border-color:#8fcfae;color:var(--green)}',
+      '.tr-opt.wrong{background:#fdeceb;border-color:#e3a9a4;color:var(--red)}',
+      '.tr-cov{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;margin-bottom:12px}',
+      '.tr-cov b{display:block;font-size:20px;font-weight:800;color:var(--teal-d)}',
+      '.tr-cov small{display:block;font-size:10px;color:var(--muted)}',
+      '.tr-tbl{border:1px solid var(--line);border-radius:12px;overflow:hidden}',
+      '.tr-th,.tr-tr{display:grid;grid-template-columns:1.5fr 1fr .7fr .9fr;gap:4px;padding:8px 9px;font-size:11px;align-items:center}',
+      '.tr-th{background:#f4f8fa;color:var(--muted);font-weight:700}',
+      '.tr-tr{border-top:1px solid #eef3f6}',
+      '.tr-total{background:#f4f8fa;font-weight:800}',
+      '.tr-hc{width:44px;min-height:30px;border:1px solid var(--line);border-radius:8px;padding:2px 6px;font-size:12px;background:#fff;color:var(--ink)}',
+      '.tr-cat{line-height:1.3}',
+      '.tr-cat small{display:block;font-size:9.5px;color:var(--muted);font-weight:400;margin-top:2px}',
+      '.tr-trainee{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid #eef3f6}',
+      '.tr-trainee.on{background:var(--teal-soft);border-radius:12px;padding:9px 8px;border-bottom:0}',
+      '.tr-pick{flex:1;min-width:0;text-align:right;border:0;background:transparent;padding:0}',
+      '.tr-pick b{display:block;font-size:13px}.tr-pick small{display:block;font-size:10px;color:var(--muted)}',
+      '.tr-ov{font-size:12px;font-weight:800;color:var(--teal-d);white-space:nowrap}',
+      '.tr-done{font-size:10px;font-weight:800;padding:3px 7px;border-radius:99px;background:#fdeceb;color:var(--red);white-space:nowrap}',
+      '.tr-done.ok{background:#e6f4ec;color:var(--green)}',
+      '.tr-x{border:0;background:transparent;color:#a9bcc6;font-size:15px;width:28px}',
+      '.tr-detail{padding:6px 0 12px}',
+      '.tr-parts{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}',
+      '.tr-ok{font-size:10px;font-weight:800;color:#0f5132;background:#e6f4ec;border-radius:8px;padding:3px 7px}',
+      '.tr-pend{font-size:10px;font-weight:800;color:#8a5a00;background:#fdf3e3;border-radius:8px;padding:3px 7px}',
+      '.tr-ta{width:100%;border:1px solid var(--line);border-radius:11px;padding:9px 11px;font-size:12px;font-family:inherit;background:#fff;color:var(--ink);line-height:1.7}',
+      '.tr-part{font-size:10.5px;font-weight:700;padding:5px 9px;border-radius:99px;background:#f2f7f9;color:var(--muted)}',
+      '.tr-part.ok{background:#e6f4ec;color:var(--green)}',
+      '.tr-modtbl{display:grid;gap:3px}',
+      '.tr-mrow{display:flex;justify-content:space-between;gap:10px;font-size:11.5px;padding:4px 0;border-bottom:1px dotted #e6eef2}',
+      '.tr-mrow span:last-child{font-weight:800;color:var(--muted);white-space:nowrap}',
+      '.tr-mrow span.ok{color:var(--green)}',
+      '.tr-note{background:#fff7e8;border:1px solid #f0dcb4;color:#7a4d05;border-radius:12px;padding:9px 11px;font-size:11.5px;line-height:1.7;margin-bottom:10px;font-weight:600}',
+      '.tr-qh{display:flex;align-items:center;gap:8px;margin-bottom:5px}',
+      '.tr-gn{font-size:10px;font-weight:800;color:var(--muted);background:#f2f7f9;border-radius:6px;padding:2px 6px}',
+      '.tr-flag{font-size:10px;font-weight:800;color:#8a5b06;background:#fff3d6;border-radius:99px;padding:3px 8px}',
+      '.tr-flagnote{font-size:11px;color:#8a5b06;background:#fff9ec;border:1px dashed #e8cf9a;border-radius:9px;padding:7px 9px;margin-top:8px;line-height:1.6}',
+      '.tr-model{font-size:12.5px;line-height:1.7;background:#f4f8fa;border-radius:10px;padding:10px 11px;margin-top:8px}',
+      '.tr-self{font-size:12px;font-weight:800;color:var(--teal-d);margin-top:8px}',
+      '.tr-en{font-size:10px;color:var(--muted);font-weight:400}',
+      '.tr-q p small{font-weight:400}'
+    ].join('');
+    document.head.appendChild(st);
+  }
+
+
+  function toast(m) {
+    var t = document.getElementById('toast');
+    if (!t) return;
+    t.textContent = m;
+    t.classList.add('on');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function () { t.classList.remove('on'); }, 2200);
+  }
+
+  /* ===== ملفات العروض (IndexedDB) ===== */
+  function idb() {
+    return new Promise(function (res, rej) {
+      var r = indexedDB.open('ipc-training', 1);
+      r.onupgradeneeded = function () { if (!r.result.objectStoreNames.contains('files')) r.result.createObjectStore('files'); };
+      r.onsuccess = function () { res(r.result); };
+      r.onerror = function () { rej(r.error); };
+    });
+  }
+  function putFile(key, blob) {
+    return idb().then(function (db) {
+      return new Promise(function (res, rej) {
+        var tx = db.transaction('files', 'readwrite');
+        tx.objectStore('files').put(blob, key);
+        tx.oncomplete = function () { res(); };
+        tx.onerror = function () { rej(tx.error); };
+      });
+    });
+  }
+  function getFile(key) {
+    return idb().then(function (db) {
+      return new Promise(function (res, rej) {
+        var tx = db.transaction('files', 'readonly');
+        var rq = tx.objectStore('files').get(key);
+        rq.onsuccess = function () { res(rq.result); };
+        rq.onerror = function () { rej(rq.error); };
+      });
+    });
+  }
+
+  function itemsForSet(setId) {
+    if (setId === 'bank') return allItems();
+    if (setId.indexOf('unit:') === 0) return itemsForUnit(setId.slice(5));
+    if (setId.indexOf('dept:') === 0) return deptItems(setId.slice(5));
+    return [];
+  }
+
+  function render() {
+    var root = document.getElementById('trainRoot');
+    if (!root) return;
+    var html = nav();
+    if (state.view === 'unit') html += whoCard() + unitView();
+    else if (state.view === 'bank') html += whoCard() + bankView();
+    else if (state.view === 'keys') html += keysView();
+    else if (state.view === 'dept') html += whoCard() + deptView();
+    else if (state.view === 'register') html += registerView();
+    else html += whoCard() + unitsView();
+    root.innerHTML = html;
+  }
+
+  function bind() {
+    var root = document.getElementById('trainRoot');
+    if (!root || root._bound) return;
+    root._bound = true;
+
+    root.addEventListener('click', function (e) {
+      var el = e.target.closest('[data-tr-nav],[data-tr-unit],[data-tr-pick],[data-tr-del],[data-tr-add],[data-tr-ans],[data-tr-reveal],[data-tr-link],[data-tr-done],[data-tr-deptdone],[data-tr-setyt],[data-tr-clear],[data-tr-up],[data-tr-open],[data-key-set],[data-key-approve]');
+      if (!el) return;
+      var t = cur();
+
+      if (el.hasAttribute('data-key-set')) {
+        var pr = el.getAttribute('data-key-set').split('|');
+        data.keys[pr[0]] = data.keys[pr[0]] || {};
+        data.keys[pr[0]].answer = Number(pr[1]);
+        applyKeys(); save(); render(); return;
+      }
+      if (el.hasAttribute('data-key-approve')) {
+        var kid = el.getAttribute('data-key-approve');
+        data.keys[kid] = data.keys[kid] || {};
+        data.keys[kid].approved = !data.keys[kid].approved;
+        applyKeys(); save(); render(); return;
+      }
+      if (el.hasAttribute('data-tr-nav')) { state.view = el.getAttribute('data-tr-nav'); render(); window.scrollTo(0, 0); return; }
+      if (el.hasAttribute('data-tr-unit')) { state.view = 'unit'; state.unitId = el.getAttribute('data-tr-unit'); render(); window.scrollTo(0, 0); return; }
+
+      if (el.hasAttribute('data-tr-pick')) { state.traineeId = el.getAttribute('data-tr-pick'); save(); render(); return; }
+
+      if (el.hasAttribute('data-tr-del')) {
+        var id = el.getAttribute('data-tr-del');
+        data.trainees = data.trainees.filter(function (x) { return x.id !== id; });
+        if (state.traineeId === id) state.traineeId = data.trainees.length ? data.trainees[0].id : null;
+        save(); render(); toast('المتدرب اتمسح');
+        return;
+      }
+
+      if (el.hasAttribute('data-tr-add')) {
+        var name = (document.getElementById('nt-name').value || '').trim();
+        if (!name) { toast('اكتب اسم المتدرب'); return; }
+        var rec = {
+          id: uid(), name: name,
+          category: document.getElementById('nt-cat').value,
+          dept: (document.getElementById('nt-dept').value || '').trim(),
+          role: (document.getElementById('nt-role').value || '').trim(),
+          marks: {}, deptMark: {}, createdAt: Date.now()
+        };
+        data.trainees.push(rec);
+        state.traineeId = rec.id;
+        save(); render(); toast('المتدرب اتضاف');
+        return;
+      }
+
+      if (el.hasAttribute('data-tr-reveal')) {
+        state.revealed = state.revealed || {};
+        state.revealed[el.getAttribute('data-tr-reveal')] = true;
+        render();
+        return;
+      }
+
+      if (el.hasAttribute('data-tr-ans')) {
+        if (!t) { toast('اختار متدرب الأول'); return; }
+        var parts = el.getAttribute('data-tr-ans').split('|');
+        var setId = parts[0], n = parts[1], oi = Number(parts[2]);
+        t.marks = t.marks || {};
+        t.marks[setId] = t.marks[setId] || { answers: {} };
+        if (t.marks[setId].answers[n] == null) {
+          t.marks[setId].answers[n] = oi;
+          var items = itemsForSet(setId);
+          if (Object.keys(t.marks[setId].answers).length >= items.length) {
+            t.marks[setId].done = true;
+            t.marks[setId].doneAt = Date.now();
+          }
+        }
+        save(); render();
+        return;
+      }
+
+      if (el.hasAttribute('data-tr-link')) {
+        var p2 = el.getAttribute('data-tr-link').split('|');
+        var u = p2[0], sec = p2[1];
+        data.unitBank[u] = data.unitBank[u] || [];
+        var i = data.unitBank[u].indexOf(sec);
+        if (i >= 0) data.unitBank[u].splice(i, 1); else data.unitBank[u].push(sec);
+        save(); render();
+        return;
+      }
+
+      if (el.hasAttribute('data-tr-done')) {
+        if (!t) { toast('اختار متدرب الأول'); return; }
+        var uid2 = el.getAttribute('data-tr-done');
+        t.marks = t.marks || {};
+        t.marks['unit:' + uid2] = t.marks['unit:' + uid2] || { answers: {} };
+        t.marks['unit:' + uid2].done = true;
+        t.marks['unit:' + uid2].doneAt = Date.now();
+        save(); render(); toast('الوحدة خلصت ✓');
+        return;
+      }
+
+      if (el.hasAttribute('data-tr-deptdone')) {
+        if (!t) return;
+        t.marks = t.marks || {};
+        t.marks['dept:' + t.dept] = t.marks['dept:' + t.dept] || { answers: {} };
+        t.marks['dept:' + t.dept].done = true;
+        t.marks['dept:' + t.dept].doneAt = Date.now();
+        save(); render(); toast('تدريب القسم اتسجل ✓');
+        return;
+      }
+
+      if (el.hasAttribute('data-tr-setyt')) {
+        var u3 = el.getAttribute('data-tr-setyt');
+        var v = (document.getElementById('yt-' + u3).value || '').trim();
+        if (!v) { toast('حط الرابط الأول'); return; }
+        data.content[u3] = { type: 'youtube', url: v };
+        save(); render(); toast('المحتوى اتحفظ');
+        return;
+      }
+      if (el.hasAttribute('data-tr-clear')) { delete data.content[el.getAttribute('data-tr-clear')]; save(); render(); return; }
+      if (el.hasAttribute('data-tr-up')) { var inp = document.getElementById('file-' + el.getAttribute('data-tr-up')); if (inp) inp.click(); return; }
+      if (el.hasAttribute('data-tr-open')) {
+        getFile(el.getAttribute('data-tr-open')).then(function (blob) {
+          if (!blob) { toast('الملف مش موجود على الجهاز'); return; }
+          window.open(URL.createObjectURL(blob), '_blank');
+        }).catch(function () { toast('مش قادر أفتح الملف'); });
+        return;
+      }
+    });
+
+    root.addEventListener('input', function (e) {
+      var km = e.target.getAttribute && e.target.getAttribute('data-key-model');
+      if (!km) return;
+      data.keys[km] = data.keys[km] || {};
+      data.keys[km].model = e.target.value;
+      save();
+    });
+
+    root.addEventListener('change', function (e) {
+      var el = e.target;
+      if (el.hasAttribute && el.hasAttribute('data-tr-head')) {
+        data.headcount[el.getAttribute('data-tr-head')] = Number(el.value || 0);
+        save(); render();
+        return;
+      }
+      if (el.id && el.id.indexOf('file-') === 0) {
+        var unitId = el.id.slice(5), f = el.files && el.files[0];
+        if (!f) return;
+        putFile(unitId, f).then(function () {
+          data.content[unitId] = { type: 'file', name: f.name, size: f.size };
+          save(); render(); toast('العرض اترفع على الجهاز');
+        }).catch(function () { toast('الرفع فشل — جرّب ملف أصغر'); });
+      }
+    });
+  }
+
+  return {
+    open: function () {
+      injectCSS();
+      load();
+      bind();
+      if (!state.traineeId && data.trainees.length) state.traineeId = data.trainees[0].id;
+      render();
+      loadBank().then(function () { render(); });
+    },
+    units: UNITS,
+    definition: DEF
+  };
+})();

@@ -1,0 +1,31 @@
+/* IPC tracker — كاش عشان التطبيق يفتح من غير شبكة في القسم.
+   الشبكة الأول دايمًا، والكاش بديل لما مفيش نت. */
+var CACHE = 'ipc-tracker-202612131830';
+var SHELL = ['./', './index.html', './store.js', './training.js', './questions.json', './structure.js', './structure.json', './orientation.js', './surveillance.js', './surv.json', './surv26.json', './orgs.json', './jobs.js', './jobs.json', './plans.js', './library.js', './policies.js', './packrates.js', './serology.js', './xlsx.js', './xlsxw.js', './register.js', './rounds.js', './monthly.js', './monthly.json', './rounds.json', './manifest.json', './build.json', './icon.svg', './admin.js', './auth.js', './firebase-config.js', './hygiene.js', './care.js', './iso.js'];
+
+self.addEventListener('install', function (e) {
+  self.skipWaiting();
+  e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(SHELL).catch(function () {}); }));
+});
+
+self.addEventListener('activate', function (e) {
+  e.waitUntil(
+    caches.keys().then(function (keys) {
+      return Promise.all(keys.filter(function (k) { return k !== CACHE; }).map(function (k) { return caches.delete(k); }));
+    }).then(function () { return self.clients.claim(); })
+  );
+});
+
+self.addEventListener('fetch', function (e) {
+  var req = e.request;
+  if (req.method !== 'GET') return;
+  e.respondWith(
+    fetch(req).then(function (res) {
+      var copy = res.clone();
+      caches.open(CACHE).then(function (c) { c.put(req, copy).catch(function () {}); }).catch(function () {});
+      return res;
+    }).catch(function () {
+      return caches.match(req).then(function (m) { return m || caches.match('./index.html'); });
+    })
+  );
+});
