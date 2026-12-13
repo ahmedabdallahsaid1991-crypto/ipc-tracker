@@ -1,0 +1,257 @@
+/* IPC tracker — طبقة السحابة (Firestore) للسجل الخاص.
+   القاعدة: السجل مش في أي ملف علني. كل عضو معتمد بيقرا سجل مستشفاه بس،
+   والقراءة والكتابة محكومة بقواعد Firestore مش بالكود ده.
+   لو Firestore مش متفعّل أو مفيش نت: التطبيق بيكمّل محلي زي ما هو، مفيش كسر. */
+import { getApps, initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import {
+  initializeFirestore, persistentLocalCache, persistentMultipleTabManager,
+  doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc,
+  collection, query, where, writeBatch, serverTimestamp
+} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+
+(function () {
+  'use strict';
+
+  var cfg = window.IPC_FIREBASE_CONFIG || {};
+  var db = null, auth = null, user = null, member = null;
+  var api = { ready: null, error: '', online: false };
+
+  function boot() {
+    try {
+      var app = (getApps && getApps().length) ? getApps()[0] : initializeApp(cfg);
+      auth = getAuth(app);
+      db = initializeFirestore(app, { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) });
+    } catch (e) {
+      api.error = 'cloud-init: ' + (e && e.message ? e.message : e);
+      return Promise.resolve(null);
+    }
+    return new Promise(function (resolve) {
+      var done = false;
+      var t = setTimeout(function () { if (!done) { done = true; resolve(null); } }, 7000);
+      onAuthStateChanged(auth, function (u) {
+        user = u || null;
+        if (!done) { done = true; clearTimeout(t); resolve(user); }
+      });
+    });
+  }
+
+  function b64(s) {
+    try { return btoa(unescape(encodeURIComponent(s))).replace(/=+$/, ''); }
+    catch (e) { return String(s).replace(/[^a-zA-Z0-9]/g, '').slice(0, 60); }
+  }
+  function normName(s) { return String(s || '').replace(/\s+/g, ' ').trim().toLowerCase(); }
+
+  /* اسم المستشفى: بنوحّد الحروف والمسافات وكلمة «مستشفى» عشان «مستشفى الحمام» و«الحمام»
+     ما يعملوش سجلين. المفتاح ده هو اللي بيقفل التكرار. */
+  function facilityKey(name) {
+    var t = String(name || '')
+      .replace(/[\u064B-\u0652\u0670]/g, '')
+      .replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي')
+      .replace(/\s+/g, ' ').trim().toLowerCase();
+    t = t.replace(/^(مستشفي|مستشفى|وحده صحيه|وحدة صحية|مركز)\s+/, '');
+    return t.replace(/\s+/g, ' ').trim();
+  }
+  function facilityIdFor(name) { return 'f_' + b64(facilityKey(name)).slice(0, 100); }
+  function staffId(name) { return 'n_' + b64(normName(name)).slice(0, 120); }
+
+  /* ===== العضوية ===== */
+  function loadMember() {
+    if (!db || !user) return Promise.resolve(null);
+    return getDoc(doc(db, 'members', user.uid)).then(function (snap) {
+      member = snap.exists() ? Object.assign({ uid: user.uid }, snap.data()) : null;
+      return member;
+    }).catch(function (e) { api.error = 'member: ' + (e && e.code || e); member = null; return null; });
+  }
+
+  function requestMembership(facilityId, facilityName) {
+    if (!db || !user) return Promise.reject(new Error('مش مسجل دخول'));
+    var ref = doc(db, 'members', user.uid);
+    var nm = String(facilityName || '').trim();
+    var key = facilityKey(nm);
+    if (!key) return Promise.reject(new Error('اكتب اسم المستشفى'));
+    return getDoc(ref).then(function (snap) {
+      if (snap.exists()) return snap.data();
+      var data = {
+        email: user.email || '', facilityId: String(facilityId || ''), facilityName: nm,
+        facilityKey: key, role: 'member', status: 'pending', requestedAt: serverTimestamp()
+      };
+      return setDoc(ref, data).then(function () { member = Object.assign({ uid: user.uid }, data); return member; });
+    });
+  }
+
+  /* المشرف وقت الموافقة: لو فيه مستشفى بنفس المفتاح نربطه بيه، وإلا ينشئ واحد جديد */
+  /* مطابقة الاسم: مطابقة تامة على المفتاح، أو «قريب» لما واحد فيهم جوه التاني
+     (الحمام / الحمام المركزي). القريب ما بيربطش لوحده — بيتعرض للمشرف يقرر. */
+  function matchFacility(name, list) {
+    var key = facilityKey(name);
+    if (!key) return { exact: null, near: [] };
+    var exact = null, near = [];
+    (list || []).forEach(function (f) {
+      var k = facilityKey(f.name || f.id);
+      if (!k) return;
+      if (k === key) { exact = f; return; }
+      if (k.length >= 4 && key.length >= 4 && (k.indexOf(key) >= 0 || key.indexOf(k) >= 0)) near.push(f);
+    });
+    return { exact: exact, near: near };
+  }
+
+  function ensureFacility(name) {
+    if (!db) return Promise.reject(new Error('مفيش اتصال'));
+    var nm = String(name || '').trim();
+    var key = facilityKey(nm);
+    if (!key) return Promise.reject(new Error('اسم المستشفى فاضي'));
+    return listFacilities().then(function (list) {
+      var hit = (list || []).filter(function (f) { return facilityKey(f.name || f.id) === key; })[0];
+      if (hit) return hit;
+      var id = facilityIdFor(nm);
+      return setDoc(doc(db, 'facilities', id), { name: nm, key: key, createdAt: serverTimestamp() }, { merge: true })
+        .then(function () { return { id: id, name: nm, key: key }; });
+    });
+  }
+
+  function listFacilities() {
+    if (!db) return Promise.resolve([]);
+    return getDocs(collection(db, 'facilities')).then(function (snap) {
+      var out = [];
+      snap.forEach(function (d) { out.push(Object.assign({ id: d.id }, d.data())); });
+      out.sort(function (a, b) { return String(a.name || '').localeCompare(String(b.name || ''), 'ar'); });
+      return out;
+    }).catch(function () { return []; });
+  }
+
+  function saveFacility(id, data) {
+    if (!db) return Promise.reject(new Error('مفيش اتصال'));
+    return setDoc(doc(db, 'facilities', String(id)), data || {}, { merge: true });
+  }
+
+  function listMembers() {
+    if (!db) return Promise.resolve([]);
+    return getDocs(collection(db, 'members')).then(function (snap) {
+      var out = [];
+      snap.forEach(function (d) { out.push(Object.assign({ uid: d.id }, d.data())); });
+      return out;
+    });
+  }
+
+  function setMember(uid, patch) {
+    if (!db) return Promise.reject(new Error('مفيش اتصال'));
+    var clean = {};
+    ['status', 'role', 'facilityId', 'facilityName', 'approvedAt'].forEach(function (k) {
+      if (patch && patch[k] !== undefined) clean[k] = patch[k];
+    });
+    return updateDoc(doc(db, 'members', uid), clean);
+  }
+
+  function deleteMember(uid) {
+    if (!db) return Promise.reject(new Error('مفيش اتصال'));
+    return deleteDoc(doc(db, 'members', uid));
+  }
+
+  /* ===== السجل ===== */
+  function loadStaff(facilityId) {
+    if (!db || !facilityId) return Promise.resolve([]);
+    var q = query(collection(db, 'staff'), where('facilityId', '==', facilityId));
+    return getDocs(q).then(function (snap) {
+      var out = [];
+      snap.forEach(function (d) {
+        var x = d.data();
+        out.push({
+          id: d.id, name: x.name || '', job: x.job || '', spec: x.dept || '', ward: x.ward || '',
+          cat: x.cat || 'غير محدد', status: x.status || 'غير محدد', statusRaw: x.statusRaw || '',
+          qual: x.qual || '', sex: x.sex || '', grade: x.grade || '', hired: x.hired || '', started: x.started || '',
+          phone: x.phone || '', t: x.t || { a: false, b: false, c: false }, fromCloud: true
+        });
+      });
+      return out;
+    });
+  }
+
+  /* رفع السجل للسحابة — بيشمل رقم الهاتف، وقراءته مقصورة على أعضاء نفس المستشفى المعتمدين */
+  function pushStaff(facilityId, people, onProgress) {
+    if (!db || !facilityId) return Promise.reject(new Error('مفيش اتصال'));
+    var list = (people || []).filter(function (p) { return normName(p.name); });
+    var chunks = [], size = 400, i;
+    for (i = 0; i < list.length; i += size) chunks.push(list.slice(i, i + size));
+    var sent = 0;
+    return chunks.reduce(function (chain, part) {
+      return chain.then(function () {
+        var batch = writeBatch(db);
+        part.forEach(function (p) {
+          var ref = doc(db, 'staff', staffId(p.name));
+          batch.set(ref, {
+            facilityId: facilityId, name: String(p.name || '').trim(), job: p.job || '', dept: p.spec || '',
+            ward: p.ward || '', cat: p.cat || 'غير محدد', status: p.status || 'غير محدد', statusRaw: p.statusRaw || '',
+            qual: p.qual || '', sex: p.sex || '', grade: p.grade || '', hired: p.hired || '', started: p.started || '',
+            phone: p.phone || '',
+            t: p.t || { a: false, b: false, c: false }, updatedAt: serverTimestamp()
+          }, { merge: true });
+        });
+        return batch.commit().then(function () {
+          sent += part.length;
+          if (typeof onProgress === 'function') onProgress(sent, list.length);
+        });
+      });
+    }, Promise.resolve()).then(function () {
+      return setDoc(doc(db, 'meta', facilityId), {
+        lastImportAt: serverTimestamp(), count: list.length, by: (user && user.email) || ''
+      }, { merge: true }).catch(function () {}).then(function () { return sent; });
+    });
+  }
+
+  /* التدريب: مستند لكل عضو، ومكتوب فيه uid صاحبه — والقواعد بتمنع أي حد يكتب لغير نفسه */
+  function loadTraining(facilityId) {
+    if (!db || !facilityId) return Promise.resolve([]);
+    var q = query(collection(db, 'training'), where('facilityId', '==', facilityId));
+    return getDocs(q).then(function (snap) {
+      var out = [];
+      snap.forEach(function (d) {
+        var x = d.data();
+        out.push({ uid: d.id, staffId: x.staffId || '', facilityId: x.facilityId || '', t: x.t || { a: false, b: false, c: false } });
+      });
+      return out;
+    });
+  }
+
+  function saveTraining(uid, facilityId, staffId, t) {
+    if (!db || !uid || !facilityId) return Promise.reject(new Error('مفيش اتصال'));
+    return setDoc(doc(db, 'training', String(uid)), {
+      uid: String(uid), facilityId: facilityId, staffId: staffId || '',
+      t: { a: !!(t && t.a), b: !!(t && t.b), c: !!(t && t.c) }, updatedAt: serverTimestamp()
+    }, { merge: true });
+  }
+
+  function saveOne(person, facilityId) {
+    if (!db || !facilityId) return Promise.reject(new Error('مفيش اتصال'));
+    return setDoc(doc(db, 'staff', staffId(person.name)), {
+      facilityId: facilityId, t: person.t || { a: false, b: false, c: false }, status: person.status || 'غير محدد',
+      updatedAt: serverTimestamp()
+    }, { merge: true });
+  }
+
+  api.boot = boot;
+  api.loadMember = loadMember;
+  api.requestMembership = requestMembership;
+  api.listFacilities = listFacilities;
+  api.saveFacility = saveFacility;
+  api.ensureFacility = ensureFacility;
+  api.matchFacility = matchFacility;
+  api.facilityKey = facilityKey;
+  api.facilityIdFor = facilityIdFor;
+  api.listMembers = listMembers;
+  api.setMember = setMember;
+  api.deleteMember = deleteMember;
+  api.loadStaff = loadStaff;
+  api.loadTraining = loadTraining;
+  api.saveTraining = saveTraining;
+  api.pushStaff = pushStaff;
+  api.saveOne = saveOne;
+  api.staffId = staffId;
+  api.member = function () { return member; };
+  api.user = function () { return user; };
+  api.error = function () { return api.error; };
+  api.ready = boot().then(function (u) { return loadMember().then(function (m) { return { user: u, member: m }; }); })
+    .catch(function (e) { api.error = String(e && e.message || e); return { user: null, member: null }; });
+
+  window.IPCCloud = api;
+})();

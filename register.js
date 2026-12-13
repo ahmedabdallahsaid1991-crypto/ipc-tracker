@@ -12,7 +12,7 @@ window.IPCRegister = (function () {
   var CATS = ['أطباء', 'تمريض', 'فنيين', 'صيادلة', 'أسنان', 'علاج طبيعي', 'إداريين', 'عمال', 'غير محدد'];
   var KEY = 'register';
 
-  var data = null, state = { q: '', filter: 'all', seedErr: '', adding: false, edit: null, msg: '', review: null, changes: null, bulk: null, sel: {} };
+  var data = null, state = { q: '', filter: 'all', seedErr: '', adding: false, edit: null, msg: '', review: null, changes: null, bulk: null, sel: {}, cloud: null, cloudErr: '' };
 
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
@@ -174,6 +174,7 @@ window.IPCRegister = (function () {
     state.changes = changes;
     state.msg = 'الملف اتقرأ: ' + added + ' اسم جديد، ' + updated + ' موجود، ' + phones + ' رقم هاتف اتحدّث.';
     save();
+    cloudPush();
   }
 
   /* ===== تحديث تلقائي لبذرة نوفمبر 2026 =====
@@ -353,6 +354,45 @@ window.IPCRegister = (function () {
     return out;
   }
 
+  /* ===== السجل السحابي =====
+     العضو المعتمد بيقرا سجل مستشفاه من Firestore. المشرف بس هو اللي بيرفع/يعدّل. */
+  function cloudPull() {
+    if (!window.IPCCloud || !window.IPCCloud.ready) return Promise.resolve();
+    return window.IPCCloud.ready.then(function (r) {
+      var m = r && r.member;
+      if (!m) { state.cloud = null; return; }
+      state.cloud = { status: m.status || '', role: m.role || 'member', facilityId: m.facilityId || '', facilityName: m.facilityName || '', staffId: m.staffId || '', uid: m.uid || '' };
+      if (m.status !== 'active' || !m.facilityId) { if (data) render(); return; }
+      return window.IPCCloud.loadStaff(m.facilityId).then(function (people) {
+        if (people && people.length) {
+          data.people = people; data.seeded = true; data.source = 'cloud';
+          save(); render();
+        }
+        return window.IPCCloud.loadTraining ? window.IPCCloud.loadTraining(m.facilityId) : [];
+      }).then(function (tr) {
+        if (!tr || !tr.length) return;
+        var byStaff = {};
+        tr.forEach(function (x) { if (x.staffId) byStaff[x.staffId] = x.t; });
+        var changed = 0;
+        data.people.forEach(function (p) { if (byStaff[p.id]) { p.t = byStaff[p.id]; changed++; } });
+        if (changed) { save(); render(); }
+      });
+    }).catch(function (e) { state.cloudErr = String((e && e.code) || e || ''); if (data) render(); });
+  }
+  function cloudPush() {
+    if (!state.cloud || state.cloud.role !== 'admin' || !state.cloud.facilityId || !window.IPCCloud) return;
+    state.msg = 'بيرفع السجل للسحابة…'; render();
+    window.IPCCloud.pushStaff(state.cloud.facilityId, data.people, function (n, all) {
+      state.msg = 'بيرفع للسحابة: ' + n + ' من ' + all;
+    }).then(function (n) {
+      state.msg = 'السجل اترفع للسحابة: ' + n + ' اسم — أي عضو معتمد في المستشفى هيشوفه.';
+      render();
+    }).catch(function (e) {
+      state.msg = 'الرفع للسحابة فشل: ' + String((e && e.code) || e || '') + ' — السجل محفوظ على الجهاز.';
+      render();
+    });
+  }
+
   function render() {
     var root = $('regRoot');
     if (!root) return;
@@ -365,7 +405,8 @@ window.IPCRegister = (function () {
       '<div><b id="rg-duty">' + s.duty + '</b><small>على رأس العمل</small></div>' +
       '<div><b id="rg-complete">' + s.complete + '</b><small>مكتمل</small></div>' +
       '<div><b id="rg-pct">' + (s.pct == null ? 'مش محدد' : s.pct + '٪') + '</b><small>نسبة التدريب</small></div></div>' +
-      '<div class="hint">نسبة التدريب = المكتملون (الثلاثة بنود) ÷ اللي على رأس العمل بس. الباقي بيظهر بالحالة زي ما هو.</div>' +
+      '<div class="hint">' + (state.cloud && state.cloud.status === 'active' ? 'السجل ده فيه أسماء وأرقام هواتف الزملاء وبياناتهم الوظيفية. بيشوفه أعضاء المستشفى المعتمدين بس، وكل عضو بيسجّل تدريبه هو. ' : '') + (state.cloud ? (state.cloud.status === 'active' ? 'سجل سحابي — ' + esc(state.cloud.facilityName || state.cloud.facilityId) + (state.cloud.role === 'admin' ? ' (مشرف)' : '') : (state.cloud.status === 'pending' ? 'طلبك مستني موافقة المشرف — مش هتشوف السجل لحد ما يتوافق عليه.' : 'العضوية موقوفة — السجل مش متاح.')) : 'السجل على الجهاز ده بس — سجّل دخولك كعضو معتمد عشان تشوف سجل المستشفى.') + '</div>' +
+'<div class="hint">نسبة التدريب = المكتملون (الثلاثة بنود) ÷ اللي على رأس العمل بس. الباقي بيظهر بالحالة زي ما هو.</div>' +
       '<div class="rg-st" id="rg-status">' + STATUSES.map(function (x) {
         return '<span>' + esc(x) + ' <b>' + (s.byStatus[x] || 0) + '</b></span>';
       }).join('') + '<span>غير محدد <b>' + (s.byStatus['غير محدد'] || 0) + '</b></span></div>' +
@@ -420,11 +461,22 @@ window.IPCRegister = (function () {
         var id = t.getAttribute('data-rg-p'), k = t.getAttribute('data-rg-t');
         var p = data.people.filter(function (x) { return x.id === id; })[0];
         if (!p) return;
+        if (state.cloud && state.cloud.status === 'active' && state.cloud.role !== 'admin' && state.cloud.staffId !== p.id) {
+          toast('بتسجّل تدريبك انت بس — مش تدريب حد تاني.');
+          return;
+        }
         p.t = p.t || {}; p.t[k] = !p.t[k];
         save();
         t.classList.toggle('on', !!p.t[k]);
         markRow(t.closest('.rg-p'), p);
         updateSummary();
+        if (state.cloud && state.cloud.status === 'active' && window.IPCCloud && window.IPCCloud.saveTraining) {
+          var me = window.IPCCloud.user();
+          var ownerUid = (state.cloud.role === 'admin') ? (p.uid || me.uid) : me.uid;
+          window.IPCCloud.saveTraining(ownerUid, state.cloud.facilityId, p.id, p.t).catch(function (e) {
+            toast('التدريب مش اترفع للسحابة: ' + String((e && e.code) || '') + ' — محفوظ على الجهاز.');
+          });
+        }
         return;
       }
       if (t.hasAttribute('data-rg-add')) { state.adding = true; render(); return; }
@@ -572,8 +624,8 @@ window.IPCRegister = (function () {
   return {
     open: function () {
       css(); load(); bind();
-      if (!data.seeded && !data.people.length) { render(); seed().then(function () { return syncNov(); }).then(render); }
-      else { render(); syncNov().then(function () { if (!state.syncErr) render(); }); }
+      if (!data.seeded && !data.people.length) { render(); seed().then(function () { return syncNov(); }).then(render); cloudPull(); }
+      else { render(); syncNov().then(function () { if (!state.syncErr) render(); }); cloudPull(); }
     }
   };
 })();

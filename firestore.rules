@@ -1,0 +1,78 @@
+rules_version = '2';
+// IPC tracker — سجل خاص لكل مستشفى.
+// الفكرة: العضوية والموافقة عليهم على السيرفر. العضو المعتمد بيقرا سجل مستشفاه بس.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function memberPath(uid) { return /databases/$(database)/documents/members/$(uid); }
+    function hasMember() { return request.auth != null && exists(memberPath(request.auth.uid)); }
+    function me() { return get(memberPath(request.auth.uid)).data; }
+    function isActive() { return hasMember() && me().status == 'active'; }
+    function isAdmin() { return isActive() && me().role == 'admin'; }
+    function myFacility() { return isActive() ? me().facilityId : 'x'; }
+
+    // العضوية: كل واحد بيعمل طلبه بنفسه بحالة pending، والمشرف بس بيوافق أو يرفض.
+    match /members/{uid} {
+      allow get: if request.auth != null && (request.auth.uid == uid || isAdmin());
+      allow list: if isAdmin();
+      allow create: if request.auth != null
+                    && request.auth.uid == uid
+                    && request.resource.data.status == 'pending'
+                    && request.resource.data.role == 'member'
+                    && request.resource.data.facilityKey is string
+                    && request.resource.data.facilityKey.size() > 0
+                    && request.resource.data.facilityName is string
+                    && request.resource.data.facilityName.size() > 0;
+      allow update: if isAdmin()
+                    && request.resource.data.diff(resource.data).affectedKeys()
+                       .hasOnly(['status', 'role', 'facilityId', 'facilityName', 'facilityKey', 'approvedAt', 'staffId']);
+      allow delete: if isAdmin();
+    }
+
+    // قايمة المستشفيات: أي مسجل دخول يشوفها عشان يختار مستشفاه في الطلب.
+    match /facilities/{fid} {
+      allow get, list: if request.auth != null;
+      allow create, update, delete: if isAdmin();
+    }
+
+    // السجل: قراءة لعضو معتمد في نفس المستشفى بس.
+    match /staff/{sid} {
+      allow get, list: if isActive() && resource.data.facilityId == myFacility();
+      allow create: if isAdmin() && request.resource.data.facilityId == myFacility();
+      allow update: if isAdmin()
+                    && resource.data.facilityId == myFacility()
+                    && request.resource.data.facilityId == myFacility();
+      allow delete: if isAdmin() && resource.data.facilityId == myFacility();
+    }
+
+    // التدريب: كل عضو بيسجّل تدريبه هو بس — المستند مكتوب فيه uid صاحبه،
+    // والقواعد بتمنع أي حد يكتب مستند مش بتاعه. المشرف يقدر يعدّل جوه مستشفاه.
+    match /training/{uid} {
+      allow get: if isActive() && (request.auth.uid == uid || isAdmin());
+      allow list: if isActive() && resource.data.facilityId == myFacility();
+      allow create: if isActive()
+                    && request.resource.data.facilityId == myFacility()
+                    && (request.resource.data.uid == request.auth.uid || isAdmin())
+                    && (request.auth.uid == uid || isAdmin());
+      allow update: if isActive()
+                    && (request.auth.uid == uid || isAdmin())
+                    && resource.data.facilityId == myFacility()
+                    && request.resource.data.uid == resource.data.uid
+                    && request.resource.data.facilityId == myFacility()
+                    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['t', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    // بيانات آخر استيراد لكل مستشفى.
+    match /meta/{fid} {
+      allow get: if isActive() && fid == myFacility();
+      allow list: if isAdmin();
+      allow write: if isAdmin() && fid == myFacility();
+    }
+
+    // أي حاجة تانية: ممنوعة.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
