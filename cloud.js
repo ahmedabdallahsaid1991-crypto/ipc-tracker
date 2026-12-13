@@ -40,6 +40,8 @@ import {
     try { return btoa(unescape(encodeURIComponent(s))).replace(/=+$/, ''); }
     catch (e) { return String(s).replace(/[^a-zA-Z0-9]/g, '').slice(0, 60); }
   }
+  /* معرّفات Firestore ما ينفعش فيها / أو + — بنحوّل الـbase64 لصيغة آمنة */
+  function b64url(s) { return b64(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
   function normName(s) { return String(s || '').replace(/\s+/g, ' ').trim().toLowerCase(); }
 
   /* اسم المستشفى + المحافظة. بنوحّد الحروف (أ/إ/آ→ا، ة→ه، ى→ي)، ونشيل «ال» والتطويل
@@ -61,9 +63,9 @@ import {
     return n + '@' + g;
   }
   function facilityIdFor(name, gov) {
-    return 'f_' + b64(facilityKey(name, gov)).slice(0, 100);
+    return 'f_' + b64url(facilityKey(name, gov)).slice(0, 100);
   }
-  function staffId(name) { return 'n_' + b64(normName(name)).slice(0, 120); }
+  function staffId(name) { return 'n_' + b64url(normName(name)).slice(0, 120); }
 
   /* أقرب المستشفيات: نفس الاسم ونفس المحافظة = مطابقة تامة، ونفس الاسم بمحافظة تانية = قريب. */
   function matchFacility(name, gov, list) {
