@@ -76,17 +76,41 @@ window.IPCRounds = (function () {
     });
   }
 
+  function pushPayload(v) {
+    if (!window.IPCCloud || !window.IPCCloud.pushRound) return Promise.reject(new Error('no-cloud'));
+    var sc = score(v);
+    return window.IPCCloud.pushRound({
+      id: v.id, kind: v.kind, date: v.date,
+      sections: sectionScores(v),
+      yes: sc.yes, no: sc.no, na: sc.na, pct: sc.pct,
+      recordedBy: v.person || ''
+    });
+  }
   function push(v) {
-    try {
-      if (!window.IPCCloud || !window.IPCCloud.pushRound) return;
-      var sc = score(v);
-      window.IPCCloud.pushRound({
-        id: v.id, kind: v.kind, date: v.date,
-        sections: sectionScores(v),
-        yes: sc.yes, no: sc.no, na: sc.na, pct: sc.pct,
-        recordedBy: v.person || ''
-      }).catch(function () {});
-    } catch (e) {}
+    try { pushPayload(v).catch(function () {}); } catch (e) {}
+  }
+
+  /* ترحيل مرة واحدة: المرورات اللي اتسجلت على الجهاز قبل ما السيرفر يشتغل.
+     مش بيتكرر: المستند بياخد نفس معرّف المرور، والمرور بيتعلّم محلياً بعد ما يوصل.
+     والعضو بيرفع مرورات منشأته هو بس — القواعد على السيرفر بتمنع غير كده. */
+  function migrate() {
+    var C = window.IPCCloud;
+    if (!C || !C.pushRound || !C.member) return Promise.resolve(0);
+    var m = C.member();
+    if (!m || m.status !== 'active' || !m.facilityId) return Promise.resolve(0);
+    load();
+    var pending = (data.visits || []).filter(function (v) { return v && !v.syncedAt; });
+    if (!pending.length) return Promise.resolve(0);
+    var n = 0;
+    return pending.reduce(function (chain, v) {
+      return chain.then(function () {
+        return pushPayload(v).then(function () { v.syncedAt = Date.now(); n++; save(); })
+          .catch(function () {});
+      });
+    }, Promise.resolve()).then(function () {
+      if (n) { try { toast('اتنقل ' + n + ' مرور قديم للسيرفر'); } catch (e) {} }
+      return n;
+    });
   }
 
   function newVisit(kind) {
@@ -329,6 +353,7 @@ window.IPCRounds = (function () {
   }
 
   return {
+    migrate: migrate,
     open: function () {
       css(); load(); bind();
       if (!D) { render(); loadDef().then(render); } else render();
