@@ -435,7 +435,7 @@ window.IPCTraining = (function () {
       '.tr-who{display:flex;align-items:center;gap:10px;padding:11px 13px;margin-bottom:10px}',
       '.tr-who small{display:block;font-size:10px;color:var(--muted)}',
       '.tr-who b{display:block;font-size:13px}',
-      '.tr-who .btn{margin-inline-start:auto;min-height:40px;flex:none}',
+      '.tr-who .btn{margin-inline-start:auto;min-height:48px;flex:none}',
       '.tr-list{display:grid;gap:7px}',
       '.tr-row{display:flex;align-items:center;gap:10px;width:100%;text-align:right;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 12px;min-height:58px}',
       '.tr-num{width:28px;height:28px;border-radius:9px;background:var(--teal-soft);color:var(--teal-d);display:grid;place-items:center;font-size:12px;font-weight:800;flex:none}',
