@@ -35,9 +35,9 @@ service cloud.firestore {
       allow create, update, delete: if isAdmin();
     }
 
-    // السجل: قراءة لعضو معتمد في نفس المستشفى بس.
+    // السجل: العضو المعتمد بيقرا سجل مستشفاه بس، والمشرف بيقرا أي مستشفى (لوحة المشرف).
     match /staff/{sid} {
-      allow get, list: if isActive() && resource.data.facilityId == myFacility();
+      allow get, list: if isAdmin() || (isActive() && resource.data.facilityId == myFacility());
       allow create: if isAdmin() && request.resource.data.facilityId == myFacility();
       allow update: if isAdmin()
                     && resource.data.facilityId == myFacility()
@@ -48,8 +48,8 @@ service cloud.firestore {
     // التدريب: كل عضو بيسجّل تدريبه هو بس — المستند مكتوب فيه uid صاحبه،
     // والقواعد بتمنع أي حد يكتب مستند مش بتاعه. المشرف يقدر يعدّل جوه مستشفاه.
     match /training/{uid} {
-      allow get: if isActive() && (request.auth.uid == uid || isAdmin());
-      allow list: if isActive() && resource.data.facilityId == myFacility();
+      allow get: if isAdmin() || (isActive() && request.auth.uid == uid);
+      allow list: if isAdmin() || (isActive() && resource.data.facilityId == myFacility());
       allow create: if isActive()
                     && request.resource.data.facilityId == myFacility()
                     && (request.resource.data.uid == request.auth.uid || isAdmin())
@@ -65,7 +65,7 @@ service cloud.firestore {
 
     // بيانات آخر استيراد لكل مستشفى.
     match /meta/{fid} {
-      allow get: if isActive() && fid == myFacility();
+      allow get: if isAdmin() || (isActive() && fid == myFacility());
       allow list: if isAdmin();
       allow write: if isAdmin() && fid == myFacility();
     }
