@@ -358,7 +358,8 @@ window.IPCRegister = (function () {
      العضو المعتمد بيقرا سجل مستشفاه من Firestore. المشرف بس هو اللي بيرفع/يعدّل. */
   function cloudPull() {
     if (!window.IPCCloud || !window.IPCCloud.ready) return Promise.resolve();
-    return window.IPCCloud.ready.then(function (r) {
+    var st = window.IPCCloud.reload ? window.IPCCloud.reload() : window.IPCCloud.ready;
+    return st.then(function (r) {
       var m = r && r.member;
       if (!m) { state.cloud = null; return; }
       state.cloud = { status: m.status || '', role: m.role || 'member', facilityId: m.facilityId || '', facilityName: m.facilityName || '', facilityGov: m.facilityGov || '', staffId: m.staffId || '', uid: m.uid || '' };
@@ -568,6 +569,12 @@ window.IPCRegister = (function () {
     });
   }
 
+  try {
+    window.addEventListener('ipc-auth', function () {
+      setTimeout(function () { try { if (data) cloudPull(); } catch (e) {} }, 1200);
+    });
+  } catch (e) {}
+
   function toast(m) {
     var t = $('toast');
     if (!t) return;
@@ -622,6 +629,8 @@ window.IPCRegister = (function () {
   }
 
   return {
+    /* بيتنادى بعد تسجيل الدخول أو الخروج عشان السجل يتحدّث فورًا */
+    refresh: function () { if (!data) { load(); } cloudPull(); },
     open: function () {
       css(); load(); bind();
       if (!data.seeded && !data.people.length) { render(); seed().then(function () { return syncNov(); }).then(render); cloudPull(); }

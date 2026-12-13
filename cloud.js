@@ -260,6 +260,11 @@ import {
   api.member = function () { return member; };
   api.user = function () { return user; };
   api.error = function () { return api.error; };
+  /* بعد أي تسجيل دخول أو خروج لازم نقرا مستند العضوية من جديد */
+  api.reload = function () {
+    return loadMember().then(function (m) { return { user: user, member: m }; })
+      .catch(function () { return { user: user, member: null }; });
+  };
   api.ready = boot().then(function (u) { return loadMember().then(function (m) { return { user: u, member: m }; }); })
     .catch(function (e) { api.error = String(e && e.message || e); return { user: null, member: null }; });
 
