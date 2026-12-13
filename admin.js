@@ -46,6 +46,8 @@ window.IPCAdmin = (function () {
     var u = me(); if (!u) return null;
     var r = reg();
     for (var i = 0; i < r.accounts.length; i++) if (r.accounts[i].uid === u.uid) return r.accounts[i];
+    var cm = (window.IPCCloud && window.IPCCloud.member) ? window.IPCCloud.member() : null;
+    if (cm && cm.uid === u.uid) return { uid: cm.uid, email: cm.email || '', facility: cm.facilityName || '', role: cm.role || 'member', status: cm.status || 'pending' };
     return null;
   }
   /* المشرف بيتحدد بهاش إيميله، مش بإيميل صريح — الريبو عام.
@@ -469,8 +471,10 @@ window.IPCAdmin = (function () {
   return {
     open: function () {
       state.view = 'list';
-      return refreshCloud().then(function () { return checkAdmin(); }).then(render)
-        .catch(function () { return checkAdmin().then(render); });
+      return refreshCloud().then(function () {
+        if (adminFlag) return true;
+        return checkAdmin();
+      }).then(render).catch(function () { return checkAdmin().then(render); });
     },
     openFacility: function () { state.view = 'facility'; return checkAdmin().then(render); },
     allowlist: allowlist,
