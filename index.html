@@ -310,6 +310,15 @@ body.editing .edit-banner{display:flex}
 .ad-sub{margin:14px 0 2px;font-weight:700;font-size:13px;color:#0f5f63}
 .ad-wait{font-size:11px;color:#8a7a3f}
 
+
+.he-item{padding:10px 0;border-bottom:1px solid #eef3f2}
+.he-txt{font-size:12.5px;line-height:1.6;color:var(--ink);margin-bottom:6px}
+.he-row{display:flex;gap:6px;align-items:center;flex-wrap:nowrap}
+.he-b{flex:0 0 auto;min-width:48px;min-height:48px;border:1px solid var(--line);background:#f8fbfc;border-radius:11px;font-weight:800;font-size:13px;color:var(--ink)}
+.he-b.on{background:var(--teal);border-color:var(--teal);color:#fff}
+.he-note{flex:1 1 auto;min-width:0;min-height:48px;border:1px solid var(--line);border-radius:11px;background:#fff;padding:8px 10px;font-size:12px;font-family:inherit}
+.he-sum{margin-top:8px;background:#eef6f5;border-radius:10px;padding:9px 11px;font-size:13px;color:#0f5f63}
+.he-final{font-size:18px;font-weight:800;color:var(--teal-d);text-align:center;padding:6px 0}
 </style>
 </head>
 <body data-screen="hh">
@@ -408,6 +417,7 @@ body.editing .edit-banner{display:flex}
       <button type="button" data-screen="plans">ملفات التدريب</button>
       <button type="button" data-screen="lib">المكتبة</button>
       <button type="button" data-screen="rounds">المرورات</button>
+      <button type="button" data-screen="hheval">تقييم نظافة الأيدي</button>
       <button type="button" data-screen="pack">نسب الحزم</button>
       <button type="button" data-screen="sero">السيرولوجي</button>
       <button type="button" data-screen="records">السجلات</button>
@@ -544,6 +554,7 @@ body.editing .edit-banner{display:flex}
 <section class="screen" id="scr-lib"><div id="libRoot"></div></section>
 
   <section class="screen" id="scr-rounds"><div id="rnRoot"></div></section>
+<section class="screen" id="scr-hheval"><div id="hhRoot"></div></section>
 <section class="screen" id="scr-pack"><div id="pkRoot"></div></section>
 <section class="screen" id="scr-sero"><div id="srRoot"></div></section>
   <section class="screen" id="scr-staff"><div id="regRoot"></div></section>
@@ -619,29 +630,30 @@ body.editing .edit-banner{display:flex}
 <div class="upd" id="upd"><span>فيه نسخة جديدة من التطبيق</span><button type="button" id="updBtn">تحديث</button></div>
 
 <script>
-window.__IPC_BUILD_ID = '202612132100';
-window.__IPC_VERSION = '3.9.57';
+window.__IPC_BUILD_ID = '202612132110';
+window.__IPC_VERSION = '3.9.58';
 </script>
-<script src="./store.js?v=202612132100"></script>
-<script src="./training.js?v=202612132100"></script>
-<script src="./structure.js?v=202612132100"></script>
-<script src="./orientation.js?v=202612132100"></script>
-<script src="./surveillance.js?v=202612132100"></script>
-<script src="./jobs.js?v=202612132100"></script>
-<script src="./plans.js?v=202612132100"></script>
-<script src="./library.js?v=202612132100"></script>
-<script src="./policies.js?v=202612132100"></script>
-<script src="./xlsx.js?v=202612132100"></script>
-<script src="./xlsxw.js?v=202612132100"></script>
-<script src="./register.js?v=202612132100"></script>
-<script src="./rounds.js?v=202612132100"></script>
-<script src="./hygiene.js?v=202612132100"></script>
-<script src="./care.js?v=202612132100"></script>
-<script src="./iso.js?v=202612132100"></script>
-<script src="./admin.js?v=202612132100"></script>
-<script src="./monthly.js?v=202612132100"></script>
-<script src="./packrates.js?v=202612132100"></script>
-<script src="./serology.js?v=202612132100"></script>
+<script src="./store.js?v=202612132110"></script>
+<script src="./training.js?v=202612132110"></script>
+<script src="./structure.js?v=202612132110"></script>
+<script src="./orientation.js?v=202612132110"></script>
+<script src="./surveillance.js?v=202612132110"></script>
+<script src="./jobs.js?v=202612132110"></script>
+<script src="./plans.js?v=202612132110"></script>
+<script src="./library.js?v=202612132110"></script>
+<script src="./policies.js?v=202612132110"></script>
+<script src="./xlsx.js?v=202612132110"></script>
+<script src="./xlsxw.js?v=202612132110"></script>
+<script src="./register.js?v=202612132110"></script>
+<script src="./handeval.js?v=202612132110"></script>
+<script src="./rounds.js?v=202612132110"></script>
+<script src="./hygiene.js?v=202612132110"></script>
+<script src="./care.js?v=202612132110"></script>
+<script src="./iso.js?v=202612132110"></script>
+<script src="./admin.js?v=202612132110"></script>
+<script src="./monthly.js?v=202612132110"></script>
+<script src="./packrates.js?v=202612132110"></script>
+<script src="./serology.js?v=202612132110"></script>
 <script>
 (function () {
   'use strict';
@@ -1099,11 +1111,11 @@ window.__IPC_VERSION = '3.9.57';
   }
 
   /* ================= تنقل ================= */
-  var SCREENS = { hh: 'scr-hh', si: 'scr-si', at: 'scr-at', bd: 'scr-bd', training: 'scr-training', structure: 'scr-structure', orientation: 'scr-orientation', surveillance: 'scr-surveillance', jobs: 'scr-jobs', plans: 'scr-plans', lib: 'scr-lib', rounds: 'scr-rounds', pack: 'scr-pack', sero: 'scr-sero', records: 'scr-records', staff: 'scr-staff', summary: 'scr-summary', admin: 'scr-admin', facility: 'scr-facility', pol: 'scr-pol' };
+  var SCREENS = { hh: 'scr-hh', si: 'scr-si', at: 'scr-at', bd: 'scr-bd', training: 'scr-training', structure: 'scr-structure', orientation: 'scr-orientation', surveillance: 'scr-surveillance', jobs: 'scr-jobs', plans: 'scr-plans', lib: 'scr-lib', rounds: 'scr-rounds', pack: 'scr-pack', sero: 'scr-sero', records: 'scr-records', staff: 'scr-staff', summary: 'scr-summary', admin: 'scr-admin', facility: 'scr-facility', pol: 'scr-pol', hheval: 'scr-hheval' };
 
   var GROUPS = [
     { id: 'field', t: 'المسح الميداني', screens: ['hh', 'si', 'at', 'bd'] },
-    { id: 'surv', t: 'الترصد والمرورات', screens: ['surveillance', 'rounds', 'pack', 'sero'] },
+    { id: 'surv', t: 'الترصد والمرورات', screens: ['surveillance', 'rounds', 'hheval', 'pack', 'sero'] },
     { id: 'train', t: 'التدريب', screens: ['training', 'plans', 'lib'] },
     { id: 'org', t: 'الهيكل والتوصيف', screens: ['structure', 'jobs', 'orientation'] },
     { id: 'rec', t: 'السجلات', screens: ['records', 'summary'] },
@@ -1161,6 +1173,7 @@ window.__IPC_VERSION = '3.9.57';
     if (s === 'structure' && window.IPCStructure) { try { IPCStructure.open(); } catch (e) {} }
     if (s === 'orientation' && window.IPCOrientation) { try { IPCOrientation.open(); } catch (e) {} }
     if (s === 'rounds' && window.IPCRounds) { try { IPCRounds.open(); } catch (e) {} }
+    if (s === 'hheval' && window.IPCHandEval) { try { IPCHandEval.open(); } catch (e) {} }
     if (s === 'pack' && window.IPCPack) { try { IPCPack.open(); } catch (e) {} }
     if (s === 'sero' && window.IPCSerology) { try { IPCSerology.open(); } catch (e) {} }
     if (s === 'surveillance' && window.IPCSurv) { try { IPCSurv.open(); } catch (e) {} }
@@ -1815,9 +1828,9 @@ window.__IPC_VERSION = '3.9.57';
   go('hh');
 })();
 </script>
-<script src="./firebase-config.js?v=202612132100"></script>
-<script type="module" src="./auth.js?v=202612132100"></script>
-<script type="module" src="./cloud.js?v=202612132100"></script>
+<script src="./firebase-config.js?v=202612132110"></script>
+<script type="module" src="./auth.js?v=202612132110"></script>
+<script type="module" src="./cloud.js?v=202612132110"></script>
 <script>
 (function () {
   var gate = document.getElementById('authGate');
