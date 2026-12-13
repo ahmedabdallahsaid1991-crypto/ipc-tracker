@@ -189,6 +189,10 @@ window.IPCHandEval = (function () {
     root = $('hhRoot');
     if (!root) return;
     if (!state) load();
+    /* لو المستشفى والمحافظة فاضيين، ناخدهم من عضوية العضو */
+    var mm = (window.IPCCloud && window.IPCCloud.member) ? (window.IPCCloud.member() || {}) : {};
+    if (!state.hospital && mm.facilityName) state.hospital = mm.facilityName;
+    if (!state.gov && mm.facilityGov) state.gov = mm.facilityGov;
     if (!bound) { bind(); bound = true; }
     render();
   }
