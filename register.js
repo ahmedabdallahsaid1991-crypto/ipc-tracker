@@ -12,7 +12,7 @@ window.IPCRegister = (function () {
   var CATS = ['أطباء', 'تمريض', 'فنيين', 'صيادلة', 'أسنان', 'علاج طبيعي', 'إداريين', 'عمال', 'غير محدد'];
   var KEY = 'register';
 
-  var data = null, state = { q: '', filter: 'all', seedErr: '', adding: false, edit: null, msg: '', review: null, changes: null, bulk: null, sel: {}, cloud: null, cloudErr: '' };
+  var data = null, state = { q: '', filter: 'all', seedErr: '', adding: false, edit: null, msg: '', review: null, changes: null, bulk: null, sel: {}, cloud: null, cloudErr: '', signedIn: false };
 
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
@@ -361,7 +361,8 @@ window.IPCRegister = (function () {
     var st = window.IPCCloud.reload ? window.IPCCloud.reload() : window.IPCCloud.ready;
     return st.then(function (r) {
       var m = r && r.member;
-      if (!m) { state.cloud = null; return; }
+      state.signedIn = !!(r && r.user);
+      if (!m) { state.cloud = null; if (data) render(); return; }
       state.cloud = { status: m.status || '', role: m.role || 'member', facilityId: m.facilityId || '', facilityName: m.facilityName || '', facilityGov: m.facilityGov || '', staffId: m.staffId || '', uid: m.uid || '' };
       if (m.status !== 'active' || !m.facilityId) { if (data) render(); return; }
       return window.IPCCloud.loadStaff(m.facilityId).then(function (people) {
@@ -394,13 +395,71 @@ window.IPCRegister = (function () {
     });
   }
 
+  /* عضو مسجل دخول من غير عضوية: لازم يقدر يطلب الانضمام من هنا، لأن شاشة الدخول بتتقفل بعد الدخول */
+  function joinCard() {
+    if (!window.IPCCloud || !state.signedIn || state.cloud) return '';
+    return '<div class="card tf-block" id="rg-join">' +
+      '<div class="tf-bh">اطلب الانضمام لمستشفى</div>' +
+      '<div class="hint" style="margin-bottom:8px">اكتب اسم مستشفاك والمحافظة. لو المستشفى مسجلة بالفعل هتظهر لك وتنضم لسجلها، والمشرف بيوافق في الحالتين.</div>' +
+      '<input id="rg-join-fac" class="tf-in" placeholder="اسم المستشفى" list="rg-fac-list" autocomplete="off">' +
+      '<datalist id="rg-fac-list"></datalist>' +
+      '<input id="rg-join-gov" class="tf-in" placeholder="المحافظة" list="rg-gov-list" autocomplete="off" style="margin-top:8px">' +
+      '<datalist id="rg-gov-list"></datalist>' +
+      '<div id="rg-join-near" style="margin-top:6px"></div>' +
+      '<div id="rg-join-hint" class="hint" style="margin-top:6px"></div>' +
+      '<button class="btn btn-primary" type="button" data-rg-join="1" style="width:100%;margin-top:8px">اطلب الانضمام</button></div>';
+  }
+  var RG_GOVS = ['مطروح','الإسكندرية','البحيرة','الجيزة','القاهرة','القليوبية','الشرقية','الدقهلية','المنوفية','الغربية','كفر الشيخ','دمياط','بورسعيد','الإسماعيلية','السويس','شمال سيناء','جنوب سيناء','بني سويف','الفيوم','المنيا','أسيوط','سوهاج','قنا','الأقصر','أسوان','البحر الأحمر','الوادي الجديد'];
+  function joinLists() {
+    if (!window.IPCCloud || !window.IPCCloud.listFacilities) return;
+    window.IPCCloud.listFacilities().then(function (list) {
+      window.__rgFacs = list || [];
+      var dl = document.getElementById('rg-fac-list');
+      if (dl) dl.innerHTML = window.__rgFacs.map(function (f) { return '<option value="' + String(f.name || '').replace(/"/g, '&quot;') + '"></option>'; }).join('');
+      var gl = document.getElementById('rg-gov-list');
+      if (gl) {
+        var names = RG_GOVS.slice();
+        window.__rgFacs.forEach(function (f) { if (f.gov && names.indexOf(f.gov) < 0) names.push(f.gov); });
+        gl.innerHTML = names.map(function (g) { return '<option value="' + String(g).replace(/"/g, '&quot;') + '"></option>'; }).join('');
+      }
+    });
+  }
+  function joinHint() {
+    var f = document.getElementById('rg-join-fac'), g = document.getElementById('rg-join-gov');
+    var h = document.getElementById('rg-join-hint'), near = document.getElementById('rg-join-near');
+    if (!f || !h || !window.IPCCloud || !window.IPCCloud.matchFacility) return;
+    var nm = (f.value || '').replace(/\s+/g, ' ').trim();
+    var gv = ((g && g.value) || '').replace(/\s+/g, ' ').trim();
+    if (near) near.innerHTML = '';
+    if (!nm) { h.textContent = ''; return; }
+    var m = window.IPCCloud.matchFacility(nm, gv, window.__rgFacs || []);
+    if (m.exact) { h.textContent = 'مسجلة بالفعل: ' + (m.exact.name || '') + (m.exact.gov ? ' — ' + m.exact.gov : '') + '. هتنضم لسجلها.'; return; }
+    if (m.near.length) {
+      h.textContent = 'فيه مستشفيات قريبة — اختار منها بدل سجل جديد:';
+      if (near) {
+        near.innerHTML = m.near.slice(0, 5).map(function (x, i) {
+          return '<button type="button" class="btn" data-rg-pick="' + i + '" style="margin:4px 4px 0 0;padding:8px 12px;font-size:12.5px">' + String(x.name || '') + (x.gov ? ' — ' + x.gov : '') + '</button>';
+        }).join('');
+        Array.prototype.forEach.call(near.querySelectorAll('[data-rg-pick]'), function (btn) {
+          btn.addEventListener('click', function () {
+            var x = m.near[Number(btn.getAttribute('data-rg-pick'))];
+            f.value = x.name || ''; if (g) g.value = x.gov || '';
+            joinHint();
+          });
+        });
+      }
+      return;
+    }
+    h.textContent = gv ? 'مستشفى جديدة — المشرف هيراجعها قبل ما تتضاف.' : 'اكتب المحافظة كمان.';
+  }
+
   function render() {
     var root = $('regRoot');
     if (!root) return;
     if (!data) { root.innerHTML = '<div class="card tf-block">بيتحمّل…</div>'; return; }
     if (state.seedErr) { root.innerHTML = '<div class="card tf-block">' + esc(state.seedErr) + '</div>'; return; }
     var s = summary();
-    var html = '<div class="card tf-block"><div class="tf-bh">سجل المتدربين — القوة البشرية</div>' +
+    var html = joinCard() + '<div class="card tf-block"><div class="tf-bh">سجل المتدربين — القوة البشرية</div>' +
       '<div class="rg-sum">' +
       '<div><b id="rg-total">' + s.total + '</b><small>إجمالي المسجلين</small></div>' +
       '<div><b id="rg-duty">' + s.duty + '</b><small>على رأس العمل</small></div>' +
@@ -478,6 +537,19 @@ window.IPCRegister = (function () {
             toast('التدريب مش اترفع للسحابة: ' + String((e && e.code) || '') + ' — محفوظ على الجهاز.');
           });
         }
+        return;
+      }
+      if (t.hasAttribute('data-rg-join')) {
+        var fEl = document.getElementById('rg-join-fac'), gEl = document.getElementById('rg-join-gov');
+        var nm2 = ((fEl && fEl.value) || '').replace(/\s+/g, ' ').trim();
+        var gv2 = ((gEl && gEl.value) || '').replace(/\s+/g, ' ').trim();
+        if (!nm2) { toast('اكتب اسم المستشفى'); return; }
+        if (!gv2) { toast('اكتب المحافظة'); return; }
+        var hit2 = window.IPCCloud.matchFacility ? window.IPCCloud.matchFacility(nm2, gv2, window.__rgFacs || []).exact : null;
+        window.IPCCloud.requestMembership(hit2 ? hit2.id : '', nm2, gv2).then(function () {
+          toast('طلبك اتبعت للمشرف');
+          return cloudPull();
+        }).catch(function (e) { toast('الطلب مش اتبعت: ' + String((e && e.code) || '')); });
         return;
       }
       if (t.hasAttribute('data-rg-add')) { state.adding = true; render(); return; }
@@ -565,6 +637,7 @@ window.IPCRegister = (function () {
     root.addEventListener('input', function (e) {
       if (e.target.id === 'rg-bward' && state.bulk) { state.bulk.ward = e.target.value; return; }
       if (e.target.id === 'rg-bq' && state.bulk) { state.bulk.q = e.target.value; var ps = e.target.selectionStart; render(); var bq = $('rg-bq'); if (bq) { bq.focus(); try { bq.setSelectionRange(ps, ps); } catch (err2) {} } return; }
+      if (e.target.id === 'rg-join-fac' || e.target.id === 'rg-join-gov') { joinHint(); return; }
       if (e.target.id === 'rg-q') { state.q = e.target.value; var pos = e.target.selectionStart; render(); var q = $('rg-q'); if (q) { q.focus(); try { q.setSelectionRange(pos, pos); } catch (err) {} } }
     });
   }
