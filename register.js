@@ -422,6 +422,7 @@ window.IPCRegister = (function () {
         window.__rgFacs.forEach(function (f) { if (f.gov && names.indexOf(f.gov) < 0) names.push(f.gov); });
         gl.innerHTML = names.map(function (g) { return '<option value="' + String(g).replace(/"/g, '&quot;') + '"></option>'; }).join('');
       }
+      joinHint();
     });
   }
   function joinHint() {
@@ -515,7 +516,7 @@ window.IPCRegister = (function () {
     if (!root || root._bound) return;
     root._bound = true;
     root.addEventListener('click', function (e) {
-      var t = e.target.closest('[data-rg-t],[data-rg-add],[data-rg-save],[data-rg-cancel],[data-rg-bulk],[data-rg-bapply],[data-rg-bcancel],[data-rg-rvapply],[data-rg-chg],[data-rg-pend]');
+      var t = e.target.closest('[data-rg-join],[data-rg-t],[data-rg-add],[data-rg-save],[data-rg-cancel],[data-rg-bulk],[data-rg-bapply],[data-rg-bcancel],[data-rg-rvapply],[data-rg-chg],[data-rg-pend]');
       if (!t) return;
       if (t.hasAttribute('data-rg-t')) {
         var id = t.getAttribute('data-rg-p'), k = t.getAttribute('data-rg-t');
