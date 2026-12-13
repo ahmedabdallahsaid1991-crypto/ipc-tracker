@@ -25,7 +25,7 @@ service cloud.firestore {
                     && request.resource.data.facilityName.size() > 0;
       allow update: if isAdmin()
                     && request.resource.data.diff(resource.data).affectedKeys()
-                       .hasOnly(['status', 'role', 'facilityId', 'facilityName', 'facilityKey', 'approvedAt', 'staffId']);
+                       .hasOnly(['status', 'role', 'facilityId', 'facilityName', 'facilityGov', 'facilityKey', 'approvedAt', 'staffId']);
       allow delete: if isAdmin();
     }
 

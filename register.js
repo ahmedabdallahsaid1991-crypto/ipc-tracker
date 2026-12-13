@@ -361,7 +361,7 @@ window.IPCRegister = (function () {
     return window.IPCCloud.ready.then(function (r) {
       var m = r && r.member;
       if (!m) { state.cloud = null; return; }
-      state.cloud = { status: m.status || '', role: m.role || 'member', facilityId: m.facilityId || '', facilityName: m.facilityName || '', staffId: m.staffId || '', uid: m.uid || '' };
+      state.cloud = { status: m.status || '', role: m.role || 'member', facilityId: m.facilityId || '', facilityName: m.facilityName || '', facilityGov: m.facilityGov || '', staffId: m.staffId || '', uid: m.uid || '' };
       if (m.status !== 'active' || !m.facilityId) { if (data) render(); return; }
       return window.IPCCloud.loadStaff(m.facilityId).then(function (people) {
         if (people && people.length) {
@@ -405,7 +405,7 @@ window.IPCRegister = (function () {
       '<div><b id="rg-duty">' + s.duty + '</b><small>على رأس العمل</small></div>' +
       '<div><b id="rg-complete">' + s.complete + '</b><small>مكتمل</small></div>' +
       '<div><b id="rg-pct">' + (s.pct == null ? 'مش محدد' : s.pct + '٪') + '</b><small>نسبة التدريب</small></div></div>' +
-      '<div class="hint">' + (state.cloud && state.cloud.status === 'active' ? 'السجل ده فيه أسماء وأرقام هواتف الزملاء وبياناتهم الوظيفية. بيشوفه أعضاء المستشفى المعتمدين بس، وكل عضو بيسجّل تدريبه هو. ' : '') + (state.cloud ? (state.cloud.status === 'active' ? 'سجل سحابي — ' + esc(state.cloud.facilityName || state.cloud.facilityId) + (state.cloud.role === 'admin' ? ' (مشرف)' : '') : (state.cloud.status === 'pending' ? 'طلبك مستني موافقة المشرف — مش هتشوف السجل لحد ما يتوافق عليه.' : 'العضوية موقوفة — السجل مش متاح.')) : 'السجل على الجهاز ده بس — سجّل دخولك كعضو معتمد عشان تشوف سجل المستشفى.') + '</div>' +
+      '<div class="hint">' + (state.cloud && state.cloud.status === 'active' ? 'السجل ده فيه أسماء وأرقام هواتف الزملاء وبياناتهم الوظيفية. بيشوفه أعضاء المستشفى المعتمدين بس، وكل عضو بيسجّل تدريبه هو. ' : '') + (state.cloud ? (state.cloud.status === 'active' ? 'سجل سحابي — ' + esc(state.cloud.facilityName || state.cloud.facilityId) + (state.cloud.facilityGov ? ' — ' + esc(state.cloud.facilityGov) : '') + (state.cloud.role === 'admin' ? ' (مشرف)' : '') : (state.cloud.status === 'pending' ? 'طلبك مستني موافقة المشرف — مش هتشوف السجل لحد ما يتوافق عليه.' : 'العضوية موقوفة — السجل مش متاح.')) : 'السجل على الجهاز ده بس — سجّل دخولك كعضو معتمد عشان تشوف سجل المستشفى.') + '</div>' +
 '<div class="hint">نسبة التدريب = المكتملون (الثلاثة بنود) ÷ اللي على رأس العمل بس. الباقي بيظهر بالحالة زي ما هو.</div>' +
       '<div class="rg-st" id="rg-status">' + STATUSES.map(function (x) {
         return '<span>' + esc(x) + ' <b>' + (s.byStatus[x] || 0) + '</b></span>';

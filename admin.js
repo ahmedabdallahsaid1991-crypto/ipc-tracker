@@ -149,11 +149,12 @@ window.IPCAdmin = (function () {
       var finish = function (id, nm) {
         cloudApprove(uid, { status: 'active', approvedAt: today(), facilityId: id || '', facilityName: nm || '' }).catch(function () {});
       };
-      var m = (window.IPCCloud.matchFacility && fname) ? window.IPCCloud.matchFacility(fname, cloudFacs || []) : { exact: null, near: [] };
+      var fgov = target.facilityGov || '';
+      var m = (window.IPCCloud.matchFacility && fname) ? window.IPCCloud.matchFacility(fname, fgov, cloudFacs || []) : { exact: null, near: [] };
       var pick = m.exact || m.near[0] || null;
       if (pick) finish(pick.id, pick.name || fname);
       else if (!fid && fname && window.IPCCloud.ensureFacility) {
-        window.IPCCloud.ensureFacility(fname).then(function (f) { finish(f.id, f.name); })
+        window.IPCCloud.ensureFacility(fname, fgov).then(function (f) { finish(f.id, f.name); })
           .catch(function () { finish('', fname); });
       } else finish(fid, fname);
       return true;
@@ -195,14 +196,10 @@ window.IPCAdmin = (function () {
     if (!cloudReady()) return Promise.reject(new Error('no-cloud'));
     return window.IPCCloud.setMember(uid, patch).then(function () { return refreshCloud(); });
   }
-  function addFacility(name) {
+  function addFacility(name, gov) {
     if (!cloudReady() || !name) return Promise.resolve();
-    var id = String(name).trim().replace(/\s+/g, '-');
-    return window.IPCCloud.listFacilities().then(function (list) {
-      var dup = (list || []).filter(function (f) { return f.name === name; })[0];
-      if (dup) return null;
-      return window.IPCCloud.saveFacility(id, { name: String(name).trim() });
-    }).then(function () { return refreshCloud(); });
+    return window.IPCCloud.ensureFacility(String(name).trim(), String(gov || '').trim())
+      .then(function () { return refreshCloud(); });
   }
 
   /* ---------- بيانات المنشأة والتعريفات ---------- */
@@ -317,10 +314,11 @@ window.IPCAdmin = (function () {
       html += '<div class="ad-tbl"><div class="ad-tr ad-th"><span>اسم المنشأة</span><span>البريد الإلكتروني</span><span>تاريخ الطلب</span><span></span></div>';
       pending.forEach(function (a) {
         var typed = a.facility || '';
-        var mm = (window.IPCCloud && window.IPCCloud.matchFacility) ? window.IPCCloud.matchFacility(typed, cloudFacs || []) : { exact: null, near: [] };
-        html += '<div class="ad-tr"><span><b>' + esc(typed || '—') + '</b>' +
-            (mm.exact ? '<br><small style="color:#0f6b3f">موجودة بالفعل — هيتضاف على: ' + esc(mm.exact.name || mm.exact.id) + '</small>'
-              : (mm.near.length ? '<br><small style="color:#8a5a12">قريب من: ' + esc(mm.near.map(function (f) { return f.name || f.id; }).join(' / ')) + ' — لو هي، اربطه بيها من الاختيار تحت</small>'
+        var typedGov = a.facilityGov || '';
+        var mm = (window.IPCCloud && window.IPCCloud.matchFacility) ? window.IPCCloud.matchFacility(typed, typedGov, cloudFacs || []) : { exact: null, near: [] };
+        html += '<div class="ad-tr"><span><b>' + esc(typed || '—') + '</b>' + (typedGov ? ' <small>— ' + esc(typedGov) + '</small>' : '') +
+            (mm.exact ? '<br><small style="color:#0f6b3f">موجودة بالفعل — هيتضاف على: ' + esc(mm.exact.name || '') + (mm.exact.gov ? ' — ' + esc(mm.exact.gov) : '') + '</small>'
+              : (mm.near.length ? '<br><small style="color:#8a5a12">قريب من: ' + esc(mm.near.map(function (f) { return (f.name || '') + (f.gov ? ' — ' + f.gov : ''); }).join(' / ')) + ' — لو هي، اربطه بيها من الاختيار تحت</small>'
                                 : '<br><small style="color:#8a5a12">مستشفى جديدة — هتتضاف بالموافقة</small>')) +
             (isAdmin() && cloudFacs && cloudFacs.length
               ? '<br><select class="ad-inp" data-ad="setFac" data-uid="' + esc(a.uid) + '"><option value="">— اربطه بمستشفى موجود —</option>' + cloudFacs.map(function (f) {
@@ -337,9 +335,10 @@ window.IPCAdmin = (function () {
       html += '<div class="card ad-card"><h3>المستشفيات <span class="ad-cnt">' + (cloudFacs ? cloudFacs.length : 0) + '</span></h3>' +
         '<div class="ad-note">كل عضو معتمد بيشوف سجل مستشفاه بس. ضيف المستشفيات هنا، وبعدها تقدر تحوّل أي عضو لمستشفاه من الجدول.</div>' +
         ((cloudFacs && cloudFacs.length) ? '<div class="ad-tbl">' + cloudFacs.map(function (f) {
-          return '<div class="ad-tr"><span>' + esc(f.name || f.id) + '</span><span class="ad-mail">' + esc(f.id) + '</span><span></span><span></span></div>';
+          return '<div class="ad-tr"><span>' + esc(f.name || '') + '</span><span class="ad-mail">' + esc(f.gov || '—') + '</span><span></span><span></span></div>';
         }).join('') + '</div>' : '<div class="ad-empty">مفيش مستشفيات مسجلة.</div>') +
         '<input id="adNewFac" class="ad-inp" placeholder="اسم مستشفى جديد" style="margin-top:8px">' +
+        '<input id="adNewGov" class="ad-inp" placeholder="المحافظة" style="margin-top:8px">' +
         '<button type="button" class="btn" data-ad="addFac" style="width:100%;margin-top:8px">إضافة مستشفى</button></div>';
     }
     if (isAdmin()) html += '<div class="card ad-card"><h3>المنشآت المفعلة <span class="ad-cnt">' + active.length + '</span></h3>';
@@ -447,7 +446,7 @@ window.IPCAdmin = (function () {
         }
         else if (a === 'reqAcc') { requestAccount(($('adRegName') || {}).value || '', ($('adRegMail') || {}).value || ''); render(); }
         else if (a === 'approve') { approve(b.getAttribute('data-uid')); render(); }
-        else if (a === 'addFac') { addFacility(($('adNewFac') || {}).value || '').then(render); }
+        else if (a === 'addFac') { addFacility(($('adNewFac') || {}).value || '', ($('adNewGov') || {}).value || '').then(render); }
         else if (a === 'revoke') { revoke(b.getAttribute('data-uid')); render(); }
         else if (a === 'fac') { state.fac = b.getAttribute('data-fac') || ''; state.view = 'list'; render(); }
         else if (a === 'exit') { try { IPCAuth.signOut(); } catch (e) {} location.reload(); }

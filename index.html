@@ -318,10 +318,16 @@ body.editing .edit-banner{display:flex}
     <button class="authskip" id="au-admin" type="button" style="color:#8a5a12">إعداد مشرف الجهاز (مرة واحدة)</button>
     <div id="au-member" style="display:none;margin-top:10px">
       <div id="au-mstate" style="font-size:12px;color:#5b6b6b;line-height:1.8;margin-bottom:8px"></div>
-      <div class="fld" id="au-facwrap" style="display:none"><label for="au-fac">المستشفى</label>
-        <input id="au-fac" list="au-faclist" autocomplete="off" placeholder="اكتب اسم مستشفاك" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fff;font-family:inherit;font-size:14px">
-        <datalist id="au-faclist"></datalist>
-        <div id="au-fachint" style="font-size:11.5px;color:#8a5a12;margin-top:6px;line-height:1.7"></div></div>
+      <div id="au-facwrap" style="display:none">
+        <div class="fld"><label for="au-fac">المستشفى</label>
+          <input id="au-fac" list="au-faclist" autocomplete="off" placeholder="اكتب اسم مستشفاك" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fff;font-family:inherit;font-size:14px">
+          <datalist id="au-faclist"></datalist></div>
+        <div class="fld"><label for="au-gov">المحافظة</label>
+          <input id="au-gov" list="au-govlist" autocomplete="off" placeholder="اكتب المحافظة" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fff;font-family:inherit;font-size:14px">
+          <datalist id="au-govlist"></datalist></div>
+        <div id="au-near" style="margin:2px 0 8px"></div>
+        <div id="au-fachint" style="font-size:11.5px;color:#8a5a12;margin:0 0 8px;line-height:1.7"></div>
+      </div>
       <button class="btn" id="au-req" type="button" style="display:none">اطلب الانضمام للمستشفى</button>
     </div>
     <div class="authnote">البيانات بتتحفظ على الجهاز ده. مفيش مزامنة مع السحابة لحد دلوقتي، والتطبيق بيفتح من غير نت عادي.</div>
@@ -603,29 +609,29 @@ body.editing .edit-banner{display:flex}
 <div class="upd" id="upd"><span>فيه نسخة جديدة من التطبيق</span><button type="button" id="updBtn">تحديث</button></div>
 
 <script>
-window.__IPC_BUILD_ID = '202612131850';
+window.__IPC_BUILD_ID = '202612131860';
 window.__IPC_VERSION = '3.9.40';
 </script>
-<script src="./store.js?v=202612131850"></script>
-<script src="./training.js?v=202612131850"></script>
-<script src="./structure.js?v=202612131850"></script>
-<script src="./orientation.js?v=202612131850"></script>
-<script src="./surveillance.js?v=202612131850"></script>
-<script src="./jobs.js?v=202612131850"></script>
-<script src="./plans.js?v=202612131850"></script>
-<script src="./library.js?v=202612131850"></script>
-<script src="./policies.js?v=202612131850"></script>
-<script src="./xlsx.js?v=202612131850"></script>
-<script src="./xlsxw.js?v=202612131850"></script>
-<script src="./register.js?v=202612131850"></script>
-<script src="./rounds.js?v=202612131850"></script>
-<script src="./hygiene.js?v=202612131850"></script>
-<script src="./care.js?v=202612131850"></script>
-<script src="./iso.js?v=202612131850"></script>
-<script src="./admin.js?v=202612131850"></script>
-<script src="./monthly.js?v=202612131850"></script>
-<script src="./packrates.js?v=202612131850"></script>
-<script src="./serology.js?v=202612131850"></script>
+<script src="./store.js?v=202612131860"></script>
+<script src="./training.js?v=202612131860"></script>
+<script src="./structure.js?v=202612131860"></script>
+<script src="./orientation.js?v=202612131860"></script>
+<script src="./surveillance.js?v=202612131860"></script>
+<script src="./jobs.js?v=202612131860"></script>
+<script src="./plans.js?v=202612131860"></script>
+<script src="./library.js?v=202612131860"></script>
+<script src="./policies.js?v=202612131860"></script>
+<script src="./xlsx.js?v=202612131860"></script>
+<script src="./xlsxw.js?v=202612131860"></script>
+<script src="./register.js?v=202612131860"></script>
+<script src="./rounds.js?v=202612131860"></script>
+<script src="./hygiene.js?v=202612131860"></script>
+<script src="./care.js?v=202612131860"></script>
+<script src="./iso.js?v=202612131860"></script>
+<script src="./admin.js?v=202612131860"></script>
+<script src="./monthly.js?v=202612131860"></script>
+<script src="./packrates.js?v=202612131860"></script>
+<script src="./serology.js?v=202612131860"></script>
 <script>
 (function () {
   'use strict';
@@ -1799,9 +1805,9 @@ window.__IPC_VERSION = '3.9.40';
   go('hh');
 })();
 </script>
-<script src="./firebase-config.js?v=202612131850"></script>
-<script type="module" src="./auth.js?v=202612131850"></script>
-<script type="module" src="./cloud.js?v=202612131850"></script>
+<script src="./firebase-config.js?v=202612131860"></script>
+<script type="module" src="./auth.js?v=202612131860"></script>
+<script type="module" src="./cloud.js?v=202612131860"></script>
 <script>
 (function () {
   var gate = document.getElementById('authGate');
@@ -1875,35 +1881,62 @@ window.__IPC_VERSION = '3.9.40';
           window.__ipcFacs = list || [];
           var dl = document.getElementById('au-faclist');
           if (dl) dl.innerHTML = window.__ipcFacs.map(function (f) { return '<option value="' + String(f.name || f.id).replace(/"/g, '&quot;') + '"></option>'; }).join('');
+          fillGovList();
           facHint();
         });
       }
     }).catch(function () {});
   }
-  function facHint() {
-    var inp = document.getElementById('au-fac'), h = document.getElementById('au-fachint');
-    if (!inp || !h) return;
-    var nm = (inp.value || '').replace(/\s+/g, ' ').trim();
-    if (!nm || !window.IPCCloud || !window.IPCCloud.facilityKey) { h.textContent = ''; return; }
-    var m = window.IPCCloud.matchFacility ? window.IPCCloud.matchFacility(nm, window.__ipcFacs || []) : { exact: null, near: [] };
-    if (m.exact) h.textContent = 'المستشفى دي موجودة بالفعل: ' + (m.exact.name || m.exact.id) + ' — هتنضم لسجلها.';
-    else if (m.near.length) h.textContent = 'فيه مستشفى قريبة من الاسم: ' + m.near.map(function (f) { return f.name || f.id; }).join(' / ') + ' — لو هي، اختارها من القايمة عشان مايتعملش سجل تاني.';
-    else h.textContent = 'مستشفى جديدة — المشرف هيراجع الاسم قبل ما يضيفها.';
+  var GOVS = ['مطروح','الإسكندرية','البحيرة','الجيزة','القاهرة','القليوبية','الشرقية','الدقهلية','المنوفية','الغربية','كفر الشيخ','دمياط','بورسعيد','الإسماعيلية','السويس','شمال سيناء','جنوب سيناء','بني سويف','الفيوم','المنيا','أسيوط','سوهاج','قنا','الأقصر','أسوان','البحر الأحمر','الوادي الجديد'];
+  function fillGovList() {
+    var dl = document.getElementById('au-govlist');
+    if (!dl || dl.dataset.done) return;
+    dl.dataset.done = '1';
+    var names = GOVS.slice();
+    (window.__ipcFacs || []).forEach(function (f) { if (f.gov && names.indexOf(f.gov) < 0) names.push(f.gov); });
+    dl.innerHTML = names.map(function (g) { return '<option value="' + String(g).replace(/"/g, '&quot;') + '"></option>'; }).join('');
   }
-  try {
-    var facInp = document.getElementById('au-fac');
-    if (facInp) facInp.addEventListener('input', facHint);
-  } catch (e0) {}
+  function facHint() {
+    var inp = document.getElementById('au-fac'), gv = document.getElementById('au-gov');
+    var h = document.getElementById('au-fachint'), nearBox = document.getElementById('au-near');
+    if (!inp || !h || !window.IPCCloud || !window.IPCCloud.matchFacility) return;
+    var nm = (inp.value || '').replace(/\s+/g, ' ').trim();
+    var g = gv ? (gv.value || '').replace(/\s+/g, ' ').trim() : '';
+    if (nearBox) nearBox.innerHTML = '';
+    if (!nm) { h.textContent = ''; return; }
+    var m = window.IPCCloud.matchFacility(nm, g, window.__ipcFacs || []);
+    if (m.exact) { h.textContent = 'مسجلة بالفعل: ' + (m.exact.name || '') + (m.exact.gov ? ' — ' + m.exact.gov : '') + '. هتنضم لسجلها.'; return; }
+    if (m.near.length) {
+      h.textContent = 'فيه مستشفيات قريبة من الاسم — اختار منها بدل ما تعمل سجل جديد:';
+      if (nearBox) {
+        nearBox.innerHTML = m.near.slice(0, 5).map(function (f, idx) {
+          return '<button type="button" class="btn" data-pick="' + idx + '" style="margin:4px 4px 0 0;padding:8px 12px;font-size:12.5px">' + String(f.name || '') + (f.gov ? ' — ' + f.gov : '') + '</button>';
+        }).join('');
+        Array.prototype.forEach.call(nearBox.querySelectorAll('[data-pick]'), function (btn) {
+          btn.addEventListener('click', function () {
+            var f = m.near[Number(btn.getAttribute('data-pick'))];
+            inp.value = f.name || '';
+            if (gv) gv.value = f.gov || '';
+            facHint();
+          });
+        });
+      }
+      return;
+    }
+    h.textContent = g ? 'مستشفى جديدة — المشرف هيراجع الاسم والمحافظة قبل ما يضيفها.' : 'اكتب المحافظة كمان — المستشفى بتتعرف بالاسم والمحافظة.';
+  }
   try {
     var reqBtn = document.getElementById('au-req');
     if (reqBtn) reqBtn.addEventListener('click', function () {
       var sel = document.getElementById('au-fac'), id = sel && sel.value;
       var nm = (sel && sel.options[sel.selectedIndex]) ? sel.options[sel.selectedIndex].textContent : '';
-      var inp = document.getElementById('au-fac');
+      var inp = document.getElementById('au-fac'), gv = document.getElementById('au-gov');
       var nm = ((inp && inp.value) || '').replace(/\s+/g, ' ').trim();
+      var g = ((gv && gv.value) || '').replace(/\s+/g, ' ').trim();
       if (!nm) { msg('اكتب اسم المستشفى.'); return; }
-      var hit = window.IPCCloud.matchFacility ? window.IPCCloud.matchFacility(nm, window.__ipcFacs || []).exact : null;
-      window.IPCCloud.requestMembership(hit ? hit.id : '', nm).then(function () {
+      if (!g) { msg('اكتب المحافظة.'); return; }
+      var hit = window.IPCCloud.matchFacility ? window.IPCCloud.matchFacility(nm, g, window.__ipcFacs || []).exact : null;
+      window.IPCCloud.requestMembership(hit ? hit.id : '', nm, g).then(function () {
         msg(hit ? 'طلبك اتبعت للمشرف على ' + (hit.name || nm) + '.' : 'طلبك اتبعت للمشرف — المستشفى دي هتتضاف لما يوافق.');
         cloudPanel();
       }).catch(function (e) { msg('الطلب مش اتبعت: ' + ((e && e.code) || 'جرب تاني')); });

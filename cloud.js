@@ -42,18 +42,43 @@ import {
   }
   function normName(s) { return String(s || '').replace(/\s+/g, ' ').trim().toLowerCase(); }
 
-  /* اسم المستشفى: بنوحّد الحروف والمسافات وكلمة «مستشفى» عشان «مستشفى الحمام» و«الحمام»
-     ما يعملوش سجلين. المفتاح ده هو اللي بيقفل التكرار. */
-  function facilityKey(name) {
-    var t = String(name || '')
+  /* اسم المستشفى + المحافظة. بنوحّد الحروف (أ/إ/آ→ا، ة→ه، ى→ي)، ونشيل «ال» والتطويل
+     والمسافات وكلمة «مستشفى»، عشان «مستشفى الحمام المركزي» و«الحمام المركزى» يبقوا واحد.
+     المفتاح = الاسم + المحافظة، فمستشفيين بنفس الاسم في محافظتين يفضلوا منفصلين. */
+  function normPlace(s) {
+    return String(s || '')
+      .replace(/\u0640/g, '')
       .replace(/[\u064B-\u0652\u0670]/g, '')
       .replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي')
-      .replace(/\s+/g, ' ').trim().toLowerCase();
-    t = t.replace(/^(مستشفي|مستشفى|وحده صحيه|وحدة صحية|مركز)\s+/, '');
-    return t.replace(/\s+/g, ' ').trim();
+      .replace(/\s+/g, ' ').trim().toLowerCase()
+      .replace(/^(مستشفي|مستشفى|وحده صحيه|وحدة صحية|مركز)\s+/, '')
+      .replace(/(^|\s)ال/g, '$1')
+      .replace(/\s+/g, ' ').trim();
   }
-  function facilityIdFor(name) { return 'f_' + b64(facilityKey(name)).slice(0, 100); }
+  function facilityKey(name, gov) {
+    var n = normPlace(name), g = normPlace(gov);
+    if (!n) return '';
+    return n + '@' + g;
+  }
+  function facilityIdFor(name, gov) {
+    return 'f_' + b64(facilityKey(name, gov)).slice(0, 100);
+  }
   function staffId(name) { return 'n_' + b64(normName(name)).slice(0, 120); }
+
+  /* أقرب المستشفيات: نفس الاسم ونفس المحافظة = مطابقة تامة، ونفس الاسم بمحافظة تانية = قريب. */
+  function matchFacility(name, gov, list) {
+    var n = normPlace(name), g = normPlace(gov);
+    if (!n) return { exact: null, near: [] };
+    var exact = null, near = [];
+    (list || []).forEach(function (f) {
+      var fn = normPlace(f.name || ''), fg = normPlace(f.gov || '');
+      if (!fn) return;
+      if (fn === n && fg === g) { exact = f; return; }
+      var close = fn === n || (fn.length >= 4 && n.length >= 4 && (fn.indexOf(n) >= 0 || n.indexOf(fn) >= 0));
+      if (close) near.push(f);
+    });
+    return { exact: exact, near: near };
+  }
 
   /* ===== العضوية ===== */
   function loadMember() {
@@ -61,52 +86,37 @@ import {
     return getDoc(doc(db, 'members', user.uid)).then(function (snap) {
       member = snap.exists() ? Object.assign({ uid: user.uid }, snap.data()) : null;
       return member;
-    }).catch(function (e) { api.error = 'member: ' + (e && e.code || e); member = null; return null; });
+    }).catch(function (e) { api.error = 'member: ' + ((e && e.code) || e); member = null; return null; });
   }
 
-  function requestMembership(facilityId, facilityName) {
+  function requestMembership(facilityId, facilityName, facilityGov) {
     if (!db || !user) return Promise.reject(new Error('مش مسجل دخول'));
     var ref = doc(db, 'members', user.uid);
     var nm = String(facilityName || '').trim();
-    var key = facilityKey(nm);
-    if (!key) return Promise.reject(new Error('اكتب اسم المستشفى'));
+    var gov = String(facilityGov || '').trim();
+    var key = facilityKey(nm, gov);
+    if (!nm) return Promise.reject(new Error('اكتب اسم المستشفى'));
     return getDoc(ref).then(function (snap) {
       if (snap.exists()) return snap.data();
       var data = {
         email: user.email || '', facilityId: String(facilityId || ''), facilityName: nm,
-        facilityKey: key, role: 'member', status: 'pending', requestedAt: serverTimestamp()
+        facilityGov: gov, facilityKey: key, role: 'member', status: 'pending', requestedAt: serverTimestamp()
       };
       return setDoc(ref, data).then(function () { member = Object.assign({ uid: user.uid }, data); return member; });
     });
   }
 
   /* المشرف وقت الموافقة: لو فيه مستشفى بنفس المفتاح نربطه بيه، وإلا ينشئ واحد جديد */
-  /* مطابقة الاسم: مطابقة تامة على المفتاح، أو «قريب» لما واحد فيهم جوه التاني
-     (الحمام / الحمام المركزي). القريب ما بيربطش لوحده — بيتعرض للمشرف يقرر. */
-  function matchFacility(name, list) {
-    var key = facilityKey(name);
-    if (!key) return { exact: null, near: [] };
-    var exact = null, near = [];
-    (list || []).forEach(function (f) {
-      var k = facilityKey(f.name || f.id);
-      if (!k) return;
-      if (k === key) { exact = f; return; }
-      if (k.length >= 4 && key.length >= 4 && (k.indexOf(key) >= 0 || key.indexOf(k) >= 0)) near.push(f);
-    });
-    return { exact: exact, near: near };
-  }
-
-  function ensureFacility(name) {
+  function ensureFacility(name, gov) {
     if (!db) return Promise.reject(new Error('مفيش اتصال'));
-    var nm = String(name || '').trim();
-    var key = facilityKey(nm);
-    if (!key) return Promise.reject(new Error('اسم المستشفى فاضي'));
+    var nm = String(name || '').trim(), gv = String(gov || '').trim();
+    if (!nm) return Promise.reject(new Error('اسم المستشفى فاضي'));
     return listFacilities().then(function (list) {
-      var hit = (list || []).filter(function (f) { return facilityKey(f.name || f.id) === key; })[0];
-      if (hit) return hit;
-      var id = facilityIdFor(nm);
-      return setDoc(doc(db, 'facilities', id), { name: nm, key: key, createdAt: serverTimestamp() }, { merge: true })
-        .then(function () { return { id: id, name: nm, key: key }; });
+      var m = matchFacility(nm, gv, list);
+      if (m.exact) return m.exact;
+      var id = facilityIdFor(nm, gv);
+      return setDoc(doc(db, 'facilities', id), { name: nm, gov: gv, key: facilityKey(nm, gv), createdAt: serverTimestamp() }, { merge: true })
+        .then(function () { return { id: id, name: nm, gov: gv }; });
     });
   }
 
