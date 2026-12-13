@@ -320,15 +320,25 @@ window.IPCAdmin = (function () {
     } else if (!cloudDash.length) {
       h += '<div class="ad-empty">مفيش مستشفيات مسجلة.</div>';
     } else {
-      h += '<div class="ad-tbl"><div class="ad-tr ad-th"><span>المستشفى</span><span>على السجل</span><span>التدريب</span><span>آخر مرور</span></div>';
+      h += '<div class="ad-tbl"><div class="ad-tr ad-th"><span>المستشفى</span><span>على السجل</span><span>التدريب</span><span>آخر مرور / آخر تقييم نظافة أيدي</span></div>';
       cloudDash.forEach(function (r) {
         var sum = r.sum || { total: 0, onDuty: 0, done: 0 };
         var tr = pctCell(sum.done || 0, sum.onDuty || 0);
-        var last = (r.rounds && r.rounds.length) ? r.rounds[0] : null;
+        var all = r.rounds || [];
+        var last = null, lastHh = null;
+        all.forEach(function (x) {
+          if (x.kind === 'handhygiene') { if (!lastHh) lastHh = x; }
+          else { if (!last) last = x; }
+        });
+        function cell(x, emptyTxt) {
+          if (!x) return emptyTxt;
+          return esc(dmy(x.date)) + ' \u2014 ' + (typeof x.pct === 'number' ? x.pct + '\u066a' : '\u2014');
+        }
         h += '<div class="ad-tr"><span><b>' + esc(r.name || r.id) + '</b>' + (r.gov ? ' <small>— ' + esc(r.gov) + '</small>' : '') + '</span>' +
           '<span class="ad-mail"><i class="ad-lbl">على السجل: </i>' + esc(String(sum.total || 0)) + '</span>' +
           '<span><i class="ad-lbl">التدريب: </i>' + (tr == null ? '—' : tr + '٪') + '</span>' +
-          '<span><i class="ad-lbl">آخر مرور: </i>' + (last ? (esc(dmy(last.date)) + ' — ' + (typeof last.pct === 'number' ? last.pct + '٪' : '—')) : 'مفيش مرورات لسه') + '</span></div>';
+          '<span><i class="ad-lbl">آخر مرور: </i>' + cell(last, 'مفيش مرورات لسه') + '</span>' +
+          '<span><i class="ad-lbl">آخر تقييم نظافة أيدي: </i>' + cell(lastHh, 'مفيش تقييم نظافة أيدي لسه') + '</span></div>';
       });
       h += '</div>';
       h += '<div class="ad-note">النسبة = الدرجة ÷ المقام × 100. نعم = 2، لا = 1، وNA بره المقام خالص. الخانة اللي ملهاش مقام بتطلع «—».</div>';
