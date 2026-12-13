@@ -63,6 +63,20 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // المرورات: العضو بيسجّل مرور منشأته، والمشرف بيقرا مرورات كل المنشآت.
+    match /rounds/{rid} {
+      allow get, list: if isAdmin() || (isActive() && resource.data.facilityId == myFacility());
+      allow create: if isActive()
+                    && request.resource.data.facilityId == myFacility()
+                    && request.resource.data.uid == request.auth.uid;
+      allow update: if isActive()
+                    && resource.data.uid == request.auth.uid
+                    && resource.data.facilityId == myFacility()
+                    && request.resource.data.uid == resource.data.uid
+                    && request.resource.data.facilityId == resource.data.facilityId;
+      allow delete: if false;
+    }
+
     // بيانات آخر استيراد لكل مستشفى.
     match /meta/{fid} {
       allow get: if isAdmin() || (isActive() && fid == myFacility());

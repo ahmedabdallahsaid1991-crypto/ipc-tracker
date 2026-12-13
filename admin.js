@@ -191,11 +191,14 @@ window.IPCAdmin = (function () {
       var m = r && r.member;
       /* المشرف بقى اللي السيرفر بيقوله، مش هاش الإيميل على الجهاز */
       if (m) adminFlag = (m.role === 'admin' && m.status === 'active');
-      if (!m || m.role !== 'admin' || m.status !== 'active') { cloudMembers = null; cloudFacs = null; return; }
+      if (!m || m.role !== 'admin' || m.status !== 'active') {
+        cloudMembers = null; cloudFacs = null;
+        return loadDash().then(function () { render(); });
+      }
       return Promise.all([window.IPCCloud.listMembers(), window.IPCCloud.listFacilities()]).then(function (res) {
         cloudMembers = res[0] || []; cloudFacs = res[1] || [];
-        render();
-      });
+        return loadDash();
+      }).then(function () { render(); });
     }).catch(function () { cloudMembers = null; });
   }
   function cloudApprove(uid, patch) {
@@ -281,6 +284,58 @@ window.IPCAdmin = (function () {
       '<div class="ad-pill"><b>' + role + '</b> — ' + esc(facName) + ' · ' + esc(!a ? '' : (a.status === 'active' ? 'مفعل' : (a.status === 'revoked' ? 'موقوف' : 'بانتظار الموافقة'))) + '</div></div>';
   }
 
+  /* ===== لوحة المستشفيات: بيانات من السيرفر ===== */
+  var cloudDash = null, dashBusy = false;
+  function dashTargets() {
+    if (isAdmin()) {
+      return (cloudFacs || []).map(function (f) { return { id: f.id, name: f.name, gov: f.gov }; });
+    }
+    var m = (window.IPCCloud && window.IPCCloud.member) ? window.IPCCloud.member() : null;
+    if (m && m.facilityId) return [{ id: m.facilityId, name: m.facilityName || '', gov: m.facilityGov || '' }];
+    return [];
+  }
+  function loadDash() {
+    var C = window.IPCCloud;
+    if (!C || !C.staffSummary || !C.listRounds) { cloudDash = []; return Promise.resolve(); }
+    var t = dashTargets();
+    if (!t.length) { cloudDash = []; return Promise.resolve(); }
+    dashBusy = true;
+    return Promise.all(t.map(function (f) {
+      return Promise.all([
+        C.staffSummary(f.id).catch(function () { return null; }),
+        C.listRounds(f.id).catch(function () { return null; })
+      ]).then(function (r) { return { id: f.id, name: f.name, gov: f.gov, sum: r[0], rounds: r[1] }; });
+    })).then(function (rows) {
+      cloudDash = rows; dashBusy = false;
+    }).catch(function () { cloudDash = []; dashBusy = false; });
+  }
+  function pctCell(num, den) {
+    if (!den) return null;
+    return Math.round(num * 1000 / den) / 10;
+  }
+  function renderDash() {
+    var h = '<div class="card ad-card"><h3>المستشفيات <span class="ad-cnt">' + (cloudDash ? cloudDash.length : 0) + '</span></h3>';
+    if (cloudDash === null) {
+      h += '<div class="ad-empty">بيتحمّل…</div>';
+    } else if (!cloudDash.length) {
+      h += '<div class="ad-empty">مفيش مستشفيات مسجلة.</div>';
+    } else {
+      h += '<div class="ad-tbl"><div class="ad-tr ad-th"><span>المستشفى</span><span>على السجل</span><span>التدريب</span><span>آخر مرور</span></div>';
+      cloudDash.forEach(function (r) {
+        var sum = r.sum || { total: 0, onDuty: 0, done: 0 };
+        var tr = pctCell(sum.done || 0, sum.onDuty || 0);
+        var last = (r.rounds && r.rounds.length) ? r.rounds[0] : null;
+        h += '<div class="ad-tr"><span><b>' + esc(r.name || r.id) + '</b>' + (r.gov ? ' <small>— ' + esc(r.gov) + '</small>' : '') + '</span>' +
+          '<span class="ad-mail"><i class="ad-lbl">على السجل: </i>' + esc(String(sum.total || 0)) + '</span>' +
+          '<span><i class="ad-lbl">التدريب: </i>' + (tr == null ? '—' : tr + '٪') + '</span>' +
+          '<span><i class="ad-lbl">آخر مرور: </i>' + (last ? (esc(dmy(last.date)) + ' — ' + (typeof last.pct === 'number' ? last.pct + '٪' : '—')) : 'مفيش مرورات لسه') + '</span></div>';
+      });
+      h += '</div>';
+      h += '<div class="ad-note">النسبة = الدرجة ÷ المقام × 100. نعم = 2، لا = 1، وNA بره المقام خالص. الخانة اللي ملهاش مقام بتطلع «—».</div>';
+    }
+    return h + '</div>';
+  }
+
   function renderList() {
     var r = reg(), u = me();
     var accts = cloudMembers ? cloudMembers.map(function (m) {
@@ -356,48 +411,8 @@ window.IPCAdmin = (function () {
     }
     html += '</div>';
 
-    /* المنشآت والمرورات */
-    var facs = facilities();
-    var months = {};
-    records().forEach(function (r) { var m = String(r.date || '').slice(0, 7); if (m) months[m] = 1; });
-    var monthKeys = Object.keys(months).sort().reverse();
-
-    if (isAdmin()) {
-    html += '<div class="card ad-card"><h3>المرورات والنسب</h3>' +
-      '<div class="ad-filters">' +
-      '<select id="adMonth" class="ad-inp"><option value="">كل الشهور</option>' +
-      monthKeys.map(function (m) { return '<option value="' + m + '"' + (state.month === m ? ' selected' : '') + '>' + monthLabel(m) + '</option>'; }).join('') +
-      '</select>' +
-      '<select id="adFac" class="ad-inp"><option value="">كل المنشآت</option>' +
-      facs.map(function (f) { return '<option value="' + esc(f) + '"' + (state.fac === f ? ' selected' : '') + '>' + esc(f) + '</option>'; }).join('') +
-      '</select></div>';
-
-    var list = filtered();
-    if (!list.length) html += '<div class="ad-empty">مفيش مرورات بالفلتر ده.</div>';
-    else {
-      html += '<div class="ad-tbl"><div class="ad-tr ad-th"><span>المرور</span><span>المنشأة / القسم</span><span>التاريخ</span><span>النسبة</span></div>';
-      list.slice(0, 60).forEach(function (r) {
-        var p = pctOf(r);
-        html += '<div class="ad-tr"><span>' + esc(KIND_LABEL[r.kind] || r.kind || '—') + '</span>' +
-          '<span>' + esc(r.hospital || '—') + (r.department ? ' / ' + esc(r.department) : '') + '</span>' +
-          '<span>' + esc(dmy(r.date)) + '</span>' +
-          '<span class="ad-pct">' + (p == null ? '—' : p + '٪') + '</span></div>';
-      });
-      html += '</div>';
-      if (list.length > 60) html += '<div class="ad-empty">بيظهر أول 60 مرور من ' + list.length + '.</div>';
-    }
-
-    /* آخر مرور لكل منشأة */
-    if (facs.length) {
-      html += '<div class="ad-sub">آخر مرور لكل منشأة</div><div class="ad-tbl"><div class="ad-tr ad-th"><span>المنشأة</span><span>آخر مرور</span><span>التاريخ</span><span>النسبة</span></div>';
-      facs.forEach(function (f) {
-        var l = lastOf(f), p = pctOf(l);
-        html += '<div class="ad-tr"><span>' + esc(f) + '</span><span>' + esc(l ? (KIND_LABEL[l.kind] || l.kind) : '—') + '</span><span>' + esc(l ? dmy(l.date) : '—') + '</span><span class="ad-pct">' + (p == null ? '—' : p + '٪') + '</span></div>';
-      });
-      html += '</div>';
-    }
-    html += '</div>';
-    }
+    /* لوحة المستشفيات — من السيرفر */
+    html += renderDash();
     html += '</div>';
     return html;
   }

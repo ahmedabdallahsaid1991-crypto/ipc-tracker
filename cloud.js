@@ -241,6 +241,52 @@ import {
     }, { merge: true });
   }
 
+
+  /* المرورات على السيرفر: مستند لكل مرور، مربوط بمنشأة العضو اللي سجّله.
+     مفيش أي بيانات مريض — بنود المرور والدرجات والتاريخ وبس. */
+  function pushRound(r) {
+    if (!db || !user) return Promise.reject(new Error('مفيش اتصال'));
+    if (!member || member.status !== 'active' || !member.facilityId) return Promise.reject(new Error('مش عضو معتمد'));
+    var body = {
+      facilityId: member.facilityId, facilityName: member.facilityName || '', facilityGov: member.facilityGov || '',
+      uid: user.uid, kind: String(r.kind || ''), date: String(r.date || ''),
+      sections: Array.isArray(r.sections) ? r.sections : [],
+      yes: Number(r.yes || 0), no: Number(r.no || 0), na: Number(r.na || 0),
+      pct: (typeof r.pct === 'number' ? r.pct : null),
+      recordedBy: String(r.recordedBy || ''), updatedAt: serverTimestamp()
+    };
+    return setDoc(doc(db, 'rounds', String(r.id)), body, { merge: true });
+  }
+
+  function listRounds(facilityId) {
+    if (!db) return Promise.resolve([]);
+    var q = facilityId
+      ? query(collection(db, 'rounds'), where('facilityId', '==', facilityId))
+      : query(collection(db, 'rounds'));
+    return getDocs(q).then(function (snap) {
+      return snap.docs.map(function (d) { var x = d.data() || {}; x.id = d.id; return x; })
+        .sort(function (a, b) { return String(b.date || '').localeCompare(String(a.date || '')); });
+    });
+  }
+
+  function staffSummary(facilityId) {
+    if (!db || !facilityId) return Promise.resolve({ total: 0, onDuty: 0, done: 0 });
+    var q = query(collection(db, 'staff'), where('facilityId', '==', facilityId));
+    return getDocs(q).then(function (snap) {
+      var total = 0, onDuty = 0, done = 0;
+      snap.docs.forEach(function (d) {
+        var x = d.data() || {}; total++;
+        if (x.status === 'على رأس العمل') onDuty++;
+        var t = x.t || {}; if (t.a && t.b && t.c) done++;
+      });
+      return { total: total, onDuty: onDuty, done: done };
+    });
+  }
+
+  api.pushRound = pushRound;
+  api.listRounds = listRounds;
+  api.staffSummary = staffSummary;
+
   api.boot = boot;
   api.loadMember = loadMember;
   api.requestMembership = requestMembership;

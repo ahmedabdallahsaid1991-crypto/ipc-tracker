@@ -56,6 +56,39 @@ window.IPCRounds = (function () {
     return { yes: yes, no: no, na: na, score: sc, applicable: applicable, pct: applicable ? Math.round(sc * 1000 / (2 * applicable)) / 10 : null };
   }
 
+
+  /* نفس حساب الورق: نعم = 2، لا = 1، NA بره المقام. */
+  function sectionScores(v) {
+    var f = form(v.kind);
+    if (!f) return [];
+    return (f.sections || []).map(function (s, si) {
+      var yes = 0, no = 0, na = 0;
+      (s.items || []).forEach(function (it, ii) {
+        var a = (v.answers || {})[si + ':' + ii];
+        if (a === 'y') yes++; else if (a === 'n') no++; else if (a === 'na') na++;
+      });
+      var applicable = yes + no;
+      return {
+        name: String(s.name || ''), yes: yes, no: no, na: na,
+        score: yes * 2 + no, possible: applicable * 2,
+        pct: applicable ? Math.round((yes * 2 + no) * 1000 / (applicable * 2)) / 10 : null
+      };
+    });
+  }
+
+  function push(v) {
+    try {
+      if (!window.IPCCloud || !window.IPCCloud.pushRound) return;
+      var sc = score(v);
+      window.IPCCloud.pushRound({
+        id: v.id, kind: v.kind, date: v.date,
+        sections: sectionScores(v),
+        yes: sc.yes, no: sc.no, na: sc.na, pct: sc.pct,
+        recordedBy: v.person || ''
+      }).catch(function () {});
+    } catch (e) {}
+  }
+
   function newVisit(kind) {
     return { id: uid(), kind: kind, date: today(), facility: '', person: '', answers: {}, notes: {}, problems: [], createdAt: Date.now() };
   }
@@ -231,7 +264,7 @@ window.IPCRounds = (function () {
         var found = -1;
         data.visits.forEach(function (x, i) { if (x.id === v3.id) found = i; });
         if (found >= 0) data.visits[found] = v3; else data.visits.push(v3);
-        save(); state.visit = null; render(); toast('المرور اتحفظ');
+        save(); push(v3); state.visit = null; render(); toast('المرور اتحفظ');
         return;
       }
     });
