@@ -326,7 +326,7 @@ window.IPCAdmin = (function () {
               ? '<br><select class="ad-inp" data-ad="setFac" data-uid="' + esc(a.uid) + '"><option value="">— اربطه بمستشفى موجود —</option>' + cloudFacs.map(function (f) {
                   return '<option value="' + esc(f.id) + '"' + (f.id === a.facilityId ? ' selected' : '') + '>' + esc(f.name || f.id) + '</option>';
                 }).join('') + '</select>'
-              : '') + '</span><span class="ad-mail">' + esc(a.email || '—') + '</span><span>' + esc(dmy(a.requestedAt)) + '</span>' +
+              : '') + '</span><span class="ad-mail"><i class="ad-lbl">البريد: </i>' + esc(a.email || '—') + '</span><span class="ad-date"><i class="ad-lbl">تاريخ الطلب: </i>' + esc(dmy(a.requestedAt)) + '</span>' +
           '<span>' + (isAdmin() ? '<button type="button" class="btn ad-ok" data-ad="approve" data-uid="' + esc(a.uid) + '">موافقة</button>' : '<span class="ad-wait">بانتظار المشرف</span>') + '</span></div>';
       });
       html += '</div>';
