@@ -421,7 +421,6 @@ window.IPCAdmin = (function () {
     var host = hostFor(); if (!host) return;
     host.innerHTML = state.view === 'facility' ? renderFacility() : renderList();
     bind();
-    fillDiag();
   }
   function bind() {
     var host = hostFor(); if (!host) return;
