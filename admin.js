@@ -308,10 +308,10 @@ window.IPCAdmin = (function () {
 
     if (!isAdmin()) {
       var mineA = myAccount();
-      html += '<div class="card ad-card"><h3>حالة حسابك</h3><div class="ad-note">' + (mineA ? (mineA.status === 'active' ? 'حسابك مفعّل ومربوط على منشأة: ' + esc(mineA.facility || '—') : 'حسابك بانتظار موافقة المشرف.') : 'سجّل منشأتك من الكارت اللي فوق.') + '</div></div>';
+      html += '<div class="card ad-card"><h3>حالة حسابك</h3><div class="ad-note">' + (mineA ? (mineA.status === 'active' ? 'حسابك مفعّل ومربوط على منشأة: ' + esc(mineA.facility || '—') : (mineA.status === 'revoked' ? 'حسابك موقوف. كلّم مشرف المنشأة.' : 'حسابك بانتظار موافقة المشرف.')) : 'سجّل منشأتك من الكارت اللي فوق.') + '</div></div>';
     }
     if (isAdmin()) html += '<div class="card ad-card"><h3>طلبات بانتظار الموافقة <span class="ad-cnt">' + pending.length + '</span></h3>';
-    if (!pending.length) html += '<div class="ad-empty">مفيش طلبات بانتظار الموافقة.</div>';
+    if (isAdmin() && !pending.length) html += '<div class="ad-empty">مفيش طلبات بانتظار الموافقة.</div>';
     else {
       html += '<div class="ad-tbl"><div class="ad-tr ad-th"><span>اسم المنشأة</span><span>البريد الإلكتروني</span><span>تاريخ الطلب</span><span></span></div>';
       pending.forEach(function (a) {
@@ -344,7 +344,7 @@ window.IPCAdmin = (function () {
         '<button type="button" class="btn" data-ad="addFac" style="width:100%;margin-top:8px">إضافة مستشفى</button></div>';
     }
     if (isAdmin()) html += '<div class="card ad-card"><h3>المنشآت المفعلة <span class="ad-cnt">' + active.length + '</span></h3>';
-    if (!active.length) html += '<div class="ad-empty">مفيش منشآت مفعلة.</div>';
+    if (isAdmin() && !active.length) html += '<div class="ad-empty">مفيش منشآت مفعلة.</div>';
     else {
       html += '<div class="ad-tbl"><div class="ad-tr ad-th"><span>اسم المنشأة</span><span>البريد الإلكتروني</span><span>الدور</span><span></span></div>';
       active.forEach(function (a) {
@@ -362,7 +362,7 @@ window.IPCAdmin = (function () {
     records().forEach(function (r) { var m = String(r.date || '').slice(0, 7); if (m) months[m] = 1; });
     var monthKeys = Object.keys(months).sort().reverse();
 
-    html += '<div class="card ad-card"><h3>المرورات والنسب</h3>' +
+    if (isAdmin()) html += '<div class="card ad-card"><h3>المرورات والنسب</h3>' +
       '<div class="ad-filters">' +
       '<select id="adMonth" class="ad-inp"><option value="">كل الشهور</option>' +
       monthKeys.map(function (m) { return '<option value="' + m + '"' + (state.month === m ? ' selected' : '') + '>' + monthLabel(m) + '</option>'; }).join('') +
