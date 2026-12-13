@@ -669,7 +669,7 @@ window.IPCRegister = (function () {
       '.rg-st span{font-size:10.5px;background:#f2f7f9;border-radius:99px;padding:4px 9px;color:var(--muted);font-weight:700}',
       '.rg-st b{color:var(--teal-d)}',
       '.rg-tools{display:grid;gap:8px}',
-      '.rg-sel{min-height:44px;border:1px solid var(--line);border-radius:11px;background:#f8fbfc;color:var(--ink);padding:8px 10px;font-size:12px;font-weight:700;font-family:inherit}',
+      '.rg-sel{min-height:48px;border:1px solid var(--line);border-radius:11px;background:#f8fbfc;color:var(--ink);padding:8px 10px;font-size:12px;font-weight:700;font-family:inherit}',
       '.rg-cat{font-size:11.5px;font-weight:800;color:var(--muted);margin:10px 0 4px}',
       '.rg-n{font-style:normal;font-size:10px;color:var(--muted);font-weight:700}',
       '.rg-warn{display:block;font-size:10px;font-weight:600;color:#8a5b06;margin-top:3px}',

@@ -419,14 +419,14 @@ window.IPCStructure = (function () {
       '.st-note{font-size:10.5px;color:var(--muted);line-height:1.7;background:#f7fafb;border-radius:9px;padding:7px 9px;margin:2px 0 4px}',
       '.st-note.clamp{display:block;max-height:50px;overflow:hidden}',
       '.st-notewrap{margin:2px 0 4px}',
-      '.st-nbtn{border:0;background:transparent;color:var(--muted);font-size:10.5px;font-weight:700;padding:2px 0;text-decoration:underline}',
+      '.st-nbtn{border:0;background:transparent;color:var(--muted);font-size:10.5px;font-weight:700;padding:2px 0;text-decoration:underline;min-height:48px}',
       '.st-block{padding:13px 14px;margin-bottom:10px}',
       '.st-bh{font-size:12px;font-weight:800;color:var(--teal-d);margin-bottom:9px}',
       '.st-depts{display:grid;gap:5px}',
       '.st-dept{display:flex;align-items:center;gap:8px;font-size:12.5px;padding:7px 0;border-bottom:1px dotted #e6eef2}',
       '.st-dept span:first-child{flex:1}',
       '.st-dept small{display:block;font-size:10px;color:var(--muted);font-weight:400}',
-      '.st-x{border:0;background:transparent;color:#a9bcc6;font-size:14px;width:26px}',
+      '.st-x{border:0;background:transparent;color:#a9bcc6;font-size:16px;width:48px;min-height:48px}',
       '.st-legend{display:grid;gap:7px}',
       '.st-lg small{display:block;font-size:10.5px;color:var(--muted);line-height:1.6;margin-top:3px}',
       '.st-nitem{padding:8px 0;border-bottom:1px dotted #e6eef2}',
@@ -439,7 +439,7 @@ window.IPCStructure = (function () {
       '.st-arch span{flex:1;font-size:11px;color:#8a5b06;line-height:1.6}',
       '.st-arch b{font-size:12px}',
       '.st-arch small{display:block;font-size:10px;color:#8a5b06;opacity:.85;margin-top:2px}',
-      '.st-back{flex:none;border:1px solid #e8cf9a;background:#fff;color:#8a5b06;border-radius:9px;padding:7px 12px;font-size:11.5px;font-weight:800;min-height:38px}'
+      '.st-back{flex:none;border:1px solid #e8cf9a;background:#fff;color:#8a5b06;border-radius:9px;padding:7px 12px;font-size:11.5px;font-weight:800;min-height:48px}'
     ].join('');
     document.head.appendChild(st);
   }
