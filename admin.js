@@ -272,7 +272,7 @@ window.IPCAdmin = (function () {
   function pill() {
     var a = myAccount();
     var facName = a && a.facility ? a.facility : (profile().name || 'غير مدخل');
-    var role = isAdmin() ? 'عرض كمشرف' : 'عرض كمنشأة';
+    var role = isAdmin() ? 'مشرف' : 'منشأة';
     return '<div class="ad-bar"><button type="button" class="ad-exit" data-ad="exit">خروج</button>' +
       '<div class="ad-pill"><b>' + role + '</b> — ' + esc(facName) + ' · ' + esc(a && a.status === 'active' ? 'مفعل' : 'بانتظار الموافقة') + '</div></div>';
   }
@@ -288,10 +288,6 @@ window.IPCAdmin = (function () {
     var active = accts.filter(function (a) { return a.status === 'active'; });
 
     var html = '<div class="ad-head"><h2>لوحة المشرف</h2><p>الموافقة على حسابات المنشآت والاطلاع على بيانات أي منشأة</p></div>' + pill();
-    html += '<div class="card ad-card" style="border-color:#e0cfa8;background:#fffdf6">' +
-      '<div style="font-size:11.5px;font-weight:800;color:#8a5a12;margin-bottom:6px">تشخيص مؤقت — حساب المشرف</div>' +
-      '<div id="adDiag" style="font-size:11.5px;line-height:1.9;color:#4a4a4a">بيتحسب…</div></div>';
-
     if (isAdmin()) {
       html += '<div class="card ad-card"><h3>إيميلات المشرف</h3>' +
         '<div class="ad-note">المشرف الأساسي محدد جوه التطبيق بهاش إيميله (مش الإيميل نفسه). إيميلات إضافية على الجهاز: <b>' + localHashes().length + '</b></div>' +
@@ -417,19 +413,8 @@ window.IPCAdmin = (function () {
   }
 
   function hostFor() { return $(state.view === 'facility' ? 'adFacRoot' : 'adRoot'); }
-  function fillDiag() {
-    var box = $('adDiag'); if (!box) return;
-    var u = me();
-    if (!u) { box.textContent = 'مفيش حساب داخل دلوقتي.'; return; }
-    var em = normEmail(u.email);
-    hashOf(u.email).then(function (h) {
-      var known = allowlist().indexOf(h) >= 0;
-      box.innerHTML = 'الإيميل: <b dir="ltr" style="display:inline-block">' + esc(em || '—') + '</b> (طول ' + em.length + ')<br>' +
-        'الهاش: <b dir="ltr" style="display:inline-block">' + esc((h || 'فاضي').slice(0, 8)) + '…</b><br>' +
-        'النتيجة: <b style="color:' + (known ? '#0f5132' : '#a4453f') + '">' + (known ? 'مشرف' : 'منشأة') + '</b>' +
-        (known ? '' : '<br><span style="color:#8a5a12">لو ده إيميلك كمشرف: اضغط «إعداد مشرف الجهاز» تحت زرار الدخول وسجّل الإيميل ده.</span>');
-    });
-  }
+    /* لوحة التشخيص اتشالت: مفيش إيميل ولا هاش ولا حالة داخلية بتتعرض في الواجهة */
+
   function render() {
     var host = hostFor(); if (!host) return;
     host.innerHTML = state.view === 'facility' ? renderFacility() : renderList();
