@@ -409,6 +409,7 @@ body.editing .edit-banner{display:flex}
       <button type="button" data-screen="si">الحقن الآمن</button>
       <button type="button" data-screen="at">الأساليب</button>
       <button type="button" data-screen="bd">الحزم</button>
+      <button type="button" data-screen="hheval">تقييم نظافة الأيدي (متعددة الوسائل)</button>
       <button type="button" data-screen="training">التدريب</button>
       <button type="button" data-screen="structure">الهيكل</button>
       <button type="button" data-screen="orientation">التهيئة</button>
@@ -417,7 +418,6 @@ body.editing .edit-banner{display:flex}
       <button type="button" data-screen="plans">ملفات التدريب</button>
       <button type="button" data-screen="lib">المكتبة</button>
       <button type="button" data-screen="rounds">المرورات</button>
-      <button type="button" data-screen="hheval">تقييم نظافة الأيدي</button>
       <button type="button" data-screen="pack">نسب الحزم</button>
       <button type="button" data-screen="sero">السيرولوجي</button>
       <button type="button" data-screen="records">السجلات</button>
@@ -630,30 +630,30 @@ body.editing .edit-banner{display:flex}
 <div class="upd" id="upd"><span>فيه نسخة جديدة من التطبيق</span><button type="button" id="updBtn">تحديث</button></div>
 
 <script>
-window.__IPC_BUILD_ID = '202612132140';
-window.__IPC_VERSION = '3.9.61';
+window.__IPC_BUILD_ID = '202612132200';
+window.__IPC_VERSION = '3.9.62';
 </script>
-<script src="./store.js?v=202612132140"></script>
-<script src="./training.js?v=202612132140"></script>
-<script src="./structure.js?v=202612132140"></script>
-<script src="./orientation.js?v=202612132140"></script>
-<script src="./surveillance.js?v=202612132140"></script>
-<script src="./jobs.js?v=202612132140"></script>
-<script src="./plans.js?v=202612132140"></script>
-<script src="./library.js?v=202612132140"></script>
-<script src="./policies.js?v=202612132140"></script>
-<script src="./xlsx.js?v=202612132140"></script>
-<script src="./xlsxw.js?v=202612132140"></script>
-<script src="./register.js?v=202612132140"></script>
-<script src="./handeval.js?v=202612132140"></script>
-<script src="./rounds.js?v=202612132140"></script>
-<script src="./hygiene.js?v=202612132140"></script>
-<script src="./care.js?v=202612132140"></script>
-<script src="./iso.js?v=202612132140"></script>
-<script src="./admin.js?v=202612132140"></script>
-<script src="./monthly.js?v=202612132140"></script>
-<script src="./packrates.js?v=202612132140"></script>
-<script src="./serology.js?v=202612132140"></script>
+<script src="./store.js?v=202612132200"></script>
+<script src="./training.js?v=202612132200"></script>
+<script src="./structure.js?v=202612132200"></script>
+<script src="./orientation.js?v=202612132200"></script>
+<script src="./surveillance.js?v=202612132200"></script>
+<script src="./jobs.js?v=202612132200"></script>
+<script src="./plans.js?v=202612132200"></script>
+<script src="./library.js?v=202612132200"></script>
+<script src="./policies.js?v=202612132200"></script>
+<script src="./xlsx.js?v=202612132200"></script>
+<script src="./xlsxw.js?v=202612132200"></script>
+<script src="./register.js?v=202612132200"></script>
+<script src="./handeval.js?v=202612132200"></script>
+<script src="./rounds.js?v=202612132200"></script>
+<script src="./hygiene.js?v=202612132200"></script>
+<script src="./care.js?v=202612132200"></script>
+<script src="./iso.js?v=202612132200"></script>
+<script src="./admin.js?v=202612132200"></script>
+<script src="./monthly.js?v=202612132200"></script>
+<script src="./packrates.js?v=202612132200"></script>
+<script src="./serology.js?v=202612132200"></script>
 <script>
 (function () {
   'use strict';
@@ -1114,8 +1114,8 @@ window.__IPC_VERSION = '3.9.61';
   var SCREENS = { hh: 'scr-hh', si: 'scr-si', at: 'scr-at', bd: 'scr-bd', training: 'scr-training', structure: 'scr-structure', orientation: 'scr-orientation', surveillance: 'scr-surveillance', jobs: 'scr-jobs', plans: 'scr-plans', lib: 'scr-lib', rounds: 'scr-rounds', pack: 'scr-pack', sero: 'scr-sero', records: 'scr-records', staff: 'scr-staff', summary: 'scr-summary', admin: 'scr-admin', facility: 'scr-facility', pol: 'scr-pol', hheval: 'scr-hheval' };
 
   var GROUPS = [
-    { id: 'field', t: 'المسح الميداني', screens: ['hh', 'si', 'at', 'bd'] },
-    { id: 'surv', t: 'الترصد والمرورات', screens: ['surveillance', 'rounds', 'hheval', 'pack', 'sero'] },
+    { id: 'field', t: 'المسح الميداني', screens: ['hh', 'si', 'at', 'bd', 'hheval'] },
+    { id: 'surv', t: 'الترصد والمرورات', screens: ['surveillance', 'rounds', 'pack', 'sero'] },
     { id: 'train', t: 'التدريب', screens: ['training', 'plans', 'lib'] },
     { id: 'org', t: 'الهيكل والتوصيف', screens: ['structure', 'jobs', 'orientation'] },
     { id: 'rec', t: 'السجلات', screens: ['records', 'summary'] },
@@ -1833,9 +1833,9 @@ window.__IPC_VERSION = '3.9.61';
   go('hh');
 })();
 </script>
-<script src="./firebase-config.js?v=202612132140"></script>
-<script type="module" src="./auth.js?v=202612132140"></script>
-<script type="module" src="./cloud.js?v=202612132140"></script>
+<script src="./firebase-config.js?v=202612132200"></script>
+<script type="module" src="./auth.js?v=202612132200"></script>
+<script type="module" src="./cloud.js?v=202612132200"></script>
 <script>
 (function () {
   var gate = document.getElementById('authGate');
