@@ -185,6 +185,8 @@ window.IPCAdmin = (function () {
     if (!cloudReady()) return Promise.resolve();
     return window.IPCCloud.ready.then(function (r) {
       var m = r && r.member;
+      /* المشرف بقى اللي السيرفر بيقوله، مش هاش الإيميل على الجهاز */
+      if (m) adminFlag = (m.role === 'admin' && m.status === 'active');
       if (!m || m.role !== 'admin' || m.status !== 'active') { cloudMembers = null; cloudFacs = null; return; }
       return Promise.all([window.IPCCloud.listMembers(), window.IPCCloud.listFacilities()]).then(function (res) {
         cloudMembers = res[0] || []; cloudFacs = res[1] || [];
