@@ -15,6 +15,14 @@ window.IPCMonthly = (function () {
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
   function uid() { return 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+  /* بند السرنجات اتعدل لصيغة موجبة في 13/12/2026.
+     المرورات القديمة ماتتعدلش صامتًا: بنعرض ملاحظة حتى يراجع ويحفظ من جديد. */
+  function flipNote(v, it, a) {
+    if (!v || v.formRev) return '';
+    if (String(it.t || '').indexOf('\u0635\u0646\u062f\u0648\u0642 \u0627\u0644\u0623\u0645\u0627\u0646') < 0) return '';
+    if (a === undefined || a === null || a === '') return '';
+    return '<div class="rn-flip">\u0627\u0644\u0628\u0646\u062f \u062f\u0647 \u0627\u062a\u0639\u062f\u0644 \u0641\u064a 13/12/2026 \u0644\u0635\u064a\u063a\u0629 \u0645\u0648\u062c\u0628\u0629\u060c \u0648\u0627\u0644\u0625\u062c\u0627\u0628\u0629 \u0627\u0644\u0645\u062d\u0641\u0648\u0638\u0629 \u062f\u064a \u0643\u0627\u0646\u062a \u0639\u0644\u0649 \u0627\u0644\u0635\u064a\u063a\u0629 \u0627\u0644\u0642ديمة (\u063a\u064a\u0631 \u0645\u063aطاة). \u0631\u0627\u062c\u0639ه\u0627 \u0648\u0627ح\u0641ظ \u0645ن \u062cديد.</div>';
+  }
   function today() { return new Date().toISOString().slice(0, 10); }
   function dmy(iso) { var p = String(iso || '').split('-'); return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : ''; }
   function toISO(txt) {
@@ -239,7 +247,7 @@ window.IPCMonthly = (function () {
   }
 
   function newVisit(kind) {
-    return { id: uid(), kind: kind, date: today(), gov: '', hospital: '', person: '', beds: '', occupancy: '', answers: {}, notes: {}, penalty: false, reason: '', createdAt: Date.now() };
+    return { id: uid(), kind: kind, date: today(), gov: '', hospital: '', person: '', beds: '', occupancy: '', answers: {}, notes: {}, penalty: false, reason: '', createdAt: Date.now(), formRev: 2 };
   }
 
   function listView() {
@@ -303,7 +311,7 @@ window.IPCMonthly = (function () {
         var di2 = state.dept;
         sec.items.forEach(function (it, ii) {
           var k = si + ':' + ii + '@' + di2, a = (v.answers || {})[k];
-          html += '<div class="rn-item"><div class="rn-q"><span class="rn-n">' + it.n + '.</span>' + esc(it.t) + '</div>' +
+          html += '<div class="rn-item"><div class="rn-q"><span class="rn-n">' + it.n + '.</span>' + esc(it.t) + '</div>' + flipNote(v, it, a) +
             '<div class="rn-yn">' + (sec.scale || [4, 2, 0]).map(function (val) {
               return '<button class="rn-b' + (String(a) === String(val) ? ' on y' : '') + '" type="button" data-mn-a="' + val + '" data-mn-k="' + k + '">' + val + '</button>';
             }).join('') + '<button class="rn-b' + (a === 'na' ? ' on na' : '') + '" type="button" data-mn-a="na" data-mn-k="' + k + '">NA</button></div></div>';
@@ -317,7 +325,7 @@ window.IPCMonthly = (function () {
         (sec.meta ? '<div class="rn-hint" style="margin-bottom:6px">' + esc(sec.meta) + '</div>' : '');
       sec.items.forEach(function (it, ii) {
         var k = si + ':' + ii, a = (v.answers || {})[k];
-        html += '<div class="rn-item"><div class="rn-q"><span class="rn-n">' + it.n + '.</span>' + esc(it.t) + '</div>' +
+        html += '<div class="rn-item"><div class="rn-q"><span class="rn-n">' + it.n + '.</span>' + esc(it.t) + '</div>' + flipNote(v, it, a) +
           '<div class="rn-yn">' + (sec.scale || [4, 2, 1, 0]).map(function (val) {
             return '<button class="rn-b' + (String(a) === String(val) ? ' on y' : '') + '" type="button" data-mn-a="' + val + '" data-mn-k="' + k + '">' + val + '</button>';
           }).join('') + '<button class="rn-b' + (a === 'na' ? ' on na' : '') + '" type="button" data-mn-a="na" data-mn-k="' + k + '">NA</button></div></div>';
