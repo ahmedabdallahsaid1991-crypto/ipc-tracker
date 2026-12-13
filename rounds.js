@@ -114,7 +114,7 @@ window.IPCRounds = (function () {
   }
 
   function newVisit(kind) {
-    return { id: uid(), kind: kind, date: today(), facility: '', person: '', answers: {}, notes: {}, problems: [], createdAt: Date.now() };
+    return { id: uid(), kind: kind, date: today(), facility: '', person: '', answers: {}, notes: {}, problems: [], createdAt: Date.now(), formRev: 2 };
   }
 
   function listView() {
@@ -166,7 +166,9 @@ window.IPCRounds = (function () {
       sec.items.forEach(function (it, ii) {
         var k = si + ':' + ii, a = (v.answers || {})[k];
         var note = (v.notes || {})[k] || '';
+        var flipped = (!v.formRev && String(it.t || '').indexOf('\u0635\u0646\u062f\u0648\u0642 \u0627\u0644\u0623\u0645\u0627\u0646') >= 0);
         html += '<div class="rn-item"><div class="rn-q"><span class="rn-n">' + it.n + '.</span>' + esc(it.t) + '</div>' +
+          (flipped && a ? '<div class="rn-flip">\u0627\u0644\u0628\u0646\u062f \u062f\u0647 \u0627\u062a\u0639\u062f\u0644 \u0641\u064a 13/12/2026 \u0644\u0635\u064a\u063a\u0629 \u0645\u0648\u062c\u0628\u0629\u060c \u0648\u0627\u0644\u0625\u062c\u0627\u0628\u0629 \u0627\u0644\u0645\u062d\u0641\u0648\u0638\u0629 \u062f\u064a \u0643\u0627\u0646\u062a \u0639\u0644\u0649 \u0627\u0644\u0635\u064a\u063a\u0629 \u0627\u0644\u0642\u062f\u064a\u0645\u0629 (\u063a\u064a\u0631 \u0645\u063a\u0637\u0627\u0629). \u0631\u0627\u062c\u0639\u0647\u0627 \u0648\u0627\u062d\u0641\u0638 \u0645\u0646 \u062c\u062f\u064a\u062f.</div>' : '') +
           '<div class="rn-yn">' +
           '<button class="rn-b' + (a === 'y' ? ' on y' : '') + '" type="button" data-rn-a="y" data-rn-k="' + k + '">نعم ٢</button>' +
           '<button class="rn-b' + (a === 'n' ? ' on n' : '') + '" type="button" data-rn-a="n" data-rn-k="' + k + '">لا ١</button>' +
