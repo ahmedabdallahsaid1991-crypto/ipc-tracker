@@ -399,7 +399,7 @@ window.IPCTraining = (function () {
     if (m) html += '<div class="hint">القسم ده اتربط بوحدة «' + esc(m.t) + '» من البرنامج (ص ' + unitOf(m.u).p + ').</div>';
     html += '<div class="card tr-block"><div class="tr-bh">الأسئلة' + (items.length ? ' (' + p.answered + ' من ' + items.length + ')' : '') + '</div>';
     if (!m) html += '<div class="hint">مفيش تدريب مخصوص للقسم ده في البرنامج. البرنامج فيه وحدات للأقسام دي وبس: ' + DEPT_MAP.map(function (d) { return d.t; }).join('، ') + '. التدريب الخاص بالقسم بيتعلّم من تحت بعد ما يتم.</div>';
-    else if (!items.length) html += '<div class="hint">أسئلة وحدة «' + esc(m.t) + '» لسه محتاجة اعتماد الربط في تبويب الإجابات، فمفيش أسئلة تتعرض هنا.</div>';
+    else if (!items.length) html += '<div class="hint">' + (allItems().filter(function (i) { return i.unit === m.u; }).length ? ('أسئلة وحدة «' + esc(m.t) + '» لسه محتاجة اعتماد الربط في تبويب الإجابات، فمفيش أسئلة تتعرض هنا.') : ('مفيش أسئلة للوحدة «' + esc(m.t) + '» في بنك الأسئلة. التدريب الخاص بالقسم بيتعلّم من تحت بعد ما يتم.')) + '</div>';
     else html += questionsHTML(items, (t.marks && t.marks['dept:' + t.dept] && t.marks['dept:' + t.dept].answers) || {}, 'dept:' + t.dept);
     html += '<button class="btn ' + (p.done ? '' : 'btn-primary') + '" style="margin-top:10px" type="button" data-tr-deptdone="' + t.id + '"' + (p.done ? ' disabled' : '') + '>' + (p.done ? '✓ تدريب القسم تم' : 'علّم إن تدريب القسم تم') + '</button>';
     html += '</div>';
