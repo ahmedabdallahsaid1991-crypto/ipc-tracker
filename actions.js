@@ -65,6 +65,8 @@ window.IPCActions = (function () {
       '.ac-close{background:#fff;border:1px solid var(--line);border-radius:11px;padding:10px;margin-top:8px}',
       '.ac-in{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:9px 11px;font-size:13px;font-family:inherit;background:#fff;color:var(--ink)}',
       '.ac-lbl{display:block;font-size:11px;color:var(--muted);margin:8px 0 4px;font-weight:700}',
+      '.ac-in.bad{border-color:#c0392b;background:#fdeceb}',
+      '.ac-err{display:none;font-size:11.5px;font-weight:800;color:#9b1c1c;margin-top:5px}',
       '.ac-empty{padding:16px;text-align:center;color:var(--muted);font-size:12px}'
     ].join('');
     document.head.appendChild(st);
@@ -109,6 +111,7 @@ window.IPCActions = (function () {
       if (state.closing === a.id) {
         h += '<div class="ac-close"><div class="ac-lbl">مين قفل الإجراء</div>' +
           '<input class="ac-in" id="ac-by" value="' + esc(me()) + '" autocomplete="off">' +
+          '<div class="ac-err" id="ac-by-err">اكتب مين قفل الإجراء</div>' +
           '<div class="ac-lbl">تاريخ إعادة الفحص (اختياري)</div>' +
           '<input class="ac-in" id="ac-re" inputmode="numeric" placeholder="يوم/شهر/سنة">' +
           '<div class="ac-btns" style="grid-template-columns:1fr 1fr"><button class="btn btn-primary" type="button" data-ac-confirm="' + a.id + '">تأكيد الإقفال</button>' +
@@ -183,9 +186,17 @@ window.IPCActions = (function () {
       if (t.hasAttribute('data-ac-doing')) { a.status = a.status === 'doing' ? 'open' : 'doing'; save(); render(); return; }
       if (t.hasAttribute('data-ac-close')) { state.closing = a.id; render(); return; }
       if (t.hasAttribute('data-ac-confirm')) {
+        var byEl = $('ac-by'), byV = ((byEl || {}).value || '').trim();
+        if (!byV) {
+          var errEl = $('ac-by-err');
+          if (byEl) { byEl.classList.add('bad'); try { byEl.focus(); } catch (e2) {} }
+          if (errEl) errEl.style.display = 'block';
+          toast('اكتب مين قفل');
+          return;
+        }
         a.status = 'closed';
         a.closedAt = today();
-        a.closedBy = (($('ac-by') || {}).value || '').trim();
+        a.closedBy = byV;
         a.recheckDate = toISO((($('ac-re') || {}).value || '').trim());
         state.closing = null; save(); render(); toast('الإجراء اتقفل');
         return;

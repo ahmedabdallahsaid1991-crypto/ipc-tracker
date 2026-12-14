@@ -166,6 +166,9 @@ window.IPCStatus = (function () {
       '.fs-bar i{display:block;height:100%;background:var(--teal)}',
       '.fs-man{display:flex;gap:7px;align-items:center;margin-top:8px}',
       '.fs-man input{width:76px;min-height:42px;border:1px solid var(--line);border-radius:10px;text-align:center;font-size:13px;font-family:inherit}',
+      '.fs-man input.bad{border-color:#c0392b;background:#fdeceb}',
+      '.fs-err{display:none;font-size:11.5px;font-weight:800;color:#9b1c1c;margin-top:6px}',
+      '.fs-conv{font-size:10.5px;color:var(--muted);margin-top:6px;line-height:1.7}',
       '.fs-man button{min-height:42px}',
       '.fs-gap{background:#fff9ec;border:1px solid #f0dcb4;border-radius:11px;padding:10px 11px;margin-bottom:8px}',
       '.fs-gap b{display:block;font-size:12px;color:#7a4d05;margin-bottom:6px}',
@@ -181,9 +184,24 @@ window.IPCStatus = (function () {
     var lvlCls = r.level === 'ضعيف' ? 'l1' : (r.level === 'أساسي' ? 'l2' : (r.level === 'متوسط' ? 'l3' : (r.level === 'متقدم' ? 'l4' : '')));
     var shown = r.scored ? Math.round(r.total * (800 / (r.scored * 100))) : null;
     var lvlTxt = r.scored === 8 ? r.level : (r.scored ? ('مبدئي — محسوب ' + r.scored + ' من ٨') : 'مش محسوب');
+    var manRows = r.rows.filter(function (x) { return x.manual; });
+    var noteTxt;
+    if (r.scored === 8) {
+      noteTxt = manRows.length
+        ? (manRows.length + ' محاور بإدخال يدوي: ' + manRows.map(function (x) { return x.t; }).join('، ') + ' — الباقي محسوب من بيانات التطبيق.')
+        : 'كل المحاور محسوبة من بيانات التطبيق.';
+    } else {
+      noteTxt = 'محسوب ' + r.scored + ' من ٨ محاور' + (manRows.length ? ' (' + manRows.length + ' منها بإدخال يدوي)' : '') + '. المحور اللي مفيش له بيانات بيتقفل بالإدخال اليدوي تحت.';
+    }
+    var convTxt = r.scored
+      ? (r.scored < 8
+        ? ('الرقم محوّل لمقياس الـ٨٠٠: (المحسوب ÷ عدد المحاور المحسوبة) × ٨ = (' + r.total + ' ÷ ' + r.scored + ') × 8. مش مجموع ٨ محاور.')
+        : 'مجموع الـ٨ محاور × ١٠٠ = ٨٠٠.')
+      : '';
     var h = '<div class="card fs-top"><div class="fs-big">' + (shown == null ? '—' : shown) + '<span> / 800</span></div>' +
       '<div class="fs-lvl ' + (r.scored === 8 ? lvlCls : '') + '">' + esc(lvlTxt) + '</div>' +
-      '<div class="fs-note">' + (r.scored === 8 ? 'كل المحاور محسوبة من بيانات التطبيق.' : ('محسوب ' + r.scored + ' من ٨ محاور. المحور اللي مفيش له بيانات بيتقفل بالإدخال اليدوي تحت.')) + '</div></div>';
+      (convTxt ? '<div class="fs-conv">' + esc(convTxt) + '</div>' : '') +
+      '<div class="fs-note">' + esc(noteTxt) + '</div></div>';
 
     var gaps = r.rows.filter(function (x) { return x.v != null; }).sort(function (a, b) { return a.v - b.v; }).slice(0, 5);
     if (gaps.length) {
@@ -198,7 +216,8 @@ window.IPCStatus = (function () {
         '<div class="fs-src">المصدر: ' + esc(x.src) + (x.manual ? ' · <b>الرقم ده إدخال يدوي</b>' : '') + '</div>' +
         '<div class="fs-man"><input inputmode="numeric" placeholder="0-100" id="fs-' + x.id + '" value="' + (man[x.id] != null ? esc(man[x.id]) : '') + '">' +
         '<button class="btn" type="button" data-fs-set="' + x.id + '">حط رقم يدوي</button>' +
-        (man[x.id] != null ? '<button class="btn" type="button" data-fs-clear="' + x.id + '">رجّع للمحسوب</button>' : '') + '</div></div>';
+        (man[x.id] != null ? '<button class="btn" type="button" data-fs-clear="' + x.id + '">رجّع للمحسوب</button>' : '') + '</div>' +
+        '<div class="fs-err" id="fs-err-' + x.id + '">اكتب رقم من ٠ لـ ١٠٠</div></div>';
     }).join('');
 
     h += '<div class="fs-note" style="padding:0 4px">درجة IPCAF من ٨٠٠ على ٨ محاور (١٠٠ لكل محور). الأرقام هنا محسوبة من بيانات التطبيق نفسها، مش من استبيان IPCAF الرسمي، وكل محور مكتوب تحتيه من فين جاله الرقم.</div>';
@@ -215,8 +234,15 @@ window.IPCStatus = (function () {
       var id = t.getAttribute('data-fs-set') || t.getAttribute('data-fs-clear');
       if (t.hasAttribute('data-fs-clear')) { delete man[id]; saveMan(); render(); return; }
       var el = document.getElementById('fs-' + id);
-      var v = Number((el || {}).value);
-      if (!isFinite(v) || v < 0 || v > 100) { return; }
+      var raw = String(((el || {}).value == null ? '' : el.value)).trim();
+      var errEl = document.getElementById('fs-err-' + id);
+      var v = Number(raw);
+      if (!raw || !isFinite(v) || v < 0 || v > 100) {
+        if (el) { el.classList.add('bad'); try { el.focus(); } catch (e2) {} }
+        if (errEl) { errEl.textContent = 'اكتب رقم من ٠ لـ ١٠٠'; errEl.style.display = 'block'; }
+        return;
+      }
+      if (errEl) errEl.style.display = 'none';
       man[id] = clamp(v); saveMan(); render();
     });
   }
