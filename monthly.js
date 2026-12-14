@@ -608,7 +608,9 @@ window.IPCMonthly = (function () {
   }
 
   return {
-    payloadFor: pushPayload,
+    payloadFor: function (v) {
+      try { return (D ? Promise.resolve() : loadDef()).then(function () { return pushPayload(v); }); } catch (e) { return Promise.reject(e); }
+    },
     exportXlsx: exportXlsx,
     open: function () {
       load(); bind();

@@ -340,7 +340,9 @@ window.IPCRounds = (function () {
 
   return {
     migrate: migrate,
-    payloadFor: function (v) { try { return pushPayload(v); } catch (e) { return Promise.reject(e); } },
+    payloadFor: function (v) {
+      try { return (D ? Promise.resolve() : loadDef()).then(function () { return pushPayload(v); }); } catch (e) { return Promise.reject(e); }
+    },
     open: function () {
       css(); load(); bind();
       if (!D) { render(); loadDef().then(render); } else render();
