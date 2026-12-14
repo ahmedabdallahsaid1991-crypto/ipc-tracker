@@ -312,7 +312,7 @@ window.IPCMonthly = (function () {
       '<div class="fld"><label>نسبة الإشغال</label><input id="mn-occ" class="rn-in" inputmode="numeric" value="' + esc(v.occupancy) + '"></div></div></div>';
 
     html += '<div class="card rn-block rn-sum"><div><b id="mn-total">' + t.pts + ' / ' + t.max + '</b><small>الإجمالي (محسوب)</small></div>' +
-      '<div><b id="mn-pct">' + (t.pct == null ? 'مش محدد' : t.pct + '٪') + '</b><small>النسبة</small></div>' +
+      '<div><b id="mn-pct">' + (t.pct == null ? '—' : t.pct + '٪') + '</b><small>النسبة</small></div>' +
       '<div><b id="mn-final">' + (t.finalPct == null ? '—' : t.finalPct + '٪') + '</b><small>النهائي بعد الجزاء</small></div></div>';
 
     html += '<div class="card rn-block"><label class="rn-chk"><input type="checkbox" id="mn-pen"' + (v.penalty ? ' checked' : '') + '><span>نقاط الجزاء لأسباب خارج بنود التقييم (5%)</span></label>' +
@@ -498,7 +498,7 @@ window.IPCMonthly = (function () {
     var v = state.visit; if (!v) return;
     var t = total(v);
     if ($('mn-total')) $('mn-total').textContent = t.pts + ' / ' + t.max;
-    if ($('mn-pct')) $('mn-pct').textContent = t.pct == null ? 'مش محدد' : t.pct + '٪';
+    if ($('mn-pct')) $('mn-pct').textContent = t.pct == null ? '—' : t.pct + '٪';
     if ($('mn-final')) $('mn-final').textContent = t.finalPct == null ? '—' : t.finalPct + '٪';
   }
 

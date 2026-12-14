@@ -6,7 +6,7 @@ window.IPCRounds = (function () {
 
   var D = null, loadErr = '';
   var data = { visits: [] };
-  var state = { view: 'daily', kind: 'daily_hosp', visit: null, noteOpen: {} };
+  var state = { view: 'daily', kind: 'daily_hosp', visit: null, noteOpen: {}, sec: 0, savedAt: '' };
 
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
@@ -29,6 +29,18 @@ window.IPCRounds = (function () {
     if (!Array.isArray(data.visits)) data.visits = [];
   }
   function save() { try { if (IPCStore.setBlob) IPCStore.setBlob('rounds', data); } catch (e) {} }
+  /* حفظ تلقائي: المرور بيتحفظ على الجهاز مع كل إجابة، والرفع للسيرفر لسه على «حفظ المرور» بس. */
+  function autosave(v) {
+    if (!v) return;
+    v.draft = true;
+    var found = -1;
+    data.visits.forEach(function (x, i) { if (x.id === v.id) found = i; });
+    if (found >= 0) data.visits[found] = v; else data.visits.push(v);
+    save();
+    state.savedAt = new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+    var el = $('rn-saved');
+    if (el) el.textContent = 'محفوظ تلقائيًا ' + state.savedAt;
+  }
 
   function loadDef() {
     return fetch('./rounds.json?t=' + Date.now(), { cache: 'no-store' })
@@ -116,7 +128,7 @@ window.IPCRounds = (function () {
     vs.slice().reverse().forEach(function (v) {
       var s = score(v);
       html += '<div class="rn-row"><div class="rn-r1"><b>' + esc(v.facility || 'بدون اسم') + '</b><small>' + esc(dmy(v.date)) + ' · ' + esc(v.kind === 'daily_units' ? 'وحدات' : 'مستشفيات') + '</small></div>' +
-        '<span class="rn-pct">' + (s.pct == null ? '—' : s.pct + '٪') + '</span>' +
+        '<span class="rn-pct">' + (s.pct == null ? '—' : s.pct + '٪') + (v.draft ? ' <i class="rn-draft">مسودة</i>' : '') + '</span>' +
         '<button class="rn-x" type="button" data-rn-open="' + v.id + '">فتح</button></div>';
     });
     html += '</div>';
@@ -134,18 +146,35 @@ window.IPCRounds = (function () {
       '<div class="fld"><label>القائم بالمرور</label><input id="rn-person" class="rn-in" value="' + esc(v.person) + '" autocomplete="off"></div>' +
       '<div class="rn-hint">النموذج المطبوع مالوش غلاف — الحقول دي مضافة في التطبيق.</div></div>';
 
-    html += '<div class="card rn-block rn-sum"><div class="rn-s1"><b id="rn-pct">' + (s.pct == null ? 'مش محدد' : s.pct + '٪') + '</b><small>النسبة (محسوبة)</small></div>' +
+    html += '<div class="card rn-block rn-sum"><div class="rn-s1"><b id="rn-pct">' + (s.pct == null ? '—' : s.pct + '٪') + '</b><small>النسبة (محسوبة)</small></div>' +
       '<div><b id="rn-score">' + s.score + '</b><small>الدرجة</small></div>' +
       '<div><b id="rn-appl">' + s.applicable + '</b><small>بنود مطبقة</small></div>' +
       '<div><b id="rn-nac">' + s.na + '</b><small>NA (بره المقام)</small></div></div>';
 
-    f.sections.forEach(function (sec, si) {
+    var nSec = f.sections.length;
+    if (state.sec >= nSec) state.sec = 0;
+    if (state.sec < 0) state.sec = 0;
+    var secProg = f.sections.map(function (sec, si) {
       var done = 0, secNa = 0;
       sec.items.forEach(function (it, ii) {
         var a = (v.answers || {})[si + ':' + ii];
         if (a && a !== 'na') done++;
         if (a === 'na') secNa++;
       });
+      return { done: done, n: sec.items.length, na: secNa };
+    });
+    html += '<div class="card rn-block rn-nav"><div class="rn-navtop"><b>قسم ' + (state.sec + 1) + ' من ' + nSec + '</b>' +
+      '<span id="rn-saved">' + (state.savedAt ? 'محفوظ تلقائيًا ' + state.savedAt : '') + '</span></div>' +
+      '<select id="rn-secsel" class="rn-in">' + f.sections.map(function (sec, si) {
+        return '<option value="' + si + '"' + (si === state.sec ? ' selected' : '') + '>' + (si + 1) + '. ' + esc(sec.t) + ' — ' + secProg[si].done + '/' + secProg[si].n + '</option>';
+      }).join('') + '</select>' +
+      '<div class="rn-two" style="margin-top:7px">' +
+      '<button class="btn" type="button" data-rn-sec="prev"' + (state.sec === 0 ? ' disabled' : '') + '>→ القسم اللي قبله</button>' +
+      '<button class="btn btn-primary" type="button" data-rn-sec="next"' + (state.sec === nSec - 1 ? ' disabled' : '') + '>القسم اللي بعده →</button>' +
+      '</div></div>';
+    f.sections.forEach(function (sec, si) {
+      if (si !== state.sec) return;
+      var done = secProg[si].done, secNa = secProg[si].na;
       html += '<div class="card rn-block"><div class="rn-sec">' + esc(sec.t) + ' <i>' + done + '/' + sec.items.length + (secNa ? ' · NA ' + secNa : '') + '</i></div>';
       sec.items.forEach(function (it, ii) {
         var k = si + ':' + ii, a = (v.answers || {})[k];
@@ -211,16 +240,24 @@ window.IPCRounds = (function () {
     if (!root || root._bound) return;
     root._bound = true;
     root.addEventListener('click', function (e) {
-      var t = e.target.closest('[data-rn-view],[data-rn-new],[data-rn-open],[data-rn-back],[data-rn-a],[data-rn-note],[data-rn-padd],[data-rn-pdel],[data-rn-save]');
+      var t = e.target.closest('[data-rn-view],[data-rn-new],[data-rn-open],[data-rn-back],[data-rn-a],[data-rn-note],[data-rn-padd],[data-rn-pdel],[data-rn-save],[data-rn-sec]');
       if (!t) return;
       if (t.hasAttribute('data-rn-view')) { state.view = t.getAttribute('data-rn-view'); state.visit = null; render(); return; }
-      if (t.hasAttribute('data-rn-new')) { state.visit = newVisit(t.getAttribute('data-rn-new')); render(); window.scrollTo(0, 0); return; }
+      if (t.hasAttribute('data-rn-new')) { state.visit = newVisit(t.getAttribute('data-rn-new')); state.sec = 0; state.savedAt = ''; render(); window.scrollTo(0, 0); return; }
       if (t.hasAttribute('data-rn-open')) {
         var id = t.getAttribute('data-rn-open');
         data.visits.forEach(function (v) { if (v.id === id) state.visit = v; });
-        render(); window.scrollTo(0, 0); return;
+        state.sec = 0; render(); window.scrollTo(0, 0); return;
       }
       if (t.hasAttribute('data-rn-back')) { state.visit = null; render(); window.scrollTo(0, 0); return; }
+      if (t.hasAttribute('data-rn-sec')) {
+        var dir = t.getAttribute('data-rn-sec');
+        var vv0 = cur(); var nn = form(vv0.kind).sections.length;
+        state.sec = dir === 'next' ? Math.min(nn - 1, state.sec + 1) : Math.max(0, state.sec - 1);
+        if (vv0) autosave(vv0);
+        render(); window.scrollTo(0, 0);
+        return;
+      }
       if (t.hasAttribute('data-rn-a')) {
         var v = cur(); if (!v) return;
         var k = t.getAttribute('data-rn-k'), a = t.getAttribute('data-rn-a');
@@ -233,7 +270,8 @@ window.IPCRounds = (function () {
           bb.className = 'rn-b' + (bb.getAttribute('data-rn-a') === v.answers[k] ? ' on ' + (v.answers[k] === 'y' ? 'y' : v.answers[k] === 'n' ? 'n' : 'na') : '');
         }
         var sc = score(v);
-        if ($('rn-pct')) $('rn-pct').textContent = sc.pct == null ? 'مش محدد' : sc.pct + '٪';
+        if ($('rn-pct')) $('rn-pct').textContent = sc.pct == null ? '—' : sc.pct + '٪';
+        autosave(v);
         if ($('rn-score')) $('rn-score').textContent = sc.score;
         if ($('rn-appl')) $('rn-appl').textContent = sc.applicable;
         if ($('rn-nac')) $('rn-nac').textContent = sc.na;
@@ -273,9 +311,17 @@ window.IPCRounds = (function () {
         if (!v3.facility) { toast('اكتب اسم المنشأة'); return; }
         var found = -1;
         data.visits.forEach(function (x, i) { if (x.id === v3.id) found = i; });
+        delete v3.draft;
         if (found >= 0) data.visits[found] = v3; else data.visits.push(v3);
-        save(); push(v3); state.visit = null; render(); toast('المرور اتحفظ');
+        save(); push(v3); state.visit = null; state.savedAt = ''; render(); toast('المرور اتحفظ');
         return;
+      }
+    });
+    root.addEventListener('change', function (e) {
+      if (e.target && e.target.id === 'rn-secsel') {
+        state.sec = Number(e.target.value) || 0;
+        var vv1 = cur(); if (vv1) autosave(vv1);
+        render(); window.scrollTo(0, 0);
       }
     });
     root.addEventListener('input', function (e) {
@@ -290,6 +336,7 @@ window.IPCRounds = (function () {
         var v = cur(); if (!v) return;
         v.notes = v.notes || {};
         v.notes[el.getAttribute('data-rn-notein')] = el.value;
+        autosave(v);
         return;
       }
     });
@@ -333,7 +380,13 @@ window.IPCRounds = (function () {
       '.rn-row{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px dotted #eef3f6}',
       '.rn-r1{flex:1;min-width:0}.rn-r1 b{display:block;font-size:12px}.rn-r1 small{display:block;font-size:10px;color:var(--muted)}',
       '.rn-pct{font-size:12px;font-weight:800;color:var(--teal-d)}',
-      '.rn-x{border:1px solid var(--line);background:#fff;color:var(--teal-d);border-radius:9px;padding:6px 9px;font-size:11px;font-weight:800;font-family:inherit}'
+      '.rn-x{border:1px solid var(--line);background:#fff;color:var(--teal-d);border-radius:9px;padding:6px 9px;font-size:11px;font-weight:800;font-family:inherit}',
+      '.rn-nav{position:sticky;top:0;z-index:6;background:#fff}',
+      '.rn-navtop{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:7px}',
+      '.rn-navtop b{font-size:12.5px;color:var(--teal-d)}',
+      '.rn-navtop span{font-size:10px;color:var(--muted);font-weight:700}',
+      '.rn-nav .btn{min-height:48px}',
+      '.rn-draft{font-style:normal;font-size:9px;font-weight:800;background:#fff3d6;color:#8a5b06;border-radius:6px;padding:1px 5px;margin-inline-start:4px}'
     ].join('');
     document.head.appendChild(st);
   }

@@ -301,7 +301,7 @@ window.IPCRegister = (function () {
     if ($('rg-total')) $('rg-total').textContent = s.total;
     if ($('rg-duty')) $('rg-duty').textContent = s.duty;
     if ($('rg-complete')) $('rg-complete').textContent = s.complete;
-    if ($('rg-pct')) $('rg-pct').textContent = (s.pct == null ? 'مش محدد' : s.pct + '٪');
+    if ($('rg-pct')) $('rg-pct').textContent = (s.pct == null ? '—' : s.pct + '٪');
     var box = $('rg-status');
     if (box) {
       box.innerHTML = STATUSES.map(function (x) { return '<span>' + esc(x) + ' <b>' + (s.byStatus[x] || 0) + '</b></span>'; }).join('') +
@@ -465,7 +465,7 @@ window.IPCRegister = (function () {
       '<div><b id="rg-total">' + s.total + '</b><small>إجمالي المسجلين</small></div>' +
       '<div><b id="rg-duty">' + s.duty + '</b><small>على رأس العمل</small></div>' +
       '<div><b id="rg-complete">' + s.complete + '</b><small>مكتمل</small></div>' +
-      '<div><b id="rg-pct">' + (s.pct == null ? 'مش محدد' : s.pct + '٪') + '</b><small>نسبة التدريب</small></div></div>' +
+      '<div><b id="rg-pct">' + (s.pct == null ? '—' : s.pct + '٪') + '</b><small>نسبة التدريب</small></div></div>' +
       '<div class="hint">' + (state.cloud && state.cloud.status === 'active' ? 'السجل ده فيه أسماء وأرقام هواتف الزملاء وبياناتهم الوظيفية. بيشوفه أعضاء المستشفى المعتمدين بس، وكل عضو بيسجّل تدريبه هو. ' : '') + (state.cloud ? (state.cloud.status === 'active' ? 'سجل سحابي — ' + esc(state.cloud.facilityName || state.cloud.facilityId) + (state.cloud.facilityGov ? ' — ' + esc(state.cloud.facilityGov) : '') + (state.cloud.role === 'admin' ? ' (مشرف)' : '') : (state.cloud.status === 'pending' ? 'طلبك مستني موافقة المشرف — مش هتشوف السجل لحد ما يتوافق عليه.' : 'العضوية موقوفة — السجل مش متاح.')) : 'السجل على الجهاز ده بس — سجّل دخولك كعضو معتمد عشان تشوف سجل المستشفى.') + '</div>' +
 '<div class="hint">نسبة التدريب = المكتملون (الثلاثة بنود) ÷ اللي على رأس العمل بس. الباقي بيظهر بالحالة زي ما هو.</div>' +
       '<div class="rg-st" id="rg-status">' + STATUSES.map(function (x) {

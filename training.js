@@ -449,7 +449,9 @@ window.IPCTraining = (function () {
       '<div class="tr-two"><div class="fld"><label>الفئة</label><select id="nt-cat">' + CATS.map(function (c) { return '<option>' + c + '</option>'; }).join('') + '</select></div>' +
       '<div class="fld"><label>القسم</label><input id="nt-dept" type="text" list="dl-dept" autocomplete="off"></div></div>' +
       '<div class="fld"><label>الوظيفة (اختياري)</label><input id="nt-role" type="text" autocomplete="off"></div>' +
-      '<button class="btn btn-primary" type="button" data-tr-add="1" style="margin-top:10px">ضيف</button></div>';
+      '<div class="hint" style="margin-top:8px">مش محتاج ترفع إكسل: اكتب الاسم والقسم ودوس «ضيف». الفئة بتتحدد من القايمة.</div>' +
+      '<div class="tr-err" id="nt-err"></div>' +
+      '<button class="btn btn-primary" type="button" data-tr-add="1" style="margin-top:10px">ضيف المتدرب</button></div>';
     return html;
   }
 
@@ -531,6 +533,8 @@ window.IPCTraining = (function () {
       '.tr-mrow{display:flex;justify-content:space-between;gap:10px;font-size:11.5px;padding:4px 0;border-bottom:1px dotted #e6eef2}',
       '.tr-mrow span:last-child{font-weight:800;color:var(--muted);white-space:nowrap}',
       '.tr-mrow span.ok{color:var(--green)}',
+      '.tr-err{font-size:11.5px;line-height:1.7;color:#9b1c1c;background:#fdeceb;border:1px solid #e3a9a4;border-radius:10px;padding:8px 10px;margin-top:8px;font-weight:700}',
+      '.tr-err:empty{display:none}',
       '.tr-note{background:#fff7e8;border:1px solid #f0dcb4;color:#7a4d05;border-radius:12px;padding:9px 11px;font-size:11.5px;line-height:1.7;margin-bottom:10px;font-weight:600}',
       '.tr-qh{display:flex;align-items:center;gap:8px;margin-bottom:5px}',
       '.tr-gn{font-size:10px;font-weight:800;color:var(--muted);background:#f2f7f9;border-radius:6px;padding:2px 6px}',
@@ -646,8 +650,15 @@ window.IPCTraining = (function () {
       }
 
       if (el.hasAttribute('data-tr-add')) {
-        var name = (document.getElementById('nt-name').value || '').trim();
-        if (!name) { toast('اكتب اسم المتدرب'); return; }
+        var nameEl = document.getElementById('nt-name');
+        var name = (nameEl.value || '').trim();
+        var errEl = document.getElementById('nt-err');
+        if (!name) {
+          if (errEl) errEl.textContent = 'الاسم مطلوب — اكتب اسم المتدرب في خانة «الاسم» فوق، والقسم اختياري.';
+          if (nameEl) { nameEl.focus(); nameEl.scrollIntoView({ block: 'center' }); }
+          return;
+        }
+        if (errEl) errEl.textContent = '';
         var rec = {
           id: uid(), name: name,
           category: document.getElementById('nt-cat').value,
@@ -657,7 +668,7 @@ window.IPCTraining = (function () {
         };
         data.trainees.push(rec);
         state.traineeId = rec.id;
-        save(); render(); toast('المتدرب اتضاف');
+        save(); render(); toast('المتدرب اتضاف — ابدأ من الوحدات');
         return;
       }
 
@@ -736,6 +747,13 @@ window.IPCTraining = (function () {
       }
     });
 
+    root.addEventListener('keydown', function (e) {
+      if (e.target && e.target.id === 'nt-name' && e.key === 'Enter') {
+        e.preventDefault();
+        var btn = document.querySelector('[data-tr-add]');
+        if (btn) btn.click();
+      }
+    });
     root.addEventListener('input', function (e) {
       var km = e.target.getAttribute && e.target.getAttribute('data-key-model');
       if (!km) return;

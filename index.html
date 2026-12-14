@@ -499,7 +499,7 @@ body.editing .edit-banner{display:flex}
         </div>
       </div>
       <div class="bar"><i id="bar-si"></i></div>
-      <div class="score-foot"><span>النسبة = نعم ÷ ٩ بنود</span><span class="num" id="frc-si"></span></div>
+      <div class="score-foot"><span>النسبة = نعم ÷ ٣١ بند (استمارة الوزارة)</span><span class="num" id="frc-si"></span></div>
     </div>
     <details class="card hdr" id="hdrBox-si" open>
       <summary><b>بيانات الملاحظة</b><span class="who" id="who-si">لسه فاضي</span><span class="caret">▾</span></summary>
@@ -646,31 +646,31 @@ body.editing .edit-banner{display:flex}
 <div class="upd" id="upd"><span>فيه نسخة جديدة من التطبيق</span><button type="button" id="updBtn">تحديث</button></div>
 
 <script>
-window.__IPC_BUILD_ID = '202612140920';
-window.__IPC_VERSION = "3.9.77";
+window.__IPC_BUILD_ID = '202612140935';
+window.__IPC_VERSION = "3.9.78";
 </script>
-<script src="./store.js?v=202612140920"></script>
-<script src="./training.js?v=202612140920"></script>
-<script src="./structure.js?v=202612140920"></script>
-<script src="./orientation.js?v=202612140920"></script>
-<script src="./surveillance.js?v=202612140920"></script>
-<script src="./jobs.js?v=202612140920"></script>
-<script src="./plans.js?v=202612140920"></script>
-<script src="./library.js?v=202612140920"></script>
-<script src="./policies.js?v=202612140920"></script>
-<script src="./xlsx.js?v=202612140920"></script>
-<script src="./xlsxw.js?v=202612140920"></script>
-<script src="./register.js?v=202612140920"></script>
+<script src="./store.js?v=202612140935"></script>
+<script src="./training.js?v=202612140935"></script>
+<script src="./structure.js?v=202612140935"></script>
+<script src="./orientation.js?v=202612140935"></script>
+<script src="./surveillance.js?v=202612140935"></script>
+<script src="./jobs.js?v=202612140935"></script>
+<script src="./plans.js?v=202612140935"></script>
+<script src="./library.js?v=202612140935"></script>
+<script src="./policies.js?v=202612140935"></script>
+<script src="./xlsx.js?v=202612140935"></script>
+<script src="./xlsxw.js?v=202612140935"></script>
+<script src="./register.js?v=202612140935"></script>
 <script src="./legacy.js?v=202612132230"></script>
-<script src="./handeval.js?v=202612140920"></script>
-<script src="./rounds.js?v=202612140920"></script>
-<script src="./hygiene.js?v=202612140920"></script>
-<script src="./care.js?v=202612140920"></script>
-<script src="./iso.js?v=202612140920"></script>
-<script src="./admin.js?v=202612140920"></script>
-<script src="./monthly.js?v=202612140920"></script>
-<script src="./packrates.js?v=202612140920"></script>
-<script src="./serology.js?v=202612140920"></script>
+<script src="./handeval.js?v=202612140935"></script>
+<script src="./rounds.js?v=202612140935"></script>
+<script src="./hygiene.js?v=202612140935"></script>
+<script src="./care.js?v=202612140935"></script>
+<script src="./iso.js?v=202612140935"></script>
+<script src="./admin.js?v=202612140935"></script>
+<script src="./monthly.js?v=202612140935"></script>
+<script src="./packrates.js?v=202612140935"></script>
+<script src="./serology.js?v=202612140935"></script>
 <script>
 (function () {
   'use strict';
@@ -686,17 +686,53 @@ window.__IPC_VERSION = "3.9.77";
   ];
   var ACT = ['غسل أيدى', 'دلك بالكحول', 'لم يتم'];
 
+  /* استمارة الوزارة «نموذج تقييم التزام المنشآت الصحية بالحقن الآمن» — ٣١ بند بنص الورقة، والمقام ٣١ */
   var SI_ITEMS = [
+    'هل مكان العمل نظيف وآمن',
+    'هل يوجد طاولة نظيفة ظاهرياً للتحضير للحقن',
+    'هل يقوم مقدم الخدمة بغسل يديه بالماء والصابون أو بالكحول والأساليب المانعة للتلوث قبل عملية الحقن',
+    'بمناظرة عملية الحقن، هل تم أخذ السرنجة من باكت مغلقة ومعقمة',
+    'هل يتم استخدام الحقن والسرنجات لمريض واحد ولمرة واحدة فقط',
+    'هل كل المستلزمات الطبية المستخدمة أثناء عمليه الحقن معقمة',
+    'هل يوجد سرنجات ذاتية التدمير',
+    'هل يوجد مخزون كاف من السرنجات ذاتية التدمير',
+    'هل يتبع مقدم الخدمة آلية عدم اللمس أثناء عملية الحقن',
+    'هل يوجد فيال جرعة واحدة فقط',
+    'هل يوجد مخزون من فيال الجرعة الواحدة',
+    'هل يتم تدوين تاريخ فتح عبوة الفيال متعدد الجرعات',
+    'هل يتم تطهير غطاء الفيال قبل الاستخدام في كل مرة للفيال متعدد الجرعات',
+    'هل يستخدم مقدم الخدمة جوانتى طبي جديد في كل مرة',
+    'هل يتخلص القائم بالحقن من السرنجة دون إعادة تغطية',
+    'هل يوجد ممرضة مدربة على أساليب مكافحة العدوى بالمكان',
+    'هل يوجد جهاز أوتوكالف للتعقيم بالمنشأة',
+    'هل يتم استخدام مؤشرات حيوية وكيميائية لتقييم جودة التعقيم',
+    'هل يوجد نوعان من سالل القمامة لفرز النفايات الطبية عند المصدر (السوداء والحمراء)',
+    'هل يوجد سلة نفايات طبية بكيس نفايات أحمر اللون',
+    'هل يتم وضع كيس النفايات الحمراء بطريقة محكمة تغلف السلة جيداً',
+    'هل يتم رمي القطن الملوث والشاش والبالستر المستخدم والماسك الطبي والجوانتى المستخدم بالسلة الحمراء (لا يوجد سوى أكياس حمراء وسوداء بالمراكز الطبية)',
+    'هل يوجد صناديق أمان',
+    'هل يتم الالتزام بعدم ملء صندوق الأمان لأكثر من ¾ سعته الكلية',
+    'هل يتم التخلص من السرنجة المستعملة كوحدة كاملة (سرنجة+ سن السرنجة) في صندوق الأمان',
+    'هل يوجد تعليمات مطبوعة في مكان ظاهر توضح آلية إدارة النفايات الطبية',
+    'هل يوجد طريقه آمنة وصحية لجمع النفايات (باستخدام الواقيات الطبية وإحكام غلق أكياس النفايات وعدم فتح صناديق الأمان)',
+    'هل غرفة النفايات مطابقة للمواصفات',
+    'هل يتم إزالة النفايات بشكل دوري من غرفة النفايات ولا يوجد تكدس للنفايات الطبية بغرفه النفايات',
+    'هل يتم التدوين بسجل النفايات: تاريخ إصدار النفايات وتاريخ جمع النفايات وتحميلهم على سيارة النفايات الطبية بالتوقيت وإمضاء المستلم',
+    'هل يوجد علامة الخطر على باب غرفة النفايات'
+  ];
+  /* الاستمارة القديمة اللي كانت في التطبيق (٩ بنود) — بتتحسب لوحدها للسجلات القديمة */
+  var SI_LEGACY = [
     'هل قام مقدم الخدمة بغسل يديه بالماء والصابون قبل التحضير للحقن؟',
     'هل قام بتحضير إجراءات الحقن على منضدة أو صينية نظيفة قبل الحقن؟',
     'هل قام مقدم الخدمة بغسل يديه قبل الحقن؟',
-    'هل نوع غسل الأيدى مناسب لنوع الحقن؟',
+    'هل نوع غسيل الأيدى مناسب لنوع الحقن؟',
     'هل قام مقدم الخدمة بارتداء القفاز المناسب لنوع الحقن؟',
     'هل استخدم سرنجة جديدة مغلفة؟',
     'هل قام بتطهير الجلد قبل الحقن؟',
     'لم يقم بتغطية السنون بعد الحقن Recapping؟',
     'هل تخلص من السرنجة فورًا بعد الاستخدام في صندوق النفايات الحادة؟'
   ];
+  var SI_DEN = 31;
 
   var AT_DOMAINS = [
     'نظافة وتطهير اليدين المناسبة للإجراء',
@@ -839,7 +875,7 @@ window.__IPC_VERSION = "3.9.77";
     }
     base.role = ''; base.name = '';
     if (kind === 'hh') base.opportunities = [];
-    if (kind === 'si') base.answers = {};
+    if (kind === 'si') { base.answers = {}; base.siRev = 2; }
     if (kind === 'at') base.procedures = [{ id: uid('p'), name: '', scores: [null, null, null, null, null] }];
     return base;
   }
@@ -848,6 +884,7 @@ window.__IPC_VERSION = "3.9.77";
     d.kind = kind; d.schema = 2;
     if (kind === 'hh' && !Array.isArray(d.opportunities)) d.opportunities = [];
     if (kind === 'si' && (!d.answers || typeof d.answers !== 'object')) d.answers = {};
+    if (kind === 'si' && d.siRev == null && !Object.keys(d.answers || {}).length) d.siRev = 2;
     if (kind === 'si' || kind === 'at' || kind === 'bd') { if (!d.cats || typeof d.cats !== 'object') d.cats = {}; }
     if (kind === 'at') {
       if (!Array.isArray(d.procedures) || !d.procedures.length) d.procedures = [{ id: uid('p'), name: '', scores: [null, null, null, null, null] }];
@@ -882,11 +919,12 @@ window.__IPC_VERSION = "3.9.77";
     var k = rec.kind, ok = 0, total = 0, m = [0, 0, 0], answered = 0;
     if (k === 'si') {
       var a = rec.answers || {};
-      for (var i = 0; i < 9; i++) {
+      var n = (rec.siRev === 2) ? SI_ITEMS.length : 9;
+      for (var i = 0; i < n; i++) {
         if (a[i] === 'yes') { ok++; answered++; }
         else if (a[i] === 'no') { answered++; }
       }
-      total = 9;
+      total = n;
       m = [ok, answered - ok, answered];
     } else if (k === 'at') {
       var rows = (rec.procedures || []).filter(function (p) {
@@ -916,7 +954,7 @@ window.__IPC_VERSION = "3.9.77";
   }
 
   function fracOf(kind, s) {
-    if (kind === 'si') return s.ok + ' من ٩';
+    if (kind === 'si') return s.ok + ' من ' + s.total;
     if (kind === 'at') return s.ok + ' من ' + s.total + ' نقطة';
     return s.ok + ' من ' + s.total;
   }
@@ -1058,6 +1096,16 @@ window.__IPC_VERSION = "3.9.77";
 
   function renderSI() {
     var a = D.si.answers || {};
+    if (D.si.siRev !== 2) {
+      var any = Object.keys(a).length > 0;
+      $('body-si').innerHTML = '<div class="card" style="padding:13px 14px">' +
+        '<b style="display:block;font-size:13px;margin-bottom:6px">الاستمارة اتغيرت لاستمارة الوزارة (٣١ بند)</b>' +
+        '<div class="hint" style="margin-bottom:10px">' + (any
+          ? 'في إجابات محفوظة على الاستمارة القديمة (٩ بنود). ابدأ استمارة جديدة بالـ٣١ بند؛ القديمة بتفضل محفوظة في السجل بنسبتها على ٩.'
+          : 'الاستمارة القديمة كانت ٩ بنود، والوزارية ٣١ بند والمقام ٣١.') + '</div>' +
+        '<button class="btn btn-primary" type="button" data-si-new="1" style="width:100%">ابدأ استمارة جديدة (٣١ بند)</button></div>';
+      return;
+    }
     $('body-si').innerHTML = SI_ITEMS.map(function (t, i) {
       var v = a[i];
       return '<div class="item"><p class="q"><span class="n">' + (i + 1) + '.</span>' + esc(t) + '</p>' +
@@ -1280,7 +1328,7 @@ window.__IPC_VERSION = "3.9.77";
   /* ================= السجلات ================= */
   function unitOf(kind, rec) {
     if (kind === 'hh') return (rec.opportunities || []).length + ' فرصة';
-    if (kind === 'si') return '٩ بنود';
+    if (kind === 'si') return (rec.siRev === 2 ? SI_ITEMS.length : 9) + ' بند';
     if (kind === 'at') {
       var n = (rec.procedures || []).filter(function (p) { return p.name && p.scores.some(function (v) { return v != null; }); }).length;
       return n + ' إجراء';
@@ -1632,6 +1680,13 @@ window.__IPC_VERSION = "3.9.77";
       return;
     }
 
+    var siNew = t.closest('[data-si-new]');
+    if (siNew) {
+      D.si = blankDraft('si');
+      persist('si'); renderAll('si'); toast('استمارة جديدة بالـ٣١ بند');
+      return;
+    }
+
     var si = t.closest('[data-si]');
     if (si) {
       var idx = Number(si.getAttribute('data-si'));
@@ -1850,9 +1905,9 @@ window.__IPC_VERSION = "3.9.77";
   go('hh');
 })();
 </script>
-<script src="./firebase-config.js?v=202612140920"></script>
-<script type="module" src="./auth.js?v=202612140920"></script>
-<script type="module" src="./cloud.js?v=202612140920"></script>
+<script src="./firebase-config.js?v=202612140935"></script>
+<script type="module" src="./auth.js?v=202612140935"></script>
+<script type="module" src="./cloud.js?v=202612140935"></script>
 <script>
 (function () {
   var gate = document.getElementById('authGate');
