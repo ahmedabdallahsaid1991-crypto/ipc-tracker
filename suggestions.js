@@ -5,7 +5,7 @@
 window.IPCSugg = (function () {
   'use strict';
 
-  var base = { items: [] };
+  var base = { items: [], meta: {} };
   var dec = { items: {} };
   var loaded = false, loading = null, bound = false;
   var state = { kind: 'all', status: 'all', openPol: {} };
@@ -29,10 +29,22 @@ window.IPCSugg = (function () {
     loading = fetch('./suggestions.json?t=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (j) {
-        var arr = j ? (Array.isArray(j) ? j : (Array.isArray(j.items) ? j.items : [])) : [];
+        var arr = j ? (Array.isArray(j) ? j : (Array.isArray(j.items) ? j.items : (Array.isArray(j.suggestions) ? j.suggestions : []))) : [];
+        base.meta = { generated: (j && j.generated) || '', rule: (j && j.rule) || '' };
         base.items = arr.filter(function (x) { return x && (x.id || x.title); }).map(function (x, i) {
           var o = JSON.parse(JSON.stringify(x));
-          o.id = String(o.id || ('sg-' + (i + 1)));
+          o.id = String(o.id || (((o.policy_code || o.target || 'sg') + '-' + (i + 1)).replace(/\s+/g, '')));
+          if (!o.target && o.policy_code) o.target = o.policy_code;
+          if (!o.kind) o.kind = (o.policy_code || o.target || o.policyId) ? 'policy' : 'training';
+          if (!o.title && o.name) o.title = o.name;
+          if (!o.targetLabel && o.policy_name) o.targetLabel = o.policy_name;
+          if (!o.why) {
+            var ref = o.reference || {};
+            var rt = String(ref.type || '') === 'وطني' ? 'الدليل القومي' : String(ref.type || '');
+            if (ref.part) rt += (rt ? ' — ' : '') + 'الجزء ' + ref.part;
+            if (ref.pages) rt += (rt ? '، ' : '') + 'ص ' + ref.pages;
+            o.why = (String(o.reason || '').trim() + (rt ? ' (' + rt + ')' : '')).trim();
+          }
           return o;
         });
         loaded = true;
@@ -120,6 +132,7 @@ window.IPCSugg = (function () {
       '.sg-card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 12px;margin-bottom:9px}',
       '.sg-h{display:flex;gap:6px;align-items:center;margin-bottom:5px}',
       '.sg-k{font-size:10px;font-weight:800;border-radius:99px;padding:3px 9px;background:#eef3f6;color:#41535e}',
+      '.sg-ty{background:#fff9ec;color:#7a4d05;border:1px solid #f0dcb4}',
       '.sg-st{font-size:10px;font-weight:800;border-radius:99px;padding:3px 9px;margin-inline-start:auto}',
       '.sg-st.p{background:#fff3d6;color:#8a5b06}.sg-st.a{background:#e6f4ec;color:#0f5132}.sg-st.r{background:#fdeceb;color:#9b1c1c}',
       '.sg-t{font-size:13px;font-weight:800;line-height:1.55;display:block}',
@@ -151,6 +164,7 @@ window.IPCSugg = (function () {
     var st = statusOf(sg);
     var d = dec.items[sg.id] || {};
     var h = '<div class="sg-card"><div class="sg-h"><span class="sg-k">' + kindTxt(sg.kind) + '</span>' +
+      (sg.type ? '<span class="sg-k sg-ty">' + esc(sg.type) + '</span>' : '') +
       '<span class="sg-st ' + (st === 'accepted' ? 'a' : (st === 'rejected' ? 'r' : 'p')) + '">' + stTxt(st) + '</span></div>' +
       '<span class="sg-t">' + esc(sg.title || 'بدون عنوان') + '</span>' +
       '<div class="sg-tg">' + esc(sg.kind === 'training' ? (sg.targetLabel || sg.targetUnit || sg.targetQuestion || '') : polLabel(sg, pol)) + '</div>';
@@ -217,7 +231,8 @@ window.IPCSugg = (function () {
   }
   function screenView() {
     var h = '<div class="card rn-block" style="padding:12px 13px"><div class="sg-bh"><b>الاقتراحات</b></div>' +
-      '<div class="rn-hint">اقتراحات تعديل السياسات وفجوات التدريب، بتيجي من ملف المقارنة بالدليل القومي. التطبيق بيعرضها وبيسجل قرارك، ومش بيكتب نصوص لوحده.</div></div>';
+      '<div class="rn-hint">اقتراحات تعديل السياسات وفجوات التدريب، بتيجي من ملف المقارنة بالدليل القومي. التطبيق بيعرضها وبيسجل قرارك، ومش بيكتب نصوص لوحده.</div>' +
+      (base.meta.rule ? '<div class="sg-note">قاعدة الملف: ' + esc(base.meta.rule) + '</div>' : '') + '</div>';
     if (!loaded) return h + '<div class="hint">بيتحمّل…</div>';
     if (!base.items.length) return h + '<div class="empty">مفيش اقتراحات لسه.</div>';
     var c = counts();
