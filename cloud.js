@@ -290,6 +290,54 @@ import {
     });
   }
 
+  /* ===== نصوص السياسات والاقتراحات: على السيرفر بس، ومحدش يقراها غير عضو مفعّل في منشأة الحمام ===== */
+  var TEXT_FACILITY = 'el-hamam-markazi';
+  function canReadTexts() {
+    return !!(db && user && member && member.status === 'active' && member.facilityId === TEXT_FACILITY);
+  }
+  function loadPolicies() {
+    if (!canReadTexts()) return Promise.reject(new Error('مش مسجل دخول بحساب معتمد في المنشأة'));
+    return getDocs(collection(db, 'policies')).then(function (snap) {
+      return snap.docs.map(function (d) { var x = d.data() || {}; x.id = d.id; return x; });
+    });
+  }
+  function loadSuggestions() {
+    if (!canReadTexts()) return Promise.reject(new Error('مش مسجل دخول بحساب معتمد في المنشأة'));
+    return Promise.all([
+      getDocs(collection(db, 'suggestions')).then(function (snap) {
+        return snap.docs.map(function (d) { var x = d.data() || {}; x.id = d.id; return x; });
+      }),
+      getDoc(doc(db, 'suggmeta', 'main')).then(function (s) { return s.exists() ? s.data() : null; }).catch(function () { return null; })
+    ]).then(function (r) { return { items: r[0], meta: r[1] }; });
+  }
+  function putAll(coll, rows, onProgress) {
+    if (!db || !user) return Promise.reject(new Error('مش مسجل دخول'));
+    var list = (rows || []).filter(function (r) { return r && r.id; });
+    var chunks = [], size = 200;
+    for (var i = 0; i < list.length; i += size) chunks.push(list.slice(i, i + size));
+    var sent = 0;
+    return chunks.reduce(function (chain, part) {
+      return chain.then(function () {
+        var batch = writeBatch(db);
+        part.forEach(function (r) { batch.set(doc(db, coll, String(r.id)), r); });
+        return batch.commit().then(function () { sent += part.length; if (onProgress) onProgress(sent, list.length); });
+      });
+    }, Promise.resolve()).then(function () { return sent; });
+  }
+  function seedPolicies(rows, onProgress) { return putAll('policies', rows, onProgress); }
+  function seedSuggestions(rows, meta, onProgress) {
+    return putAll('suggestions', rows, onProgress).then(function (n) {
+      if (!meta) return n;
+      return setDoc(doc(db, 'suggmeta', 'main'), meta, { merge: true }).then(function () { return n; });
+    });
+  }
+
+  api.canReadTexts = canReadTexts;
+  api.loadPolicies = loadPolicies;
+  api.loadSuggestions = loadSuggestions;
+  api.seedPolicies = seedPolicies;
+  api.seedSuggestions = seedSuggestions;
+
   api.pushRound = pushRound;
   api.listRounds = listRounds;
   api.deleteRound = deleteRound;

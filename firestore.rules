@@ -78,6 +78,24 @@ service cloud.firestore {
       allow delete: if isAdmin() || (isActive() && resource.data.uid == request.auth.uid && resource.data.facilityId == myFacility());
     }
 
+    // نصوص السياسات والاقتراحات: قراءة لعضو مفعّل في منشأة الحمام المركزي بس، وكتابة للمشرف بس.
+    function textFacility() { return 'el-hamam-markazi'; }
+    function canReadTexts() { return isActive() && myFacility() == textFacility(); }
+    function canWriteTexts() { return isAdmin() && myFacility() == textFacility(); }
+
+    match /policies/{pid} {
+      allow get, list: if canReadTexts();
+      allow create, update, delete: if canWriteTexts();
+    }
+    match /suggestions/{sid} {
+      allow get, list: if canReadTexts();
+      allow create, update, delete: if canWriteTexts();
+    }
+    match /suggmeta/{mid} {
+      allow get, list: if canReadTexts();
+      allow write: if canWriteTexts();
+    }
+
     // بيانات آخر استيراد لكل مستشفى.
     match /meta/{fid} {
       allow get: if isAdmin() || (isActive() && fid == myFacility());

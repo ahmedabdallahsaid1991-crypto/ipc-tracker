@@ -5,7 +5,9 @@ window.IPCPolicies = (function () {
   'use strict';
 
   var data = { items: [] };
-  var state = { view: 'list', id: null, draft: null, err: '', imp: null, loading: false, seedErr: '' };
+  var state = { view: 'list', id: null, draft: null, err: '', imp: null, loading: false, seedErr: '', needAuth: '' };
+  function signedIn() { try { return !!(window.IPCCloud && IPCCloud.user && IPCCloud.user()); } catch (e) { return false; } }
+  function canReadTexts() { try { return !!(window.IPCCloud && IPCCloud.canReadTexts && IPCCloud.canReadTexts()); } catch (e) { return false; } }
 
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
@@ -29,8 +31,10 @@ window.IPCPolicies = (function () {
      السجلات اللي على الجهاز مش بتتمسح ومش بتتكتب فوقها. */
   function loadSeed() {
     /* من غير cache-buster: المتصفح بيعمل طلب شرطي (304) فالملف الكبير مابيتنزّلش كل مرة */
-    return fetch('./policies.json', { cache: 'default' })
-      .then(function (r) { return r.ok ? r.json() : null; })
+    var src = window.__IPC_POL_ROWS
+      ? Promise.resolve({ items: window.__IPC_POL_ROWS })
+      : fetch('./policies.json', { cache: 'default' }).then(function (r) { return r.ok ? r.json() : null; });
+    return src
       .then(function (j) {
         var arr = (j && Array.isArray(j.items)) ? j.items : [];
         if (!arr.length) return;
@@ -248,13 +252,20 @@ window.IPCPolicies = (function () {
     if (!isAd) h += '<div class="pl-warn">التعديل للمشرف بس. إنت بتقرأ النسخة المعتمدة الأخيرة.</div>';
     else h += '<div class="rn-two" style="margin-bottom:10px"><button class="btn btn-primary" type="button" data-pl="new">سياسة جديدة</button>' +
       '<button class="btn" type="button" data-pl="imp">استيراد ملفات</button></div>' +
-      '<input type="file" id="plFiles" class="hide" multiple accept=".pdf,.docx,.doc,.txt">';
+      '<input type="file" id="plFiles" class="hide" multiple accept=".pdf,.docx,.doc,.txt">' +
+      '<button class="btn" type="button" data-pl="seedcloud" style="width:100%;margin-bottom:10px">ارفع السياسات للسيرفر (مرة واحدة)</button>';
     if (state.imp) {
       var im = state.imp;
       h += '<div class="pl-note"><b>استيراد:</b> ' + im.done + ' من ' + im.total + ' ملف' +
         (im.newRecs ? ' · ' + im.newRecs + ' سجل جديد' : '') +
         (im.noText.length ? '<br>ملفات اتحفظت من غير نص (' + im.noText.length + '): ' + esc(im.noText.slice(0, 6).join(' · ')) + (im.noText.length > 6 ? ' …' : '') : '') +
         (im.errs.length ? '<br>ملفات فشلت: ' + esc(im.errs.join(' · ')) : '') + '</div>';
+    }
+    if (state.needAuth) {
+      h += '<div class="pl-warn"><b>' + (state.needAuth === 'denied' ? 'الحساب ده مش مفعّل في منشأة الحمام المركزي.' : 'سجّل الدخول عشان تشوف سياسات المستشفى.') + '</b><br>' +
+        'نصوص السياسات والاقتراحات بقت على سيرفر المستشفى، ومحدش يقراها غير حساب مفعّل في المنشأة.' +
+        (state.needAuth === 'signin' ? '<button class="btn btn-primary" type="button" data-pl="login" style="width:100%;margin-top:9px">تسجيل الدخول</button>' : '') +
+        '</div>';
     }
     if (!data.items.length) {
       if (state.loading) {
@@ -433,15 +444,54 @@ window.IPCPolicies = (function () {
   }
 
   function seed() {
-    state.loading = !data.items.length; state.seedErr = '';
+    state.loading = !data.items.length; state.seedErr = ''; state.needAuth = '';
     render();
-    loadSeed().then(function () {
+    if (!canReadTexts()) {
       state.loading = false;
-      if (!data.items.length) state.seedErr = 'ملف السياسات رجع فاضي أو الشبكة قطعت.';
+      state.needAuth = signedIn() ? 'denied' : 'signin';
+      render(); return;
+    }
+    window.__IPC_POL_ROWS = null;
+    window.IPCCloud.loadPolicies().then(function (rows) {
+      if (!rows || !rows.length) throw new Error('السيرفر مفيهوش سياسات لسه');
+      window.__IPC_POL_ROWS = rows;
+      return loadSeed();
+    }).then(function () {
+      window.__IPC_POL_ROWS = null;
+      state.loading = false;
+      if (!data.items.length) state.seedErr = 'السيرفر رجّع صفر سياسة.';
       render();
     }).catch(function (e) {
+      window.__IPC_POL_ROWS = null;
       state.loading = false;
-      state.seedErr = 'مش قادر أقرا ملف السياسات (' + ((e && e.message) || 'خطأ') + ').';
+      state.seedErr = (e && e.message) || 'مش قادر أقرا السياسات من السيرفر.';
+      render();
+    });
+  }
+
+  function seedToCloud() {
+    if (!admin()) { state.err = 'الرفع للمشرف بس.'; render(); return; }
+    if (!signedIn()) { state.needAuth = 'signin'; render(); return; }
+    state.seedErr = '';
+    state.imp = { done: 0, total: 1, noText: [], errs: [] };
+    render();
+    loadSeed().then(function () {
+      var rows = data.items.map(function (x) {
+        var o = JSON.parse(JSON.stringify(x));
+        if (!o.text && o.versions && o.versions.length) {
+          for (var i = o.versions.length - 1; i >= 0; i--) { if (o.versions[i] && o.versions[i].body) { o.text = o.versions[i].body; break; } }
+        }
+        delete o.versions; delete o.drafts;
+        return o;
+      }).filter(function (o) { return o.id; });
+      return window.IPCCloud.seedPolicies(rows, function (n, t) {
+        state.imp = { done: n, total: t, noText: [], errs: [] }; render();
+      });
+    }).then(function (n) {
+      state.imp = { done: n, total: n, noText: [], errs: [] };
+      render(); toast('اترفعت ' + n + ' سياسة للسيرفر');
+    }).catch(function (e) {
+      state.seedErr = 'الرفع فشل: ' + ((e && e.message) || 'مش مسموح');
       render();
     });
   }
@@ -477,6 +527,8 @@ window.IPCPolicies = (function () {
       if (!t) return;
       var a = t.getAttribute('data-pl'), id = t.getAttribute('data-id') || '';
       if (a === 'reseed') { seed(); return; }
+      if (a === 'seedcloud') { seedToCloud(); return; }
+      if (a === 'login') { var g = document.getElementById('authGate'); if (g) g.style.display = 'flex'; return; }
       if (a === 'new') { state.view = 'edit'; state.id = null; state.draft = null; state.err = ''; render(); window.scrollTo(0, 0); return; }
       if (a === 'view') { state.view = 'view'; state.id = id; render(); window.scrollTo(0, 0); return; }
       if (a === 'edit') { state.view = 'edit'; state.id = id; state.draft = null; state.err = ''; render(); window.scrollTo(0, 0); return; }

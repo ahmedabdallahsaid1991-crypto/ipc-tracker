@@ -8,7 +8,9 @@ window.IPCSugg = (function () {
   var base = { items: [], meta: {}, status: [], statusBy: {} };
   var dec = { items: {} };
   var loaded = false, loading = null, bound = false;
-  var state = { kind: 'all', status: 'all', openPol: {} };
+  var state = { kind: 'all', status: 'all', openPol: {}, needAuth: '' };
+  function signedIn() { try { return !!(window.IPCCloud && IPCCloud.user && IPCCloud.user()); } catch (e) { return false; } }
+  function canRead() { try { return !!(window.IPCCloud && IPCCloud.canReadTexts && IPCCloud.canReadTexts()); } catch (e) { return false; } }
 
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
@@ -26,7 +28,7 @@ window.IPCSugg = (function () {
   function ensureLoaded(cb) {
     if (loaded) { if (cb) cb(); return; }
     if (loading) { if (cb) loading.then(cb); return; }
-    loading = fetch('./suggestions.json', { cache: 'default' })
+    loading = (window.__IPC_SUGG ? Promise.resolve(window.__IPC_SUGG) : fetch('./suggestions.json', { cache: 'default' }))
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (j) {
         var arr = j ? (Array.isArray(j) ? j : (Array.isArray(j.items) ? j.items : (Array.isArray(j.suggestions) ? j.suggestions : []))) : [];
@@ -303,6 +305,10 @@ window.IPCSugg = (function () {
   /* ---------- بلوك جوه صفحة السياسة ---------- */
   function policyBlock(polId) {
     css(); loadDec(); bindOnce();
+    if (!canRead()) {
+      return '<div class="card rn-block" style="padding:12px 13px"><div class="sg-bh"><b>اقتراحات تعديل</b></div>' +
+        '<div class="sg-note">الاقتراحات بقت على سيرفر المستشفى، ومحدش يقراها غير حساب مفعّل في المنشأة. سجّل الدخول عشان تشوفها.</div></div>';
+    }
     if (!loaded) ensureLoaded(function () { if (window.IPCPolicies && IPCPolicies.refresh) IPCPolicies.refresh(); });
     var pol = getPol(), it = null;
     (pol.items || []).forEach(function (x) { if (x.id === polId) it = x; });
@@ -356,7 +362,12 @@ window.IPCSugg = (function () {
   function screenView() {
     var h = '<div class="card rn-block" style="padding:12px 13px"><div class="sg-bh"><b>الاقتراحات</b></div>' +
       '<div class="rn-hint">اقتراحات تعديل السياسات وفجوات التدريب، بتيجي من ملف المقارنة بالدليل القومي. التطبيق بيعرضها وبيسجل قرارك، ومش بيكتب نصوص لوحده.</div>' +
-      (base.meta.rule ? '<div class="sg-note">قاعدة الملف: ' + esc(base.meta.rule) + '</div>' : '') + '</div>';
+      (base.meta.rule ? '<div class="sg-note">قاعدة الملف: ' + esc(base.meta.rule) + '</div>' : '') +
+      (admin() ? '<button class="btn" type="button" data-sg-seed="1" style="width:100%;margin-top:9px">ارفع الاقتراحات للسيرفر (مرة واحدة)</button>' : '') + '</div>';
+    if (!canRead()) {
+      return h + '<div class="pl-warn"><b>' + (signedIn() ? 'الحساب ده مش مفعّل في منشأة الحمام المركزي.' : 'سجّل الدخول عشان تشوف الاقتراحات.') + '</b><br>' +
+        'الاقتراحات فيها مقتطفات من نصوص سياسات المستشفى، فبقت على السيرفر ومحدش يقراها غير حساب مفعّل في المنشأة.</div>';
+    }
     if (!loaded) return h + '<div class="hint">بيتحمّل…</div>';
     if (!base.items.length) return h + '<div class="empty">مفيش اقتراحات لسه.</div>';
     var c = counts();
@@ -400,9 +411,15 @@ window.IPCSugg = (function () {
     if (bound) return;
     bound = true;
     document.addEventListener('click', function (e) {
-      var t = e.target.closest ? e.target.closest('[data-sg-act],[data-sg-open],[data-sg-draft],[data-sg-drop],[data-sg-jump],[data-sg-open-pol],[data-sg-f]') : null;
+      var t = e.target.closest ? e.target.closest('[data-sg-act],[data-sg-open],[data-sg-draft],[data-sg-drop],[data-sg-jump],[data-sg-open-pol],[data-sg-f],[data-sg-seed]') : null;
       if (!t) return;
       var inSugg = !!(t.closest && t.closest('#suggRoot'));
+      if (t.hasAttribute('data-sg-seed')) {
+        toast('بيرفع…');
+        var self = window.IPCSugg;
+        if (self && self.seedFromCloud) self.seedFromCloud().then(function (n) { toast('اترفع ' + n + ' اقتراح للسيرفر'); }).catch(function (e) { toast('الرفع فشل: ' + ((e && e.message) || '')); });
+        return;
+      }
       if (t.hasAttribute('data-sg-f')) {
         var f = t.getAttribute('data-sg-f'), v = t.getAttribute('data-v');
         if (f === 'kind') state.kind = v; else state.status = v;
@@ -454,7 +471,36 @@ window.IPCSugg = (function () {
 
   return {
     red: red,
-    open: function () { css(); loadDec(); bindOnce(); state.kind = 'all'; state.status = 'all'; render(); ensureLoaded(render); },
+    open: function () {
+      css(); loadDec(); bindOnce();
+      state.kind = 'all'; state.status = 'all';
+      render();
+      if (!canRead()) return;
+      if (!loaded && window.IPCCloud && IPCCloud.loadSuggestions) {
+        IPCCloud.loadSuggestions().then(function (r) {
+          var items = (r && r.items) || [];
+          var m = (r && r.meta) || {};
+          window.__IPC_SUGG = { suggestions: items, note: m.note || '', counts: m.counts || null, policy_status: m.policy_status || [], generated: m.generated || '', excerpt_stats: m.excerpt_stats || null };
+          loaded = false;
+          ensureLoaded(render);
+        }).catch(function () { ensureLoaded(render); });
+        return;
+      }
+      ensureLoaded(render);
+    },
+    seedFromCloud: function () {
+      if (!admin()) { toast('الرفع للمشرف بس'); return Promise.resolve(0); }
+      return fetch('./suggestions.json', { cache: 'default' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+        var arr = (j && j.suggestions) || [];
+        var rows = arr.map(function (x, i) {
+          var o = JSON.parse(JSON.stringify(x));
+          o.id = String(o.id || (((o.policy_code || 'sg') + '-' + h32(String(o.title || i))).replace(/\s+/g, '')));
+          return o;
+        });
+        var meta = { note: (j && j.note) || '', counts: (j && j.counts) || null, policy_status: (j && j.policy_status) || [], generated: (j && j.generated) || '', excerpt_stats: (j && j.excerpt_stats) || null };
+        return window.IPCCloud.seedSuggestions(rows, meta);
+      });
+    },
     policyBlock: policyBlock,
     count: function () { return base.items.filter(function (sg) { return statusOf(sg) === 'proposed'; }).length; },
     refresh: function () { loadDec(); render(); }
