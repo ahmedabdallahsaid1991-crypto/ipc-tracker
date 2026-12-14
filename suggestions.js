@@ -36,7 +36,7 @@ window.IPCSugg = (function () {
         base.status.forEach(function (x) { if (x && x.policy_code) base.statusBy[String(codeNum(x.policy_code))] = x; });
         base.items = arr.filter(function (x) { return x && (x.id || x.title); }).map(function (x, i) {
           var o = JSON.parse(JSON.stringify(x));
-          o.id = String(o.id || (((o.policy_code || o.target || 'sg') + '-' + (i + 1)).replace(/\s+/g, '')));
+          o.id = String(o.id || (((o.policy_code || o.target || 'sg') + '-' + h32(String(o.title || o.short || i))).replace(/\s+/g, '')));
           if (!o.target && o.policy_code) o.target = o.policy_code;
           if (!o.kind) o.kind = (o.policy_code || o.target || o.policyId) ? 'policy' : 'training';
           if (!o.title && o.name) o.title = o.name;
@@ -67,6 +67,12 @@ window.IPCSugg = (function () {
   }
 
   /* ---------- الحالات ---------- */
+  /* معرّف ثابت مربوط بالمحتوى: لو الملف اتحدّث، القرارات القديمة تفضل على نفس الاقتراح */
+  function h32(str) {
+    var h = 5381, i = 0;
+    for (i = 0; i < str.length; i++) h = ((h * 33) ^ str.charCodeAt(i)) >>> 0;
+    return h.toString(36);
+  }
   function codeNum(x) { var m = /(\d+)/.exec(String(x || '')); return m ? Number(m[1]) : 9999; }
   function polStatus(num) { return base.statusBy[String(num)] || null; }
   function priRank(p) { return p === 'عالية' ? 0 : (p === 'متوسطة' ? 1 : (p === 'منخفضة' ? 2 : 3)); }
