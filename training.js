@@ -268,7 +268,7 @@ window.IPCTraining = (function () {
       else if (p.done) { status = 'خلص'; cls = 'ok'; }
       else if (p.total) status = p.answered + ' من ' + p.total;
       else if (c) { status = 'محتوى بس'; cls = 'warn'; }
-      else if (qp) { status = qp + ' سؤال مقترح'; cls = 'warn'; }
+      else if (qp) { status = (qp === 1 ? 'سؤال مقترح' : qp + ' أسئلة مقترحة'); cls = 'warn'; }
       else status = 'فاضية';
       html += '<button class="tr-row" type="button" data-tr-unit="' + u.id + '">' +
         '<span class="tr-num">' + u.n + '</span>' +
@@ -293,7 +293,7 @@ window.IPCTraining = (function () {
       var on = ids.indexOf(s.id) >= 0;
       return '<button class="chip-btn' + (on ? ' on' : '') + '" type="button" data-tr-link="' + unitId + '|' + s.id + '">' + esc(s.title) + ' (' + s.items.length + ')</button>';
     }).join('');
-    return '<div class="hint">' + (prop ? ('فيه ' + prop + ' سؤال مقترح للوحدة دي، ولسه محتاج اعتماد الربط في تبويب الإجابات عشان يظهر هنا.') : 'مفيش أسئلة مخصوصة للوحدة دي لسه.') + ' أو اربط قسم من البنك بنفسك:</div><div class="chips">' + chips + '</div>';
+    return '<div class="hint">' + (prop ? ('فيه ' + (prop === 1 ? 'سؤال واحد مقترح' : prop + ' أسئلة مقترحة') + ' للوحدة دي، ولسه محتاج' + (prop === 1 ? '' : 'ة') + ' اعتماد الربط في تبويب الإجابات عشان يظهر' + (prop === 1 ? '' : 'وا') + ' هنا.') : 'مفيش أسئلة مخصوصة للوحدة دي لسه.') + ' أو اربط قسم من البنك بنفسك:</div><div class="chips">' + chips + '</div>';
   }
 
   function unitView() {
