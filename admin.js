@@ -331,16 +331,18 @@ window.IPCAdmin = (function () {
           else if (String(x.kind || '').indexOf('monthly') === 0) { if (!lastMn) lastMn = x; }
           else { if (!last) last = x; }
         });
-        function cell(x, emptyTxt) {
+        function cell(x, emptyTxt, scale) {
           if (!x) return emptyTxt;
-          return esc(dmy(x.date)) + ' \u2014 ' + (typeof x.pct === 'number' ? x.pct + '\u066a' : '\u2014');
+          var hasScore = (typeof x.pct === 'number');
+          return esc(dmy(x.date)) + ' \u2014 ' + (hasScore ? x.pct + '\u066a' : '\u2014') +
+            (hasScore ? '<small class="ad-scale"> ' + scale + '</small>' : '');
         }
         h += '<div class="ad-tr"><span><b>' + esc(r.name || r.id) + '</b>' + (r.gov ? ' <small>— ' + esc(r.gov) + '</small>' : '') + '</span>' +
           '<span class="ad-mail"><i class="ad-lbl">على السجل: </i>' + esc(String(sum.total || 0)) + '</span>' +
           '<span><i class="ad-lbl">التدريب: </i>' + (tr == null ? '—' : tr + '٪') + '</span>' +
-          '<span><i class="ad-lbl">آخر مرور: </i>' + cell(last, 'مفيش مرورات لسه') + '<small class="ad-scale"> نعم 2 / لا 1</small>' + '</span>' +
-          '<span><i class="ad-lbl">آخر تقييم نظافة أيدي: </i>' + cell(lastHh, 'مفيش تقييم نظافة أيدي لسه') + '<small class="ad-scale"> 2 / 1 / 0</small>' + '</span>' +
-          '<span><i class="ad-lbl">آخر مرور شهري: </i>' + cell(lastMn, 'مفيش مرور شهري لسه') + '<small class="ad-scale"> 4 / 2 / 0</small>' + '</span></div>';
+          '<span><i class="ad-lbl">آخر مرور: </i>' + cell(last, 'مفيش مرورات لسه', 'نعم 2 / لا 1') + '</span>' +
+          '<span><i class="ad-lbl">آخر تقييم نظافة أيدي: </i>' + cell(lastHh, 'مفيش تقييم نظافة أيدي لسه', '2 / 1 / 0') + '</span>' +
+          '<span><i class="ad-lbl">آخر مرور شهري: </i>' + cell(lastMn, 'مفيش مرور شهري لسه', '4 / 2 / 0') + '</span></div>';
       });
       h += '</div>';
       h += '<div class="ad-note">النسبة في كل خانة = المكتسب ÷ المتاح × 100، و NA بره المقام خالص. درجات كل نموذج مكتوبة جنب خانته. الخانة اللي ملهاش مقام بتطلع «—».</div>';
