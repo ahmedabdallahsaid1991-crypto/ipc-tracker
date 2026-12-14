@@ -159,6 +159,61 @@ window.IPCSugg = (function () {
     if (window.IPCPolicies && IPCPolicies.editWith) IPCPolicies.editWith(polId, d.body);
   }
 
+  /* ---------- تعليم النص بالأحمر ---------- */
+  function excerpts(sg) {
+    var out = [];
+    if (sg.excerpt) out.push(String(sg.excerpt));
+    if (sg.quote) out.push(String(sg.quote));
+    var src = String(sg.reason || '') + ' ' + String(sg.title || '') + ' ' + String(sg.text || '');
+    var re = /«([^»]{12,140})»/g, m;
+    while ((m = re.exec(src))) out.push(m[1]);
+    return out;
+  }
+  function polItem(polId) {
+    var pol = getPol(), it = null;
+    (pol.items || []).forEach(function (x) { if (x.id === polId) it = x; });
+    return { pol: pol, it: it };
+  }
+  function hitsFor(polId, raw) {
+    if (!raw) return [];
+    var p = polItem(polId), pol = p.pol, it = p.it;
+    if (!it) return [];
+    var out = [];
+    base.items.forEach(function (sg) {
+      if (sg.kind === 'training') return;
+      if (polFind(pol, sg) !== it) return;
+      if (statusOf(sg) === 'rejected') return;
+      var cands = excerpts(sg);
+      for (var i = 0; i < cands.length; i++) {
+        var c = cands[i];
+        if (!c || c.length < 12) continue;
+        var idx = raw.indexOf(c);
+        if (idx < 0) continue;
+        if (raw.indexOf(c, idx + 1) >= 0) continue;
+        out.push({ start: idx, end: idx + c.length, sg: sg });
+        break;
+      }
+    });
+    return out.sort(function (a, b) { return a.start - b.start; });
+  }
+  function red(polId, raw) {
+    var p = polItem(polId), pol = p.pol, it = p.it;
+    if (!it) return null;
+    var mine = base.items.filter(function (sg) { return sg.kind !== 'training' && polFind(pol, sg) === it && statusOf(sg) !== 'rejected'; });
+    var hs = hitsFor(polId, raw);
+    var html = '', pos = 0, n = 0;
+    hs.forEach(function (h) {
+      if (h.start < pos) return;
+      n++;
+      html += esc(String(raw).slice(pos, h.start));
+      html += '<mark class="pl-hit" data-sg-open="' + esc(polId) + '">' + esc(String(raw).slice(h.start, h.end)) +
+        '<i class="pl-hitn">' + n + '</i></mark>';
+      pos = h.end;
+    });
+    html += esc(String(raw).slice(pos));
+    return { html: n ? html : '', count: n, total: mine.length, unmatched: mine.length - n };
+  }
+
   /* ---------- عرض ---------- */
   function css() {
     if ($('sgCss')) return;
@@ -382,6 +437,7 @@ window.IPCSugg = (function () {
   function toast(m) { try { if (window.toast) window.toast(m); } catch (e) {} }
 
   return {
+    red: red,
     open: function () { css(); loadDec(); bindOnce(); state.kind = 'all'; state.status = 'all'; render(); ensureLoaded(render); },
     policyBlock: policyBlock,
     count: function () { return base.items.filter(function (sg) { return statusOf(sg) === 'proposed'; }).length; },

@@ -84,6 +84,9 @@ window.IPCPolicies = (function () {
       '.pl-r1 small{display:block;font-size:11px;color:var(--muted);margin-top:3px}',
       '.pl-btn{flex:0 0 auto;min-width:62px;min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--teal);border-radius:11px;color:var(--teal-d);background:#f2f8fa;font-size:12.5px;font-weight:800;font-family:inherit}',
       '.pl-v{display:inline-block;font-size:10.5px;font-weight:800;color:#0b6b5f;background:#e6f4f1;border-radius:7px;padding:2px 7px;margin-inline-start:6px}',
+      '.pl-redline{font-size:12px;font-weight:800;color:#9b1c1c;background:#fdeceb;border:1px solid #e3a9a4;border-radius:11px;padding:11px 12px;margin-bottom:8px;line-height:1.7;min-height:48px;display:flex;align-items:center}',
+      '.pl-hit{background:#fdeceb;color:#9b1c1c;border-bottom:2px solid #c0392b;padding:1px 2px;border-radius:3px}',
+      '.pl-hitn{font-style:normal;font-size:9px;font-weight:800;color:#fff;background:#c0392b;border-radius:99px;padding:1px 5px;margin-inline-start:3px;vertical-align:super}',
       '.pl-body{white-space:pre-wrap;font-size:13.5px;line-height:2;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:13px;padding:13px 14px;overflow-wrap:anywhere}',
       '.pl-in{width:100%;border:1px solid var(--line);border-radius:11px;padding:11px 12px;font-size:13.5px;font-family:inherit;background:#fff;color:var(--ink)}',
       '.pl-ta{width:100%;min-height:240px;border:1px solid var(--line);border-radius:12px;padding:12px;font-size:13.5px;line-height:2;font-family:inherit;background:#fff;color:var(--ink);resize:vertical}',
@@ -336,7 +339,13 @@ window.IPCPolicies = (function () {
     var emptyMsg = it.kind === 'master' ? 'مفيش نص: السجل ده موجود في الماستر بس، ومفيش ملف مستخرج ليه.'
       : (it.kind === 'other' ? 'سجل مرجعي — مفيش نص سياسة هنا.'
       : 'النص لسه مش مستورد. الملف موجود، افتحه من فوق، أو الصق النص من «تعديل».');
-    h += '<div class="pl-body">' + (v.body ? esc(v.body) : '<span style="color:var(--muted)">' + emptyMsg + '</span>') + '</div>';
+    var red = null;
+    try { red = (window.IPCSugg && IPCSugg.red) ? IPCSugg.red(it.id, v.body || '') : null; } catch (e) { red = null; }
+    if (red && red.total) {
+      h += '<div class="pl-redline" data-sg-open="' + esc(it.id) + '">أجزاء محتاجة تعديل (' + red.total + ')' +
+        (red.count ? ' — ' + red.count + ' معلّمة بالأحمر في النص تحت، دوس عليها تشوف الاقتراح' : ' — دوس تشوف الاقتراحات') + '</div>';
+    }
+    h += '<div class="pl-body">' + (v.body ? ((red && red.html) ? red.html : esc(v.body)) : '<span style="color:var(--muted)">' + emptyMsg + '</span>') + '</div>';
     if (it.compare) {
       var c = it.compare;
       h += '<div class="card rn-block" style="padding:12px 13px"><div class="rn-bh">المقارنة بالدليل القومي' +
