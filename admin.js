@@ -338,12 +338,12 @@ window.IPCAdmin = (function () {
         h += '<div class="ad-tr"><span><b>' + esc(r.name || r.id) + '</b>' + (r.gov ? ' <small>— ' + esc(r.gov) + '</small>' : '') + '</span>' +
           '<span class="ad-mail"><i class="ad-lbl">على السجل: </i>' + esc(String(sum.total || 0)) + '</span>' +
           '<span><i class="ad-lbl">التدريب: </i>' + (tr == null ? '—' : tr + '٪') + '</span>' +
-          '<span><i class="ad-lbl">آخر مرور: </i>' + cell(last, 'مفيش مرورات لسه') + '</span>' +
-          '<span><i class="ad-lbl">آخر تقييم نظافة أيدي: </i>' + cell(lastHh, 'مفيش تقييم نظافة أيدي لسه') + '</span>' +
-          '<span><i class="ad-lbl">آخر مرور شهري: </i>' + cell(lastMn, 'مفيش مرور شهري لسه') + '</span></div>';
+          '<span><i class="ad-lbl">آخر مرور (نعم ٢ / لا ١): </i>' + cell(last, 'مفيش مرورات لسه') + '</span>' +
+          '<span><i class="ad-lbl">آخر تقييم نظافة أيدي (٢ / ١ / ٠): </i>' + cell(lastHh, 'مفيش تقييم نظافة أيدي لسه') + '</span>' +
+          '<span><i class="ad-lbl">آخر مرور شهري (٤ / ٢ / ٠): </i>' + cell(lastMn, 'مفيش مرور شهري لسه') + '</span></div>';
       });
       h += '</div>';
-      h += '<div class="ad-note">النسبة = الدرجة ÷ المقام × 100. نعم = 2، لا = 1، وNA بره المقام خالص. الخانة اللي ملهاش مقام بتطلع «—».</div>';
+      h += '<div class="ad-note">النسبة في كل خانة = المكتسب ÷ المتاح × 100، و NA بره المقام خالص. درجات كل نموذج مكتوبة جنب خانته. الخانة اللي ملهاش مقام بتطلع «—».</div>';
     }
     return h + '</div>';
   }
