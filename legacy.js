@@ -1,6 +1,7 @@
 /* IPC tracker — مراجعة المرورات القديمة اللي على الجهاز قبل أي رفع للسيرفر.
    مفيش أي رفع تلقائي: الرفع بيحصل بس بعد ما الشخص يشوف القايمة ويوافق،
-   وبيتنقل بس اللي مسجّل على نفس منشأته. الباقي بيفضل على الجهاز زي ما هو. */
+   وبيتنقل بس اللي مسجّل على نفس منشأته. الباقي بيفضل على الجهاز زي ما هو.
+   بتغطي المرور اليومي (rounds) والمرور الشهري (monthly). */
 window.IPCLegacy = (function () {
   'use strict';
 
@@ -23,10 +24,22 @@ window.IPCLegacy = (function () {
   function ack() { try { return JSON.parse(localStorage.getItem(ACK) || 'null'); } catch (e) { return null; } }
   function setAck(o) { try { localStorage.setItem(ACK, JSON.stringify(o)); } catch (e) {} }
 
-  /* المرورات اليومية القديمة اللي لسه ما اترفعتش */
-  function legacyVisits() {
+  function kindLabel(k) {
+    if (k === 'monthly_d') return 'شهري — نموذج د';
+    if (k === 'monthly_h') return 'شهري — نموذج هـ';
+    if (k === 'monthly_units') return 'شهري — الوحدات';
+    if (k === 'daily_units') return 'يومي — الوحدات';
+    return 'يومي — المستشفيات';
+  }
+
+  /* كل المرورات القديمة اللي لسه ما اترفعتش، من المخزنين */
+  function allLegacy() {
+    var out = [];
     var d = blob('rounds') || {};
-    return (d.visits || []).filter(function (v) { return v && !v.syncedAt; });
+    (d.visits || []).forEach(function (v) { if (v && !v.syncedAt) out.push({ v: v, src: 'rounds', fac: String(v.facility || '').trim() }); });
+    var m = blob('monthly') || {};
+    (m.visits || []).forEach(function (v) { if (v && !v.syncedAt) out.push({ v: v, src: 'monthly', fac: String(v.hospital || '').trim() }); });
+    return out;
   }
 
   function member() {
@@ -36,27 +49,26 @@ window.IPCLegacy = (function () {
     return (m && m.status === 'active' && m.facilityId) ? m : null;
   }
 
-  /* توزيع المرورات على المنشآت المسجّلة على الجهاز + هل تطابق منشأة العضو */
   function survey(m) {
-    var vs = legacyVisits();
+    var all = allLegacy();
     var mine = norm(m.facilityName || '');
     var groups = {};
-    vs.forEach(function (v) {
-      var lbl = String(v.facility || '').trim() || 'بدون اسم منشأة';
+    all.forEach(function (r) {
+      var lbl = r.fac || 'بدون اسم منشأة';
       var k = norm(lbl);
-      if (!groups[k]) groups[k] = { label: lbl, match: (k === mine && !!mine), n: 0, from: v.date, to: v.date, ids: [] };
+      if (!groups[k]) groups[k] = { label: lbl, match: (k === mine && !!mine), n: 0, daily: 0, monthly: 0, from: r.v.date, to: r.v.date, recs: [] };
       var g = groups[k];
-      g.n++;
-      g.ids.push(v.id);
-      if (v.date && (!g.from || v.date < g.from)) g.from = v.date;
-      if (v.date && (!g.to || v.date > g.to)) g.to = v.date;
+      g.n++; g.recs.push(r);
+      if (r.src === 'monthly') g.monthly++; else g.daily++;
+      if (r.v.date && (!g.from || r.v.date < g.from)) g.from = r.v.date;
+      if (r.v.date && (!g.to || r.v.date > g.to)) g.to = r.v.date;
     });
     var list = Object.keys(groups).map(function (k) { return groups[k]; });
     list.sort(function (a, b) { return b.n - a.n; });
     var move = 0, keep = 0, dates = [];
     list.forEach(function (g) { if (g.match) move += g.n; else keep += g.n; dates.push(g.from, g.to); });
     dates = dates.filter(Boolean).sort();
-    return { total: vs.length, groups: list, move: move, keep: keep, from: dates[0] || '', to: dates[dates.length - 1] || '', mine: m };
+    return { total: all.length, groups: list, move: move, keep: keep, from: dates[0] || '', to: dates[dates.length - 1] || '', mine: m };
   }
 
   function render(s) {
@@ -64,7 +76,10 @@ window.IPCLegacy = (function () {
     ov.className = 'lg-ov';
     ov.id = 'lgOv';
     var rows = s.groups.map(function (g) {
-      return '<div class="lg-row"><div class="lg-f">' + esc(g.label) + '<i>' + g.n + ' مرور · ' + esc(dmy(g.from)) + (g.to && g.to !== g.from ? ' إلى ' + esc(dmy(g.to)) : '') + '</i></div>' +
+      var parts = [];
+      if (g.daily) parts.push(g.daily + ' يومي');
+      if (g.monthly) parts.push(g.monthly + ' شهري');
+      return '<div class="lg-row"><div class="lg-f">' + esc(g.label) + '<i>' + g.n + ' مرور (' + parts.join(' · ') + ') · ' + esc(dmy(g.from)) + (g.to && g.to !== g.from ? ' إلى ' + esc(dmy(g.to)) : '') + '</i></div>' +
         '<div class="lg-s ' + (g.match ? 'ok' : 'no') + '">' + (g.match ? 'مطابقة لمنشأتك' : 'منشأة مختلفة') + '</div></div>';
     }).join('');
     var h = '<div class="lg-card">' +
@@ -87,26 +102,39 @@ window.IPCLegacy = (function () {
     });
   }
 
+  function payloadFor(r) {
+    if (r.src === 'monthly') {
+      if (window.IPCMonthly && IPCMonthly.payloadFor) return IPCMonthly.payloadFor(r.v);
+      return Promise.reject(new Error('no-monthly'));
+    }
+    if (window.IPCRounds && IPCRounds.payloadFor) return IPCRounds.payloadFor(r.v);
+    return Promise.reject(new Error('no-rounds'));
+  }
+
   function run(s) {
-    var d = blob('rounds') || { visits: [] };
-    var ids = {};
-    s.groups.forEach(function (g) { if (g.match) g.ids.forEach(function (id) { ids[id] = 1; }); });
+    var queue = [];
+    s.groups.forEach(function (g) { if (g.match) g.recs.forEach(function (r) { queue.push(r); }); });
     var msg = $('lgMsg');
-    var done = 0, failed = 0;
-    var queue = (d.visits || []).filter(function (v) { return v && ids[v.id] && !v.syncedAt; });
     if (msg) msg.textContent = 'بنرفع ' + queue.length + ' مرور…';
+    var done = 0, failed = 0;
     var chain = Promise.resolve();
-    queue.forEach(function (v) {
+    queue.forEach(function (r) {
       chain = chain.then(function () {
-        return window.IPCLegacy.payloadFor(v).then(function () {
-          v.syncedAt = Date.now(); done++;
-          put('rounds', d);
+        return payloadFor(r).then(function () {
+          r.v.syncedAt = Date.now();
+          var d = blob(r.src) || { visits: [] };
+          (d.visits || []).forEach(function (x, i) { if (x && x.id === r.v.id) d.visits[i] = r.v; });
+          put(r.src, d);
+          done++;
         }).catch(function () { failed++; });
       });
     });
     chain.then(function () {
       setAck({ uid: s.mine.uid, at: Date.now(), moved: done, kept: s.total - done });
-      var keptWhy = (s.total - done) ? (' وفضل ' + (s.total - done) + ' على الجهاز: ' + (s.keep ? s.keep + ' مسجلين على منشأة تانية' : '') + (failed ? (s.keep ? ' و' : '') + failed + ' مالهمش رفع' : '') + '.') : '.';
+      var why = [];
+      if (s.keep) why.push(s.keep + ' مسجلين على منشأة تانية');
+      if (failed) why.push(failed + ' مالهمش رفع');
+      var keptWhy = (s.total - done) ? (' وفضل ' + (s.total - done) + ' على الجهاز: ' + why.join(' و') + '.') : '.';
       var card = document.querySelector('#lgOv .lg-card');
       if (card) {
         card.innerHTML = '<h3>خلصت المراجعة</h3>' +
@@ -120,7 +148,6 @@ window.IPCLegacy = (function () {
 
   function close() { var o = $('lgOv'); if (o && o.parentNode) o.parentNode.removeChild(o); }
 
-  /* نقطة الدخول: بتتنادى بعد الدخول، وبس بتعرض المراجعة — مفيش رفع تلقائي */
   function check() {
     var m = member();
     if (!m) return Promise.resolve(false);
@@ -133,10 +160,5 @@ window.IPCLegacy = (function () {
     return Promise.resolve(true);
   }
 
-  function payloadFor(v) {
-    if (window.IPCRounds && IPCRounds.payloadFor) return IPCRounds.payloadFor(v);
-    return Promise.reject(new Error('no-rounds'));
-  }
-
-  return { check: check, payloadFor: payloadFor, survey: survey, legacyVisits: legacyVisits, close: close };
+  return { check: check, survey: survey, allLegacy: allLegacy, close: close };
 })();

@@ -124,6 +124,26 @@ window.IPCMonthly = (function () {
     return { per: per, pct: pct, pts: pct == null ? null : Math.round(num2 * 10) / 10, max: den > 0 ? Math.round(den * 10) / 10 : 0, na: naN, naMax: naMax, assessed: assessed.length };
   }
 
+  /* المرور الشهري على السيرفر: المنشأة والنموذج والتاريخ ودرجات الأقسام والنسبة.
+     مفيش أي بيانات مريض. */
+  function pushPayload(v) {
+    if (!window.IPCCloud || !window.IPCCloud.pushRound) return Promise.reject(new Error('no-cloud'));
+    var t = total(v);
+    var sections = (t.secs || []).map(function (x) {
+      return {
+        name: String(x.t || ''), score: (typeof x.pts === 'number' ? x.pts : 0),
+        possible: (typeof x.max === 'number' ? x.max : 0),
+        pct: (typeof x.pct === 'number' ? Math.round(x.pct * 1000) / 10 : null)
+      };
+    });
+    return window.IPCCloud.pushRound({
+      id: v.id, kind: v.kind, date: v.date, sections: sections,
+      yes: 0, no: 0, na: 0,
+      pct: (typeof t.pct === 'number' ? t.pct : null),
+      recordedBy: v.person || ''
+    });
+  }
+
   function total(v) {
     var f = form(v.kind);
     if (!f) return { pts: 0, max: 0, pct: null, secs: [] };
@@ -552,7 +572,7 @@ window.IPCMonthly = (function () {
         var found = -1;
         data.visits.forEach(function (x, i) { if (x.id === v2.id) found = i; });
         if (found >= 0) data.visits[found] = v2; else data.visits.push(v2);
-        save(); state.visit = null; render(); toast('المرور الشهري اتحفظ');
+        save(); pushPayload(v2).catch(function () {}); state.visit = null; render(); toast('المرور الشهري اتحفظ');
         return;
       }
     });
@@ -588,6 +608,7 @@ window.IPCMonthly = (function () {
   }
 
   return {
+    payloadFor: pushPayload,
     exportXlsx: exportXlsx,
     open: function () {
       load(); bind();

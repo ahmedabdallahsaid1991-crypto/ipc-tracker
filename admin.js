@@ -320,14 +320,15 @@ window.IPCAdmin = (function () {
     } else if (!cloudDash.length) {
       h += '<div class="ad-empty">مفيش مستشفيات مسجلة.</div>';
     } else {
-      h += '<div class="ad-tbl"><div class="ad-tr ad-th"><span>المستشفى</span><span>على السجل</span><span>التدريب</span><span>آخر مرور / آخر تقييم نظافة أيدي</span></div>';
+      h += '<div class="ad-tbl"><div class="ad-tr ad-th"><span>المستشفى</span><span>على السجل</span><span>التدريب</span><span>آخر مرور / نظافة أيدي / مرور شهري</span></div>';
       cloudDash.forEach(function (r) {
         var sum = r.sum || { total: 0, onDuty: 0, done: 0 };
         var tr = pctCell(sum.done || 0, sum.onDuty || 0);
         var all = r.rounds || [];
-        var last = null, lastHh = null;
+        var last = null, lastHh = null, lastMn = null;
         all.forEach(function (x) {
           if (x.kind === 'handhygiene') { if (!lastHh) lastHh = x; }
+          else if (String(x.kind || '').indexOf('monthly') === 0) { if (!lastMn) lastMn = x; }
           else { if (!last) last = x; }
         });
         function cell(x, emptyTxt) {
@@ -338,7 +339,8 @@ window.IPCAdmin = (function () {
           '<span class="ad-mail"><i class="ad-lbl">على السجل: </i>' + esc(String(sum.total || 0)) + '</span>' +
           '<span><i class="ad-lbl">التدريب: </i>' + (tr == null ? '—' : tr + '٪') + '</span>' +
           '<span><i class="ad-lbl">آخر مرور: </i>' + cell(last, 'مفيش مرورات لسه') + '</span>' +
-          '<span><i class="ad-lbl">آخر تقييم نظافة أيدي: </i>' + cell(lastHh, 'مفيش تقييم نظافة أيدي لسه') + '</span></div>';
+          '<span><i class="ad-lbl">آخر تقييم نظافة أيدي: </i>' + cell(lastHh, 'مفيش تقييم نظافة أيدي لسه') + '</span>' +
+          '<span><i class="ad-lbl">آخر مرور شهري: </i>' + cell(lastMn, 'مفيش مرور شهري لسه') + '</span></div>';
       });
       h += '</div>';
       h += '<div class="ad-note">النسبة = الدرجة ÷ المقام × 100. نعم = 2، لا = 1، وNA بره المقام خالص. الخانة اللي ملهاش مقام بتطلع «—».</div>';
