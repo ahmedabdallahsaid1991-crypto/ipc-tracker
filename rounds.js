@@ -93,25 +93,9 @@ window.IPCRounds = (function () {
   /* ترحيل مرة واحدة: المرورات اللي اتسجلت على الجهاز قبل ما السيرفر يشتغل.
      مش بيتكرر: المستند بياخد نفس معرّف المرور، والمرور بيتعلّم محلياً بعد ما يوصل.
      والعضو بيرفع مرورات منشأته هو بس — القواعد على السيرفر بتمنع غير كده. */
-  function migrate() {
-    var C = window.IPCCloud;
-    if (!C || !C.pushRound || !C.member) return Promise.resolve(0);
-    var m = C.member();
-    if (!m || m.status !== 'active' || !m.facilityId) return Promise.resolve(0);
-    load();
-    var pending = (data.visits || []).filter(function (v) { return v && !v.syncedAt; });
-    if (!pending.length) return Promise.resolve(0);
-    var n = 0;
-    return pending.reduce(function (chain, v) {
-      return chain.then(function () {
-        return pushPayload(v).then(function () { v.syncedAt = Date.now(); n++; save(); })
-          .catch(function () {});
-      });
-    }, Promise.resolve()).then(function () {
-      if (n) { try { toast('اتنقل ' + n + ' مرور قديم للسيرفر'); } catch (e) {} }
-      return n;
-    });
-  }
+  /* مفيش رفع تلقائي للمرورات القديمة.
+     المراجعة والموافقة في legacy.js، والرفع بيتنادى من هناك بعد الضغط بس. */
+  function migrate() { return Promise.resolve(0); }
 
   function newVisit(kind) {
     return { id: uid(), kind: kind, date: today(), facility: '', person: '', answers: {}, notes: {}, problems: [], createdAt: Date.now(), formRev: 2 };
@@ -356,6 +340,7 @@ window.IPCRounds = (function () {
 
   return {
     migrate: migrate,
+    payloadFor: function (v) { try { return pushPayload(v); } catch (e) { return Promise.reject(e); } },
     open: function () {
       css(); load(); bind();
       if (!D) { render(); loadDef().then(render); } else render();
