@@ -796,6 +796,8 @@ window.IPCTraining = (function () {
       render();
       loadBank().then(function () { render(); });
     },
+    openUnit: function (id) { if (!unitOf(id)) return; state.view = 'unit'; state.unitId = id; render(); window.scrollTo(0, 0); },
+    openKeys: function () { state.view = 'keys'; render(); window.scrollTo(0, 0); },
     units: UNITS,
     definition: DEF
   };

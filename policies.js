@@ -346,6 +346,7 @@ window.IPCPolicies = (function () {
     } else if (it.kind === 'policy') {
       h += '<div class="pl-note"><b>المقارنة بالدليل القومي:</b> لسه متعملتش.</div>';
     }
+    if (window.IPCSugg && IPCSugg.policyBlock) { try { h += IPCSugg.policyBlock(it.id); } catch (e) {} }
     h += '<div class="rn-two" style="margin-top:10px">';
     if (admin()) h += '<button class="btn btn-primary" type="button" data-pl="edit" data-id="' + esc(it.id) + '">تعديل</button>';
     h += '<button class="btn" type="button" data-pl="hist" data-id="' + esc(it.id) + '">النسخ (' + (it.versions ? it.versions.length : 0) + ')</button></div>';
@@ -477,5 +478,8 @@ window.IPCPolicies = (function () {
       render();
       loadSeed().then(function () { render(); });
     },
+    refresh: function () { render(); },
+    openPolicy: function (id) { state.view = 'view'; state.id = id; render(); window.scrollTo(0, 0); },
+    editWith: function (id, body) { var it = item(id); state.view = 'edit'; state.id = id; state.draft = { title: it ? it.title : '', body: body || '' }; state.err = ''; render(); window.scrollTo(0, 0); },
     importFiles: importFiles, count: function () { return data.items.length; } };
 })();
