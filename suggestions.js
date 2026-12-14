@@ -5,7 +5,7 @@
 window.IPCSugg = (function () {
   'use strict';
 
-  var base = { items: [], meta: {} };
+  var base = { items: [], meta: {}, status: [], statusBy: {} };
   var dec = { items: {} };
   var loaded = false, loading = null, bound = false;
   var state = { kind: 'all', status: 'all', openPol: {} };
@@ -30,7 +30,10 @@ window.IPCSugg = (function () {
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (j) {
         var arr = j ? (Array.isArray(j) ? j : (Array.isArray(j.items) ? j.items : (Array.isArray(j.suggestions) ? j.suggestions : []))) : [];
-        base.meta = { generated: (j && j.generated) || '', rule: (j && j.rule) || '' };
+        base.meta = { generated: (j && j.generated) || '', rule: (j && (j.note || j.rule)) || '', counts: (j && j.counts) || null };
+        base.status = (j && Array.isArray(j.policy_status)) ? j.policy_status : [];
+        base.statusBy = {};
+        base.status.forEach(function (x) { if (x && x.policy_code) base.statusBy[String(codeNum(x.policy_code))] = x; });
         base.items = arr.filter(function (x) { return x && (x.id || x.title); }).map(function (x, i) {
           var o = JSON.parse(JSON.stringify(x));
           o.id = String(o.id || (((o.policy_code || o.target || 'sg') + '-' + (i + 1)).replace(/\s+/g, '')));
@@ -39,10 +42,20 @@ window.IPCSugg = (function () {
           if (!o.title && o.name) o.title = o.name;
           if (!o.targetLabel && o.policy_name) o.targetLabel = o.policy_name;
           if (!o.why) {
-            var ref = o.reference || {};
-            var rt = String(ref.type || '') === 'وطني' ? 'الدليل القومي' : String(ref.type || '');
-            if (ref.part) rt += (rt ? ' — ' : '') + 'الجزء ' + ref.part;
-            if (ref.pages) rt += (rt ? '، ' : '') + 'ص ' + ref.pages;
+            var ref = o.reference || {}, t = String(ref.type || '');
+            var rt = '';
+            if (t === 'وطني') {
+              rt = 'الدليل القومي';
+              if (ref.part) rt += ' — الجزء ' + ref.part;
+              if (ref.pages) rt += '، ص ' + ref.pages;
+              if (String(ref.precision || '') === 'فصل') rt += ' (داخل الفصل)';
+            } else if (t === 'دولي') {
+              rt = 'مرجع دولي' + (ref.name ? ': ' + ref.name : '') + (ref.url ? ' — ' + ref.url : '');
+            } else if (t === 'داخلي') {
+              rt = 'تعارض داخلي' + (ref.note ? ': ' + ref.note : '');
+            } else {
+              rt = t;
+            }
             o.why = (String(o.reason || '').trim() + (rt ? ' (' + rt + ')' : '')).trim();
           }
           return o;
@@ -54,6 +67,23 @@ window.IPCSugg = (function () {
   }
 
   /* ---------- الحالات ---------- */
+  function codeNum(x) { var m = /(\d+)/.exec(String(x || '')); return m ? Number(m[1]) : 9999; }
+  function polStatus(num) { return base.statusBy[String(num)] || null; }
+  function priRank(p) { return p === 'عالية' ? 0 : (p === 'متوسطة' ? 1 : (p === 'منخفضة' ? 2 : 3)); }
+  function sortList(arr) {
+    return arr.slice().sort(function (a, b) {
+      var d = priRank(a.priority) - priRank(b.priority);
+      if (d) return d;
+      return codeNum(a.policy_code) - codeNum(b.policy_code);
+    });
+  }
+  function readTxt(x) {
+    var r = String(x || '');
+    if (r === 'full') return 'مقروءة كاملة';
+    if (r.indexOf('condensed') === 0) return 'مقروءة جزئيًا';
+    return r || '';
+  }
+
   function statusOf(sg) {
     var d = dec.items[sg.id];
     return (d && d.status) || 'proposed';
@@ -137,6 +167,10 @@ window.IPCSugg = (function () {
       '.sg-st.p{background:#fff3d6;color:#8a5b06}.sg-st.a{background:#e6f4ec;color:#0f5132}.sg-st.r{background:#fdeceb;color:#9b1c1c}',
       '.sg-t{font-size:13px;font-weight:800;line-height:1.55;display:block}',
       '.sg-tg{font-size:11px;color:var(--muted);margin-top:3px}',
+      '.sg-sh{font-size:12px;font-weight:800;color:#0b6b5f;margin-top:5px;line-height:1.6}',
+      '.sg-empty{background:#fff9ec;border:1px solid #f0dcb4;border-radius:11px;padding:10px 11px;margin-top:9px}',
+      '.sg-empty b{display:block;font-size:12px;color:#7a4d05;margin-bottom:5px}',
+      '.sg-empty div{font-size:11.5px;line-height:1.8;color:#7a4d05}',
       '.sg-tx{font-size:12.5px;line-height:1.85;margin-top:7px;background:#f7fafb;border-radius:9px;padding:8px 10px;white-space:pre-wrap}',
       '.sg-why{font-size:11px;color:#7a4d05;background:#fff9ec;border:1px solid #f0dcb4;border-radius:9px;padding:7px 9px;margin-top:7px;line-height:1.7}',
       '.sg-btns{display:flex;gap:7px;margin-top:9px}',
@@ -167,7 +201,9 @@ window.IPCSugg = (function () {
       (sg.type ? '<span class="sg-k sg-ty">' + esc(sg.type) + '</span>' : '') +
       '<span class="sg-st ' + (st === 'accepted' ? 'a' : (st === 'rejected' ? 'r' : 'p')) + '">' + stTxt(st) + '</span></div>' +
       '<span class="sg-t">' + esc(sg.title || 'بدون عنوان') + '</span>' +
-      '<div class="sg-tg">' + esc(sg.kind === 'training' ? (sg.targetLabel || sg.targetUnit || sg.targetQuestion || '') : polLabel(sg, pol)) + '</div>';
+      '<div class="sg-tg">' + esc(sg.kind === 'training' ? (sg.targetLabel || sg.targetUnit || sg.targetQuestion || '') : polLabel(sg, pol)) +
+        (sg.priority ? ' · أولوية ' + esc(sg.priority) : '') + '</div>' +
+      (sg.short && sg.short !== sg.title ? '<div class="sg-sh">' + esc(sg.short) + '</div>' : '');
     if (sg.text) h += '<div class="sg-tx">' + esc(sg.text) + '</div>';
     var w = whyTxt(sg);
     if (w) h += '<div class="sg-why"><b>السبب:</b> ' + esc(w) + '</div>';
@@ -201,13 +237,24 @@ window.IPCSugg = (function () {
     var drafts = (it && it.drafts) || [];
     var open = !!state.openPol[polId];
     var pend = mine.filter(function (sg) { return statusOf(sg) === 'proposed'; }).length;
+    var st = it ? polStatus(it.num) : null;
+    mine = sortList(mine);
     var h = '<div class="card rn-block" style="padding:12px 13px"><div class="sg-bh"><b>اقتراحات تعديل (' + mine.length + ')' +
       (pend ? ' — ' + pend + ' لسه' : '') + '</b></div>';
+    if (st && mine.length) {
+      h += '<div class="sg-note" style="margin:0 0 8px">حكم المقارنة: ' + esc(st.verdict || '') +
+        (st.read_status ? ' · ' + esc(readTxt(st.read_status)) : '') + (st.priority ? ' · أولوية ' + esc(st.priority) : '') + '</div>';
+    }
     h += '<button class="btn' + (mine.length && pend ? ' btn-primary' : '') + '" type="button" data-sg-open="' + esc(polId) + '" style="width:100%">' +
       (open ? 'اقفل لايحة الاقتراحات' : 'اقترح تعديل') + '</button>';
     if (open) {
       if (!loaded) h += '<div class="hint" style="margin-top:9px">بيتحمّل…</div>';
-      else if (!mine.length) h += '<div class="hint" style="margin-top:9px">مفيش اقتراحات لسه.</div>';
+      else if (!mine.length) {
+        h += '<div class="sg-empty"><b>مفيش اقتراحات على السياسة دي</b>' +
+          (st ? ('<div>' + esc(st.verdict || '') + '</div><div>' +
+            [readTxt(st.read_status), st.priority ? 'أولوية ' + st.priority : '', st.pages_extract ? st.pages_extract + ' صفحة مقروءة' : ''].filter(Boolean).map(esc).join(' · ') +
+            '</div>') : '<div>الملف مالوش اقتراح على السياسة دي ومفيش حكم مكتوب ليها.</div>') + '</div>';
+      }
       else h += '<div style="margin-top:9px">' + mine.map(function (sg) { return card(sg); }).join('') + '</div>';
     }
     if (drafts.length) {
@@ -236,6 +283,11 @@ window.IPCSugg = (function () {
     if (!loaded) return h + '<div class="hint">بيتحمّل…</div>';
     if (!base.items.length) return h + '<div class="empty">مفيش اقتراحات لسه.</div>';
     var c = counts();
+    var mc = base.meta.counts;
+    if (mc) {
+      h += '<div class="sg-note" style="margin:0 4px 8px">' + (mc.total || base.items.length) + ' اقتراح على ' + (mc.policies_with_suggestions || '—') + ' سياسة من ' + (mc.policies_total || '—') +
+        ' · ناقص ' + ((mc.by_type && mc.by_type['ناقص']) || 0) + ' · قديم متعارض ' + ((mc.by_type && mc.by_type['قديم متعارض']) || 0) + ' · توضيح ' + ((mc.by_type && mc.by_type['توضيح']) || 0) + '</div>';
+    }
     h += '<div class="chips" style="margin-bottom:8px">' +
       [['all', 'الكل'], ['policy', 'سياسات'], ['training', 'تدريب']].map(function (x) {
         return '<button type="button" class="chip-btn' + (state.kind === x[0] ? ' on' : '') + '" data-sg-f="kind" data-v="' + x[0] + '">' + x[1] + '</button>';
@@ -250,7 +302,7 @@ window.IPCSugg = (function () {
       return true;
     });
     if (!list.length) return h + '<div class="empty">مفيش اقتراحات في الفلتر ده.</div>';
-    h += list.map(function (sg) { return card(sg); }).join('');
+    h += sortList(list).map(function (sg) { return card(sg); }).join('');
     return h;
   }
 
