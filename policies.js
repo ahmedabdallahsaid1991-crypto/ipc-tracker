@@ -41,7 +41,7 @@ window.IPCPolicies = (function () {
             var cur = item(x.id);
             ['num', 'kind', 'master', 'dept', 'pages', 'masterPages', 'masterPage', 'files', 'read', 'textType',
              'issueNo', 'issueDate', 'reviewDate', 'nationalRef', 'intlRefs', 'compare', 'roundTab', 'priority',
-             'status', 'note', 'type', 'masterSection'].forEach(function (k) {
+             'status', 'note', 'type', 'masterSection', 'ar'].forEach(function (k) {
               if (cur[k] == null && x[k] != null) cur[k] = x[k];
             });
             if (!hasBody(cur) && x.text) {
@@ -87,7 +87,16 @@ window.IPCPolicies = (function () {
       '.pl-ta{width:100%;min-height:240px;border:1px solid var(--line);border-radius:12px;padding:12px;font-size:13.5px;line-height:2;font-family:inherit;background:#fff;color:var(--ink);resize:vertical}',
       '.pl-lbl{display:block;font-size:12px;font-weight:700;color:var(--teal-d);margin:10px 2px 6px}',
       '.pl-note{font-size:11.5px;line-height:1.8;color:var(--muted);background:#f6f8f9;border-radius:11px;padding:10px 11px;margin-top:10px}',
-      '.pl-warn{font-size:12px;line-height:1.8;color:#8a5a00;background:#fff7e6;border:1px solid #f0dcae;border-radius:11px;padding:10px 11px;margin-bottom:10px}'
+      '.pl-warn{font-size:12px;line-height:1.8;color:#8a5a00;background:#fff7e6;border:1px solid #f0dcae;border-radius:11px;padding:10px 11px;margin-bottom:10px}',
+      '.pl-ar{font-size:12.5px;line-height:1.85;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:11px;padding:10px 11px;margin-top:7px}',
+      '.pl-ar b{color:var(--teal-d);font-weight:800}',
+      '.pl-ar div{margin:3px 0}',
+      '.pl-line{font-size:11.5px;line-height:1.7;color:var(--muted);margin-top:5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}',
+      '.pl-line b{color:#8a5a00;font-weight:700}',
+      '.pl-pri{font-size:10px;font-weight:800;border-radius:99px;padding:2px 7px;margin-inline-start:6px}',
+      '.pl-pri.hi{background:#fdeceb;color:#a3221a}.pl-pri.mid{background:#fff3d6;color:#8a5b06}.pl-pri.lo{background:#eef3f6;color:#5b7280}',
+      '.pl-det{margin-top:10px}.pl-det summary{font-size:12px;font-weight:800;color:var(--teal-d);padding:12px 0;cursor:pointer;min-height:48px;line-height:24px}',
+      '.pl-en{font-size:11.5px;line-height:1.7;color:var(--muted);background:#f7fafb;border-radius:11px;padding:10px 11px}'
     ].join('');
     document.head.appendChild(st);
   }
@@ -243,6 +252,10 @@ window.IPCPolicies = (function () {
     if (!data.items.length) {
       h += '<div class="hint">مفيش سياسات لسه.' + (isAd ? ' استورد ملفات السياسات أو ابدأ بـ«سياسة جديدة».' : '') + '</div>';
     }
+    function priRank(it) {
+      var p = it.priority || '';
+      return p.indexOf('عالية') >= 0 ? 0 : (p.indexOf('منخفضة') >= 0 ? 2 : 1);
+    }
     function row(it) {
       var has = hasBody(it);
       var tags = [];
@@ -250,16 +263,29 @@ window.IPCPolicies = (function () {
       if (it.dept) tags.push(it.dept);
       if (!has && it.kind === 'policy') tags.push('من غير نص لسه');
       var chip = it.num ? ('IC ' + it.num) : (it.kind === 'master' ? 'ماستر' : 'مرجعي');
-      return '<div class="pl-row"><div class="pl-r1"><b>' + ('<span class="pl-v">' + chip + '</span> ') + esc(it.title || 'بدون عنوان') + '</b>' +
-        '<small>' + esc(tags.join(' · ')) + '</small></div>' +
+      var pr = priRank(it);
+      var prLbl = pr === 0 ? 'أولوية عالية' : (pr === 2 ? 'أولوية منخفضة' : 'أولوية متوسطة');
+      var prCls = pr === 0 ? 'hi' : (pr === 2 ? 'lo' : 'mid');
+      return '<div class="pl-row"><div class="pl-r1"><b>' + ('<span class="pl-v">' + chip + '</span> ') + esc(it.title || 'بدون عنوان') +
+        (it.kind === 'policy' ? '<span class="pl-pri ' + prCls + '">' + prLbl + '</span>' : '') + '</b>' +
+        '<small>' + esc(tags.join(' · ')) + '</small>' +
+        (it.ar ? '<div class="pl-line"><b>ناقص:</b> ' + esc(it.ar.gap) + '</div>' : '') + '</div>' +
         '<button class="pl-btn" type="button" data-pl="view" data-id="' + esc(it.id) + '">فتح</button></div>';
     }
-    var withIc = data.items.filter(function (x) { return x.kind === 'policy' || (x.num != null); }).sort(function (a, b) { return (a.num || 999) - (b.num || 999); });
+    var withIc = data.items.filter(function (x) { return x.kind === 'policy' || (x.num != null); }).sort(function (a, b) {
+      var d = priRank(a) - priRank(b);
+      if (d) return d;
+      return (a.num || 999) - (b.num || 999);
+    });
     var noIc = data.items.filter(function (x) { return (x.kind !== 'policy') && x.num == null && x.kind !== 'other'; }).sort(function (a, b) { return (a.masterSection || 99) - (b.masterSection || 99); });
     var other = data.items.filter(function (x) { return x.kind === 'other'; });
     var txtN = data.items.filter(hasBody).length;
     h += '<div class="pl-note">' + data.items.length + ' سجل: ' + withIc.length + ' سياسة بأرقام IC، و' + noIc.length + ' من الماستر من غير كود، و' + other.length + ' سجل مؤسسي/بروتوكول. النص موجود في ' + txtN + ' سجل.</div>';
-    if (withIc.length) { h += '<div class="pl-lbl">سياسات IC (' + withIc.length + ')</div>'; withIc.forEach(function (it) { h += row(it); }); }
+    if (withIc.length) {
+      var hi = withIc.filter(function (x) { return priRank(x) === 0; }).length;
+      h += '<div class="pl-lbl">سياسات IC (' + withIc.length + ') — مرتبة بالأولوية، ' + hi + ' منهم أولوية عالية</div>';
+      withIc.forEach(function (it) { h += row(it); });
+    }
     if (noIc.length) { h += '<div class="pl-lbl">في الماستر من غير كود IC (' + noIc.length + ')</div>'; noIc.forEach(function (it) { h += row(it); }); }
     if (other.length) { h += '<div class="pl-lbl">سجلات مؤسسية وبروتوكولات (' + other.length + ')</div>'; other.forEach(function (it) { h += row(it); }); }
     h += '<div class="pl-note">النسخ بتتحفظ على الجهاز ده. لو أكتر من مشرف بيعدّلوا، كل واحد عنده نسخه؛ المزامنة بين الأجهزة مش مفعّلة بعد.</div>';
@@ -279,6 +305,16 @@ window.IPCPolicies = (function () {
       (it.pages ? ' · ' + it.pages + ' صفحة' : '') +
       (it.read ? ' · القراءة: ' + esc(it.read) : '') + '</div>' +
       (it.status ? '<div class="pl-warn" style="margin:8px 0 0">' + esc(it.status) + (it.num === 42 ? ' — الملف اللي وصّل محتواه صفر، فمفيش نص يتحط هنا.' : '') + (it.note ? ' · ' + esc(it.note) : '') + '</div>' : '') + '</div>';
+    if (it.ar) {
+      h += '<div class="card rn-block" style="padding:12px 13px"><div class="rn-bh">الخلاصة' +
+        (it.compare && it.compare.verdict ? ' <span class="pl-v">' + esc(it.compare.verdict) + '</span>' : '') + '</div>' +
+        '<div class="pl-ar">' +
+          '<div><b>ناقص:</b> ' + esc(it.ar.gap) + '</div>' +
+          '<div><b>قديم:</b> ' + esc(it.ar.old) + '</div>' +
+          '<div><b>سليمة في:</b> ' + esc(it.ar.good) + '</div>' +
+        '</div></div>';
+    }
+
     if (it.files && it.files.length) {
       h += '<div class="card rn-block" style="padding:11px 12px"><div class="rn-bh">ملفات السياسة</div>' +
         it.files.map(function (f) {
@@ -297,15 +333,16 @@ window.IPCPolicies = (function () {
       h += '<div class="rn-hint">' + (it.nationalRef && (it.nationalRef.part || it.nationalRef.pages)
             ? ('الدليل القومي: ' + esc(it.nationalRef.part || '') + (it.nationalRef.pages ? ' ص' + esc(it.nationalRef.pages) : '') + (it.nationalRef.note ? ' · ' + esc(it.nationalRef.note) : ''))
             : 'لا يوجد قسم مقابل في الدليل') + '</div>';
-      if (c.omits) h += '<div class="pl-note"><b>ينقصها:</b> ' + esc(c.omits) + '</div>';
+      h += '<details class="pl-det"><summary>المقارنة الكاملة (إنجليزي)</summary><div class="pl-en">';
+      if (c.omits) h += '<div><b>ينقصها:</b> ' + esc(c.omits) + '</div>';
       if (c.outdated) h += '<div class="pl-note"><b>قديم / متعارض:</b> ' + esc(c.outdated) + '</div>';
       if (c.keep) h += '<div class="pl-note"><b>جيد — يفضل زي ما هو:</b> ' + esc(c.keep) + '</div>';
       if (it.intlRefs && it.intlRefs.length) {
-        h += '<div class="pl-note"><b>المراجع الدولية:</b>' + it.intlRefs.map(function (u) {
+        h += '<div style="margin-top:6px"><b>المراجع الدولية:</b>' + it.intlRefs.map(function (u) {
           return '<br>· ' + esc(String(u).slice(0, 120));
         }).join('') + '</div>';
       }
-      h += '</div>';
+      h += '</div></details></div>';
     } else if (it.kind === 'policy') {
       h += '<div class="pl-note"><b>المقارنة بالدليل القومي:</b> لسه متعملتش.</div>';
     }
