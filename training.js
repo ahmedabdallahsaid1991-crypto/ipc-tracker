@@ -241,7 +241,7 @@ window.IPCTraining = (function () {
         }
         var uNow = it.unit || '', uo = unitOf(uNow);
         html += '<div class="tr-two" style="margin-top:8px;align-items:end"><div class="fld"><label>الوحدة في البرنامج</label>' +
-          '<select data-key-unitset="' + esc(it.id) + '">' + UNITS.map(function (u) {
+          '<select data-key-unitset="' + esc(it.id) + '"><option value=""' + (uNow ? '' : ' selected') + '>— مش مربوطة —</option>' + UNITS.map(function (u) {
             return '<option value="' + u.id + '"' + (u.id === uNow ? ' selected' : '') + '>' + u.n + '. ' + esc(u.t) + '</option>';
           }).join('') + '</select></div>' +
           '<button class="btn' + (it.unitOk ? '' : ' btn-primary') + '" type="button" data-key-unit="' + esc(it.id) + '">' + (it.unitOk ? '✓ الوحدة معتمدة' : 'اعتمد الوحدة') + '</button></div>' +
