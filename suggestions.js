@@ -238,11 +238,11 @@ window.IPCSugg = (function () {
     var c = counts();
     h += '<div class="chips" style="margin-bottom:8px">' +
       [['all', 'الكل'], ['policy', 'سياسات'], ['training', 'تدريب']].map(function (x) {
-        return '<button type="button" class="' + (state.kind === x[0] ? 'on' : '') + '" data-sg-f="kind" data-v="' + x[0] + '">' + x[1] + '</button>';
+        return '<button type="button" class="chip-btn' + (state.kind === x[0] ? ' on' : '') + '" data-sg-f="kind" data-v="' + x[0] + '">' + x[1] + '</button>';
       }).join('') + '</div>';
     h += '<div class="chips" style="margin-bottom:8px">' +
       [['all', 'الكل'], ['proposed', 'مقترح (' + c.proposed + ')'], ['accepted', 'مقبول (' + c.accepted + ')'], ['rejected', 'مرفوض (' + c.rejected + ')']].map(function (x) {
-        return '<button type="button" class="' + (state.status === x[0] ? 'on' : '') + '" data-sg-f="status" data-v="' + x[0] + '">' + x[1] + '</button>';
+        return '<button type="button" class="chip-btn' + (state.status === x[0] ? ' on' : '') + '" data-sg-f="status" data-v="' + x[0] + '">' + x[1] + '</button>';
       }).join('') + '</div>';
     var list = base.items.filter(function (sg) {
       if (state.kind !== 'all' && (sg.kind === 'training' ? 'training' : 'policy') !== state.kind) return false;
