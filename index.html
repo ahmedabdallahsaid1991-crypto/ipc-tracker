@@ -651,31 +651,31 @@ body.editing .edit-banner{display:flex}
 <div class="upd" id="upd"><span>فيه نسخة جديدة من التطبيق</span><button type="button" id="updBtn">تحديث</button></div>
 
 <script>
-window.__IPC_BUILD_ID = '202612140940';
-window.__IPC_VERSION = "3.9.79";
+window.__IPC_BUILD_ID = '202612140945';
+window.__IPC_VERSION = "3.9.80";
 </script>
-<script src="./store.js?v=202612140940"></script>
-<script src="./training.js?v=202612140940"></script>
-<script src="./structure.js?v=202612140940"></script>
-<script src="./orientation.js?v=202612140940"></script>
-<script src="./surveillance.js?v=202612140940"></script>
-<script src="./jobs.js?v=202612140940"></script>
-<script src="./plans.js?v=202612140940"></script>
-<script src="./library.js?v=202612140940"></script>
-<script src="./policies.js?v=202612140940"></script>
-<script src="./xlsx.js?v=202612140940"></script>
-<script src="./xlsxw.js?v=202612140940"></script>
-<script src="./register.js?v=202612140940"></script>
+<script src="./store.js?v=202612140945"></script>
+<script src="./training.js?v=202612140945"></script>
+<script src="./structure.js?v=202612140945"></script>
+<script src="./orientation.js?v=202612140945"></script>
+<script src="./surveillance.js?v=202612140945"></script>
+<script src="./jobs.js?v=202612140945"></script>
+<script src="./plans.js?v=202612140945"></script>
+<script src="./library.js?v=202612140945"></script>
+<script src="./policies.js?v=202612140945"></script>
+<script src="./xlsx.js?v=202612140945"></script>
+<script src="./xlsxw.js?v=202612140945"></script>
+<script src="./register.js?v=202612140945"></script>
 <script src="./legacy.js?v=202612132230"></script>
-<script src="./handeval.js?v=202612140940"></script>
-<script src="./rounds.js?v=202612140940"></script>
-<script src="./hygiene.js?v=202612140940"></script>
-<script src="./care.js?v=202612140940"></script>
-<script src="./iso.js?v=202612140940"></script>
-<script src="./admin.js?v=202612140940"></script>
-<script src="./monthly.js?v=202612140940"></script>
-<script src="./packrates.js?v=202612140940"></script>
-<script src="./serology.js?v=202612140940"></script>
+<script src="./handeval.js?v=202612140945"></script>
+<script src="./rounds.js?v=202612140945"></script>
+<script src="./hygiene.js?v=202612140945"></script>
+<script src="./care.js?v=202612140945"></script>
+<script src="./iso.js?v=202612140945"></script>
+<script src="./admin.js?v=202612140945"></script>
+<script src="./monthly.js?v=202612140945"></script>
+<script src="./packrates.js?v=202612140945"></script>
+<script src="./serology.js?v=202612140945"></script>
 <script>
 (function () {
   'use strict';
@@ -1121,15 +1121,26 @@ window.__IPC_VERSION = "3.9.79";
     }).join('');
   }
 
-  function renderAT() {
+  function atRated() {
     var procs = D.at.procedures || [];
-    var rated = procs.filter(function (p) { return p.name && String(p.name).trim() && p.scores.some(function (v) { return v != null; }); }).length;
-    var cnt = '<div class="card at-count"><div class="at-c1"><b>' + rated + ' من ١٠ إجراءات</b><small>الإجراءات المقيمة في الملاحظة دي</small></div>' +
+    return procs.filter(function (p) { return p.name && String(p.name).trim() && p.scores.some(function (v) { return v != null; }); }).length;
+  }
+  function atCountHTML() {
+    var rated = atRated();
+    return '<div class="card at-count"><div class="at-c1"><b>' + rated + ' من ١٠ إجراءات</b><small>الإجراءات المقيمة في الملاحظة دي</small></div>' +
       '<div class="at-c2">الورق: «يتم تقييم عدد 10 اجراءات مختلفة خلال المسح الميداني مع ذكر الإجراء الخاضع للمسح».</div>' +
       (rated < 10 ? '<div class="at-warn">' + (rated === 0 ? 'مفيش إجراء مقيم لسه.' : ('ناقص ' + (10 - rated) + ' إجراء على الورق.')) +
         ' النسبة بتتحسب على المقيم فعلًا (عدد الإجراءات × ٥ × ٢)، فمقارنتها بالورق تحتاج ١٠ إجراءات.</div>' : '') +
       '</div>';
-    $('body-at').innerHTML = cnt + procs.map(function (p, pi) {
+  }
+  function renderATCount() {
+    var el = document.getElementById('atCount');
+    if (el) el.innerHTML = atCountHTML();
+  }
+
+  function renderAT() {
+    var procs = D.at.procedures || [];
+    $('body-at').innerHTML = '<div id="atCount">' + atCountHTML() + '</div>' + procs.map(function (p, pi) {
       var scored = p.scores.filter(function (v) { return v != null; }).length;
       var pts = p.scores.reduce(function (a, v) { return a + (v || 0); }, 0);
       var body = '<div class="body">' +
@@ -1619,6 +1630,7 @@ window.__IPC_VERSION = "3.9.79";
     var el = e.target;
     if (el.hasAttribute && el.hasAttribute('data-atname')) {
       var pi = Number(el.getAttribute('data-atname'));
+      setTimeout(renderATCount, 0);
       D.at.procedures[pi].name = el.value;
       persist('at');
       var det = el.closest('details');
@@ -1716,6 +1728,7 @@ window.__IPC_VERSION = "3.9.79";
       D.at.procedures[p].scores[di] = val;
       persist('at');
       atBtn.parentElement.querySelectorAll('button').forEach(function (b) { b.classList.remove('on', 'mid', 'bad'); });
+      renderATCount();
       atBtn.classList.add('on');
       if (val === 1) atBtn.classList.add('mid');
       if (val === 0) atBtn.classList.add('bad');
@@ -1916,9 +1929,9 @@ window.__IPC_VERSION = "3.9.79";
   go('hh');
 })();
 </script>
-<script src="./firebase-config.js?v=202612140940"></script>
-<script type="module" src="./auth.js?v=202612140940"></script>
-<script type="module" src="./cloud.js?v=202612140940"></script>
+<script src="./firebase-config.js?v=202612140945"></script>
+<script type="module" src="./auth.js?v=202612140945"></script>
+<script type="module" src="./cloud.js?v=202612140945"></script>
 <script>
 (function () {
   var gate = document.getElementById('authGate');
