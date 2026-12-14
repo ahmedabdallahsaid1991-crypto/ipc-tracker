@@ -5,7 +5,7 @@ window.IPCPolicies = (function () {
   'use strict';
 
   var data = { items: [] };
-  var state = { view: 'list', id: null, draft: null, err: '', imp: null };
+  var state = { view: 'list', id: null, draft: null, err: '', imp: null, loading: false, seedErr: '' };
 
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
@@ -37,6 +37,7 @@ window.IPCPolicies = (function () {
         data.items.forEach(function (x) { have[x.id] = 1; });
         var added = 0;
         arr.forEach(function (x) {
+          try {
           if (have[x.id]) {
             var cur = item(x.id);
             ['num', 'kind', 'master', 'dept', 'pages', 'masterPages', 'masterPage', 'files', 'read', 'textType',
@@ -64,10 +65,10 @@ window.IPCPolicies = (function () {
           rec.seeded = true;
           data.items.push(rec);
           added++;
+          } catch (e) {}
         });
         if (added) save();
-      })
-      .catch(function () {});
+      });
   }
   function item(id) { for (var i = 0; i < data.items.length; i++) if (data.items[i].id === id) return data.items[i]; return null; }
 
@@ -196,7 +197,9 @@ window.IPCPolicies = (function () {
     return it;
   }
   function hasBody(it) {
-    return !!(it && it.versions && it.versions.some(function (v) { return v && v.body && v.body.trim(); }));
+    try {
+      return !!(it && Array.isArray(it.versions) && it.versions.some(function (v) { return v && v.body && String(v.body).trim(); }));
+    } catch (e) { return false; }
   }
   function importFiles(files) {
     var list = Array.prototype.slice.call(files || []);
@@ -250,7 +253,14 @@ window.IPCPolicies = (function () {
         (im.errs.length ? '<br>ملفات فشلت: ' + esc(im.errs.join(' · ')) : '') + '</div>';
     }
     if (!data.items.length) {
-      h += '<div class="hint">مفيش سياسات لسه.' + (isAd ? ' استورد ملفات السياسات أو ابدأ بـ«سياسة جديدة».' : '') + '</div>';
+      if (state.loading) {
+        h += '<div class="card rn-block" style="padding:14px"><div class="rn-bh">بيحمّل السياسات…</div>' +
+          '<div class="rn-hint">الملف ٦٣ سجل (نص ٤٥ سياسة). أول مرة بياخد لحظة على الشبكة البطيئة.</div></div>';
+      } else {
+        h += '<div class="pl-warn"><b>السياسات مش اتحمّلت.</b> ' +
+          (state.seedErr ? esc(state.seedErr) : 'الملف مارجعش من السيرفر.') +
+          '<button class="btn" type="button" data-pl="reseed" style="width:100%;margin-top:9px">جرّب تحميلها تاني</button></div>';
+      }
     }
     function priRank(it) {
       var p = it.priority || '';
@@ -412,6 +422,20 @@ window.IPCPolicies = (function () {
     root.innerHTML = h;
   }
 
+  function seed() {
+    state.loading = !data.items.length; state.seedErr = '';
+    render();
+    loadSeed().then(function () {
+      state.loading = false;
+      if (!data.items.length) state.seedErr = 'ملف السياسات رجع فاضي أو الشبكة قطعت.';
+      render();
+    }).catch(function (e) {
+      state.loading = false;
+      state.seedErr = 'مش قادر أقرا ملف السياسات (' + ((e && e.message) || 'خطأ') + ').';
+      render();
+    });
+  }
+
   function doSave(id) {
     if (!admin()) { state.err = 'التعديل للمشرف بس.'; render(); return; }
     var t = (($('plT') || {}).value || '').trim();
@@ -442,6 +466,7 @@ window.IPCPolicies = (function () {
       var t = e.target.closest('[data-pl]');
       if (!t) return;
       var a = t.getAttribute('data-pl'), id = t.getAttribute('data-id') || '';
+      if (a === 'reseed') { seed(); return; }
       if (a === 'new') { state.view = 'edit'; state.id = null; state.draft = null; state.err = ''; render(); window.scrollTo(0, 0); return; }
       if (a === 'view') { state.view = 'view'; state.id = id; render(); window.scrollTo(0, 0); return; }
       if (a === 'edit') { state.view = 'edit'; state.id = id; state.draft = null; state.err = ''; render(); window.scrollTo(0, 0); return; }
@@ -475,8 +500,10 @@ window.IPCPolicies = (function () {
   return { open: function () {
       injectCSS(); load(); bind();
       state.view = 'list'; state.id = null; state.draft = null; state.err = ''; state.imp = null;
+      state.seedErr = '';
+      state.loading = !data.items.length;
       render();
-      loadSeed().then(function () { render(); });
+      seed();
     },
     refresh: function () { render(); },
     openPolicy: function (id) { state.view = 'view'; state.id = id; render(); window.scrollTo(0, 0); },
