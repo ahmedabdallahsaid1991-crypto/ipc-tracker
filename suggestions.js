@@ -252,7 +252,7 @@ window.IPCSugg = (function () {
       else if (!mine.length) {
         h += '<div class="sg-empty"><b>مفيش اقتراحات على السياسة دي</b>' +
           (st ? ('<div>' + esc(st.verdict || '') + '</div><div>' +
-            [readTxt(st.read_status), st.priority ? 'أولوية ' + st.priority : '', st.pages_extract ? st.pages_extract + ' صفحة مقروءة' : ''].filter(Boolean).map(esc).join(' · ') +
+            [readTxt(st.read_status), st.priority ? 'أولوية ' + st.priority : '', st.pages_extract ? 'صفحات مقروءة: ' + st.pages_extract : ''].filter(Boolean).map(esc).join(' · ') +
             '</div>') : '<div>الملف مالوش اقتراح على السياسة دي ومفيش حكم مكتوب ليها.</div>') + '</div>';
       }
       else h += '<div style="margin-top:9px">' + mine.map(function (sg) { return card(sg); }).join('') + '</div>';
