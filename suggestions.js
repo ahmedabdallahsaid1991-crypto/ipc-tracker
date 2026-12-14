@@ -26,7 +26,7 @@ window.IPCSugg = (function () {
   function ensureLoaded(cb) {
     if (loaded) { if (cb) cb(); return; }
     if (loading) { if (cb) loading.then(cb); return; }
-    loading = fetch('./suggestions.json?t=' + Date.now(), { cache: 'no-store' })
+    loading = fetch('./suggestions.json', { cache: 'default' })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (j) {
         var arr = j ? (Array.isArray(j) ? j : (Array.isArray(j.items) ? j.items : (Array.isArray(j.suggestions) ? j.suggestions : []))) : [];

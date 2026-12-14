@@ -28,7 +28,8 @@ window.IPCPolicies = (function () {
   /* جرد السياسات اللي جاي من ملف المقارنة: بيتقرا مرة ويندمج مع اللي على الجهاز.
      السجلات اللي على الجهاز مش بتتمسح ومش بتتكتب فوقها. */
   function loadSeed() {
-    return fetch('./policies.json?t=' + Date.now(), { cache: 'no-store' })
+    /* من غير cache-buster: المتصفح بيعمل طلب شرطي (304) فالملف الكبير مابيتنزّلش كل مرة */
+    return fetch('./policies.json', { cache: 'default' })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (j) {
         var arr = (j && Array.isArray(j.items)) ? j.items : [];
