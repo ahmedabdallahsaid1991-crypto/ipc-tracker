@@ -267,7 +267,7 @@ window.IPCPolicies = (function () {
         (state.needAuth === 'signin' ? '<button class="btn btn-primary" type="button" data-pl="login" style="width:100%;margin-top:9px">تسجيل الدخول</button>' : '') +
         '</div>';
     }
-    if (!data.items.length) {
+    if (!state.needAuth && !data.items.length) {
       if (state.loading) {
         h += '<div class="card rn-block" style="padding:14px"><div class="rn-bh">بيحمّل السياسات…</div>' +
           '<div class="rn-hint">الملف ٦٣ سجل (نص ٤٥ سياسة). أول مرة بياخد لحظة على الشبكة البطيئة.</div></div>';
@@ -305,7 +305,7 @@ window.IPCPolicies = (function () {
     var noIc = data.items.filter(function (x) { return (x.kind !== 'policy') && x.num == null && x.kind !== 'other'; }).sort(function (a, b) { return (a.masterSection || 99) - (b.masterSection || 99); });
     var other = data.items.filter(function (x) { return x.kind === 'other'; });
     var txtN = data.items.filter(hasBody).length;
-    h += '<div class="pl-note">' + data.items.length + ' سجل: ' + withIc.length + ' سياسة بأرقام IC، و' + noIc.length + ' من الماستر من غير كود، و' + other.length + ' سجل مؤسسي/بروتوكول. النص موجود في ' + txtN + ' سجل.</div>';
+    if (!state.needAuth) h += '<div class="pl-note">' + data.items.length + ' سجل: ' + withIc.length + ' سياسة بأرقام IC، و' + noIc.length + ' من الماستر من غير كود، و' + other.length + ' سجل مؤسسي/بروتوكول. النص موجود في ' + txtN + ' سجل.</div>';
     if (withIc.length) {
       var hi = withIc.filter(function (x) { return priRank(x) === 0; }).length;
       h += '<div class="pl-lbl">سياسات IC (' + withIc.length + ') — مرتبة بالأولوية، ' + hi + ' منهم أولوية عالية</div>';
