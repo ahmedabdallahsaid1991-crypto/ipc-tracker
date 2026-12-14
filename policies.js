@@ -5,13 +5,18 @@ window.IPCPolicies = (function () {
   'use strict';
 
   var data = { items: [] };
-  var state = { view: 'list', id: null, draft: null, err: '' };
+  var state = { view: 'list', id: null, draft: null, err: '', imp: null };
 
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
   function uid() { return 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
   function now() { return new Date().toISOString(); }
-  function dmy(iso) { var p = String(iso || '').slice(0, 10).split('-'); return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : ''; }
+  function dmy(iso) {
+    var p = String(iso || '').slice(0, 10).split(/[-\/]/);
+    if (p.length !== 3) return '';
+    function two(x) { x = String(x); return x.length === 1 ? '0' + x : x; }
+    return two(p[2]) + '/' + two(p[1]) + '/' + p[0];
+  }
   function admin() { try { return !!(window.IPCAdmin && IPCAdmin.isAdmin && IPCAdmin.isAdmin()); } catch (e) { return false; } }
 
   function load() {
@@ -20,6 +25,50 @@ window.IPCPolicies = (function () {
     data = d && Array.isArray(d.items) ? d : { items: [] };
   }
   function save() { try { if (IPCStore.setBlob) IPCStore.setBlob('policies', data); } catch (e) {} }
+  /* جرد السياسات اللي جاي من ملف المقارنة: بيتقرا مرة ويندمج مع اللي على الجهاز.
+     السجلات اللي على الجهاز مش بتتمسح ومش بتتكتب فوقها. */
+  function loadSeed() {
+    return fetch('./policies.json?t=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) {
+        var arr = (j && Array.isArray(j.items)) ? j.items : [];
+        if (!arr.length) return;
+        var have = {};
+        data.items.forEach(function (x) { have[x.id] = 1; });
+        var added = 0;
+        arr.forEach(function (x) {
+          if (have[x.id]) {
+            var cur = item(x.id);
+            ['num', 'kind', 'master', 'dept', 'pages', 'masterPages', 'masterPage', 'files', 'read', 'textType',
+             'issueNo', 'issueDate', 'reviewDate', 'nationalRef', 'intlRefs', 'compare', 'roundTab', 'priority',
+             'status', 'note', 'type', 'masterSection'].forEach(function (k) {
+              if (cur[k] == null && x[k] != null) cur[k] = x[k];
+            });
+            if (!hasBody(cur) && x.text) {
+              cur.versions = [{ at: now(), by: 'استيراد', body: x.text, imported: 'json' }];
+            }
+            return;
+          }
+          var rec = JSON.parse(JSON.stringify(x));
+          rec.versions = rec.versions || [];
+          rec.files = (rec.files || []).map(function (f) {
+            if (f && typeof f === 'object') return f;
+            var nm = String(f || '');
+            var ex = (nm.match(/\.([a-z0-9]+)$/i) || [null, ''])[1].toLowerCase();
+            return { name: nm, ext: ex, size: 0 };
+          });
+          rec.updatedAt = now();
+          rec.updatedBy = '';
+          if (rec.text) rec.versions = [{ at: now(), by: 'استيراد', body: rec.text, imported: 'json' }];
+          delete rec.text;
+          rec.seeded = true;
+          data.items.push(rec);
+          added++;
+        });
+        if (added) save();
+      })
+      .catch(function () {});
+  }
   function item(id) { for (var i = 0; i < data.items.length; i++) if (data.items[i].id === id) return data.items[i]; return null; }
 
   function injectCSS() {
@@ -43,22 +92,176 @@ window.IPCPolicies = (function () {
     document.head.appendChild(st);
   }
 
+  /* ===== ملفات السياسة (IndexedDB) ===== */
+  function idb() {
+    return new Promise(function (res, rej) {
+      var r = indexedDB.open('ipc-policies', 1);
+      r.onupgradeneeded = function () { if (!r.result.objectStoreNames.contains('files')) r.result.createObjectStore('files'); };
+      r.onsuccess = function () { res(r.result); };
+      r.onerror = function () { rej(r.error); };
+    });
+  }
+  function putFile(key, blob) {
+    return idb().then(function (db) {
+      return new Promise(function (res, rej) {
+        var tx = db.transaction('files', 'readwrite');
+        tx.objectStore('files').put(blob, key);
+        tx.oncomplete = function () { res(key); };
+        tx.onerror = function () { rej(tx.error); };
+      });
+    });
+  }
+  function getFile(key) {
+    return idb().then(function (db) {
+      return new Promise(function (res, rej) {
+        var tx = db.transaction('files', 'readonly');
+        var rq = tx.objectStore('files').get(key);
+        rq.onsuccess = function () { res(rq.result || null); };
+        rq.onerror = function () { rej(rq.error); };
+      });
+    });
+  }
+  function inflateBytes(bytes) {
+    if (typeof DecompressionStream === 'undefined') return Promise.reject(new Error('المتصفح مش بيدعم فك الضغط'));
+    var ds = new DecompressionStream('deflate-raw');
+    return new Response(new Blob([bytes]).stream().pipeThrough(ds)).arrayBuffer().then(function (b) { return new Uint8Array(b); });
+  }
+  /* نص ملف وورد من غير مكتبات: فك الـzip وقراءة word/document.xml */
+  function docxText(buf) {
+    try {
+      var dv = new DataView(buf);
+      function u16(o) { return dv.getUint16(o, true); }
+      function u32(o) { return dv.getUint32(o, true); }
+      var eocd = -1;
+      for (var i = buf.byteLength - 22; i >= 0 && i > buf.byteLength - 66000; i--) { if (u32(i) === 0x06054b50) { eocd = i; break; } }
+      if (eocd < 0) return Promise.reject(new Error('مش ملف وورد'));
+      var n = u16(eocd + 10), off = u32(eocd + 16), entry = null;
+      for (var k = 0; k < n; k++) {
+        if (u32(off) !== 0x02014b50) break;
+        var method = u16(off + 10), csize = u32(off + 20), nlen = u16(off + 28), elen = u16(off + 30), clen = u16(off + 32), lho = u32(off + 42);
+        var nm = new TextDecoder('utf-8').decode(new Uint8Array(buf, off + 46, nlen));
+        if (nm === 'word/document.xml') entry = { method: method, csize: csize, lho: lho };
+        off += 46 + nlen + elen + clen;
+      }
+      if (!entry) return Promise.reject(new Error('مفيش نص جوه الملف'));
+      var nl = u16(entry.lho + 26), el = u16(entry.lho + 28), start = entry.lho + 30 + nl + el;
+      var bytes = new Uint8Array(buf, start, entry.csize);
+      var p = entry.method === 0 ? Promise.resolve(bytes) : inflateBytes(bytes);
+      return p.then(function (u) {
+        var xml = new TextDecoder('utf-8').decode(u);
+        var doc = new DOMParser().parseFromString(xml, 'application/xml');
+        var ps = doc.getElementsByTagName('w:p'), out = [];
+        for (var j = 0; j < ps.length; j++) {
+          var t = ps[j].textContent || '';
+          if (t.trim()) out.push(t.replace(/[ \t]+/g, ' ').trim());
+        }
+        return out.join('\n');
+      });
+    } catch (e) { return Promise.reject(e); }
+  }
+
+  function hashStr(s) {
+    var h = 0;
+    for (var i = 0; i < s.length; i++) { h = ((h << 5) - h + s.charCodeAt(i)) | 0; }
+    return h;
+  }
+  function parseName(fn) {
+    var name = String(fn || '');
+    var ext = (name.match(/\.([a-z0-9]+)$/i) || [null, ''])[1].toLowerCase();
+    var base = name.replace(/\.(pdf|docx|doc|txt)$/i, '');
+    var m = base.match(/^\s*(\d{1,2})\s*[-\u2013]?\s*(.+)$/);
+    return {
+      num: m ? Number(m[1]) : null,
+      title: (m ? m[2] : base).replace(/\s+/g, ' ').trim(),
+      ext: ext, name: name
+    };
+  }
+  function recFor(num, title) {
+    var id = num ? ('ic' + (num < 10 ? '0' + num : String(num))) : ('ic-' + Math.abs(hashStr(title)).toString(36));
+    var it = item(id);
+    if (!it) {
+      it = { id: id, num: num, title: title, versions: [], files: [], updatedAt: now(), updatedBy: '' };
+      data.items.push(it);
+    }
+    if (num && !it.num) it.num = num;
+    return it;
+  }
+  function hasBody(it) {
+    return !!(it && it.versions && it.versions.some(function (v) { return v && v.body && v.body.trim(); }));
+  }
+  function importFiles(files) {
+    var list = Array.prototype.slice.call(files || []);
+    if (!list.length) return Promise.resolve();
+    state.imp = { total: list.length, done: 0, noText: [], errs: [], newRecs: 0 };
+    render();
+    var chain = Promise.resolve();
+    list.forEach(function (f) {
+      chain = chain.then(function () {
+        var p = parseName(f.name);
+        var existed = !!item(p.num ? ('ic' + (p.num < 10 ? '0' + p.num : String(p.num))) : ('ic-' + Math.abs(hashStr(p.title)).toString(36)));
+        var it = recFor(p.num, p.title);
+        if (!existed) state.imp.newRecs++;
+        var key = it.id + '|' + p.ext;
+        return putFile(key, f).then(function () {
+          it.files = (it.files || []).filter(function (x) { return x.ext !== p.ext; });
+          it.files.push({ ext: p.ext, name: p.name, size: f.size, key: key });
+          if (p.ext === 'txt') return f.text().then(function (t) { return t; });
+          if (p.ext === 'docx') return f.arrayBuffer().then(docxText).catch(function () { return ''; });
+          return '';
+        }).then(function (txt) {
+          if (txt && txt.trim() && !hasBody(it)) {
+            it.versions = it.versions || [];
+            it.versions.push({ at: now(), by: 'استيراد', body: txt, imported: p.ext });
+            it.textFrom = p.ext;
+          } else if (!txt && (p.ext === 'pdf' || p.ext === 'doc')) {
+            state.imp.noText.push(f.name);
+          }
+          it.updatedAt = now();
+          state.imp.done++;
+          save(); render();
+        });
+      }).catch(function () { state.imp.errs.push(f.name); state.imp.done++; render(); });
+    });
+    return chain.then(function () { save(); render(); });
+  }
+
   function listView() {
     var isAd = admin();
     var h = '<div class="card rn-block" style="padding:13px 14px"><div class="rn-bh">سياسات مكافحة العدوى</div>' +
       '<div class="rn-hint">نصوص السياسات المعتمدة جوه التطبيق، وكل تعديل بيسيب نسخة قديمة محفوظة.</div></div>';
     if (!isAd) h += '<div class="pl-warn">التعديل للمشرف بس. إنت بتقرأ النسخة المعتمدة الأخيرة.</div>';
-    else h += '<button class="btn btn-primary" type="button" data-pl="new" style="width:100%;margin-bottom:10px">سياسة جديدة</button>';
-    if (!data.items.length) {
-      h += '<div class="hint">مفيش سياسات لسه.' + (isAd ? ' ابدأ بـ«سياسة جديدة».' : '') + '</div>';
+    else h += '<div class="rn-two" style="margin-bottom:10px"><button class="btn btn-primary" type="button" data-pl="new">سياسة جديدة</button>' +
+      '<button class="btn" type="button" data-pl="imp">استيراد ملفات</button></div>' +
+      '<input type="file" id="plFiles" class="hide" multiple accept=".pdf,.docx,.doc,.txt">';
+    if (state.imp) {
+      var im = state.imp;
+      h += '<div class="pl-note"><b>استيراد:</b> ' + im.done + ' من ' + im.total + ' ملف' +
+        (im.newRecs ? ' · ' + im.newRecs + ' سجل جديد' : '') +
+        (im.noText.length ? '<br>ملفات اتحفظت من غير نص (' + im.noText.length + '): ' + esc(im.noText.slice(0, 6).join(' · ')) + (im.noText.length > 6 ? ' …' : '') : '') +
+        (im.errs.length ? '<br>ملفات فشلت: ' + esc(im.errs.join(' · ')) : '') + '</div>';
     }
-    data.items.slice().sort(function (a, b) { return String(b.updatedAt).localeCompare(String(a.updatedAt)); }).forEach(function (it) {
-      var v = (it.versions && it.versions.length) ? it.versions[it.versions.length - 1] : null;
-      h += '<div class="pl-row"><div class="pl-r1"><b>' + esc(it.title || 'بدون عنوان') +
-        '<span class="pl-v">v' + (it.versions ? it.versions.length : 0) + '</span></b>' +
-        '<small>آخر تعديل ' + esc(dmy(it.updatedAt)) + (it.updatedBy ? ' · ' + esc(it.updatedBy) : '') + '</small></div>' +
+    if (!data.items.length) {
+      h += '<div class="hint">مفيش سياسات لسه.' + (isAd ? ' استورد ملفات السياسات أو ابدأ بـ«سياسة جديدة».' : '') + '</div>';
+    }
+    function row(it) {
+      var has = hasBody(it);
+      var tags = [];
+      if (it.status) tags.push(it.status);
+      if (it.dept) tags.push(it.dept);
+      if (!has && it.kind === 'policy') tags.push('من غير نص لسه');
+      var chip = it.num ? ('IC ' + it.num) : (it.kind === 'master' ? 'ماستر' : 'مرجعي');
+      return '<div class="pl-row"><div class="pl-r1"><b>' + ('<span class="pl-v">' + chip + '</span> ') + esc(it.title || 'بدون عنوان') + '</b>' +
+        '<small>' + esc(tags.join(' · ')) + '</small></div>' +
         '<button class="pl-btn" type="button" data-pl="view" data-id="' + esc(it.id) + '">فتح</button></div>';
-    });
+    }
+    var withIc = data.items.filter(function (x) { return x.kind === 'policy' || (x.num != null); }).sort(function (a, b) { return (a.num || 999) - (b.num || 999); });
+    var noIc = data.items.filter(function (x) { return (x.kind !== 'policy') && x.num == null && x.kind !== 'other'; }).sort(function (a, b) { return (a.masterSection || 99) - (b.masterSection || 99); });
+    var other = data.items.filter(function (x) { return x.kind === 'other'; });
+    var txtN = data.items.filter(hasBody).length;
+    h += '<div class="pl-note">' + data.items.length + ' سجل: ' + withIc.length + ' سياسة بأرقام IC، و' + noIc.length + ' من الماستر من غير كود، و' + other.length + ' سجل مؤسسي/بروتوكول. النص موجود في ' + txtN + ' سجل.</div>';
+    if (withIc.length) { h += '<div class="pl-lbl">سياسات IC (' + withIc.length + ')</div>'; withIc.forEach(function (it) { h += row(it); }); }
+    if (noIc.length) { h += '<div class="pl-lbl">في الماستر من غير كود IC (' + noIc.length + ')</div>'; noIc.forEach(function (it) { h += row(it); }); }
+    if (other.length) { h += '<div class="pl-lbl">سجلات مؤسسية وبروتوكولات (' + other.length + ')</div>'; other.forEach(function (it) { h += row(it); }); }
     h += '<div class="pl-note">النسخ بتتحفظ على الجهاز ده. لو أكتر من مشرف بيعدّلوا، كل واحد عنده نسخه؛ المزامنة بين الأجهزة مش مفعّلة بعد.</div>';
     return h;
   }
@@ -68,10 +271,44 @@ window.IPCPolicies = (function () {
     if (!it) return '<div class="card rn-block">السياسة مش موجودة.</div>';
     var v = it.versions && it.versions.length ? it.versions[it.versions.length - 1] : { body: '', at: it.updatedAt, by: it.updatedBy };
     var h = '<button class="back" type="button" data-pl="back" style="padding:6px 0">→ رجوع</button>';
-    h += '<div class="card rn-block" style="padding:13px 14px"><div class="rn-bh">' + esc(it.title) +
+    h += '<div class="card rn-block" style="padding:13px 14px"><div class="rn-bh">' + (it.num ? ('IC ' + it.num + ' · ') : '') + esc(it.title) +
       '<span class="pl-v">v' + (it.versions ? it.versions.length : 0) + '</span></div>' +
-      '<div class="rn-hint">آخر تعديل ' + esc(dmy(v.at || it.updatedAt)) + (v.by ? ' · ' + esc(v.by) : '') + '</div></div>';
-    h += '<div class="pl-body">' + (v.body ? esc(v.body) : '<span style="color:var(--muted)">النص فاضي لسه.</span>') + '</div>';
+      '<div class="rn-hint">' + (it.master && it.master !== it.title ? esc(it.master) + '<br>' : '') +
+      (it.dept ? esc(it.dept) + '<br>' : '') +
+      'إصدار ' + esc(dmy(it.issueDate)) + ' · مراجعة ' + esc(dmy(it.reviewDate)) +
+      (it.pages ? ' · ' + it.pages + ' صفحة' : '') +
+      (it.read ? ' · القراءة: ' + esc(it.read) : '') + '</div>' +
+      (it.status ? '<div class="pl-warn" style="margin:8px 0 0">' + esc(it.status) + (it.num === 42 ? ' — الملف اللي وصّل محتواه صفر، فمفيش نص يتحط هنا.' : '') + (it.note ? ' · ' + esc(it.note) : '') + '</div>' : '') + '</div>';
+    if (it.files && it.files.length) {
+      h += '<div class="card rn-block" style="padding:11px 12px"><div class="rn-bh">ملفات السياسة</div>' +
+        it.files.map(function (f) {
+          return '<div class="pl-row" style="margin-bottom:6px"><div class="pl-r1"><b>' + esc(f.name) + '</b><small>' + esc(String(f.ext || '').toUpperCase()) + (f.size ? ' · ' + Math.round(f.size / 1024) + ' ك' : '') + '</small></div>' +
+            '<button class="pl-btn" type="button" data-pl="open" data-id="' + esc(it.id) + '" data-key="' + esc(f.key) + '">افتح</button></div>';
+        }).join('') + '</div>';
+    }
+    var emptyMsg = it.kind === 'master' ? 'مفيش نص: السجل ده موجود في الماستر بس، ومفيش ملف مستخرج ليه.'
+      : (it.kind === 'other' ? 'سجل مرجعي — مفيش نص سياسة هنا.'
+      : 'النص لسه مش مستورد. الملف موجود، افتحه من فوق، أو الصق النص من «تعديل».');
+    h += '<div class="pl-body">' + (v.body ? esc(v.body) : '<span style="color:var(--muted)">' + emptyMsg + '</span>') + '</div>';
+    if (it.compare) {
+      var c = it.compare;
+      h += '<div class="card rn-block" style="padding:12px 13px"><div class="rn-bh">المقارنة بالدليل القومي' +
+        (c.verdict ? ' <span class="pl-v">' + esc(c.verdict) + '</span>' : '') + '</div>';
+      h += '<div class="rn-hint">' + (it.nationalRef && (it.nationalRef.part || it.nationalRef.pages)
+            ? ('الدليل القومي: ' + esc(it.nationalRef.part || '') + (it.nationalRef.pages ? ' ص' + esc(it.nationalRef.pages) : '') + (it.nationalRef.note ? ' · ' + esc(it.nationalRef.note) : ''))
+            : 'لا يوجد قسم مقابل في الدليل') + '</div>';
+      if (c.omits) h += '<div class="pl-note"><b>ينقصها:</b> ' + esc(c.omits) + '</div>';
+      if (c.outdated) h += '<div class="pl-note"><b>قديم / متعارض:</b> ' + esc(c.outdated) + '</div>';
+      if (c.keep) h += '<div class="pl-note"><b>جيد — يفضل زي ما هو:</b> ' + esc(c.keep) + '</div>';
+      if (it.intlRefs && it.intlRefs.length) {
+        h += '<div class="pl-note"><b>المراجع الدولية:</b>' + it.intlRefs.map(function (u) {
+          return '<br>· ' + esc(String(u).slice(0, 120));
+        }).join('') + '</div>';
+      }
+      h += '</div>';
+    } else if (it.kind === 'policy') {
+      h += '<div class="pl-note"><b>المقارنة بالدليل القومي:</b> لسه متعملتش.</div>';
+    }
     h += '<div class="rn-two" style="margin-top:10px">';
     if (admin()) h += '<button class="btn btn-primary" type="button" data-pl="edit" data-id="' + esc(it.id) + '">تعديل</button>';
     h += '<button class="btn" type="button" data-pl="hist" data-id="' + esc(it.id) + '">النسخ (' + (it.versions ? it.versions.length : 0) + ')</button></div>';
@@ -160,6 +397,9 @@ window.IPCPolicies = (function () {
     var root = $('polRoot');
     if (!root || root._pl) return;
     root._pl = true;
+    root.addEventListener('change', function (e) {
+      if (e.target && e.target.id === 'plFiles') { importFiles(e.target.files); }
+    });
     root.addEventListener('click', function (e) {
       var t = e.target.closest('[data-pl]');
       if (!t) return;
@@ -171,6 +411,15 @@ window.IPCPolicies = (function () {
       if (a === 'vopen') { state.view = 'vopen'; state.id = id; state.vn = Number(t.getAttribute('data-n')); render(); window.scrollTo(0, 0); return; }
       if (a === 'back') { state.view = 'list'; state.id = null; state.draft = null; state.err = ''; render(); window.scrollTo(0, 0); return; }
       if (a === 'save') { doSave(id); return; }
+      if (a === 'imp') { var inp = $('plFiles'); if (inp) inp.click(); return; }
+      if (a === 'open') {
+        var k = t.getAttribute('data-key');
+        getFile(k).then(function (blob) {
+          if (!blob) { state.err = 'الملف مش موجود على الجهاز ده.'; render(); return; }
+          window.open(URL.createObjectURL(blob), '_blank');
+        }).catch(function () { state.err = 'مش قادر أفتح الملف.'; render(); });
+        return;
+      }
       if (a === 'restore') {
         if (!admin()) return;
         var it = item(id); var n = Number(t.getAttribute('data-n'));
@@ -185,5 +434,11 @@ window.IPCPolicies = (function () {
     });
   }
 
-  return { open: function () { injectCSS(); load(); bind(); state.view = 'list'; state.id = null; state.draft = null; state.err = ''; render(); } };
+  return { open: function () {
+      injectCSS(); load(); bind();
+      state.view = 'list'; state.id = null; state.draft = null; state.err = ''; state.imp = null;
+      render();
+      loadSeed().then(function () { render(); });
+    },
+    importFiles: importFiles, count: function () { return data.items.length; } };
 })();
