@@ -31,6 +31,28 @@ window.IPCTraining = (function () {
   var STD = ['u01', 'u02', 'u03', 'u04', 'u05'];
   var ISO = 'u16';
 
+  /* ربط أقسام المستشفى بوحدات البرنامج. مفيش قسم بيتخترع: الوحدات دي موجودة في البرنامج نفسه. */
+  var DEPT_MAP = [
+    { u: 'u11', t: 'جناح العمليات', k: ['عمليات', 'جراح'] },
+    { u: 'u12', t: 'المبسترين', k: ['مبستر', 'تعقيم', 'cssd'] },
+    { u: 'u13', t: 'العناية المركزة', k: ['عناية مركز', 'رعايه مركز', 'icu'] },
+    { u: 'u14', t: 'إجراءات الأمان بالمعمل', k: ['معمل', 'مختبر', 'lab'] },
+    { u: 'u15', t: 'بنك الدم', k: ['بنك الدم', 'بنك دم', 'blood'] }
+  ];
+  function normAr(x) {
+    return String(x == null ? '' : x).replace(/[\u0640]/g, '')
+      .replace(/[\u0623\u0625\u0622]/g, '\u0627').replace(/\u0629/g, '\u0647')
+      .replace(/\u0649/g, '\u064a').replace(/\s+/g, ' ').trim().toLowerCase();
+  }
+  function deptUnit(name) {
+    var n = normAr(name);
+    if (!n) return null;
+    for (var i = 0; i < DEPT_MAP.length; i++) {
+      for (var j = 0; j < DEPT_MAP[i].k.length; j++) if (n.indexOf(normAr(DEPT_MAP[i].k[j])) >= 0) return DEPT_MAP[i];
+    }
+    return null;
+  }
+
   var state = { view: 'units', unitId: null, traineeId: null };
   var bank = { sections: [] };
   var data = { trainees: [], headcount: {}, content: {}, unitBank: {} };
@@ -69,7 +91,8 @@ window.IPCTraining = (function () {
           id: it.id, n: it.global_number || it.number || 0,
           q: it.question || it.term || '', term_en: it.term_en || '',
           options: it.options || [], answer: (it.correct_index == null ? null : it.correct_index),
-          model: it.model_answer || '', flag: it.flag || '', type: s.type || ''
+          model: it.model_answer || '', flag: it.flag || '', type: s.type || '',
+          unit: it.unit || '', unitOk: false
         };
       })
     };
@@ -94,6 +117,8 @@ window.IPCTraining = (function () {
         if (!o) { it.approved = false; return; }
         if (o.answer != null) it.answer = o.answer;
         if (o.model != null && o.model !== '') it.model = o.model;
+        if (o.unit != null && o.unit !== '') it.unit = o.unit;
+        it.unitOk = !!o.unitOk;
         it.approved = !!o.approved;
       });
     });
@@ -110,12 +135,17 @@ window.IPCTraining = (function () {
     bank.sections.forEach(function (s) { if (!ids || ids.indexOf(s.id) >= 0) s.items.forEach(function (i) { out.push(i); }); });
     return out;
   }
+  /* أسئلة الوحدة: البنود اللي اتربطت بيها واعتمد الربط. اللي مالوش ربط معتمد مابيظهرش في أي وحدة. */
   function itemsForUnit(unitId) {
     var ids = (data.unitBank || {})[unitId] || [];
-    return ids.length ? itemsOfSections(ids) : [];
+    if (ids.length) return itemsOfSections(ids);
+    return allItems().filter(function (i) { return i.unitOk && i.unit === unitId; });
   }
-  /* مفيش أسئلة مخصوصة لكل قسم في ملف أحمد — القسم بيتحدد من المتدرب، ونتيجته بتتسجل باسم قسمه */
-  function deptItems(name) { return allItems(); }
+  /* أسئلة القسم = وحدة القسم في البرنامج وبس. مفيش قسم بيتخترع. */
+  function deptItems(name) {
+    var m = deptUnit(name);
+    return m ? itemsForUnit(m.u) : [];
+  }
   function flaggedCount() { return allItems().filter(function (i) { return !!i.flag; }).length; }
 
   /* ===== حساب الإنجاز ===== */
@@ -186,15 +216,15 @@ window.IPCTraining = (function () {
   function bankNote() {
     if (!allItems().length) return '';
     var fl = flaggedCount(), ap = approvedCount(), tot = allItems().length;
-    return '<div class="tr-note"><b>الإجابات مقترحة — غير معتمدة.</b> الإجابات النموذجية في الملف مكتوبة مننا ومش من ورق أحمد، وأي نتيجة بتتحسب عليها مبدئية لحد ما تراجعها وتعتمدها.' +
+    return '<div class="tr-note"><b>الإجابات مقترحة — غير معتمدة.</b> الإجابات النموذجية في الملف مكتوبة مننا ومش من ورق أحمد، وأي نتيجة بتتحسب عليها مبدئية لحد ما تراجعها وتعتمدها. الوحدة كمان مقترحة: السؤال مابيظهرش في أي وحدة لحد ما تعتمد وحدته.' +
       (fl ? ' فيه ' + fl + ' بند متعلّم ⚑ محتاج تصحيح.' : '') +
       ' <button class="btn small" type="button" data-tr-nav="keys" style="margin-top:6px">راجع الإجابات (' + ap + ' معتمد من ' + tot + ')</button></div>';
   }
 
   function keysView() {
     if (!allItems().length) return '<div class="empty">بنك الأسئلة لسه ما وصلش.</div>';
-    var tot = allItems().length, ap = approvedCount();
-    var html = '<div class="card tr-head"><b>الإجابات النموذجية</b><small>' + ap + ' معتمد من ' + tot + ' · الباقي مقترح</small></div>';
+    var tot = allItems().length, ap = approvedCount(), uok = allItems().filter(function (i) { return i.unitOk; }).length;
+    var html = '<div class="card tr-head"><b>الإجابات النموذجية</b><small>' + ap + ' معتمد من ' + tot + ' · ' + uok + ' وحدتهم معتمدة · الباقي مقترح</small></div>';
     html += '<div class="tr-note">غيّر الإجابة الصح أو اكتب نص الإجابة النموذجية، وبعدين علّم «معتمد» على البند اللي راجعته. لحد ما تعتمد، النتائج مبدئية.</div>';
     bank.sections.forEach(function (s) {
       html += '<div class="card tr-block"><div class="tr-bh">' + esc(s.title) + ' (' + s.items.length + ')</div>';
@@ -209,6 +239,13 @@ window.IPCTraining = (function () {
         } else {
           html += '<div class="fld"><label>الإجابة النموذجية</label><textarea class="tr-ta" data-key-model="' + esc(it.id) + '" rows="3">' + esc(it.model) + '</textarea></div>';
         }
+        var uNow = it.unit || '', uo = unitOf(uNow);
+        html += '<div class="tr-two" style="margin-top:8px;align-items:end"><div class="fld"><label>الوحدة في البرنامج</label>' +
+          '<select data-key-unitset="' + esc(it.id) + '">' + UNITS.map(function (u) {
+            return '<option value="' + u.id + '"' + (u.id === uNow ? ' selected' : '') + '>' + u.n + '. ' + esc(u.t) + '</option>';
+          }).join('') + '</select></div>' +
+          '<button class="btn' + (it.unitOk ? '' : ' btn-primary') + '" type="button" data-key-unit="' + esc(it.id) + '">' + (it.unitOk ? '✓ الوحدة معتمدة' : 'اعتمد الوحدة') + '</button></div>' +
+          '<div class="hint">' + (it.unitOk ? 'الوحدة معتمدة: ' + esc(uo ? (uo.n + '. ' + uo.t) : uNow) + '.' : 'الوحدة مقترحة (' + esc(uo ? (uo.n + '. ' + uo.t) : 'مش محددة') + ') — السؤال مابيظهرش في أي وحدة لحد ما تعتمدها.') + '</div>';
         html += '<div class="tr-two" style="margin-top:8px"><button class="btn' + (it.approved ? '' : ' btn-primary') + '" type="button" data-key-approve="' + esc(it.id) + '">' + (it.approved ? 'إلغاء الاعتماد' : 'معتمد ✓') + '</button></div>';
         if (it.flag) html += '<div class="tr-flagnote">' + esc(it.flag) + '</div>';
         html += '</div>';
@@ -225,11 +262,13 @@ window.IPCTraining = (function () {
     html += '<div class="tr-list">';
     UNITS.forEach(function (u) {
       var p = unitProgress(t, u.id), qn = itemsForUnit(u.id).length, c = contentOf(u.id);
+      var qp = allItems().filter(function (i) { return i.unit === u.id && !i.unitOk; }).length;
       var status, cls = '';
       if (!t) status = 'اختار متدرب';
       else if (p.done) { status = 'خلص'; cls = 'ok'; }
       else if (p.total) status = p.answered + ' من ' + p.total;
       else if (c) { status = 'محتوى بس'; cls = 'warn'; }
+      else if (qp) { status = qp + ' سؤال مقترح'; cls = 'warn'; }
       else status = 'فاضية';
       html += '<button class="tr-row" type="button" data-tr-unit="' + u.id + '">' +
         '<span class="tr-num">' + u.n + '</span>' +
@@ -249,11 +288,12 @@ window.IPCTraining = (function () {
   function linkerHTML(unitId) {
     var ids = (data.unitBank || {})[unitId] || [];
     if (!bank.sections.length) return '<div class="hint">الأسئلة لسه ما وصلتش.</div>';
+    var prop = allItems().filter(function (i) { return i.unit === unitId && !i.unitOk; }).length;
     var chips = bank.sections.map(function (s) {
       var on = ids.indexOf(s.id) >= 0;
       return '<button class="chip-btn' + (on ? ' on' : '') + '" type="button" data-tr-link="' + unitId + '|' + s.id + '">' + esc(s.title) + ' (' + s.items.length + ')</button>';
     }).join('');
-    return '<div class="hint">الوحدة دي ملهاش أسئلة مخصوصة لسه. اختار من بنك الأسئلة اللي يخصها:</div><div class="chips">' + chips + '</div>';
+    return '<div class="hint">' + (prop ? ('فيه ' + prop + ' سؤال مقترح للوحدة دي، ولسه محتاج اعتماد الربط في تبويب الإجابات عشان يظهر هنا.') : 'مفيش أسئلة مخصوصة للوحدة دي لسه.') + ' أو اربط قسم من البنك بنفسك:</div><div class="chips">' + chips + '</div>';
   }
 
   function unitView() {
@@ -354,10 +394,12 @@ window.IPCTraining = (function () {
   function deptView() {
     var t = cur();
     if (!t) return '<div class="empty">اختار متدرب الأول من السجل.</div>';
-    var items = deptItems(t.dept), p = deptProgress(t);
+    var items = deptItems(t.dept), p = deptProgress(t), m = deptUnit(t.dept);
     var html = '<div class="card tr-head"><b>أسئلة قسم ' + esc(t.dept || '—') + '</b><small>' + esc(t.name) + ' · ' + esc(t.category) + '</small></div>';
+    if (m) html += '<div class="hint">القسم ده اتربط بوحدة «' + esc(m.t) + '» من البرنامج (ص ' + unitOf(m.u).p + ').</div>';
     html += '<div class="card tr-block"><div class="tr-bh">الأسئلة' + (items.length ? ' (' + p.answered + ' من ' + items.length + ')' : '') + '</div>';
-    if (!items.length) html += '<div class="hint">مفيش أسئلة مخصوصة للقسم ده في الملف اللي وصل. لو التدريب الخاص بالقسم اتعمل، علّمه من تحت.</div>';
+    if (!m) html += '<div class="hint">مفيش تدريب مخصوص للقسم ده في البرنامج. البرنامج فيه وحدات للأقسام دي وبس: ' + DEPT_MAP.map(function (d) { return d.t; }).join('، ') + '. التدريب الخاص بالقسم بيتعلّم من تحت بعد ما يتم.</div>';
+    else if (!items.length) html += '<div class="hint">أسئلة وحدة «' + esc(m.t) + '» لسه محتاجة اعتماد الربط في تبويب الإجابات، فمفيش أسئلة تتعرض هنا.</div>';
     else html += questionsHTML(items, (t.marks && t.marks['dept:' + t.dept] && t.marks['dept:' + t.dept].answers) || {}, 'dept:' + t.dept);
     html += '<button class="btn ' + (p.done ? '' : 'btn-primary') + '" style="margin-top:10px" type="button" data-tr-deptdone="' + t.id + '"' + (p.done ? ' disabled' : '') + '>' + (p.done ? '✓ تدريب القسم تم' : 'علّم إن تدريب القسم تم') + '</button>';
     html += '</div>';
@@ -568,7 +610,7 @@ window.IPCTraining = (function () {
     root._bound = true;
 
     root.addEventListener('click', function (e) {
-      var el = e.target.closest('[data-tr-nav],[data-tr-unit],[data-tr-pick],[data-tr-del],[data-tr-add],[data-tr-ans],[data-tr-reveal],[data-tr-link],[data-tr-done],[data-tr-deptdone],[data-tr-setyt],[data-tr-clear],[data-tr-up],[data-tr-open],[data-key-set],[data-key-approve]');
+      var el = e.target.closest('[data-tr-nav],[data-tr-unit],[data-tr-pick],[data-tr-del],[data-tr-add],[data-tr-ans],[data-tr-reveal],[data-tr-link],[data-tr-done],[data-tr-deptdone],[data-tr-setyt],[data-tr-clear],[data-tr-up],[data-tr-open],[data-key-set],[data-key-approve],[data-key-unit]');
       if (!el) return;
       var t = cur();
 
@@ -576,6 +618,12 @@ window.IPCTraining = (function () {
         var pr = el.getAttribute('data-key-set').split('|');
         data.keys[pr[0]] = data.keys[pr[0]] || {};
         data.keys[pr[0]].answer = Number(pr[1]);
+        applyKeys(); save(); render(); return;
+      }
+      if (el.hasAttribute('data-key-unit')) {
+        var ukey = el.getAttribute('data-key-unit');
+        data.keys[ukey] = data.keys[ukey] || {};
+        data.keys[ukey].unitOk = !data.keys[ukey].unitOk;
         applyKeys(); save(); render(); return;
       }
       if (el.hasAttribute('data-key-approve')) {
@@ -698,6 +746,13 @@ window.IPCTraining = (function () {
 
     root.addEventListener('change', function (e) {
       var el = e.target;
+      if (el.hasAttribute && el.hasAttribute('data-key-unitset')) {
+        var uset = el.getAttribute('data-key-unitset');
+        data.keys[uset] = data.keys[uset] || {};
+        data.keys[uset].unit = el.value;
+        data.keys[uset].unitOk = false;
+        applyKeys(); save(); render(); return;
+      }
       if (el.hasAttribute && el.hasAttribute('data-tr-head')) {
         data.headcount[el.getAttribute('data-tr-head')] = Number(el.value || 0);
         save(); render();
