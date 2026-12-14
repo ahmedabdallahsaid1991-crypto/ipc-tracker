@@ -156,6 +156,7 @@ body[data-screen="record"] .dock{display:flex}
 .back{border:0;background:transparent;color:var(--teal-d);font-weight:700;font-size:13px;padding:14px 4px;min-height:48px}
 
 /* ===== السجلات ===== */
+.rec-act{display:block;width:100%;margin:-4px 0 10px;min-height:40px;border:1px dashed var(--line);background:#f8fbfc;color:var(--teal-d);border-radius:0 0 12px 12px;font-size:11px;font-weight:800;font-family:inherit}
 .rec{display:flex;align-items:center;gap:12px;padding:13px 14px;background:var(--card);border:1px solid var(--line);border-radius:16px;margin-bottom:8px;width:100%;text-align:right}
 .rec .rmain{min-width:0;flex:1}
 .rec .rmain b{display:block;font-size:14px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -441,9 +442,11 @@ body.editing .edit-banner{display:flex}
       <button type="button" data-screen="rounds">المرورات</button>
       <button type="button" data-screen="pack">نسب الحزم</button>
       <button type="button" data-screen="sero">السيرولوجي</button>
+      <button type="button" data-screen="actions">الإجراءات</button>
       <button type="button" data-screen="records">السجلات</button>
       <button type="button" data-screen="staff">القوى البشرية</button>
       <button type="button" data-screen="summary">الملخص</button>
+      <button type="button" data-screen="status">حالة المنشأة</button>
       <button type="button" data-screen="admin">لوحة المشرف</button>
       <button type="button" data-screen="facility">بيانات المنشأة</button>
       <button type="button" data-screen="pol">السياسات</button>
@@ -590,6 +593,10 @@ body.editing .edit-banner{display:flex}
     </div>
   </section>
 
+  <section class="screen" id="scr-actions"><div id="acRoot"></div></section>
+
+  <section class="screen" id="scr-status"><div id="fsRoot"></div></section>
+
   <section class="screen" id="scr-summary">
     <div class="chips" id="kindSeg"></div>
     <div class="kpis">
@@ -651,31 +658,33 @@ body.editing .edit-banner{display:flex}
 <div class="upd" id="upd"><span>فيه نسخة جديدة من التطبيق</span><button type="button" id="updBtn">تحديث</button></div>
 
 <script>
-window.__IPC_BUILD_ID = '202612140950';
-window.__IPC_VERSION = "3.9.81";
+window.__IPC_BUILD_ID = '202612141210';
+window.__IPC_VERSION = "3.9.82";
 </script>
-<script src="./store.js?v=202612140950"></script>
-<script src="./training.js?v=202612140950"></script>
-<script src="./structure.js?v=202612140950"></script>
-<script src="./orientation.js?v=202612140950"></script>
-<script src="./surveillance.js?v=202612140950"></script>
-<script src="./jobs.js?v=202612140950"></script>
-<script src="./plans.js?v=202612140950"></script>
-<script src="./library.js?v=202612140950"></script>
-<script src="./policies.js?v=202612140950"></script>
-<script src="./xlsx.js?v=202612140950"></script>
-<script src="./xlsxw.js?v=202612140950"></script>
-<script src="./register.js?v=202612140950"></script>
+<script src="./store.js?v=202612141210"></script>
+<script src="./training.js?v=202612141210"></script>
+<script src="./structure.js?v=202612141210"></script>
+<script src="./orientation.js?v=202612141210"></script>
+<script src="./surveillance.js?v=202612141210"></script>
+<script src="./jobs.js?v=202612141210"></script>
+<script src="./plans.js?v=202612141210"></script>
+<script src="./library.js?v=202612141210"></script>
+<script src="./actions.js?v=202612141210"></script>
+<script src="./status.js?v=202612141210"></script>
+<script src="./policies.js?v=202612141210"></script>
+<script src="./xlsx.js?v=202612141210"></script>
+<script src="./xlsxw.js?v=202612141210"></script>
+<script src="./register.js?v=202612141210"></script>
 <script src="./legacy.js?v=202612132230"></script>
-<script src="./handeval.js?v=202612140950"></script>
-<script src="./rounds.js?v=202612140950"></script>
-<script src="./hygiene.js?v=202612140950"></script>
-<script src="./care.js?v=202612140950"></script>
-<script src="./iso.js?v=202612140950"></script>
-<script src="./admin.js?v=202612140950"></script>
-<script src="./monthly.js?v=202612140950"></script>
-<script src="./packrates.js?v=202612140950"></script>
-<script src="./serology.js?v=202612140950"></script>
+<script src="./handeval.js?v=202612141210"></script>
+<script src="./rounds.js?v=202612141210"></script>
+<script src="./hygiene.js?v=202612141210"></script>
+<script src="./care.js?v=202612141210"></script>
+<script src="./iso.js?v=202612141210"></script>
+<script src="./admin.js?v=202612141210"></script>
+<script src="./monthly.js?v=202612141210"></script>
+<script src="./packrates.js?v=202612141210"></script>
+<script src="./serology.js?v=202612141210"></script>
 <script>
 (function () {
   'use strict';
@@ -1198,14 +1207,14 @@ window.__IPC_VERSION = "3.9.81";
   }
 
   /* ================= تنقل ================= */
-  var SCREENS = { hh: 'scr-hh', si: 'scr-si', at: 'scr-at', bd: 'scr-bd', training: 'scr-training', structure: 'scr-structure', orientation: 'scr-orientation', surveillance: 'scr-surveillance', jobs: 'scr-jobs', plans: 'scr-plans', lib: 'scr-lib', rounds: 'scr-rounds', pack: 'scr-pack', sero: 'scr-sero', records: 'scr-records', staff: 'scr-staff', summary: 'scr-summary', admin: 'scr-admin', facility: 'scr-facility', pol: 'scr-pol', hheval: 'scr-hheval' };
+  var SCREENS = { actions: 'scr-actions', status: 'scr-status', hh: 'scr-hh', si: 'scr-si', at: 'scr-at', bd: 'scr-bd', training: 'scr-training', structure: 'scr-structure', orientation: 'scr-orientation', surveillance: 'scr-surveillance', jobs: 'scr-jobs', plans: 'scr-plans', lib: 'scr-lib', rounds: 'scr-rounds', pack: 'scr-pack', sero: 'scr-sero', records: 'scr-records', staff: 'scr-staff', summary: 'scr-summary', admin: 'scr-admin', facility: 'scr-facility', pol: 'scr-pol', hheval: 'scr-hheval' };
 
   var GROUPS = [
     { id: 'field', t: 'المسح الميداني', screens: ['hh', 'si', 'at', 'bd', 'hheval'] },
     { id: 'surv', t: 'الترصد والمرورات', screens: ['surveillance', 'rounds', 'pack', 'sero'] },
     { id: 'train', t: 'التدريب', screens: ['training', 'plans', 'lib'] },
     { id: 'org', t: 'الهيكل والتوصيف', screens: ['structure', 'jobs', 'orientation'] },
-    { id: 'rec', t: 'السجلات', screens: ['records', 'summary'] },
+    { id: 'rec', t: 'السجلات', screens: ['actions', 'records', 'summary', 'status'] },
     { id: 'admin', t: 'الإدارة', screens: ['admin', 'facility', 'pol'] }
   ];
   var activeGroup = 'field';
@@ -1272,6 +1281,8 @@ window.__IPC_VERSION = "3.9.81";
     if (s === 'plans' && window.IPCTrainingFiles) { try { IPCTrainingFiles.open(); } catch (e) {} }
     if (s === 'lib' && window.IPCLibrary) { try { IPCLibrary.open(); } catch (e) {} }
     if (s === 'records') renderRecords();
+    if (s === 'actions' && window.IPCActions) { try { IPCActions.open(); } catch (e) {} }
+    if (s === 'status' && window.IPCStatus) { try { IPCStatus.open(); } catch (e) {} }
     if (s === 'staff' && window.IPCRegister) { try { IPCRegister.open(); } catch (e) {} }
     if (s === 'summary') renderSummary();
     window.scrollTo(0, 0);
@@ -1376,7 +1387,8 @@ window.__IPC_VERSION = "3.9.81";
       html += '<button class="rec" type="button" data-rec="' + esc(r.id) + '">' +
         '<div class="rmain"><b><span class="tag">' + esc(KIND[r.kind] ? KIND[r.kind].label : '') + '</span>' + esc(who.filter(Boolean).join(' · ')) + '</b>' +
         '<small>' + times + esc(unitOf(r.kind, r)) + '</small></div>' +
-        '<div class="rpct"><b class="' + tone(s.pct) + '">' + iso(pctNum(s.pct)) + '</b><small>' + s.ok + ' من ' + s.total + '</small></div></button>';
+        '<div class="rpct"><b class="' + tone(s.pct) + '">' + iso(pctNum(s.pct)) + '</b><small>' + s.ok + ' من ' + s.total + '</small></div></button>' +
+        '<button class="rec-act" type="button" data-rec-act="' + esc(r.id) + '">حوّل لإجراء</button>';
     });
     $('recsList').innerHTML = html;
   }
@@ -1767,6 +1779,23 @@ window.__IPC_VERSION = "3.9.81";
       return;
     }
 
+    var actBtn = t.closest('[data-rec-act]');
+    if (actBtn && window.IPCActions) {
+      var aid = actBtn.getAttribute('data-rec-act');
+      var rr = null;
+      IPCStore.list().forEach(function (x) { if (x.id === aid) rr = x; });
+      if (rr) {
+        var lbl = (KIND[rr.kind] ? KIND[rr.kind].label : 'ملاحظة');
+        var sc = compute(rr);
+        IPCActions.raise({
+          title: 'معالجة نتيجة ' + lbl + ' — ' + (rr.department || rr.hospital || ''),
+          source: lbl + ' · ' + fmtDate(rr.date) + ' · ' + (sc.pct == null ? '—' : Math.round(sc.pct * 10) / 10 + '٪'),
+          owner: rr.observer || ''
+        });
+        toast('اتحوّل لإجراء — تلاقيه في «الإجراءات»');
+      }
+      return;
+    }
     var rec = t.closest('[data-rec]');
     if (rec) { openDetail(rec.getAttribute('data-rec')); return; }
 
@@ -1929,9 +1958,9 @@ window.__IPC_VERSION = "3.9.81";
   go('hh');
 })();
 </script>
-<script src="./firebase-config.js?v=202612140950"></script>
-<script type="module" src="./auth.js?v=202612140950"></script>
-<script type="module" src="./cloud.js?v=202612140950"></script>
+<script src="./firebase-config.js?v=202612141210"></script>
+<script type="module" src="./auth.js?v=202612141210"></script>
+<script type="module" src="./cloud.js?v=202612141210"></script>
 <script>
 (function () {
   var gate = document.getElementById('authGate');

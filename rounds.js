@@ -6,7 +6,7 @@ window.IPCRounds = (function () {
 
   var D = null, loadErr = '';
   var data = { visits: [] };
-  var state = { view: 'daily', kind: 'daily_hosp', visit: null, noteOpen: {}, sec: 0, savedAt: '' };
+  var state = { view: 'daily', kind: 'daily_hosp', visit: null, noteOpen: {}, sec: 0, savedAt: '', alt: false };
 
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
@@ -65,7 +65,12 @@ window.IPCRounds = (function () {
       });
     });
     var applicable = yes + no, sc = yes * 2 + no;
-    return { yes: yes, no: no, na: na, score: sc, applicable: applicable, pct: applicable ? Math.round(sc * 1000 / (2 * applicable)) / 10 : null };
+    var max = totalItems(f) * 2;
+    /* معادلة ورقة الوزارة: (total + NA × 2) ÷ الدرجة القصوى × 100 — الـNA بتحسب درجات كاملة. */
+    var pctPaper = max ? Math.round((sc + na * 2) * 1000 / max) / 10 : null;
+    /* الحساب التاني (NA بره المقام) محسوب كمان وبيتعرض بضغطة. */
+    var pctStrict = applicable ? Math.round(sc * 1000 / (2 * applicable)) / 10 : null;
+    return { yes: yes, no: no, na: na, score: sc, applicable: applicable, max: max, pct: pctPaper, pctAlt: pctStrict };
   }
 
 
@@ -94,7 +99,7 @@ window.IPCRounds = (function () {
     return window.IPCCloud.pushRound({
       id: v.id, kind: v.kind, date: v.date,
       sections: sectionScores(v),
-      yes: sc.yes, no: sc.no, na: sc.na, pct: sc.pct,
+      yes: sc.yes, no: sc.no, na: sc.na, pct: sc.pct, pctAlt: sc.pctAlt,
       recordedBy: v.person || ''
     });
   }
@@ -150,7 +155,11 @@ window.IPCRounds = (function () {
     html += '<div class="card rn-block rn-sum"><div class="rn-s1"><b id="rn-pct">' + (s.pct == null ? '—' : s.pct + '٪') + '</b><small>النسبة (محسوبة)</small></div>' +
       '<div><b id="rn-score">' + s.score + '</b><small>الدرجة</small></div>' +
       '<div><b id="rn-appl">' + s.applicable + '</b><small>بنود مطبقة</small></div>' +
-      '<div><b id="rn-nac">' + s.na + '</b><small>NA (بره المقام)</small></div></div>';
+      '<div><b id="rn-nac">' + s.na + '</b><small>NA</small></div></div>' +
+      '<div class="rn-hint" style="margin-top:6px">المعادلة زي ورقة الوزارة: (الدرجة + NA × ٢) ÷ ' + (s.max || '—') + ' × ١٠٠ — الـNA بتحسب درجات كاملة.' +
+      (s.pctAlt == null ? '' : (' <button class="mini-x" type="button" data-rn-alt="1">' + (state.alt ? 'إخفاء' : 'إظهار') + ' الحساب التاني (NA بره المقام)</button>')) +
+      (state.alt ? '<div style="margin-top:4px">الحساب التاني: <b>' + (s.pctAlt == null ? '—' : s.pctAlt + '٪') + '</b></div>' : '') +
+      '</div>';
 
     var nSec = f.sections.length;
     if (state.sec >= nSec) state.sec = 0;
@@ -241,7 +250,7 @@ window.IPCRounds = (function () {
     if (!root || root._bound) return;
     root._bound = true;
     root.addEventListener('click', function (e) {
-      var t = e.target.closest('[data-rn-view],[data-rn-new],[data-rn-open],[data-rn-back],[data-rn-a],[data-rn-note],[data-rn-padd],[data-rn-pdel],[data-rn-save],[data-rn-sec],[data-rn-del]');
+      var t = e.target.closest('[data-rn-view],[data-rn-new],[data-rn-open],[data-rn-back],[data-rn-a],[data-rn-note],[data-rn-padd],[data-rn-pdel],[data-rn-save],[data-rn-sec],[data-rn-del],[data-rn-alt]');
       if (!t) return;
       if (t.hasAttribute('data-rn-view')) { state.view = t.getAttribute('data-rn-view'); state.visit = null; render(); return; }
       if (t.hasAttribute('data-rn-new')) { state.visit = newVisit(t.getAttribute('data-rn-new')); state.sec = 0; state.savedAt = ''; render(); window.scrollTo(0, 0); return; }
@@ -262,6 +271,7 @@ window.IPCRounds = (function () {
         save(); render(); toast(isDraft ? 'المسودة اتمسحت' : 'المرور اتمسح من الجهاز');
         return;
       }
+      if (t.hasAttribute('data-rn-alt')) { state.alt = !state.alt; render(); return; }
       if (t.hasAttribute('data-rn-sec')) {
         var dir = t.getAttribute('data-rn-sec');
         var vv0 = cur(); var nn = form(vv0.kind).sections.length;
@@ -284,6 +294,7 @@ window.IPCRounds = (function () {
         var sc = score(v);
         if ($('rn-pct')) $('rn-pct').textContent = sc.pct == null ? '—' : sc.pct + '٪';
         autosave(v);
+        if (state.alt) render();
         if ($('rn-score')) $('rn-score').textContent = sc.score;
         if ($('rn-appl')) $('rn-appl').textContent = sc.applicable;
         if ($('rn-nac')) $('rn-nac').textContent = sc.na;
