@@ -157,7 +157,7 @@ window.IPCRounds = (function () {
       '<div><b id="rn-appl">' + s.applicable + '</b><small>بنود مطبقة</small></div>' +
       '<div><b id="rn-nac">' + s.na + '</b><small>NA</small></div></div>' +
       '<div class="rn-hint" style="margin-top:6px">المعادلة زي ورقة الوزارة: (الدرجة + NA × ٢) ÷ ' + (s.max || '—') + ' × ١٠٠ — الـNA بتحسب درجات كاملة.' +
-      (s.pctAlt == null ? '' : (' <button class="mini-x" type="button" data-rn-alt="1">' + (state.alt ? 'إخفاء' : 'إظهار') + ' الحساب التاني (NA بره المقام)</button>')) +
+      ' <button class="mini-x" type="button" data-rn-alt="1">' + (state.alt ? 'إخفاء' : 'إظهار') + ' الحساب التاني (NA بره المقام)</button>' +
       (state.alt ? '<div style="margin-top:4px">الحساب التاني: <b>' + (s.pctAlt == null ? '—' : s.pctAlt + '٪') + '</b></div>' : '') +
       '</div>';
 
