@@ -193,14 +193,16 @@ window.IPCStatus = (function () {
     } else {
       noteTxt = 'محسوب ' + r.scored + ' من ٨ محاور' + (manRows.length ? ' (' + manRows.length + ' منها بإدخال يدوي)' : '') + '. المحور اللي مفيش له بيانات بيتقفل بالإدخال اليدوي تحت.';
     }
-    var convTxt = r.scored
-      ? (r.scored < 8
-        ? ('الرقم محوّل لمقياس الـ٨٠٠: (المحسوب ÷ عدد المحاور المحسوبة) × ٨ = (' + r.total + ' ÷ ' + r.scored + ') × 8. مش مجموع ٨ محاور.')
-        : 'مجموع الـ٨ محاور × ١٠٠ = ٨٠٠.')
-      : '';
+    var convHtml = '';
+    if (r.scored) {
+      convHtml = r.scored < 8
+        ? ('<div class="fs-conv"><span>الرقم محوّل لمقياس الـ٨٠٠، مش مجموع ٨ محاور:</span> ' +
+           '<span dir="ltr" style="unicode-bidi:isolate;white-space:nowrap">(' + r.total + ' ÷ ' + r.scored + ') × 8 = ' + shown + '</span></div>')
+        : '<div class="fs-conv">مجموع الـ٨ محاور كلها — مفيش تحويل.</div>';
+    }
     var h = '<div class="card fs-top"><div class="fs-big">' + (shown == null ? '—' : shown) + '<span> / 800</span></div>' +
       '<div class="fs-lvl ' + (r.scored === 8 ? lvlCls : '') + '">' + esc(lvlTxt) + '</div>' +
-      (convTxt ? '<div class="fs-conv">' + esc(convTxt) + '</div>' : '') +
+      convHtml +
       '<div class="fs-note">' + esc(noteTxt) + '</div></div>';
 
     var gaps = r.rows.filter(function (x) { return x.v != null; }).sort(function (a, b) { return a.v - b.v; }).slice(0, 5);
