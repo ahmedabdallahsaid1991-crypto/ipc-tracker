@@ -108,7 +108,7 @@ window.IPCSurv = (function () {
       var e = evaluate(c), t = typeOf(c.typeId);
       html += '<div class="sv-case"><div class="sv-c1"><b>' + esc(c.name || 'بدون اسم') + '</b><small>' + esc(t ? t.ar : '') + ' · ' + esc(c.dept || '') + ' · <span class="num">' + esc(c.onsetDate || '') + '</span>' + (c.orgExcluded ? ' · <b style="color:#b45309">ميكروب مستبعد</b>' : '') + '</small></div>' +
         '<span class="sv-v sv-' + e.verdict + '">' + esc(e.text) + '</span>' +
-        '<button class="sv-x" type="button" data-sv-del="' + c.id + '" aria-label="امسح">✕</button></div>';
+        '<button class="del-btn" type="button" data-sv-del="' + c.id + '">امسح</button></div>';
     });
     html += '</div>';
     return html;
@@ -634,10 +634,18 @@ window.IPCSurv = (function () {
         return;
       }
       if (el.hasAttribute('data-sv-del')) {
-        if (!window.confirm('تمسح الحالة دي؟')) return;
         var id = el.getAttribute('data-sv-del');
-        data.cases = data.cases.filter(function (c) { return c.id !== id; });
-        save(); render(); return;
+        var cv = null;
+        (data.cases || []).forEach(function (c) { if (c.id === id) cv = c; });
+        if (!cv) return;
+        if (window.IPCDel) {
+          IPCDel.ask({
+            id: cv.id, label: 'حالة ترصد — ' + (cv.dept || cv.unit || 'بدون قسم'), date: cv.date || cv.onset || '', by: cv.by || cv.person || '', cloud: false,
+            del: function () { data.cases = data.cases.filter(function (c) { return c.id !== id; }); save(); },
+            after: function () { render(); }
+          });
+        }
+        return;
       }
       if (el.hasAttribute('data-sv-src')) {
         var p = el.getAttribute('data-sv-src').split('|');

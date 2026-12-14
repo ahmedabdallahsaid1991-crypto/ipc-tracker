@@ -156,6 +156,7 @@ body[data-screen="record"] .dock{display:flex}
 .back{border:0;background:transparent;color:var(--teal-d);font-weight:700;font-size:13px;padding:14px 4px;min-height:48px}
 
 /* ===== السجلات ===== */
+.rec-btns{display:flex;gap:7px;margin:-4px 0 10px}.rec-btns .rec-act{flex:1;margin:0;min-height:48px}
 .rec-act{display:block;width:100%;margin:-4px 0 10px;min-height:40px;border:1px dashed var(--line);background:#f8fbfc;color:var(--teal-d);border-radius:0 0 12px 12px;font-size:11px;font-weight:800;font-family:inherit}
 .rec{display:flex;align-items:center;gap:12px;padding:13px 14px;background:var(--card);border:1px solid var(--line);border-radius:16px;margin-bottom:8px;width:100%;text-align:right}
 .rec .rmain{min-width:0;flex:1}
@@ -660,34 +661,35 @@ body.editing .edit-banner{display:flex}
 <div class="upd" id="upd"><span>فيه نسخة جديدة من التطبيق</span><button type="button" id="updBtn">تحديث</button></div>
 
 <script>
-window.__IPC_BUILD_ID = '202612141520';
-window.__IPC_VERSION = "3.9.88";
+window.__IPC_BUILD_ID = '202612141600';
+window.__IPC_VERSION = "3.9.89";
 </script>
-<script src="./store.js?v=202612141520"></script>
-<script src="./training.js?v=202612141520"></script>
-<script src="./structure.js?v=202612141520"></script>
-<script src="./orientation.js?v=202612141520"></script>
-<script src="./surveillance.js?v=202612141520"></script>
-<script src="./jobs.js?v=202612141520"></script>
-<script src="./plans.js?v=202612141520"></script>
-<script src="./library.js?v=202612141520"></script>
-<script src="./actions.js?v=202612141520"></script>
-<script src="./status.js?v=202612141520"></script>
-<script src="./policies.js?v=202612141520"></script>
-<script src="./suggestions.js?v=202612141520"></script>
-<script src="./xlsx.js?v=202612141520"></script>
-<script src="./xlsxw.js?v=202612141520"></script>
-<script src="./register.js?v=202612141520"></script>
+<script src="./store.js?v=202612141600"></script>
+<script src="./training.js?v=202612141600"></script>
+<script src="./structure.js?v=202612141600"></script>
+<script src="./orientation.js?v=202612141600"></script>
+<script src="./surveillance.js?v=202612141600"></script>
+<script src="./jobs.js?v=202612141600"></script>
+<script src="./plans.js?v=202612141600"></script>
+<script src="./library.js?v=202612141600"></script>
+<script src="./actions.js?v=202612141600"></script>
+<script src="./status.js?v=202612141600"></script>
+<script src="./policies.js?v=202612141600"></script>
+<script src="./suggestions.js?v=202612141600"></script>
+<script src="./delete.js?v=202612141600"></script>
+<script src="./xlsx.js?v=202612141600"></script>
+<script src="./xlsxw.js?v=202612141600"></script>
+<script src="./register.js?v=202612141600"></script>
 <script src="./legacy.js?v=202612132230"></script>
-<script src="./handeval.js?v=202612141520"></script>
-<script src="./rounds.js?v=202612141520"></script>
-<script src="./hygiene.js?v=202612141520"></script>
-<script src="./care.js?v=202612141520"></script>
-<script src="./iso.js?v=202612141520"></script>
-<script src="./admin.js?v=202612141520"></script>
-<script src="./monthly.js?v=202612141520"></script>
-<script src="./packrates.js?v=202612141520"></script>
-<script src="./serology.js?v=202612141520"></script>
+<script src="./handeval.js?v=202612141600"></script>
+<script src="./rounds.js?v=202612141600"></script>
+<script src="./hygiene.js?v=202612141600"></script>
+<script src="./care.js?v=202612141600"></script>
+<script src="./iso.js?v=202612141600"></script>
+<script src="./admin.js?v=202612141600"></script>
+<script src="./monthly.js?v=202612141600"></script>
+<script src="./packrates.js?v=202612141600"></script>
+<script src="./serology.js?v=202612141600"></script>
 <script>
 (function () {
   'use strict';
@@ -1299,6 +1301,15 @@ window.__IPC_VERSION = "3.9.88";
     el.classList.add('flash');
     setTimeout(function () { el.classList.remove('flash'); }, 320);
   }
+  /* بيتنادى بعد مسح أي سجل من أي تاب: يعيد حساب كل حاجة مبنية على السجلات */
+  window.IPCRefreshGlobals = function () {
+    try { renderRecords(); } catch (e) {}
+    try { renderSummary(); } catch (e) {}
+    try { refreshDatalists(); } catch (e) {}
+    try { if (window.IPCStatus && IPCStatus.refresh) IPCStatus.refresh(); } catch (e) {}
+    try { if (window.IPCActions && IPCActions.refresh) IPCActions.refresh(); } catch (e) {}
+  };
+
   function toast(msg) {
     if ($('sheet').classList.contains('on')) { flashLive(); return; }
     var t = $('toast');
@@ -1392,7 +1403,9 @@ window.__IPC_VERSION = "3.9.88";
         '<div class="rmain"><b><span class="tag">' + esc(KIND[r.kind] ? KIND[r.kind].label : '') + '</span>' + esc(who.filter(Boolean).join(' · ')) + '</b>' +
         '<small>' + times + esc(unitOf(r.kind, r)) + '</small></div>' +
         '<div class="rpct"><b class="' + tone(s.pct) + '">' + iso(pctNum(s.pct)) + '</b><small>' + s.ok + ' من ' + s.total + '</small></div></button>' +
-        '<button class="rec-act" type="button" data-rec-act="' + esc(r.id) + '">حوّل لإجراء</button>';
+        '<div class="rec-btns">' +
+        '<button class="rec-act" type="button" data-rec-act="' + esc(r.id) + '">حوّل لإجراء</button>' +
+        '<button class="del-btn" type="button" data-recdel="' + esc(r.id) + '">امسح</button></div>';
     });
     $('recsList').innerHTML = html;
   }
@@ -1783,6 +1796,23 @@ window.__IPC_VERSION = "3.9.88";
       return;
     }
 
+    var delBtn = t.closest('[data-recdel]');
+    if (delBtn && window.IPCDel) {
+      var did = delBtn.getAttribute('data-recdel');
+      var dr = IPCStore.get(did);
+      if (dr) {
+        var dlbl = (KIND[dr.kind] ? KIND[dr.kind].label : 'ملاحظة') + ' — ' +
+          (dr.kind === 'bd' ? (dr.patientName || 'بدون اسم') : (dr.department || 'بدون قسم')) +
+          (dr.observer ? ' · ' + dr.observer : '');
+        IPCDel.ask({
+          id: dr.id, label: dlbl, date: dr.date, by: dr.observer || '',
+          cloud: false,
+          del: function () { IPCStore.remove(dr.id); },
+          after: function () { renderRecords(); renderSummary(); }
+        });
+      }
+      return;
+    }
     var actBtn = t.closest('[data-rec-act]');
     if (actBtn && window.IPCActions) {
       var aid = actBtn.getAttribute('data-rec-act');
@@ -1962,9 +1992,9 @@ window.__IPC_VERSION = "3.9.88";
   go('hh');
 })();
 </script>
-<script src="./firebase-config.js?v=202612141520"></script>
-<script type="module" src="./auth.js?v=202612141520"></script>
-<script type="module" src="./cloud.js?v=202612141520"></script>
+<script src="./firebase-config.js?v=202612141600"></script>
+<script type="module" src="./auth.js?v=202612141600"></script>
+<script type="module" src="./cloud.js?v=202612141600"></script>
 <script>
 (function () {
   var gate = document.getElementById('authGate');

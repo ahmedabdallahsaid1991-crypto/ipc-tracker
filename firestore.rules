@@ -74,7 +74,8 @@ service cloud.firestore {
                     && resource.data.facilityId == myFacility()
                     && request.resource.data.uid == resource.data.uid
                     && request.resource.data.facilityId == resource.data.facilityId;
-      allow delete: if false;
+      // المسح: صاحب السجل أو المشرف بس.
+      allow delete: if isAdmin() || (isActive() && resource.data.uid == request.auth.uid && resource.data.facilityId == myFacility());
     }
 
     // بيانات آخر استيراد لكل مستشفى.

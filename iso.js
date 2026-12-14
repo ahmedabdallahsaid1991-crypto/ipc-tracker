@@ -92,7 +92,8 @@ window.IPCIsolation = (function () {
       var s = facScore(f);
       html += '<div class="rn-row"><div class="rn-r1"><b>' + esc(f.hosp || 'بدون مستشفى') + '</b><small>' + esc(dmy(f.date)) + ' · ' + (s.ta ? s.ts + '/' + (2 * s.ta) : 'مش مقيمة') + '</small></div>' +
         '<span class="rn-pct">' + (s.ta ? s.total + '٪' : '—') + '</span>' +
-        '<button class="rn-x" type="button" data-iso-openfac="' + f.id + '">فتح</button></div>';
+        '<button class="rn-x" type="button" data-iso-openfac="' + f.id + '">فتح</button>' +
+        '<button class="del-btn" type="button" data-iso-delfac="' + f.id + '">امسح</button></div>';
     });
     html += '</div>';
     html += '<div class="card rn-block"><div class="rn-bh">متابعات المرضى (' + data.pat.length + ')</div>';
@@ -101,7 +102,8 @@ window.IPCIsolation = (function () {
       var s = patScore(p);
       html += '<div class="rn-row"><div class="rn-r1"><b>' + esc(p.name || 'بدون اسم') + (p.fileNo ? ' · ملف ' + esc(p.fileNo) : '') + '</b><small>' + esc(p.dept || 'بدون قسم') + ' · ' + s.days + ' يوم متابعة</small></div>' +
         '<span class="rn-pct">' + fmt(s.monthly) + '</span>' +
-        '<button class="rn-x" type="button" data-iso-openpat="' + p.id + '">فتح</button></div>';
+        '<button class="rn-x" type="button" data-iso-openpat="' + p.id + '">فتح</button>' +
+        '<button class="del-btn" type="button" data-iso-delpat="' + p.id + '">امسح</button></div>';
     });
     html += '</div>';
     return html;
@@ -198,10 +200,46 @@ window.IPCIsolation = (function () {
     if (!root || root._bound) return;
     root._bound = true;
     root.addEventListener('click', function (e) {
-      var t = e.target.closest('[data-iso-newfac],[data-iso-newpat],[data-iso-openfac],[data-iso-openpat],[data-iso-back],[data-iso-a],[data-iso-note],[data-iso-mark],[data-iso-savefac],[data-iso-savepat]');
+      var t = e.target.closest('[data-iso-newfac],[data-iso-newpat],[data-iso-openfac],[data-iso-openpat],[data-iso-back],[data-iso-a],[data-iso-note],[data-iso-mark],[data-iso-savefac],[data-iso-savepat],[data-iso-delfac],[data-iso-delpat]');
       if (!t) return;
       if (t.hasAttribute('data-iso-newfac')) { state.fac = newFac(); state.pat = null; render(); window.scrollTo(0, 0); return; }
       if (t.hasAttribute('data-iso-newpat')) { state.pat = newPat(); state.fac = null; render(); window.scrollTo(0, 0); return; }
+      if (t.hasAttribute('data-iso-delfac')) {
+        var dfid = t.getAttribute('data-iso-delfac');
+        var df = null;
+        data.fac.forEach(function (x) { if (x.id === dfid) df = x; });
+        if (!df) return;
+        if (window.IPCDel) {
+          IPCDel.ask({
+            id: df.id, label: 'استمارة منشأة — العزل — ' + (df.hosp || 'بدون مستشفى'), date: df.date, by: df.person || '', cloud: false,
+            del: function () {
+              data.fac = data.fac.filter(function (x) { return x.id !== dfid; });
+              if (state.fac && state.fac.id === dfid) state.fac = null;
+              save();
+            },
+            after: function () { render(); }
+          });
+        }
+        return;
+      }
+      if (t.hasAttribute('data-iso-delpat')) {
+        var dpid = t.getAttribute('data-iso-delpat');
+        var dp = null;
+        data.pat.forEach(function (x) { if (x.id === dpid) dp = x; });
+        if (!dp) return;
+        if (window.IPCDel) {
+          IPCDel.ask({
+            id: dp.id, label: 'متابعة مريض — العزل — ' + (dp.name || 'بدون اسم') + (dp.fileNo ? ' · ملف ' + dp.fileNo : ''), date: dp.date, by: dp.person || '', cloud: false,
+            del: function () {
+              data.pat = data.pat.filter(function (x) { return x.id !== dpid; });
+              if (state.pat && state.pat.id === dpid) state.pat = null;
+              save();
+            },
+            after: function () { render(); }
+          });
+        }
+        return;
+      }
       if (t.hasAttribute('data-iso-openfac')) { var id = t.getAttribute('data-iso-openfac'); data.fac.forEach(function (f) { if (f.id === id) state.fac = f; }); render(); window.scrollTo(0, 0); return; }
       if (t.hasAttribute('data-iso-openpat')) { var id2 = t.getAttribute('data-iso-openpat'); data.pat.forEach(function (p) { if (p.id === id2) state.pat = p; }); render(); window.scrollTo(0, 0); return; }
       if (t.hasAttribute('data-iso-back')) { state.fac = null; state.pat = null; render(); window.scrollTo(0, 0); return; }

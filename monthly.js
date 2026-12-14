@@ -292,7 +292,8 @@ window.IPCMonthly = (function () {
       var t = total(v);
       html += '<div class="rn-row"><div class="rn-r1"><b>' + esc(v.hospital || 'بدون اسم') + '</b><small>' + esc(dmy(v.date)) + ' · ' + (v.kind === 'monthly_h' ? 'هـ' : (v.kind === 'monthly_units' ? 'الوحدات' : 'د')) + '</small></div>' +
         '<span class="rn-pct">' + (t.finalPct == null ? '—' : t.finalPct + '٪') + '</span>' +
-        '<button class="rn-x" type="button" data-mn-open="' + v.id + '">فتح</button>' + (v.kind === 'monthly_d' ? '<button class="rn-x" type="button" data-mn-report="' + v.id + '">تقرير</button>' : '') + '</div>';
+        '<button class="rn-x" type="button" data-mn-open="' + v.id + '">فتح</button>' + (v.kind === 'monthly_d' ? '<button class="rn-x" type="button" data-mn-report="' + v.id + '">تقرير</button>' : '') +
+        '<button class="del-btn" type="button" data-mn-del="' + v.id + '">امسح</button></div>';
     });
     html += '</div>';
     return html;
@@ -526,9 +527,29 @@ window.IPCMonthly = (function () {
     if (!root || root._bound) return;
     root._bound = true;
     root.addEventListener('click', function (e) {
-      var t = e.target.closest('[data-mn-new],[data-mn-open],[data-mn-back],[data-mn-a],[data-mn-dept],[data-mn-save],[data-mn-report],[data-mn-repback],[data-mn-print],[data-mn-xl]');
+      var t = e.target.closest('[data-mn-new],[data-mn-open],[data-mn-back],[data-mn-a],[data-mn-dept],[data-mn-save],[data-mn-report],[data-mn-repback],[data-mn-print],[data-mn-xl],[data-mn-del]');
       if (!t) return;
       if (t.hasAttribute('data-mn-new')) { state.visit = newVisit(t.getAttribute('data-mn-new')); state.dept = 0; render(); window.scrollTo(0, 0); return; }
+      if (t.hasAttribute('data-mn-del')) {
+        var delId = t.getAttribute('data-mn-del');
+        var tv = null;
+        data.visits.forEach(function (x) { if (x.id === delId) tv = x; });
+        if (!tv) return;
+        if (window.IPCDel) {
+          IPCDel.ask({
+            id: tv.id,
+            label: 'مرور شهري ' + (tv.kind === 'monthly_h' ? 'هـ' : (tv.kind === 'monthly_units' ? 'الوحدات' : 'د')) + ' — ' + (tv.hospital || 'بدون اسم'),
+            date: tv.date, by: tv.person || '', cloud: true,
+            del: function () {
+              data.visits = data.visits.filter(function (x) { return x.id !== delId; });
+              if (state.visit && state.visit.id === delId) state.visit = null;
+              save();
+            },
+            after: function () { render(); }
+          });
+        }
+        return;
+      }
       if (t.hasAttribute('data-mn-open')) {
         var id = t.getAttribute('data-mn-open');
         data.visits.forEach(function (v) { if (v.id === id) state.visit = v; });

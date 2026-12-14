@@ -136,6 +136,7 @@ window.IPCHandEval = (function () {
       '<div class="he-final">' + (t.pct == null ? '—' : (t.score + ' / ' + t.possible + ' = ' + t.pct + '٪')) + '</div>' +
       '<div class="ad-note">اتحسب ' + t.counted + ' بند، و ' + t.na + ' بند NA بره المقام.</div>' +
       '<button type="button" class="btn" id="he-save" style="width:100%;margin-top:10px">حفظ التقييم</button>' +
+      '<button type="button" class="del-btn" id="he-del" style="width:100%;margin-top:8px">امسح التقييم</button>' +
       '<div id="he-msg" class="ad-note" style="margin-top:6px"></div></div>';
 
     root.innerHTML = h;
@@ -178,6 +179,20 @@ window.IPCHandEval = (function () {
         return;
       }
     });
+    root.addEventListener('click', function (e) {
+      var d = e.target.closest('#he-del');
+      if (!d) return;
+      if (!window.IPCDel) return;
+      var had = !!(state && state.ans && Object.keys(state.ans).length);
+      IPCDel.ask({
+        id: 'he-' + state.id,
+        label: 'تقييم نظافة الأيدي (متعددة الوسائل) — ' + (state.hospital || 'بدون مستشفى'),
+        date: state.date, by: state.assessor || '', cloud: had,
+        del: function () { state = blank(); save(); },
+        after: function () { render(); }
+      });
+    });
+
     root.addEventListener('input', function (e) {
       var n = e.target.closest('[data-he-note]');
       if (n) { state.notes[n.getAttribute('data-he-note')] = n.value; save(); }

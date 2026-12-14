@@ -258,6 +258,13 @@ import {
     return setDoc(doc(db, 'rounds', String(r.id)), body, { merge: true });
   }
 
+  /* مسح مرور من السيرفر: نفس معرّف المرور. القواعد بتسمح لصاحب السجل أو المشرف بس. */
+  function deleteRound(id) {
+    if (!db || !user) return Promise.resolve(false);
+    if (!member || member.status !== 'active') return Promise.resolve(false);
+    return deleteDoc(doc(db, 'rounds', String(id))).then(function () { return true; }).catch(function () { return false; });
+  }
+
   function listRounds(facilityId) {
     if (!db) return Promise.resolve([]);
     var q = facilityId
@@ -285,6 +292,7 @@ import {
 
   api.pushRound = pushRound;
   api.listRounds = listRounds;
+  api.deleteRound = deleteRound;
   api.staffSummary = staffSummary;
 
   api.boot = boot;

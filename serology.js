@@ -128,7 +128,8 @@ window.IPCSerology = (function () {
       var t = total(r);
       h += '<div class="rn-row"><div class="rn-r1"><b>' + esc(r.fac || 'بدون منشأة') + '</b><small>' + esc(dmy(r.date)) + (r.by ? ' · ' + esc(r.by) : '') + '</small></div>' +
         '<span class="rn-pct">' + (t.pct == null ? '—' : t.pct + '٪') + '</span>' +
-        '<button class="rn-x" type="button" data-sr="open" data-id="' + esc(r.id) + '">فتح</button></div>';
+        '<button class="rn-x" type="button" data-sr="open" data-id="' + esc(r.id) + '">فتح</button>' +
+        '<button class="del-btn" type="button" data-sr-del="' + esc(r.id) + '">امسح</button></div>';
     });
     return h;
   }
@@ -180,8 +181,22 @@ window.IPCSerology = (function () {
     if (!root || root._sr) return;
     root._sr = true;
     root.addEventListener('click', function (e) {
-      var t = e.target.closest('[data-sr],[data-sr-a]');
+      var t = e.target.closest('[data-sr],[data-sr-a],[data-sr-del]');
       if (!t) return;
+      if (t.hasAttribute('data-sr-del')) {
+        var dId = t.getAttribute('data-sr-del');
+        var rec = null;
+        data.records.forEach(function (x) { if (x.id === dId) rec = x; });
+        if (!rec) return;
+        if (window.IPCDel) {
+          IPCDel.ask({
+            id: rec.id, label: 'استمارة سيرولوجي — ' + (rec.fac || 'بدون منشأة'), date: rec.date, by: rec.by || '', cloud: false,
+            del: function () { data.records = data.records.filter(function (x) { return x.id !== dId; }); save(); },
+            after: function () { render(); }
+          });
+        }
+        return;
+      }
       if (t.hasAttribute('data-sr-a')) {
         var r = cur(); if (!r) return;
         var k = t.getAttribute('data-k'), a = t.getAttribute('data-sr-a');

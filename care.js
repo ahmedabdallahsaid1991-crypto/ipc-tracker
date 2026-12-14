@@ -150,7 +150,8 @@ window.IPCCare = (function () {
       var t = total(a);
       html += '<div class="rn-row"><div class="rn-r1"><b>' + esc(a.facility || 'بدون اسم') + '</b><small>' + esc(dmy(a.date)) + (a.gov ? ' · ' + esc(a.gov) : '') + '</small></div>' +
         '<span class="rn-pct">' + (t.after == null ? '—' : t.after + '٪') + '</span>' +
-        '<button class="rn-x" type="button" data-cr-open="' + a.id + '">فتح</button></div>';
+        '<button class="rn-x" type="button" data-cr-open="' + a.id + '">فتح</button>' +
+        '<button class="del-btn" type="button" data-cr-del="' + a.id + '">امسح</button></div>';
     });
     html += '</div>';
     return html;
@@ -340,9 +341,27 @@ window.IPCCare = (function () {
     root._bound = true;
 
     root.addEventListener('click', function (e) {
-      var t = e.target.closest('[data-cr-new],[data-cr-open],[data-cr-back],[data-cr-a],[data-cr-ra],[data-cr-note],[data-cr-rnote],[data-cr-sheet],[data-cr-padd],[data-cr-pdel],[data-cr-save]');
+      var t = e.target.closest('[data-cr-new],[data-cr-open],[data-cr-back],[data-cr-a],[data-cr-ra],[data-cr-note],[data-cr-rnote],[data-cr-sheet],[data-cr-padd],[data-cr-pdel],[data-cr-save],[data-cr-del]');
       if (!t) return;
       if (t.hasAttribute('data-cr-new')) { state.a = newAssessment(); state.view = 'visit'; state.sheet = 0; render(); window.scrollTo(0, 0); return; }
+      if (t.hasAttribute('data-cr-del')) {
+        var delId = t.getAttribute('data-cr-del');
+        var av = null;
+        data.assessments.forEach(function (x) { if (x.id === delId) av = x; });
+        if (!av) return;
+        if (window.IPCDel) {
+          IPCDel.ask({
+            id: av.id, label: 'تقييم رعاية — ' + (av.facility || 'بدون اسم'), date: av.date, by: av.person || '', cloud: false,
+            del: function () {
+              data.assessments = data.assessments.filter(function (x) { return x.id !== delId; });
+              if (state.a && state.a.id === delId) { state.a = null; state.view = 'list'; }
+              save();
+            },
+            after: function () { render(); }
+          });
+        }
+        return;
+      }
       if (t.hasAttribute('data-cr-open')) {
         var id = t.getAttribute('data-cr-open');
         data.assessments.forEach(function (x) { if (x.id === id) state.a = x; });

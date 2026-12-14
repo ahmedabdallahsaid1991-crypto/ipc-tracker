@@ -135,7 +135,7 @@ window.IPCRounds = (function () {
       html += '<div class="rn-row"><div class="rn-r1"><b>' + esc(v.facility || 'بدون اسم') + '</b><small>' + esc(dmy(v.date)) + ' · ' + esc(v.kind === 'daily_units' ? 'وحدات' : 'مستشفيات') + '</small></div>' +
         '<span class="rn-pct">' + (s.pct == null ? '—' : s.pct + '٪') + (v.draft ? ' <i class="rn-draft">مسودة</i>' : '') + '</span>' +
         '<button class="rn-x" type="button" data-rn-open="' + v.id + '">فتح</button>' +
-        '<button class="rn-del" type="button" data-rn-del="' + v.id + '" aria-label="امسح">✕</button></div>';
+        '<button class="del-btn" type="button" data-rn-del="' + v.id + '">امسح</button></div>';
     });
     html += '</div>';
     return html;
@@ -264,11 +264,21 @@ window.IPCRounds = (function () {
         var delId = t.getAttribute('data-rn-del');
         var target = null;
         data.visits.forEach(function (x) { if (x.id === delId) target = x; });
-        var isDraft = target && target.draft;
-        if (!isDraft && !window.confirm('المرور ده محفوظ ومرفوع. امسحه من الجهاز برضه؟')) return;
-        data.visits = data.visits.filter(function (x) { return x.id !== delId; });
-        if (state.visit && state.visit.id === delId) state.visit = null;
-        save(); render(); toast(isDraft ? 'المسودة اتمسحت' : 'المرور اتمسح من الجهاز');
+        if (!target) return;
+        var isDraft = !!target.draft;
+        if (window.IPCDel) {
+          IPCDel.ask({
+            id: target.id,
+            label: (isDraft ? 'مسودة مرور ' : 'مرور ') + (target.kind === 'daily_units' ? 'وحدات' : 'مستشفيات') + ' — ' + (target.facility || 'بدون اسم'),
+            date: target.date, by: target.person || '', cloud: !isDraft,
+            del: function () {
+              data.visits = data.visits.filter(function (x) { return x.id !== delId; });
+              if (state.visit && state.visit.id === delId) state.visit = null;
+              save();
+            },
+            after: function () { render(); }
+          });
+        }
         return;
       }
       if (t.hasAttribute('data-rn-alt')) { state.alt = !state.alt; render(); return; }
