@@ -41,9 +41,23 @@ window.IPCDel = (function () {
   function close() { var w = $('delWrap'); if (w && w.parentNode) w.parentNode.removeChild(w); }
 
   /* it = { id, label, date, by, cloud, del:function, after:function } */
+  function deny(it) {
+    var w = document.createElement('div');
+    w.className = 'del-wrap'; w.id = 'delWrap';
+    w.innerHTML = '<div class="del-card"><div class="del-t" style="color:#7a4d05">مش مسموح تمسح السجل ده</div>' +
+      '<div class="del-lbl">' + esc(it.label || 'سجل') + '</div>' +
+      (it.by ? '<div class="del-d">اللي سجّله: ' + esc(it.by) + '</div>' : '') +
+      '<div class="del-note">المسح للي سجّل السجل أو المشرف بس.</div>' +
+      '<div class="del-btns"><button class="btn" type="button" data-del-no="1">تمام</button></div></div>';
+    document.body.appendChild(w);
+    w.addEventListener('click', function (e) {
+      if (e.target === w || e.target.closest('[data-del-no]')) close();
+    });
+  }
+
   function ask(it) {
     css(); close();
-    if (!can(it)) { toast('مينفعش تمسح سجل مش بتاعك — اللي سجّله أو المشرف بس'); return; }
+    if (!can(it)) { deny(it); return; }
     var w = document.createElement('div');
     w.className = 'del-wrap'; w.id = 'delWrap';
     w.innerHTML = '<div class="del-card"><div class="del-t">امسح السجل ده؟</div>' +
