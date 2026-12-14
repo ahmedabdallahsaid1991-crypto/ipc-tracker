@@ -160,6 +160,13 @@ window.IPCSugg = (function () {
   }
 
   /* ---------- تعليم النص بالأحمر ---------- */
+  /* لو المقتطف بياخد سطر عنوان قصير بعده (زي «المسئول») نقصّه — لسه نص حرفي، بس أقصر */
+  function trimEx(c) {
+    c = String(c == null ? '' : c).trim();
+    var nl = c.lastIndexOf('\n');
+    if (nl > 20 && (c.length - nl) <= 26) c = c.slice(0, nl).trim();
+    return c;
+  }
   function excerpts(sg) {
     var out = [];
     if (sg.excerpt) out.push(String(sg.excerpt));
@@ -184,14 +191,20 @@ window.IPCSugg = (function () {
       if (polFind(pol, sg) !== it) return;
       if (statusOf(sg) === 'rejected') return;
       var cands = excerpts(sg);
-      for (var i = 0; i < cands.length; i++) {
+      var done = false;
+      for (var i = 0; i < cands.length && !done; i++) {
         var c = cands[i];
         if (!c || c.length < 12) continue;
-        var idx = raw.indexOf(c);
-        if (idx < 0) continue;
-        if (raw.indexOf(c, idx + 1) >= 0) continue;
-        out.push({ start: idx, end: idx + c.length, sg: sg });
-        break;
+        var tries = [trimEx(c), c];
+        for (var k = 0; k < tries.length && !done; k++) {
+          var t = tries[k];
+          if (!t || t.length < 12) continue;
+          var idx = raw.indexOf(t);
+          if (idx < 0) continue;
+          if (raw.indexOf(t, idx + 1) >= 0) continue;
+          out.push({ start: idx, end: idx + t.length, sg: sg });
+          done = true;
+        }
       }
     });
     return out.sort(function (a, b) { return a.start - b.start; });
