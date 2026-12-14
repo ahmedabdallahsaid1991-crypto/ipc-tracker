@@ -129,7 +129,8 @@ window.IPCRounds = (function () {
       var s = score(v);
       html += '<div class="rn-row"><div class="rn-r1"><b>' + esc(v.facility || 'بدون اسم') + '</b><small>' + esc(dmy(v.date)) + ' · ' + esc(v.kind === 'daily_units' ? 'وحدات' : 'مستشفيات') + '</small></div>' +
         '<span class="rn-pct">' + (s.pct == null ? '—' : s.pct + '٪') + (v.draft ? ' <i class="rn-draft">مسودة</i>' : '') + '</span>' +
-        '<button class="rn-x" type="button" data-rn-open="' + v.id + '">فتح</button></div>';
+        '<button class="rn-x" type="button" data-rn-open="' + v.id + '">فتح</button>' +
+        '<button class="rn-del" type="button" data-rn-del="' + v.id + '" aria-label="امسح">✕</button></div>';
     });
     html += '</div>';
     return html;
@@ -240,7 +241,7 @@ window.IPCRounds = (function () {
     if (!root || root._bound) return;
     root._bound = true;
     root.addEventListener('click', function (e) {
-      var t = e.target.closest('[data-rn-view],[data-rn-new],[data-rn-open],[data-rn-back],[data-rn-a],[data-rn-note],[data-rn-padd],[data-rn-pdel],[data-rn-save],[data-rn-sec]');
+      var t = e.target.closest('[data-rn-view],[data-rn-new],[data-rn-open],[data-rn-back],[data-rn-a],[data-rn-note],[data-rn-padd],[data-rn-pdel],[data-rn-save],[data-rn-sec],[data-rn-del]');
       if (!t) return;
       if (t.hasAttribute('data-rn-view')) { state.view = t.getAttribute('data-rn-view'); state.visit = null; render(); return; }
       if (t.hasAttribute('data-rn-new')) { state.visit = newVisit(t.getAttribute('data-rn-new')); state.sec = 0; state.savedAt = ''; render(); window.scrollTo(0, 0); return; }
@@ -250,6 +251,17 @@ window.IPCRounds = (function () {
         state.sec = 0; render(); window.scrollTo(0, 0); return;
       }
       if (t.hasAttribute('data-rn-back')) { state.visit = null; render(); window.scrollTo(0, 0); return; }
+      if (t.hasAttribute('data-rn-del')) {
+        var delId = t.getAttribute('data-rn-del');
+        var target = null;
+        data.visits.forEach(function (x) { if (x.id === delId) target = x; });
+        var isDraft = target && target.draft;
+        if (!isDraft && !window.confirm('المرور ده محفوظ ومرفوع. امسحه من الجهاز برضه؟')) return;
+        data.visits = data.visits.filter(function (x) { return x.id !== delId; });
+        if (state.visit && state.visit.id === delId) state.visit = null;
+        save(); render(); toast(isDraft ? 'المسودة اتمسحت' : 'المرور اتمسح من الجهاز');
+        return;
+      }
       if (t.hasAttribute('data-rn-sec')) {
         var dir = t.getAttribute('data-rn-sec');
         var vv0 = cur(); var nn = form(vv0.kind).sections.length;
@@ -386,6 +398,7 @@ window.IPCRounds = (function () {
       '.rn-navtop b{font-size:12.5px;color:var(--teal-d)}',
       '.rn-navtop span{font-size:10px;color:var(--muted);font-weight:700}',
       '.rn-nav .btn{min-height:48px}',
+      '.rn-del{border:1px solid #e3a9a4;background:#fdeceb;color:#9b1c1c;border-radius:9px;padding:6px 9px;font-size:12px;font-weight:800;font-family:inherit;min-height:36px}',
       '.rn-draft{font-style:normal;font-size:9px;font-weight:800;background:#fff3d6;color:#8a5b06;border-radius:6px;padding:1px 5px;margin-inline-start:4px}'
     ].join('');
     document.head.appendChild(st);
