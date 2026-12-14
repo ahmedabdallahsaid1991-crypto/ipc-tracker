@@ -164,7 +164,10 @@ window.IPCSugg = (function () {
   function trimEx(c) {
     c = String(c == null ? '' : c).trim();
     var nl = c.lastIndexOf('\n');
-    if (nl > 20 && (c.length - nl) <= 26) c = c.slice(0, nl).trim();
+    if (nl <= 20) return c;
+    var tail = c.slice(nl + 1).trim();
+    /* نقصّ بس لو الذيل عنوان صغير مش جملة (مفيش نقطة/نقطتين/علامة استفهام في آخره) */
+    if (tail.length && tail.length <= 26 && !/[.:؛؟!]$/.test(tail)) return c.slice(0, nl).trim();
     return c;
   }
   function excerpts(sg) {
