@@ -30,8 +30,8 @@
   var SCEN = ['أثناء', 'عند', 'إذا', 'مريض', 'حالة', 'انسكاب', 'حدث', 'أصيب', 'قبل إدخال'];
 
   var bank = null, structure = null, loading = null, loadErr = '';
-  var data = { cats: {}, diff: {}, last: null };
-  var state = { cfg: { dept: '', cat: 'nur', count: 2, size: 10, diff: 'mix', sections: null }, exams: null, warn: '', panel: '' };
+  var data = { cats: {}, diff: {}, last: null, attempts: [] };
+  var state = { cfg: { dept: '', cat: 'nur', count: 2, size: 10, diff: 'mix', mode: 'paper', sections: null }, exams: null, warn: '', panel: '', run: null, result: null, hist: null };
 
   function $(id) { return document.getElementById(id); }
   function esc(s) {
@@ -46,12 +46,13 @@
     if (d && typeof d === 'object') {
       if (d.cats && typeof d.cats === 'object') data.cats = d.cats;
       if (d.diff && typeof d.diff === 'object') data.diff = d.diff;
-      if (d.last && d.last.cfg && d.last.exams) { data.last = d.last; state.cfg = d.last.cfg; state.exams = d.last.exams; }
+      if (Array.isArray(d.attempts)) data.attempts = d.attempts;
+      if (d.last && d.last.cfg && d.last.exams) { data.last = d.last; state.cfg = d.last.cfg; state.exams = d.last.exams; if (!state.cfg.mode) state.cfg.mode = 'paper'; }
     }
   }
   function save() {
     var s = store();
-    try { if (s && s.setBlob) s.setBlob('exam', { cats: data.cats, diff: data.diff, last: state.exams ? { cfg: state.cfg, exams: state.exams } : data.last }); } catch (e) {}
+    try { if (s && s.setBlob) s.setBlob('exam', { cats: data.cats, diff: data.diff, attempts: data.attempts || [], last: state.exams ? { cfg: state.cfg, exams: state.exams } : data.last }); } catch (e) {}
   }
   function toast(m) { try { if (window.toast) window.toast(m); } catch (e) {} }
 
@@ -106,6 +107,7 @@
     var out = [];
     bank.forEach(function (s) {
       if (secs.indexOf(s.id) < 0) return;
+      if (cfg.mode === 'elec' && s.type === 'تعريف') return; /* المقالي بيتصحح ورقي */
       var w = catW(s.id)[ci] || 0;
       if (!w) return;
       s.items.forEach(function (it) { out.push({ sec: s, it: it, w: w, lv: levelOf(s, it) }); });
@@ -152,6 +154,7 @@
           return {
             n: i + 1, id: p.it.id, secId: p.sec.id, secTitle: p.sec.title, type: p.sec.type,
             q: p.it.q, options: p.it.options, answer: p.it.answer, model: p.it.model, lv: p.lv,
+            src: p.it.source_label || '', srcUrl: p.it.source_url || '',
             answerText: p.it.answer != null && p.it.options.length ? (p.it.options[p.it.answer] || '') : p.it.model
           };
         })
@@ -175,7 +178,12 @@
     if (!cfg.sections) cfg.sections = secs.slice();
     var h = '<div class="card tr-head"><b>مولد الامتحانات</b><small>امتحانات مختلفة من بنك الأسئلة، جاهزة للطباعة</small></div>';
     h += '<div class="card tr-block">' +
-      '<div class="fld"><label>القسم</label><select data-ex-set="dept">' + opts(deptList(), cfg.dept) + '</select></div>' +
+      '<div class="fld"><label>طريقة الامتحان</label><select data-ex-set="mode">' +
+      [['paper', 'ورقي (طباعة)'], ['elec', 'إلكتروني (على الشاشة)']].map(function (o) {
+        return '<option value="' + o[0] + '"' + (o[0] === cfg.mode ? ' selected' : '') + '>' + o[1] + '</option>';
+      }).join('') + '</select></div>' +
+      (cfg.mode === 'elec' ? '<div class="hint">الامتحان الإلكتروني بيتسحب من أسئلة الاختيار من متعدد وصح وغلط بس، لأن التصحيح تلقائي. أسئلة التعريف بتفضل في الامتحان الورقي.</div>' : '') +
+      '<div class="fld" style="margin-top:10px"><label>القسم</label><select data-ex-set="dept">' + opts(deptList(), cfg.dept) + '</select></div>' +
       '<div class="fld" style="margin-top:10px"><label>الفئة</label><select data-ex-set="cat">' +
       CATS.map(function (c) { return '<option value="' + c.id + '"' + (c.id === cfg.cat ? ' selected' : '') + '>' + c.t + '</option>'; }).join('') + '</select></div>' +
       '<div class="tr-two" style="margin-top:10px;align-items:end">' +
@@ -196,9 +204,17 @@
       h += '<div class="card tr-block"><div class="tr-bh">الامتحانات (' + state.exams.length + ')</div>' +
         state.exams.map(function (ex) {
           var lv = { 1: 0, 2: 0, 3: 0 }; ex.qs.forEach(function (q) { lv[q.lv]++; });
+          var at = attemptsFor(ex.no), best = 0, lastPct = null;
+          at.forEach(function (a) { if (a.pct > best) best = a.pct; });
+          if (at.length) lastPct = at[0].pct;
           return '<div class="tr-q"><div class="tr-qh"><span class="tr-gn">' + ex.no + '</span><span class="tr-pend">' + ex.qs.length + ' سؤال</span></div>' +
             '<div class="hint">سهل ' + lv[1] + ' · متوسط ' + lv[2] + ' · صعب ' + lv[3] + '</div>' +
-            '<div class="tr-two" style="margin-top:8px"><button class="btn" type="button" data-ex-print="' + ex.no + '">اطبع الامتحان وورقة الإجابة</button></div></div>';
+            (at.length ? '<div class="hint">محاولات: ' + at.length + ' · آخر نتيجة ' + lastPct + '٪ · أحسن نتيجة ' + best + '٪</div>' : '') +
+            '<div class="tr-two" style="margin-top:8px">' +
+            (cfg.mode === 'elec' ? '<button class="btn btn-primary" type="button" data-ex-run="' + ex.no + '">امتحن دلوقتي</button>' : '') +
+            '<button class="btn" type="button" data-ex-print="' + ex.no + '">اطبع</button></div>' +
+            (at.length ? '<button class="btn" type="button" data-ex-hist="' + ex.no + '" style="width:100%;margin-top:8px">سجل المحاولات (' + at.length + ')</button>' : '') +
+            '</div>';
         }).join('') +
         '<button class="btn btn-primary" type="button" data-ex-printall="1" style="width:100%;margin-top:10px">اطبع كل الامتحانات</button></div>';
     }
@@ -245,6 +261,9 @@
   }
 
   function html() {
+    if (state.run) return runHTML();
+    if (state.result) return resultHTML();
+    if (state.hist) return histHTML();
     if (!bank) {
       if (loadErr) return '<div class="empty">مش قادر أحمّل بنك الأسئلة: ' + esc(loadErr) + '</div>';
       loadData().then(function () { render(); });
@@ -259,6 +278,127 @@
     root.innerHTML = html();
   }
 
+  /* ===== الامتحان الإلكتروني ===== */
+  function sigFor(no) { var c = state.cfg; return [c.dept, c.cat, c.size, c.diff, c.mode, no].join('|'); }
+  function attemptsFor(no) {
+    var sig = sigFor(no);
+    return (data.attempts || []).filter(function (a) { return a.sig === sig; });
+  }
+  function exByNo(no) { var e = null; (state.exams || []).forEach(function (x) { if (x.no === no) e = x; }); return e; }
+  function when(ts) {
+    var d = new Date(ts);
+    function p(n) { return (n < 10 ? '0' : '') + n; }
+    return p(d.getDate()) + '/' + p(d.getMonth() + 1) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+  }
+  function startRun(no) {
+    var ex = exByNo(no);
+    if (!ex) return;
+    state.result = null; state.hist = null;
+    state.run = { no: no, idx: 0, ans: {}, review: false, startedAt: Date.now() };
+    render(); window.scrollTo(0, 0);
+  }
+  function runHTML() {
+    var run = state.run, ex = exByNo(run.no);
+    if (!ex) { state.run = null; return formHTML(); }
+    if (run.review) return reviewHTML(ex, run);
+    var i = run.idx, q = ex.qs[i];
+    var answered = Object.keys(run.ans).length;
+    var pct = Math.round(((i + 1) / ex.qs.length) * 100);
+    var h = '<div class="card tr-head"><b>امتحان رقم ' + ex.no + '</b><small>' + esc(state.cfg.dept) + ' · ' + esc(catName(state.cfg.cat)) + '</small></div>';
+    h += '<div class="card tr-block"><div class="tr-bh">سؤال ' + (i + 1) + ' من ' + ex.qs.length + '</div>' +
+      '<div style="height:8px;background:#e6edf0;border-radius:99px;overflow:hidden;margin:6px 0"><div style="height:100%;width:' + pct + '%;background:#1f5d68"></div></div>' +
+      '<div class="hint">جاوبت ' + answered + ' من ' + ex.qs.length + '</div></div>';
+    h += '<div class="card tr-block"><div class="tr-q" style="border:0;padding:0">' +
+      '<div class="tr-qh"><span class="tr-gn">' + (i + 1) + '</span><span class="tr-pend">' + esc(q.type) + '</span></div>' +
+      '<p style="font-size:15px;line-height:1.75;margin:6px 0 10px">' + esc(q.q) + '</p>';
+    q.options.forEach(function (o, oi) {
+      var on = run.ans[i] === oi;
+      h += '<button class="btn' + (on ? ' btn-primary' : '') + '" type="button" data-ex-ans="' + oi + '" style="width:100%;margin-top:8px;text-align:right;min-height:52px;line-height:1.5">' +
+        letter(oi) + ') ' + esc(o) + '</button>';
+    });
+    h += '</div><div class="tr-two" style="margin-top:12px;align-items:end">' +
+      '<button class="btn" type="button" data-ex-nav="-1"' + (i === 0 ? ' disabled' : '') + '>السابق</button>' +
+      (i < ex.qs.length - 1
+        ? '<button class="btn btn-primary" type="button" data-ex-nav="1">التالي</button>'
+        : '<button class="btn btn-primary" type="button" data-ex-review="1">راجع وسلّم</button>') +
+      '</div>' +
+      '<button class="btn" type="button" data-ex-close="1" style="width:100%;margin-top:10px">إلغاء الامتحان</button></div>';
+    return h;
+  }
+  function reviewHTML(ex, run) {
+    var blanks = [];
+    ex.qs.forEach(function (q, i) { if (run.ans[i] == null) blanks.push(i + 1); });
+    var h = '<div class="card tr-head"><b>مراجعة قبل التسليم</b><small>امتحان رقم ' + ex.no + ' · ' + ex.qs.length + ' سؤال</small></div>';
+    h += '<div class="card tr-block"><div class="tr-bh">' + (blanks.length ? ('فاضل ' + blanks.length + ' سؤال من غير إجابة') : 'جاوبت كل الأسئلة') + '</div>';
+    if (blanks.length) h += '<div class="hint">أرقام الأسئلة اللي من غير إجابة: ' + blanks.join('، ') + '</div>';
+    h += '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px">' + ex.qs.map(function (q, i) {
+      var done = run.ans[i] != null;
+      return '<button class="chip-btn' + (done ? ' on' : '') + '" type="button" data-ex-jump="' + i + '" style="min-width:48px;min-height:48px">' + (i + 1) + '</button>';
+    }).join('') + '</div>';
+    h += '<button class="btn btn-primary" type="button" data-ex-final="1" style="width:100%;margin-top:12px">سلّم الامتحان</button>' +
+      '<button class="btn" type="button" data-ex-jump="0" style="width:100%;margin-top:8px">رجوع للأسئلة</button></div>';
+    return h;
+  }
+  function finalize() {
+    var run = state.run, ex = exByNo(run.no);
+    if (!ex) { state.run = null; render(); return; }
+    var score = 0, wrong = [], blank = 0;
+    ex.qs.forEach(function (q, i) {
+      var a = run.ans[i];
+      if (a == null) { blank++; wrong.push({ i: i, blank: true }); return; }
+      if (a === q.answer) score++;
+      else wrong.push({ i: i, your: a });
+    });
+    var pct = Math.round((score / ex.qs.length) * 1000) / 10;
+    data.attempts = [{ sig: sigFor(run.no), no: run.no, dept: state.cfg.dept, cat: state.cfg.cat, diff: state.cfg.diff, mode: state.cfg.mode,
+      size: ex.qs.length, at: Date.now(), score: score, total: ex.qs.length, pct: pct, blank: blank }].concat(data.attempts || []).slice(0, 200);
+    save();
+    state.result = { no: run.no, score: score, total: ex.qs.length, pct: pct, wrong: wrong, blank: blank, at: Date.now() };
+    state.run = null;
+    render(); window.scrollTo(0, 0);
+  }
+  function resultHTML() {
+    var r = state.result, ex = exByNo(r.no);
+    var h = '<div class="card tr-head"><b>نتيجة امتحان رقم ' + r.no + '</b><small>' + esc(state.cfg.dept) + ' · ' + esc(catName(state.cfg.cat)) + ' · ' + when(r.at) + '</small></div>';
+    h += '<div class="card tr-block" style="text-align:center">' +
+      '<div style="font-size:34px;font-weight:800;color:#1f5d68;line-height:1.2">' + r.score + ' من ' + r.total + '</div>' +
+      '<div style="font-size:18px;color:#41535e;margin-top:2px">' + r.pct + '٪</div>' +
+      '<div class="hint" style="margin-top:6px">صح ' + r.score + ' · غلط ' + (r.wrong.length - r.blank) + ' · من غير إجابة ' + r.blank + '</div></div>';
+    if (r.wrong.length) {
+      h += '<div class="card tr-block"><div class="tr-bh">الأسئلة الغلط (' + r.wrong.length + ')</div>';
+      r.wrong.forEach(function (w) {
+        var q = ex.qs[w.i];
+        h += '<div class="tr-q"><div class="tr-qh"><span class="tr-gn">' + (w.i + 1) + '</span><span class="tr-pend">' + esc(q.type) + '</span></div>' +
+          '<p style="font-size:14px;line-height:1.7">' + esc(q.q) + '</p>';
+        h += '<div class="hint" style="color:#a33">إجابتك: ' + (w.blank ? 'ماسبتش إجابة' : (letter(w.your) + ') ' + esc(q.options[w.your] || ''))) + '</div>';
+        h += '<div class="hint" style="color:#1f5d68;font-weight:700">الإجابة الصح: ' + (q.options.length ? (letter(q.answer) + ') ') : '') + esc(q.answerText || '') + '</div>';
+        if (q.model) h += '<div style="margin-top:6px;padding:9px 11px;border-radius:10px;background:#f3f6f8;border:1px solid #dde5ea;font-size:12.5px;line-height:1.7;color:#31434f"><b>الشرح:</b> ' + esc(q.model) + '</div>';
+        else h += '<div class="hint" style="margin-top:6px">مفيش شرح متخزن للسؤال ده في البنك.</div>';
+        if (q.src) h += '<div class="hint" style="margin-top:6px">المصدر: ' + (q.srcUrl ? '<a href="' + esc(q.srcUrl) + '" target="_blank" rel="noopener">' + esc(q.src) + '</a>' : esc(q.src)) + '</div>';
+        h += '</div>';
+      });
+      h += '</div>';
+    } else {
+      h += '<div class="card tr-block"><div class="tr-bh">كل الإجابات صح</div><div class="hint">مفيش أسئلة غلط في المحاولة دي.</div></div>';
+    }
+    h += '<div class="card tr-block">' +
+      '<button class="btn btn-primary" type="button" data-ex-again="1" style="width:100%">حاول تاني (نفس الأسئلة)</button>' +
+      '<button class="btn" type="button" data-ex-new="1" style="width:100%;margin-top:8px">امتحان جديد بنفس الإعدادات</button>' +
+      '<button class="btn" type="button" data-ex-print="' + r.no + '" style="width:100%;margin-top:8px">اطبع الامتحان وورقة الإجابة</button>' +
+      '<button class="btn" type="button" data-ex-back="1" style="width:100%;margin-top:8px">رجوع لقايمة الامتحانات</button></div>';
+    return h;
+  }
+  function histHTML() {
+    var no = state.hist, list = attemptsFor(no);
+    var h = '<div class="card tr-head"><b>سجل المحاولات</b><small>امتحان رقم ' + no + ' · ' + list.length + ' محاولة</small></div>' +
+      '<div class="card tr-block">';
+    list.forEach(function (a, i) {
+      h += '<div class="tr-q"><div class="tr-qh"><span class="tr-gn">' + (list.length - i) + '</span><span class="tr-pend">' + a.score + ' من ' + a.total + ' · ' + a.pct + '٪</span></div>' +
+        '<div class="hint">' + when(a.at) + ' · ' + esc(a.dept) + ' / ' + esc(catName(a.cat)) + '</div></div>';
+    });
+    h += '<button class="btn" type="button" data-ex-back="1" style="width:100%;margin-top:10px">رجوع</button></div>';
+    return h;
+  }
   /* ===== الطباعة ===== */
   function letter(i) { return ['أ', 'ب', 'ج', 'د', 'هـ', 'و'][i] || String(i + 1); }
   function paperCSS() {
@@ -339,10 +479,31 @@
     if (!root || root._exBound) return;
     root._exBound = true;
     root.addEventListener('click', function (e) {
-      var el = e.target.closest('[data-ex-set],[data-ex-sec],[data-ex-go],[data-ex-print],[data-ex-printall],[data-ex-panel],[data-ex-cat],[data-ex-diff],[data-ex-reset]');
+      var el = e.target.closest('[data-ex-set],[data-ex-sec],[data-ex-go],[data-ex-print],[data-ex-printall],[data-ex-panel],[data-ex-cat],[data-ex-diff],[data-ex-reset],[data-ex-run],[data-ex-ans],[data-ex-nav],[data-ex-review],[data-ex-final],[data-ex-jump],[data-ex-close],[data-ex-again],[data-ex-new],[data-ex-back],[data-ex-hist]');
       if (!el) return;
       var cfg = state.cfg;
       if (el.hasAttribute('data-ex-panel')) { state.panel = el.getAttribute('data-ex-panel') || ''; render(); window.scrollTo(0, 0); return; }
+      if (el.hasAttribute('data-ex-run')) { startRun(Number(el.getAttribute('data-ex-run'))); return; }
+      if (el.hasAttribute('data-ex-ans')) {
+        if (!state.run) return;
+        state.run.ans[state.run.idx] = Number(el.getAttribute('data-ex-ans'));
+        if (state.run.idx < exByNo(state.run.no).qs.length - 1) state.run.idx++;
+        render(); return;
+      }
+      if (el.hasAttribute('data-ex-nav')) {
+        if (!state.run) return;
+        var nx = state.run.idx + Number(el.getAttribute('data-ex-nav'));
+        var last = exByNo(state.run.no).qs.length - 1;
+        state.run.idx = Math.max(0, Math.min(last, nx)); render(); return;
+      }
+      if (el.hasAttribute('data-ex-jump')) { if (state.run) { state.run.review = false; state.run.idx = Number(el.getAttribute('data-ex-jump')); render(); } return; }
+      if (el.hasAttribute('data-ex-review')) { if (state.run) { state.run.review = true; render(); window.scrollTo(0, 0); } return; }
+      if (el.hasAttribute('data-ex-final')) { if (state.run) finalize(); return; }
+      if (el.hasAttribute('data-ex-close')) { state.run = null; render(); window.scrollTo(0, 0); return; }
+      if (el.hasAttribute('data-ex-again')) { var rn = state.result ? state.result.no : null; state.result = null; if (rn) startRun(rn); return; }
+      if (el.hasAttribute('data-ex-new')) { state.result = null; state.hist = null; generate(); render(); window.scrollTo(0, 0); return; }
+      if (el.hasAttribute('data-ex-back')) { state.result = null; state.hist = null; render(); window.scrollTo(0, 0); return; }
+      if (el.hasAttribute('data-ex-hist')) { state.hist = Number(el.getAttribute('data-ex-hist')); render(); window.scrollTo(0, 0); return; }
       if (el.hasAttribute('data-ex-sec')) {
         var sid = el.getAttribute('data-ex-sec');
         var i = cfg.sections.indexOf(sid);
@@ -373,6 +534,7 @@
       if (!el) return;
       var k = el.getAttribute('data-ex-set'), v = el.value;
       if (k === 'dept') { state.cfg.dept = v; state.cfg.sections = sectionsFor(v); state.exams = null; }
+      else if (k === 'mode') { state.cfg.mode = v; state.exams = null; }
       else if (k === 'cat') state.cfg.cat = v;
       else if (k === 'count') state.cfg.count = Number(v) || 1;
       else if (k === 'size') state.cfg.size = Number(v) || 10;
