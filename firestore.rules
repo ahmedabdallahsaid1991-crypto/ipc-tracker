@@ -96,6 +96,14 @@ service cloud.firestore {
       allow write: if canWriteTexts();
     }
 
+    // تقييم استهلاك المضادات الحيوية: بيانات مرضى — نفس بوابة نصوص السياسات
+    // (قراءة لعضو مفعّل في منشأة الحمام المركزي، كتابة لكل عضو مفعّل في المنشأة، مسح للمشرف بس).
+    match /abx/{rid} {
+      allow get, list: if canReadTexts();
+      allow create, update: if isActive() && myFacility() == textFacility();
+      allow delete: if isAdmin() && myFacility() == textFacility();
+    }
+
     // بيانات آخر استيراد لكل مستشفى.
     match /meta/{fid} {
       allow get: if isAdmin() || (isActive() && fid == myFacility());

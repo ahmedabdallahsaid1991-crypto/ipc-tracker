@@ -335,6 +335,33 @@ import {
     });
   }
 
+  /* تقييم المضادات الحيوية: بيانات مرضى على السيرفر بنفس بوابة نصوص السياسات */
+  function saveAbx(items) {
+    if (!db || !user) return Promise.reject(new Error('مش مسجل دخول'));
+    var list = (items || []).filter(function (r) { return r && r.id; });
+    if (!list.length) return Promise.resolve(0);
+    var chunks = [], size = 200;
+    for (var i = 0; i < list.length; i += size) chunks.push(list.slice(i, i + size));
+    var sent = 0;
+    return chunks.reduce(function (chain, part) {
+      return chain.then(function () {
+        var batch = writeBatch(db);
+        part.forEach(function (r) { batch.set(doc(db, 'abx', String(r.id)), r, { merge: true }); });
+        return batch.commit().catch(function (e) {
+          var code = (e && (e.code || e.name)) || '';
+          throw new Error('القواعد رفضت الكتابة في «abx»' + (code ? ' (' + code + ')' : '') + (e && e.message ? ' — ' + e.message : ''));
+        }).then(function () { sent += part.length; });
+      });
+    }, Promise.resolve()).then(function () { return sent; });
+  }
+  function loadAbx() {
+    if (!canReadTexts()) return Promise.reject(new Error('مش مسجل دخول بحساب معتمد في المنشأة'));
+    return getDocs(collection(db, 'abx')).then(function (snap) {
+      return snap.docs.map(function (d) { var x = d.data() || {}; x.id = d.id; return x; });
+    });
+  }
+  api.saveAbx = saveAbx;
+  api.loadAbx = loadAbx;
   api.canReadTexts = canReadTexts;
   api.loadPolicies = loadPolicies;
   api.loadSuggestions = loadSuggestions;

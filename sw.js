@@ -1,7 +1,7 @@
 /* IPC tracker — كاش عشان التطبيق يفتح من غير شبكة في القسم.
    الشبكة الأول دايمًا، والكاش بديل لما مفيش نت. */
-var CACHE = 'ipc-tracker-202612150800';
-var SHELL = ['./', './index.html', './store.js', './training.js', './questions.json', './sources.json', './structure.js', './structure.json', './orientation.js', './surveillance.js', './surv.json', './surv26.json', './orgs.json', './jobs.js', './jobs.json', './plans.js', './library.js', './policies.js', './suggestions.js', './delete.js', './actions.js', './status.js', './packrates.js', './serology.js', './xlsx.js', './xlsxw.js', './register.js', './rounds.js', './handeval.js', './legacy.js', './monthly.js', './monthly.json', './rounds.json', './manifest.json', './build.json', './icon.svg', './admin.js', './auth.js', './cloud.js', './firebase-config.js', './hygiene.js', './care.js', './iso.js'];
+var CACHE = 'ipc-tracker-202612150840';
+var SHELL = ['./', './index.html', './store.js', './training.js', './questions.json', './sources.json', './structure.js', './structure.json', './orientation.js', './surveillance.js', './surv.json', './surv26.json', './orgs.json', './jobs.js', './jobs.json', './plans.js', './library.js', './policies.js', './suggestions.js', './abx.js', './delete.js', './actions.js', './status.js', './packrates.js', './serology.js', './xlsx.js', './xlsxw.js', './register.js', './rounds.js', './handeval.js', './legacy.js', './monthly.js', './monthly.json', './rounds.json', './manifest.json', './build.json', './icon.svg', './admin.js', './auth.js', './cloud.js', './firebase-config.js', './hygiene.js', './care.js', './iso.js'];
 
 self.addEventListener('install', function (e) {
   self.skipWaiting();
