@@ -54,6 +54,7 @@ window.IPCTraining = (function () {
   }
 
   var state = { view: 'units', unitId: null, traineeId: null };
+  window.IPCTrainingView = { get: function () { return state.view; } };
   var bank = { sections: [] };
   var data = { trainees: [], headcount: {}, content: {}, unitBank: {} };
 
@@ -269,7 +270,7 @@ window.IPCTraining = (function () {
     var v = state.view;
     function b(k, t) { return '<button class="chip-btn' + (v === k ? ' on' : '') + '" type="button" data-tr-nav="' + k + '">' + t + '</button>'; }
     var tgl = '<button class="chip-btn" type="button" data-tr-lang="1" style="margin-inline-start:auto;font-weight:700">' + (lang() === 'en' ? 'عربي' : 'EN') + '</button>';
-    return '<div class="chips" style="margin-bottom:10px">' + b('units', 'الوحدات') + b('bank', 'بنك الأسئلة') + b('keys', 'الإجابات') + b('dept', 'أسئلة الأقسام') + b('register', 'السجل') + tgl + '</div>';
+    return '<div class="chips" style="margin-bottom:10px">' + b('units', 'الوحدات') + b('bank', 'بنك الأسئلة') + b('keys', 'الإجابات') + b('dept', 'أسئلة الأقسام') + b('exams', 'الامتحانات') + b('register', 'السجل') + tgl + '</div>';
   }
 
   function whoCard() {
@@ -701,10 +702,12 @@ window.IPCTraining = (function () {
     else if (state.view === 'bank') html += whoCard() + bankView();
     else if (state.view === 'keys') html += keysView();
     else if (state.view === 'dept') html += whoCard() + deptView();
+    else if (state.view === 'exams') html += (window.IPCExam ? IPCExam.html() : '<div class="empty">مولد الامتحانات لسه بيحمّل…</div>');
     else if (state.view === 'sources') html += sourcesView();
     else if (state.view === 'register') html += registerView();
     else html += whoCard() + unitsView();
     root.innerHTML = html;
+    if (window.IPCExam) IPCExam.bind(root);
   }
 
   function bind() {
