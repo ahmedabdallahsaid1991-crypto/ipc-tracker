@@ -1,195 +1,216 @@
 {
-  "version": "2.0",
-  "updated": "2026-12-15",
-  "sources": [
-    {
-      "id": "ar-gahar",
-      "lang": "ar",
-      "label": "هيئة الاعتماد والرقابة الصحية (GAHAR) — معايير اعتماد المستشفيات، النسخة العربية",
-      "label_en": "GAHAR — Egyptian Hospital Accreditation Standards (Arabic edition)",
-      "url": "https://admin.gahar.gov.eg/uploads/media/the-arabic-manual-for-gahar-hospital-standards.pdf"
-    },
-    {
-      "id": "ar-sa-ica",
-      "lang": "ar",
-      "label": "وزارة الصحة السعودية — معايير مكافحة العدوى في المنشآت الصحية (ICA) 2025",
-      "label_en": "Saudi MOH — Infection Control Standards for Healthcare Facilities (ICA), 2025",
-      "url": "https://www.moh.gov.sa/Ministry/Rules/Documents/ICA-2024.pdf"
-    },
-    {
-      "id": "ar-sa-cssd",
-      "lang": "ar",
-      "label": "وزارة الصحة السعودية — معايير مكافحة العدوى في مراكز خدمات التعقيم المركزي 2025",
-      "label_en": "Saudi MOH — Infection Control Standards for Central Sterile Services Departments, 2025",
-      "url": "https://www.moh.gov.sa/Ministry/Rules/Documents/Medical-sterilization.pdf"
-    },
-    {
-      "id": "ar-sa-waste",
-      "lang": "ar",
-      "label": "وزارة الصحة السعودية — إدارة نفايات الرعاية الصحية الخطرة والحادة",
-      "label_en": "Saudi MOH — Management of Hazardous and Sharp Healthcare Waste",
-      "url": "https://www.moh.gov.sa/Ministry/Rules/Documents/Medical-waste-classification.pdf"
-    },
-    {
-      "id": "ar-sa-blood",
-      "lang": "ar",
-      "label": "وزارة الصحة السعودية — دليل رحلة التبرع بالدم",
-      "label_en": "Saudi MOH — Blood Donation Journey Guide",
-      "url": "https://www.moh.gov.sa/Documents/blood-donation.pdf"
-    },
-    {
-      "id": "ar-emro-ipc",
-      "lang": "ar",
-      "label": "منظمة الصحة العالمية — الوقاية من العدوى ومكافحتها (المكتب الإقليمي لشرق المتوسط)",
-      "label_en": "WHO EMRO — Infection prevention and control (Arabic)",
-      "url": "https://www.emro.who.int/images/stories/csr/infection-prevention-control-arabic.pdf"
-    },
-    {
-      "id": "ar-who-hh",
-      "lang": "ar",
-      "label": "منظمة الصحة العالمية — اللحظات الخمس لنظافة اليدين، دليل العامل الصحي (نسخة عربية)",
-      "label_en": "WHO — My 5 Moments for Hand Hygiene, health-care worker guide (Arabic)",
-      "url": "http://applications.emro.who.int/docs/hhd_2018/EMROPUB_2018_17023_AR.pdf"
-    },
-    {
-      "id": "ar-ipc-part2",
-      "lang": "ar",
-      "label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
-      "label_en": "Guideline for Infection Prevention and Control, Part Two: service policies (Arabic)",
-      "url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf"
-    },
-    {
-      "id": "ar-who-ipcaf",
-      "lang": "ar",
-      "label": "منظمة الصحة العالمية — إطار تقييم الوقاية من العدوى ومكافحتها في منشآت الرعاية الصحية",
-      "label_en": "WHO — Infection Prevention and Control Assessment Framework at the facility level (Arabic)",
-      "url": "https://cdn.who.int/media/docs/default-source/integrated-health-services-(ihs)/hand-hygiene/tools/iran/ipcaf-arabic.pdf"
-    },
-    {
-      "id": "ar-eg-waste",
-      "lang": "ar",
-      "label": "وزارة البيئة المصرية — إدارة نفايات الرعاية الصحية في مصر، دليل إرشادي 2015",
-      "label_en": "Egyptian Ministry of Environment — Healthcare Waste Management in Egypt, Guidance Manual 2015",
-      "url": "https://edaegypt.gov.eg/media/qbfk2zun/%D8%A7%D9%84%D8%AF%D9%84%D9%8A%D9%84-%D8%A7%D9%84%D8%AE%D8%A7%D8%B5-%D8%A8%D8%A7%D8%AF%D8%A7%D8%B1%D8%A9-%D8%A7%D9%84%D9%86%D9%81%D8%A7%D9%8A%D8%A7%D8%AA.pdf"
-    },
-    {
-      "id": "en-who-hh",
-      "lang": "en",
-      "label": "WHO — Guidelines on Hand Hygiene in Health Care (2009)",
-      "label_en": "WHO — Guidelines on Hand Hygiene in Health Care (2009)",
-      "url": "https://www.who.int/publications/i/item/9789241597906"
-    },
-    {
-      "id": "en-cdc-core",
-      "lang": "en",
-      "label": "CDC — Core Infection Prevention and Control Practices for Safe Healthcare Delivery",
-      "label_en": "CDC — Core Infection Prevention and Control Practices for Safe Healthcare Delivery",
-      "url": "https://www.cdc.gov/infection-control/hcp/core-practices/"
-    },
-    {
-      "id": "en-cdc-std",
-      "lang": "en",
-      "label": "CDC — Standard Precautions for All Patient Care",
-      "label_en": "CDC — Standard Precautions for All Patient Care",
-      "url": "https://www.cdc.gov/infection-control/hcp/basics/standard-precautions.html"
-    },
-    {
-      "id": "en-cdc-iso",
-      "lang": "en",
-      "label": "CDC — Guideline for Isolation Precautions in Healthcare Settings",
-      "label_en": "CDC — Guideline for Isolation Precautions in Healthcare Settings",
-      "url": "https://www.cdc.gov/infection-control/hcp/isolation-precautions/index.html"
-    },
-    {
-      "id": "en-cdc-ds",
-      "lang": "en",
-      "label": "CDC — Guideline for Disinfection and Sterilization in Healthcare Facilities",
-      "label_en": "CDC — Guideline for Disinfection and Sterilization in Healthcare Facilities",
-      "url": "https://www.cdc.gov/infection-control/hcp/disinfection-and-sterilization/"
-    },
-    {
-      "id": "en-cdc-env",
-      "lang": "en",
-      "label": "CDC — Guidelines for Environmental Infection Control in Health-Care Facilities",
-      "label_en": "CDC — Guidelines for Environmental Infection Control in Health-Care Facilities",
-      "url": "https://www.cdc.gov/infection-control/hcp/environmental-control/index.html"
-    },
-    {
-      "id": "en-who-decon",
-      "lang": "en",
-      "label": "WHO — Decontamination and Reprocessing of Medical Devices for Health-Care Facilities (2016)",
-      "label_en": "WHO — Decontamination and Reprocessing of Medical Devices for Health-Care Facilities (2016)",
-      "url": "https://www.who.int/publications/i/item/9789241549851"
-    },
-    {
-      "id": "en-who-ssi",
-      "lang": "en",
-      "label": "WHO — Global Guidelines for the Prevention of Surgical Site Infection (2018)",
-      "label_en": "WHO — Global Guidelines for the Prevention of Surgical Site Infection (2018)",
-      "url": "https://www.who.int/publications/i/item/9789241550475"
-    },
-    {
-      "id": "en-who-cath",
-      "lang": "en",
-      "label": "WHO — Guidelines for the Prevention of Bloodstream Infections Associated with Intravascular Catheters (2024)",
-      "label_en": "WHO — Guidelines for the Prevention of Bloodstream Infections Associated with Intravascular Catheters (2024)",
-      "url": "https://www.who.int/publications/i/item/9789240093829"
-    },
-    {
-      "id": "en-who-waste",
-      "lang": "en",
-      "label": "WHO — Safe Management of Wastes from Health-Care Activities, 2nd ed. (2014)",
-      "label_en": "WHO — Safe Management of Wastes from Health-Care Activities, 2nd ed. (2014)",
-      "url": "https://www.who.int/publications/i/item/9789241548564"
-    },
-    {
-      "id": "en-who-biosafety",
-      "lang": "en",
-      "label": "WHO — Laboratory Biosafety Manual, 4th edition (2020)",
-      "label_en": "WHO — Laboratory Biosafety Manual, 4th edition (2020)",
-      "url": "https://www.who.int/publications/i/item/9789240011311"
-    },
-    {
-      "id": "en-who-blood",
-      "lang": "en",
-      "label": "WHO — Screening Donated Blood for Transfusion-Transmissible Infections (2009)",
-      "label_en": "WHO — Screening Donated Blood for Transfusion-Transmissible Infections (2009)",
-      "url": "https://www.who.int/publications/i/item/9789241547888"
-    },
-    {
-      "id": "en-who-inj",
-      "lang": "en",
-      "label": "WHO — Best Practices for Injections and Related Procedures Toolkit",
-      "label_en": "WHO — Best Practices for Injections and Related Procedures Toolkit",
-      "url": "https://www.who.int/publications/i/item/9789241599252"
-    },
-    {
-      "id": "en-who-core",
-      "lang": "en",
-      "label": "WHO — Guidelines on Core Components of Infection Prevention and Control Programmes (2016)",
-      "label_en": "WHO — Guidelines on Core Components of Infection Prevention and Control Programmes (2016)",
-      "url": "https://www.who.int/publications/i/item/9789241549929"
-    },
-    {
-      "id": "en-who-hai-surv",
-      "lang": "en",
-      "label": "WHO — Surveillance of Health Care-Associated Infections at National and Facility Levels (2024)",
-      "label_en": "WHO — Surveillance of Health Care-Associated Infections at National and Facility Levels (2024)",
-      "url": "https://www.who.int/publications/i/item/9789240101456"
-    },
-    {
-      "id": "en-cdc-nhsn",
-      "lang": "en",
-      "label": "CDC/NHSN — Patient Safety Component Manual",
-      "label_en": "CDC/NHSN — Patient Safety Component Manual",
-      "url": "https://www.cdc.gov/nhsn/psc/index.html"
-    },
-    {
-      "id": "programme",
-      "lang": "ar",
-      "label": "بنك أسئلة البرنامج التدريبي للمستشفى (النسخة الأصلية)",
-      "label_en": "Hospital training programme question bank (original file)",
-      "url": ""
-    }
-  ]
+ "version": "2.0",
+ "updated": "2026-12-15",
+ "sources": [
+  {
+   "id": "ar-gahar",
+   "lang": "ar",
+   "label": "هيئة الاعتماد والرقابة الصحية (GAHAR) — معايير اعتماد المستشفيات، النسخة العربية",
+   "label_en": "GAHAR — Egyptian Hospital Accreditation Standards (Arabic edition)",
+   "url": "https://admin.gahar.gov.eg/uploads/media/the-arabic-manual-for-gahar-hospital-standards.pdf"
+  },
+  {
+   "id": "ar-sa-ica",
+   "lang": "ar",
+   "label": "وزارة الصحة السعودية — معايير مكافحة العدوى في المنشآت الصحية (ICA) 2025",
+   "label_en": "Saudi MOH — Infection Control Standards for Healthcare Facilities (ICA), 2025",
+   "url": "https://www.moh.gov.sa/Ministry/Rules/Documents/ICA-2024.pdf"
+  },
+  {
+   "id": "ar-sa-cssd",
+   "lang": "ar",
+   "label": "وزارة الصحة السعودية — معايير مكافحة العدوى في مراكز خدمات التعقيم المركزي 2025",
+   "label_en": "Saudi MOH — Infection Control Standards for Central Sterile Services Departments, 2025",
+   "url": "https://www.moh.gov.sa/Ministry/Rules/Documents/Medical-sterilization.pdf"
+  },
+  {
+   "id": "ar-sa-waste",
+   "lang": "ar",
+   "label": "وزارة الصحة السعودية — إدارة نفايات الرعاية الصحية الخطرة والحادة",
+   "label_en": "Saudi MOH — Management of Hazardous and Sharp Healthcare Waste",
+   "url": "https://www.moh.gov.sa/Ministry/Rules/Documents/Medical-waste-classification.pdf"
+  },
+  {
+   "id": "ar-sa-blood",
+   "lang": "ar",
+   "label": "وزارة الصحة السعودية — دليل رحلة التبرع بالدم",
+   "label_en": "Saudi MOH — Blood Donation Journey Guide",
+   "url": "https://www.moh.gov.sa/Documents/blood-donation.pdf"
+  },
+  {
+   "id": "ar-emro-ipc",
+   "lang": "ar",
+   "label": "منظمة الصحة العالمية — الوقاية من العدوى ومكافحتها (المكتب الإقليمي لشرق المتوسط)",
+   "label_en": "WHO EMRO — Infection prevention and control (Arabic)",
+   "url": "https://www.emro.who.int/images/stories/csr/infection-prevention-control-arabic.pdf"
+  },
+  {
+   "id": "ar-who-hh",
+   "lang": "ar",
+   "label": "منظمة الصحة العالمية — اللحظات الخمس لنظافة اليدين، دليل العامل الصحي (نسخة عربية)",
+   "label_en": "WHO — My 5 Moments for Hand Hygiene, health-care worker guide (Arabic)",
+   "url": "http://applications.emro.who.int/docs/hhd_2018/EMROPUB_2018_17023_AR.pdf"
+  },
+  {
+   "id": "ar-ipc-part2",
+   "lang": "ar",
+   "label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
+   "label_en": "Guideline for Infection Prevention and Control, Part Two: service policies (Arabic)",
+   "url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf"
+  },
+  {
+   "id": "ar-who-ipcaf",
+   "lang": "ar",
+   "label": "منظمة الصحة العالمية — إطار تقييم الوقاية من العدوى ومكافحتها في منشآت الرعاية الصحية",
+   "label_en": "WHO — Infection Prevention and Control Assessment Framework at the facility level (Arabic)",
+   "url": "https://cdn.who.int/media/docs/default-source/integrated-health-services-(ihs)/hand-hygiene/tools/iran/ipcaf-arabic.pdf"
+  },
+  {
+   "id": "ar-eg-waste",
+   "lang": "ar",
+   "label": "وزارة البيئة المصرية — إدارة نفايات الرعاية الصحية في مصر، دليل إرشادي 2015",
+   "label_en": "Egyptian Ministry of Environment — Healthcare Waste Management in Egypt, Guidance Manual 2015",
+   "url": "https://edaegypt.gov.eg/media/qbfk2zun/%D8%A7%D9%84%D8%AF%D9%84%D9%8A%D9%84-%D8%A7%D9%84%D8%AE%D8%A7%D8%B5-%D8%A8%D8%A7%D8%AF%D8%A7%D8%B1%D8%A9-%D8%A7%D9%84%D9%86%D9%81%D8%A7%D9%8A%D8%A7%D8%AA.pdf"
+  },
+  {
+   "id": "en-who-hh",
+   "lang": "en",
+   "label": "WHO — Guidelines on Hand Hygiene in Health Care (2009)",
+   "label_en": "WHO — Guidelines on Hand Hygiene in Health Care (2009)",
+   "url": "https://www.who.int/publications/i/item/9789241597906"
+  },
+  {
+   "id": "en-cdc-core",
+   "lang": "en",
+   "label": "CDC — Core Infection Prevention and Control Practices for Safe Healthcare Delivery",
+   "label_en": "CDC — Core Infection Prevention and Control Practices for Safe Healthcare Delivery",
+   "url": "https://www.cdc.gov/infection-control/hcp/core-practices/"
+  },
+  {
+   "id": "en-cdc-std",
+   "lang": "en",
+   "label": "CDC — Standard Precautions for All Patient Care",
+   "label_en": "CDC — Standard Precautions for All Patient Care",
+   "url": "https://www.cdc.gov/infection-control/hcp/basics/standard-precautions.html"
+  },
+  {
+   "id": "en-cdc-iso",
+   "lang": "en",
+   "label": "CDC — Guideline for Isolation Precautions in Healthcare Settings",
+   "label_en": "CDC — Guideline for Isolation Precautions in Healthcare Settings",
+   "url": "https://www.cdc.gov/infection-control/hcp/isolation-precautions/index.html"
+  },
+  {
+   "id": "en-cdc-ds",
+   "lang": "en",
+   "label": "CDC — Guideline for Disinfection and Sterilization in Healthcare Facilities",
+   "label_en": "CDC — Guideline for Disinfection and Sterilization in Healthcare Facilities",
+   "url": "https://www.cdc.gov/infection-control/hcp/disinfection-and-sterilization/"
+  },
+  {
+   "id": "en-cdc-env",
+   "lang": "en",
+   "label": "CDC — Guidelines for Environmental Infection Control in Health-Care Facilities",
+   "label_en": "CDC — Guidelines for Environmental Infection Control in Health-Care Facilities",
+   "url": "https://www.cdc.gov/infection-control/hcp/environmental-control/index.html"
+  },
+  {
+   "id": "en-who-decon",
+   "lang": "en",
+   "label": "WHO — Decontamination and Reprocessing of Medical Devices for Health-Care Facilities (2016)",
+   "label_en": "WHO — Decontamination and Reprocessing of Medical Devices for Health-Care Facilities (2016)",
+   "url": "https://www.who.int/publications/i/item/9789241549851"
+  },
+  {
+   "id": "en-who-ssi",
+   "lang": "en",
+   "label": "WHO — Global Guidelines for the Prevention of Surgical Site Infection (2018)",
+   "label_en": "WHO — Global Guidelines for the Prevention of Surgical Site Infection (2018)",
+   "url": "https://www.who.int/publications/i/item/9789241550475"
+  },
+  {
+   "id": "en-who-cath",
+   "lang": "en",
+   "label": "WHO — Guidelines for the Prevention of Bloodstream Infections Associated with Intravascular Catheters (2024)",
+   "label_en": "WHO — Guidelines for the Prevention of Bloodstream Infections Associated with Intravascular Catheters (2024)",
+   "url": "https://www.who.int/publications/i/item/9789240093829"
+  },
+  {
+   "id": "en-who-waste",
+   "lang": "en",
+   "label": "WHO — Safe Management of Wastes from Health-Care Activities, 2nd ed. (2014)",
+   "label_en": "WHO — Safe Management of Wastes from Health-Care Activities, 2nd ed. (2014)",
+   "url": "https://www.who.int/publications/i/item/9789241548564"
+  },
+  {
+   "id": "en-who-biosafety",
+   "lang": "en",
+   "label": "WHO — Laboratory Biosafety Manual, 4th edition (2020)",
+   "label_en": "WHO — Laboratory Biosafety Manual, 4th edition (2020)",
+   "url": "https://www.who.int/publications/i/item/9789240011311"
+  },
+  {
+   "id": "en-who-blood",
+   "lang": "en",
+   "label": "WHO — Screening Donated Blood for Transfusion-Transmissible Infections (2009)",
+   "label_en": "WHO — Screening Donated Blood for Transfusion-Transmissible Infections (2009)",
+   "url": "https://www.who.int/publications/i/item/9789241547888"
+  },
+  {
+   "id": "en-who-inj",
+   "lang": "en",
+   "label": "WHO — Best Practices for Injections and Related Procedures Toolkit",
+   "label_en": "WHO — Best Practices for Injections and Related Procedures Toolkit",
+   "url": "https://www.who.int/publications/i/item/9789241599252"
+  },
+  {
+   "id": "en-who-core",
+   "lang": "en",
+   "label": "WHO — Guidelines on Core Components of Infection Prevention and Control Programmes (2016)",
+   "label_en": "WHO — Guidelines on Core Components of Infection Prevention and Control Programmes (2016)",
+   "url": "https://www.who.int/publications/i/item/9789241549929"
+  },
+  {
+   "id": "en-who-hai-surv",
+   "lang": "en",
+   "label": "WHO — Surveillance of Health Care-Associated Infections at National and Facility Levels (2024)",
+   "label_en": "WHO — Surveillance of Health Care-Associated Infections at National and Facility Levels (2024)",
+   "url": "https://www.who.int/publications/i/item/9789240101456"
+  },
+  {
+   "id": "en-cdc-nhsn",
+   "lang": "en",
+   "label": "CDC/NHSN — Patient Safety Component Manual",
+   "label_en": "CDC/NHSN — Patient Safety Component Manual",
+   "url": "https://www.cdc.gov/nhsn/psc/index.html"
+  },
+  {
+   "id": "programme",
+   "lang": "ar",
+   "label": "بنك أسئلة البرنامج التدريبي للمستشفى (النسخة الأصلية)",
+   "label_en": "Hospital training programme question bank (original file)",
+   "url": ""
+  },
+  {
+   "id": "en-cdc-pneu",
+   "lang": "en",
+   "label": "CDC — Guidelines for Preventing Health-Care-Associated Pneumonia (2003)",
+   "label_en": "CDC — Guidelines for Preventing Health-Care-Associated Pneumonia (2003)",
+   "url": "https://www.cdc.gov/infection-control/hcp/pneumonia-prevention/"
+  },
+  {
+   "id": "en-cdc-bsi",
+   "lang": "en",
+   "label": "CDC — Guidelines for the Prevention of Intravascular Catheter-Related Infections (2011) — الصفحة الأصلية اتشالت من CDC، والرابط بيوصل لمكتبة الإرشادات",
+   "label_en": "CDC — Guidelines for the Prevention of Intravascular Catheter-Related Infections (2011)",
+   "url": "https://www.cdc.gov/infection-control/hcp/guidance/index.html"
+  },
+  {
+   "id": "en-cdc-cauti",
+   "lang": "en",
+   "label": "CDC — Guideline for Prevention of Catheter-Associated Urinary Tract Infections (2009)",
+   "label_en": "CDC — Guideline for Prevention of Catheter-Associated Urinary Tract Infections (2009)",
+   "url": "https://www.cdc.gov/infection-control/hcp/cauti/"
+  }
+ ]
 }

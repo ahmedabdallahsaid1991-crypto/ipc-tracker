@@ -70,6 +70,11 @@ window.IPCTraining = (function () {
   function traineeOf(id) { for (var i = 0; i < data.trainees.length; i++) if (data.trainees[i].id === id) return data.trainees[i]; return null; }
   function cur() { return traineeOf(state.traineeId); }
 
+  /* إصدار بنك الأسئلة: بيتغيّر مع كل بنك جديد، وأي بند اتغيّرت إجابته الصح
+     بنمسح مفتاحه المتخزن على الأجهزة مرة واحدة، عشان التصحيح يظهر بدل القديم. */
+  var BANK_VERSION = 'v2';
+  var KEY_RESETS = { v2: ['mcq-21', 'mcq-28', 'mcq-37', 'ic-02', 'ic-06'] };
+
   function load() {
     var d = null;
     try { d = IPCStore.getBlob ? IPCStore.getBlob('training') : null; } catch (e) { d = null; }
@@ -80,6 +85,11 @@ window.IPCTraining = (function () {
     if (!data.unitBank) data.unitBank = {};
     if (!data.keys || typeof data.keys !== 'object') data.keys = {};
     if (data.lang !== 'en' && data.lang !== 'ar') data.lang = 'ar';
+    if (data.bankVersion !== BANK_VERSION) {
+      (KEY_RESETS[BANK_VERSION] || []).forEach(function (id) { if (data.keys[id]) delete data.keys[id]; });
+      data.bankVersion = BANK_VERSION;
+      try { save(); } catch (e) {}
+    }
   }
   function save() { try { if (IPCStore.setBlob) IPCStore.setBlob('training', data); } catch (e) {} }
 
