@@ -89,6 +89,15 @@ window.IPCAntibiotic = (function () {
     var hidden = (data.list && data.list.hidden) || [];
     return out.filter(function (x) { return hidden.indexOf(x.name) < 0; });
   }
+  var AWARE = ['Access', 'Watch', 'Reserve'];
+  function awareOf(name) {
+    var m = (data.list && data.list.aware) || {};
+    return m[name] || '';
+  }
+  function awareBadge(name) {
+    var a = awareOf(name);
+    return '<span style="font-size:10.5px;padding:2px 7px;border-radius:999px;border:1px solid ' + (a ? '#c9dbe8' : '#e2e6e8') + ';background:' + (a ? '#eef5fa' : '#f6f7f8') + ';color:' + (a ? '#2b5f86' : '#8a979d') + '">' + (a ? 'AWaRe: ' + a : 'AWaRe: —') + '</span>';
+  }
   function drugOptions(cur) {
     var list = drugList();
     var groups = {};
@@ -110,13 +119,16 @@ window.IPCAntibiotic = (function () {
     var hidden = (data.list && data.list.hidden) || [];
     var custom = (data.list && data.list.items) || [];
     var h = '<div class="card" style="padding:12px 13px"><b>قائمة المضادات والتصنيف</b>' +
-      '<div class="rn-hint">التصنيف جاي من جدول التصنيف في ملف الترصد' + (drugDef && drugDef.source ? ' (المصدر: ' + esc(drugDef.source) + ')' : '') + '. تقدر تضيف دواء أو تشيله أو تغيّر مجموعته، والتغيير بيتحفظ على الجهاز.</div>';
+      '<div class="rn-hint">التصنيف التشغيلي جاي من جدول التصنيف في ملف الترصد' + (drugDef && drugDef.source ? ' (المصدر: ' + esc(drugDef.source) + ')' : '') + '. تقدر تضيف دواء أو تشيله أو تغيّر مجموعته، والتغيير بيتحفظ على الجهاز.</div>' +
+      '<div class="rn-hint" style="margin-top:6px">عمود AWaRe للمرجعية بس (Access / Watch / Reserve) من تصنيف منظمة الصحة العالمية، ومش بديل عن مجموعات المستشفى. اللي مش متأكدين منه بيفضل فاضي.</div>';
     tiers.forEach(function (t) {
       var drugs = (t.drugs || []).filter(function (d) { return hidden.indexOf(d) < 0; });
       h += '<div style="margin-top:10px"><div class="rn-hint"><b>' + esc(t.label) + ' — ' + esc(t.tier) + '</b> (' + drugs.length + ')</div>' +
         '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">' +
         drugs.map(function (d) {
-          return '<span style="display:inline-flex;align-items:center;gap:6px;background:#f4f8f7;border:1px solid #dfe9e7;border-radius:999px;padding:6px 10px;font-size:12px">' + esc(d) +
+          return '<span style="display:inline-flex;align-items:center;gap:6px;background:#f4f8f7;border:1px solid #dfe9e7;border-radius:999px;padding:6px 10px;font-size:12px">' + esc(d) + awareBadge(d) +
+            '<select data-abx-aware="' + esc(d) + '" style="border:1px solid #d8e2e6;border-radius:8px;background:#fff;font-size:11px;padding:2px 4px"><option value="">—</option>' +
+            AWARE.map(function (a) { return '<option' + (awareOf(d) === a ? ' selected' : '') + '>' + a + '</option>'; }).join('') + '</select>' +
             '<button type="button" data-abx-del="' + esc(d) + '" style="border:0;background:transparent;color:#b4453c;font-weight:800">×</button></span>';
         }).join('') + '</div></div>';
     });
@@ -133,6 +145,11 @@ window.IPCAntibiotic = (function () {
           return '<button class="btn small" type="button" data-abx-undel="' + esc(d) + '">' + esc(d) + ' ↺</button>';
         }).join('') + '</div></div>';
     }
+    var allNames = [];
+    tiers.forEach(function (t) { (t.drugs || []).forEach(function (d) { if (hidden.indexOf(d) < 0) allNames.push(d); }); });
+    var unmapped = allNames.filter(function (d) { return !awareOf(d); });
+    h += '<div style="margin-top:12px"><div class="rn-hint"><b>مضادات من غير تصنيف AWaRe (' + unmapped.length + ' من ' + allNames.length + ')</b></div>' +
+      '<div class="small muted" style="margin-top:4px;line-height:1.6">' + (unmapped.length ? esc(unmapped.join(' · ')) : 'كل المضادات مصنفة.') + '</div></div>';
     h += '<div style="margin-top:12px;border-top:1px solid #e6ecee;padding-top:10px">' +
       '<div class="abx-f"><label>إضافة دواء للقائمة</label><input type="text" data-abx-newname placeholder="اسم المضاد"></div>' +
       '<div class="abx-f"><label>المجموعة</label><select data-abx-newtier>' +
@@ -439,6 +456,13 @@ window.IPCAntibiotic = (function () {
     });
     root.addEventListener('change', function (e) {
       var el = e.target;
+      if (el.hasAttribute && el.hasAttribute('data-abx-aware')) {
+        data.list = data.list || { items: [], hidden: [], aware: {} };
+        data.list.aware = data.list.aware || {};
+        var nm = el.getAttribute('data-abx-aware');
+        if (el.value) data.list.aware[nm] = el.value; else delete data.list.aware[nm];
+        save(); render(); return;
+      }
       if (el.hasAttribute && el.hasAttribute('data-abx-month')) { state.month = el.value; render(); return; }
       if (el.hasAttribute && el.hasAttribute('data-abx-dept')) { state.dept = el.value; render(); return; }
     });
