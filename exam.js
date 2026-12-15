@@ -262,29 +262,28 @@
   /* ===== الطباعة ===== */
   function letter(i) { return ['أ', 'ب', 'ج', 'د', 'هـ', 'و'][i] || String(i + 1); }
   function paperCSS() {
-    return '@page{size:A4 portrait;margin:12mm 12mm}' +
+    return '@page{size:A4 portrait;margin:10mm 11mm}' +
       'body{font-family:"Segoe UI",Tahoma,Arial,sans-serif;color:#12303a;margin:0;direction:rtl}' +
       '.p{page-break-after:always}' +
       '.p:last-child{page-break-after:auto}' +
-      '.hdr{text-align:center;border-bottom:2px solid #12303a;padding-bottom:3mm;margin-bottom:4mm}' +
-      '.hosp{font-size:13pt;font-weight:700}' +
-      '.ttl{font-size:12pt;font-weight:700;margin-top:1mm}' +
-      '.sub{font-size:9.5pt;color:#3b525d;margin-top:1.5mm}' +
-      '.fields{display:flex;justify-content:space-between;gap:6mm;font-size:10pt;margin-bottom:5mm}' +
+      '.hdr{text-align:center;border-bottom:1.6px solid #12303a;padding-bottom:1.2mm;margin-bottom:1.6mm}' +
+      '.hosp{font-size:12pt;font-weight:700}' +
+      '.ttl{font-size:10.5pt;font-weight:700;margin-top:0.6mm}' +
+      '.sub{font-size:8.4pt;color:#3b525d;margin-top:0.8mm}' +
+      '.fields{display:flex;justify-content:space-between;gap:5mm;font-size:9pt;margin-bottom:1.2mm}' +
       '.fields span{flex:1}' +
-      '.ins{font-size:9.5pt;color:#3b525d;margin-bottom:4mm}' +
-      '.q{margin:0 0 4mm;page-break-inside:avoid}' +
+      '.ins{font-size:8.4pt;color:#3b525d;margin-bottom:1.2mm}' +
+      '.q{margin:0 0 1.2mm;page-break-inside:avoid;line-height:1.28}' +
       '.qn{font-weight:700}' +
-      '.qt{font-weight:600}' +
-      '.op{display:flex;flex-wrap:wrap;gap:1mm 6mm;margin-top:1.5mm;font-size:10pt}' +
-      '.op span{min-width:45%}' +
-      '.tf{margin-top:1.5mm;font-size:10pt}' +
-      '.ans{font-size:9pt;color:#5b6f78;margin-top:1mm}' +
-      'table{width:100%;border-collapse:collapse;margin-top:3mm}' +
-      'th,td{border:1px solid #9fb3bd;padding:1.6mm 2mm;font-size:10pt;text-align:right}' +
+      '.qt{font-weight:600;font-size:9pt}' +
+      '.op{display:flex;flex-wrap:wrap;gap:0.4mm 5mm;margin-top:0.6mm;font-size:8.4pt;line-height:1.28}' +
+      '.op span{min-width:47%}' +
+      '.tf{margin-top:0.6mm;font-size:8.8pt}' +
+      'table{width:100%;border-collapse:collapse;margin-top:2mm}' +
+      'th,td{border:1px solid #9fb3bd;padding:1.2mm 2mm;font-size:9pt;text-align:right}' +
       'th{background:#eef3f5}' +
       '.num{width:12mm;text-align:center;font-weight:700}' +
-      '.foot{font-size:8pt;color:#5b6f78;text-align:center;margin-top:6mm}';
+      '.foot{font-size:7.5pt;color:#5b6f78;text-align:center;margin-top:4mm}';
   }
   function headBlock(cfg, ex, total, answers) {
     var hosp = (structure && structure.hospital) || 'مستشفى الحمام';
