@@ -62,10 +62,19 @@
     if (loading) return loading;
     loading = Promise.all([
       fetch('./questions.json', { cache: 'default' }).then(function (r) { return r.json(); }),
-      fetch('./structure.json', { cache: 'default' }).then(function (r) { return r.json(); }).catch(function () { return { hospital: 'مستشفى الحمام', departments: [] }; })
+      fetch('./structure.json', { cache: 'default' }).then(function (r) { return r.json(); }).catch(function () { return { hospital: 'مستشفى الحمام', departments: [] }; }),
+      fetch('./bank-extra.json', { cache: 'default' }).then(function (r) { return r.json(); }).catch(function () { return null; })
     ]).then(function (res) {
       var raw = res[0];
-      var secs = Array.isArray(raw) ? raw : (raw.sections || raw.units || []);
+      var secs = (Array.isArray(raw) ? raw.slice() : (raw.sections || raw.units || []).slice());
+      var x = res[2];
+      var extra = (x && Array.isArray(x.sections)) ? x.sections : (Array.isArray(x) ? x : []);
+      extra.forEach(function (es) {
+        var found = null;
+        secs.forEach(function (s) { if (s && s.id === es.id) found = s; });
+        if (found) found.items = (found.items || []).concat(es.items || []);
+        else secs.push(es);
+      });
       bank = secs.map(function (s) {
         return {
           id: s.id, title: s.title || s.id, type: s.type || '',

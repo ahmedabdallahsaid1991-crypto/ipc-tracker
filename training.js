@@ -148,10 +148,21 @@ window.IPCTraining = (function () {
   }
 
   function loadBank() {
-    return fetch('./questions.json?t=' + Date.now(), { cache: 'no-store' })
-      .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (j) {
-        var arr = Array.isArray(j) ? j : (j && Array.isArray(j.sections) ? j.sections : []);
+    return Promise.all([
+      fetch('./questions.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }),
+      fetch('./bank-extra.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
+    ])
+      .then(function (res) {
+        var j = res[0], x = res[1];
+        var arr = Array.isArray(j) ? j.slice() : (j && Array.isArray(j.sections) ? j.sections.slice() : []);
+        /* الدفعات المُ راجَعة بتتضاف في الآخر — لو القسم موجود بنفس الـid بنضيف عناصره عليه */
+        var extra = (x && Array.isArray(x.sections)) ? x.sections : (Array.isArray(x) ? x : []);
+        extra.forEach(function (es) {
+          var found = null;
+          for (var i = 0; i < arr.length; i++) if (arr[i] && arr[i].id === es.id) found = arr[i];
+          if (found) found.items = (found.items || []).concat(es.items || []);
+          else arr.push(es);
+        });
         bank.sections = arr.map(normSection);
         /* رقم العرض: 1..N على ترتيب البنك، ومفتاح الإجابة المخزن يفضل it.n (global_number) */
         var dn = 0;

@@ -1,0 +1,1342 @@
+{
+ "note": "أسئلة مُراجَعة تُضاف بعد بنك questions.json — كل دفعة جديدة تتضاف هنا كعناصر جوه نفس القسم (append)، مش إعادة كتابة.",
+ "sections": [
+  {
+   "id": "ext-reviewed",
+   "title": "أسئلة إضافية مُراجَعة",
+   "title_en": "Reviewed additional questions",
+   "type": "اختيار من متعدد",
+   "instruction": "اختر الإجابة الصحيحة (واحدة فقط):",
+   "instruction_en": "Choose the single best answer:",
+   "source_ids": [
+    "ar-sa-ica",
+    "ar-who-ipcaf",
+    "en-cdc-core",
+    "en-cdc-ds",
+    "en-cdc-env",
+    "en-cdc-iso",
+    "en-cdc-nhsn",
+    "en-cdc-std",
+    "en-who-core",
+    "en-who-decon",
+    "en-who-hai-surv",
+    "en-who-hh",
+    "en-who-inj"
+   ],
+   "batches": [
+    {
+     "id": "gpt-batch1",
+     "title": "بنك مُراجَع — دفعة ١ (الاحتياطات، العزل، الترصد، إعادة المعالجة)",
+     "count": 45
+    }
+   ],
+   "items": [
+    {
+     "id": "g1-001",
+     "number": 1,
+     "global_number": 288,
+     "question": "أي مما يلي يُعد من دواعي نظافة اليدين؟",
+     "question_en": "Which of the following is an indication for hand hygiene?",
+     "options": [
+      "قبل ملامسة المريض",
+      "بعد ملامسة المريض",
+      "بعد ملامسة البيئة المحيطة بالمريض",
+      "جميع ما سبق"
+     ],
+     "options_en": [
+      "Before touching the patient",
+      "After touching the patient",
+      "After touching the patient's surroundings",
+      "All of the above"
+     ],
+     "correct_index": 3,
+     "model_answer": "دواعي نظافة اليدين تشمل: قبل ملامسة المريض، وقبل إجراء نظيف أو معقم، وبعد خطر التعرض لسوائل الجسم، وبعد ملامسة المريض، وبعد ملامسة محيطه — فكل الاختيارات صحيحة.",
+     "model_answer_en": "Indications for hand hygiene include: before touching the patient, before a clean or aseptic procedure, after body fluid exposure risk, after touching the patient, and after touching the patient's surroundings, so all options are correct.",
+     "reviewer_note": "",
+     "unit": "u01",
+     "source": "en-who-hh",
+     "source_locator": "My 5 Moments for Hand Hygiene",
+     "source_label": "WHO — Guidelines on Hand Hygiene in Health Care (2009)",
+     "source_url": "https://www.who.int/publications/i/item/9789241597906",
+     "origin": "gpt-shared bank item n=4 (reviewed batch 1)"
+    },
+    {
+     "id": "g1-002",
+     "number": 2,
+     "global_number": 289,
+     "question": "ما التصرف الصحيح عند الانتقال من موضع ملوث إلى موضع نظيف في جسم المريض نفسه؟",
+     "question_en": "What is the correct action when moving from a contaminated site to a clean site on the same patient?",
+     "options": [
+      "الاستمرار بنفس القفازات",
+      "تغيير القفازات وإجراء نظافة اليدين حسب دواعيها قبل التعامل مع الموضع النظيف",
+      "مسح القفازات بالكحول فقط",
+      "لا توجد حاجة لأي إجراء"
+     ],
+     "options_en": [
+      "Continue with the same gloves",
+      "Change gloves and perform hand hygiene as indicated before touching the clean site",
+      "Wipe the gloves with alcohol only",
+      "No action is needed"
+     ],
+     "correct_index": 1,
+     "model_answer": "القفاز الملوث لا ينتقل به العمل من موضع ملوث إلى موضع نظيف في نفس المريض؛ يُخلع القفاز وتُطهَّر اليدان ويُلبس قفاز جديد، وإلا انتقلت ميكروبات الموضع الملوث إلى الموضع النظيف.",
+     "model_answer_en": "A contaminated glove must not carry work from a contaminated site to a clean site on the same patient; the glove is removed, hands are cleaned and a fresh glove is worn, otherwise organisms move from the contaminated site to the clean one.",
+     "reviewer_note": "",
+     "unit": "u02",
+     "source": "en-cdc-std",
+     "source_locator": "Standard precautions — glove use",
+     "source_label": "CDC — Standard Precautions for All Patient Care",
+     "source_url": "https://www.cdc.gov/infection-control/hcp/basics/standard-precautions.html",
+     "origin": "gpt-shared bank item n=5 (reviewed batch 1)"
+    },
+    {
+     "id": "g1-003",
+     "number": 3,
+     "global_number": 290,
+     "question": "متى يجب استخدام معدات الوقاية الشخصية (PPE)؟",
+     "question_en": "When should personal protective equipment be used?",
+     "options": [
+      "طوال اليوم دون تغيير",
+      "عند توقع التعرض للدم أو سوائل الجسم أو المواد المعدية، وفق تقييم المخاطر",
+      "في العناية المركزة فقط",
+      "عند التعامل مع المرضى المعروف إصابتهم فقط"
+     ],
+     "options_en": [
+      "All day without changing",
+      "When exposure to blood, body fluids or infectious material is anticipated, according to risk assessment",
+      "In intensive care only",
+      "Only when handling patients with a known infection"
+     ],
+     "correct_index": 1,
+     "model_answer": "اختيار معدات الوقاية وتوقيت استخدامها يتبع تقييم المخاطر المتوقعة للإجراء وطبيعة التعامل مع المريض، لا المسمى الوظيفي ولا التشخيص المعروف فقط، لأن كثيرًا من المرضى غير مشخصين.",
+     "model_answer_en": "Choosing and timing protective equipment follows the assessed risk of the procedure and the contact with the patient, not the job title or a known diagnosis alone, because many patients are undiagnosed.",
+     "reviewer_note": "",
+     "unit": "u02",
+     "source": "en-cdc-std",
+     "source_locator": "Standard precautions — PPE",
+     "source_label": "CDC — Standard Precautions for All Patient Care",
+     "source_url": "https://www.cdc.gov/infection-control/hcp/basics/standard-precautions.html",
+     "origin": "gpt-shared bank item n=6 (reviewed batch 1)"
+    },
+    {
+     "id": "g1-004",
+     "number": 4,
+     "global_number": 291,
+     "question": "عند سحب دواء من عبوة متعددة الجرعات، ما الإجراء الصحيح؟",
+     "question_en": "When drawing medicine from a multi-dose container, what is the correct practice?",
+     "options": [
+      "استخدام نفس الإبرة والسرنجة طالما لم تتغير العبوة",
+      "استخدام إبرة وسرنجة معقمتين جديدتين في كل مرة دخول للعبوة",
+      "ترك الإبرة داخل العبوة لاستخدامها لاحقًا",
+      "لا توجد احتياطات خاصة"
+     ],
+     "options_en": [
+      "Using the same needle and syringe as long as the container is unchanged",
+      "Using a new sterile needle and syringe for every entry into the container",
+      "Leaving the needle inside the container for later use",
+      "No special precautions"
+     ],
+     "correct_index": 1,
+     "model_answer": "كل دخول إلى عبوة متعددة الجرعات يحتاج إبرة وسرنجة معقمتين جديدتين بعد تطهير الغطاء المطاطي، لأن الإبرة المتبقية أو المعاد استخدامها تنقل الميكروبات إلى الدواء ثم إلى المرضى التالين.",
+     "model_answer_en": "Every entry into a multi-dose container needs a new sterile needle and syringe after disinfecting the rubber cap, because a retained or reused needle carries microorganisms into the medicine and then to later patients.",
+     "reviewer_note": "",
+     "unit": "u05",
+     "source": "en-who-inj",
+     "source_locator": "Multi-dose vials — one needle and syringe per entry",
+     "source_label": "WHO — Best Practices for Injections and Related Procedures Toolkit",
+     "source_url": "https://www.who.int/publications/i/item/9789241599252",
+     "origin": "gpt-shared bank item n=11 (reviewed batch 1)"
+    },
+    {
+     "id": "g1-005",
+     "number": 5,
+     "global_number": 292,
+     "question": "ما التصرف الصحيح عند ملاحظة دم على سطح سرير المريض؟",
+     "question_en": "What is the correct action when blood is noticed on the patient's bed surface?",
+     "options": [
+      "مسحه بمنديل جاف فقط",
+      "تنظيفه وتطهيره بمطهر مناسب وفق تعليمات المنتج وإجراءات المنشأة",
+      "تغطيته بمفرش جديد",
+      "تركه حتى نهاية الوردية"
+     ],
+     "options_en": [
+      "Wiping it with a dry tissue only",
+      "Cleaning and disinfecting it with a suitable disinfectant per the product instructions and facility procedure",
+      "Covering it with a new sheet",
+      "Leaving it until the end of the shift"
+     ],
+     "correct_index": 1,
+     "model_answer": "الدم على الأسطح مادة عضوية معدية؛ يُزال أولًا بالتنظيف ثم يُطهَّر السطح بمطهر مناسب بتركيزه وزمن تلامسه، ولا يكفي المسح الجاف أو التغطية.",
+     "model_answer_en": "Blood on surfaces is infectious organic material; it is removed by cleaning first, then the surface is disinfected with a suitable product at its concentration and contact time. A dry wipe or covering it is not enough.",
+     "reviewer_note": "",
+     "unit": "u07",
+     "source": "en-cdc-core",
+     "source_locator": "Environmental cleaning and disinfection",
+     "source_label": "CDC — Core Infection Prevention and Control Practices for Safe Healthcare Delivery",
+     "source_url": "https://www.cdc.gov/infection-control/hcp/core-practices/",
+     "origin": "gpt-shared bank item n=12 (reviewed batch 1)"
+    },
+    {
+     "id": "g1-006",
+     "number": 6,
+     "global_number": 293,
+     "question": "ما الإجراء الصحيح قبل استخدام جهاز طبي قابل لإعادة الاستخدام مع مريض آخر؟",
+     "question_en": "What is the correct action before using a reusable medical device on another patient?",
+     "options": [
+      "مسحه بقطعة قماش جافة",
+      "استخدامه مباشرة إذا لم تظهر عليه اتساخات",
+      "إعادة معالجته وتنظيفه وتطهيره أو تعقيمه حسب تصنيفه وتعليمات الشركة المصنعة",
+      "الاكتفاء بتغيير الغطاء الخارجي"
+     ],
+     "options_en": [
+      "Wiping it with a dry cloth",
+      "Using it directly if no soiling is visible",
+      "Reprocessing it: cleaning and disinfecting or sterilizing according to its classification and the manufacturer's instructions",
+      "Just changing the outer cover"
+     ],
+     "correct_index": 2,
+     "model_answer": "إعادة الاستخدام تتطلب إعادة معالجة كاملة: تنظيف ثم تطهير أو تعقيم حسب تصنيف الأداة (سبولدنج) وتعليمات الشركة، لأن الاتساخ غير المرئي لا يعني عدم وجود ميكروبات.",
+     "model_answer_en": "Reuse requires full reprocessing: cleaning then disinfection or sterilization according to the device classification (Spaulding) and the manufacturer's instructions, because invisible soiling does not mean the absence of microorganisms.",
+     "reviewer_note": "",
+     "unit": "u06",
+     "source": "en-cdc-core",
+     "source_locator": "Reprocessing of reusable medical devices",
+     "source_label": "CDC — Core Infection Prevention and Control Practices for Safe Healthcare Delivery",
+     "source_url": "https://www.cdc.gov/infection-control/hcp/core-practices/",
+     "origin": "gpt-shared bank item n=13 (reviewed batch 1)"
+    },
+    {
+     "id": "g1-007",
+     "number": 7,
+     "global_number": 294,
+     "question": "ما المبدأ الصحيح لاختيار نوع معدات الوقاية الشخصية؟",
+     "question_en": "What is the correct principle for choosing the type of personal protective equipment?",
+     "options": [
+      "استخدام نفس المعدات في جميع الإجراءات",
+      "اختيار المعدات حسب المسمى الوظيفي فقط",
+      "إجراء تقييم للمخاطر المتوقعة وطبيعة الإجراء واحتمال التعرض",
+      "استخدام أعلى مستوى من المعدات في كل الحالات دون تقييم"
+     ],
+     "options_en": [
+      "Using the same equipment for all procedures",
+      "Choosing equipment by job title only",
+      "Assessing the expected risk, the nature of the procedure and the likelihood of exposure",
+      "Using the highest level of equipment in every case without assessment"
+     ],
+     "correct_index": 2,
+     "model_answer": "المبدأ هو تقييم المخاطر قبل كل إجراء: نوع الإجراء، واحتمال تطاير الدم أو سوائل الجسم، وطبيعة التعامل، ثم اختيار المعدات المناسبة لهذا الخطر.",
+     "model_answer_en": "The principle is risk assessment before each procedure: the type of procedure, the likelihood of blood or body fluid splashes and the nature of contact, then choosing equipment matched to that risk.",
+     "reviewer_note": "",
+     "unit": "u02",
+     "source": "en-cdc-std",
+     "source_locator": "Standard precautions — risk-based PPE selection",
+     "source_label": "CDC — Standard Precautions for All Patient Care",
+     "source_url": "https://www.cdc.gov/infection-control/hcp/basics/standard-precautions.html",
+     "origin": "gpt-shared bank item n=20 (reviewed batch 1)"
+    },
+    {
+     "id": "g1-008",
+     "number": 8,
+     "global_number": 295,
+     "question": "ما التصرف الصحيح عند وجود جرح أو التهاب جلدي في يد أحد العاملين؟",
+     "question_en": "What is the correct action when a health worker has a wound or skin infection on the hand?",
+     "options": [
+      "الاستمرار في العمل دون إجراءات إضافية",
+      "تقييم الحالة وإبلاغ المسؤول المختص واتباع سياسة الصحة المهنية، مع تغطية الجرح بطريقة مناسبة",
+      "ارتداء قفاز واحد فقط",
+      "استخدام المطهر الكحولي فوق الجرح مباشرة"
+     ],
+     "options_en": [
+      "Continuing to work with no extra measures",
+      "Assessing the case, informing the responsible person and following occupational health policy, with the wound properly covered",
+      "Wearing a single glove only",
+      "Applying alcohol antiseptic directly over the wound"
+     ],
+     "correct_index": 1,
+     "model_answer": "الجرح أو الالتهاب الجلدي في يد العامل مصدر محتمل للعدوى للمرضى وللعامل نفسه؛ يُقيَّم ويُبلَّغ ويُغطى تغطية مناسبة، ويُستبعد من المهام التي تتطلب مجالًا معقمًا حتى الشفاء وفق سياسة الصحة المهنية.",
+     "model_answer_en": "A wound or skin infection on a worker's hand is a potential source of infection for patients and for the worker; it is assessed, reported and properly covered, and the worker is kept from tasks requiring a sterile field until healed under occupational health policy.",
+     "reviewer_note": "",
+     "unit": "u11",
+     "source": "ar-sa-ica",
+     "source_locator": "سلامة العاملين — الالتهابات الجلدية في اليد",
+     "source_label": "وزارة الصحة السعودية — معايير مكافحة العدوى في المنشآت الصحية (ICA) 2025",
+     "source_url": "https://www.moh.gov.sa/Ministry/Rules/Documents/ICA-2024.pdf",
+     "origin": "gpt-shared bank item n=24 (reviewed batch 1)"
+    },
+    {
+     "id": "g1-009",
+     "number": 9,
+     "global_number": 296,
+     "question": "ما المقصود بالاحتياطات القائمة على طريقة الانتقال (Transmission-Based Precautions)؟",
+     "question_en": "What are transmission-based precautions?",
+     "options": [
+      "إجراءات تُطبق على جميع المرضى دون استثناء",
+      "إجراءات إضافية تُطبق عند الاشتباه أو التأكد من الإصابة بعدوى تنتقل بطريقة محددة",
+      "إجراءات خاصة بالتعقيم المركزي",
+      "إجراءات خاصة بالتخلص من النفايات"
+     ],
+     "options_en": [
+      "Measures applied to all patients without exception",
+      "Additional measures applied when a specific-transmission infection is suspected or confirmed",
+      "Measures specific to central sterilization",
+      "Measures specific to waste disposal"
+     ],
+     "correct_index": 1,
+     "model_answer": "الاحتياطات القائمة على طريقة الانتقال تُضاف إلى الاحتياطات القياسية عند الاشتباه أو تأكيد عدوى تنتقل بالتلامس أو الرذاذ أو الهواء، وتشمل معدات وقاية وترتيبات مكانية خاصة بكل نوع.",
+     "model_answer_en": "Transmission-based precautions are added to standard precautions when a contact-, droplet- or airborne-transmitted infection is suspected or confirmed, and they include protective equipment and placement arrangements specific to each route.",
+     "reviewer_note": "",
+     "unit": "u16",
+     "source": "en-cdc-iso",
+     "source_locator": "Transmission-based precautions — overview",
+     "source_label": "CDC — Guideline for Isolation Precautions in Healthcare Settings",
+     "source_url": "https://www.cdc.gov/infection-control/hcp/isolation-precautions/index.html",
+     "origin": "gpt-shared bank item n=25 (reviewed batch 1)"
+    },
+    {
+     "id": "g1-010",
+     "number": 10,
+     "global_number": 297,
+     "question": "ما الأنواع الرئيسية للاحتياطات القائمة على طريقة الانتقال؟",
+     "question_en": "What are the main types of transmission-based precautions?",
+     "options": [
+      "احتياطات الدم والبول والبراز",
+      "احتياطات التلامس والرذاذ والهواء",
+      "احتياطات الجراحة والتخدير والطوارئ",
+      "احتياطات النظافة والتعقيم والتطهير"
+     ],
+     "options_en": [
+      "Blood, urine and stool precautions",
+      "Contact, droplet and airborne precautions",
+      "Surgery, anaesthesia and emergency precautions",
+      "Cleaning, sterilization and disinfection precautions"
+     ],
+     "correct_index": 1,
+     "model_answer": "الأنواع الثلاثة المعتمدة هي: احتياطات التلامس، واحتياطات الرذاذ، واحتياطات الهواء، ويُضاف إليها في بعض المراجع البيئة الوقائية لحماية المرضى شديدي التأثر بالعدوى.",
+     "model_answer_en": "The three accepted types are contact, droplet and airborne precautions, with a protective environment added in some guidance to protect severely immunocompromised patients.",
+     "reviewer_note": "",
+     "unit": "u16",
+     "source": "en-cdc-iso",
+     "source_locator": "Transmission-based precautions — types",
+     "source_label": "CDC — Guideline for Isolation Precautions in Healthcare Settings",
+     "source_url": "https://www.cdc.gov/infection-control/hcp/isolation-precautions/index.html",
+     "origin": "gpt-shared bank item n=26 (reviewed batch 1)"
+    },
+    {
+     "id": "g1-011",
+     "number": 11,
+     "global_number": 298,
+     "question": "ما نوع الاحتياطات الإضافية المناسبة غالبًا لمريض مصاب بعدوى تنتقل بملامسة المريض أو بيئته الملوثة؟",
+     "question_en": "Which additional precautions are usually appropriate for a patient with an infection spread by contact with the patient or contaminated surroundings?",
+     "options": [
+      "احتياطات التلامس",
+      "احتياطات الهواء فقط",
+      "احتياطات الرذاذ فقط",
+      "لا يحتاج إلى احتياطات إضافية"
+     ],
+     "options_en": [
+      "Contact precautions",
+      "Airborne precautions only",
+      "Droplet precautions only",
+      "No additional precautions"
+     ],
+     "correct_index": 0,
+     "model_answer": "العدوى التي تنتقل بملامسة المريض أو الأسطح الملوثة حوله تستوجب احتياطات التلامس: قفازات وجونلة ومعدات مخصصة وتنظيف وتطهير البيئة.",
+     "model_answer_en": "An infection spread by touching the patient or the contaminated surfaces around them requires contact precautions: gloves and gown, dedicated equipment, and cleaning and disinfection of the environment.",
+     "reviewer_note": "",
+     "unit": "u16",
+     "source": "en-cdc-iso",
+     "source_locator": "Contact precautions — indications",
+     "source_label": "CDC — Guideline for Isolation Precautions in Healthcare Settings",
+     "source_url": "https://www.cdc.gov/infection-control/hcp/isolation-precautions/index.html",
+     "origin": "gpt-shared bank item n=27 (reviewed batch 1)"
+    },
+    {
+     "id": "g1-012",
+     "number": 12,
+     "global_number": 299,
+     "question": "ما المقصود باحتياطات الرذاذ (Droplet Precautions)؟",
+     "question_en": "What are droplet precautions?",
+     "options": [
+      "إجراءات لمنع انتقال الميكروبات عبر الرذاذ التنفسي الذي يصل إلى الأغشية المخاطية",
+      "إجراءات لمنع انتقال العدوى عن طريق الطعام فقط",
+      "إجراءات لمنع انتقال العدوى عن طريق الدم فقط",
+      "إجراءات خاصة بالتعقيم بالبخار"
+     ],
+     "options_en": [
+      "Measures to prevent transmission through respiratory droplets that reach the mucous membranes",
+      "Measures to prevent transmission by food only",
+      "Measures to prevent transmission by blood only",
+      "Measures specific to steam sterilization"
+     ],
+     "correct_index": 0,
+     "model_answer": "احتياطات الرذاذ تمنع انتقال الميكروبات في قطرات تنفسية كبيرة الحجم تنتقل مسافة قصيرة لتصل إلى الأغشية المخاطية للعين أو الأنف أو الفم، ولذلك الكمامة والمسافة هما جوهرها.",
+     "model_answer_en": "Droplet precautions prevent transmission by large respiratory droplets that travel a short distance to the eyes, nose or mouth, which is why a mask and distance are at their core.",
+     "reviewer_note": "",
+     "unit": "u16",
+     "source": "en-cdc-iso",
+     "source_locator": "Droplet precautions — definition",
+     "source_label": "CDC — Guideline for Isolation Precautions in Healthcare Settings",
+     "source_url": "https://www.cdc.gov/infection-control/hcp/isolation-precautions/index.html",
+     "origin": "gpt-shared bank item n=29 (reviewed batch 1)"
+    },
+    {
+     "id": "g1-013",
+     "number": 13,
+     "global_number": 300,
+     "question": "ما المقصود باحتياطات الانتقال عن طريق الهواء (Airborne Precautions)؟",
+     "question_en": "What are airborne precautions?",
+     "options": [
+      "إجراءات لمنع انتقال الميكروبات عبر الجسيمات التنفسية المحمولة في الهواء",
+      "إجراءات لمنع انتقال العدوى عبر الطعام",
+      "إجراءات خاصة بالتلامس المباشر فقط",
+      "إجراءات خاصة بالأدوات الجراحية"
+     ],
+     "options_en": [
+      "Measures to prevent transmission through airborne respiratory particles",
+      "Measures to prevent transmission by food",
+      "Measures specific to direct contact only",
+      "Measures specific to surgical instruments"
+     ],
+     "correct_index": 0,
+     "model_answer": "احتياطات الهواء تمنع انتقال النوى الرشاشية الدقيقة التي تبقى معلقة في الهواء وتنتقل مسافات طويلة، وتحتاج كمامة مرشحة وغرفة ضغط سالب وبابًا مغلقًا.",
+     "model_answer_en": "Airborne precautions prevent transmission by fine droplet nuclei that remain suspended in the air and travel long distances, requiring a respirator, a negative-pressure room and a closed door.",
+     "reviewer_note": "",
+     "unit": "u16",
+     "source": "en-cdc-iso",
+     "source_locator": "Airborne precautions — definition",
+     "source_label": "CDC — Guideline for Isolation Precautions in Healthcare Settings",
+     "source_url": "https://www.cdc.gov/infection-control/hcp/isolation-precautions/index.html",
+     "origin": "gpt-shared bank item n=31 (reviewed batch 1)"
+    },
+    {
+     "id": "g1-014",
+     "number": 14,
+     "global_number": 301,
+     "question": "ما الغرض من غرفة العزل ذات الضغط السلبي؟",
+     "question_en": "What is the purpose of a negative-pressure isolation room?",
+     "options": [
+      "منع دخول الهواء إلى الغرفة",
+      "تقليل خروج الهواء الملوث من الغرفة إلى المناطق المجاورة",
+      "زيادة حركة الهواء إلى الممرات",
+      "تقليل درجة حرارة الغرفة"
+     ],
+     "options_en": [
+      "Preventing air entering the room",
+      "Reducing escape of contaminated air from the room into surrounding areas",
+      "Increasing air movement into corridors",
+      "Reducing the room temperature"
+     ],
+     "correct_index": 1,
+     "model_answer": "الضغط السالب يجعل الهواء يتدفق من الممر إلى الغرفة لا العكس، ويُصرَّف عبر فلترة قبل خروجه، فيقل تعرض من هم خارج الغرفة للنوى الرشاشية.",
+     "model_answer_en": "Negative pressure makes air flow from the corridor into the room rather than out, and it is filtered before discharge, reducing exposure of those outside the room to droplet nuclei.",
+     "reviewer_note": "",
+     "unit": "u16",
+     "source": "en-cdc-env",
+     "source_locator": "Airborne infection isolation rooms — airflow",
+     "source_label": "CDC — Guidelines for Environmental Infection Control in Health-Care Facilities",
+     "source_url": "https://www.cdc.gov/infection-control/hcp/environmental-control/index.html",
+     "origin": "gpt-shared bank item n=34 (reviewed batch 1)"
+    },
+    {
+     "id": "g1-015",
+     "number": 15,
+     "global_number": 302,
+     "question": "ما التصرف الصحيح عند الاشتباه في إصابة مريض بمرض يتطلب احتياطات الهواء؟",
+     "question_en": "What is the correct action when a patient is suspected of a disease requiring airborne precautions?",
+     "options": [
+      "تركه في غرفة الانتظار العامة",
+      "تطبيق الاحتياطات المناسبة فورًا، وتقليل تعرض الآخرين له، ونقله إلى المكان المناسب وفق الإمكانات والسياسة المعتمدة",
+      "انتظار نتيجة المزرعة قبل اتخاذ أي إجراء",
+      "الاكتفاء بتغيير ملابسه"
+     ],
+     "options_en": [
+      "Leaving him in the general waiting area",
+      "Applying the appropriate precautions immediately, limiting others' exposure, and moving him to a suitable place according to available resources and policy",
+      "Waiting for the culture result before any action",
+      "Just changing his clothes"
+     ],
+     "correct_index": 1,
+     "model_answer": "الاحتياطات تُبدأ عند الاشتباه لا بعد التأكيد: كمامة على المريض، وعزل أو منطقة منفصلة، وتقليل الحركة والانتظار، ثم نقله إلى غرفة الضغط السالب عند توفرها.",
+     "model_answer_en": "Precautions start on suspicion, not confirmation: a mask on the patient, isolation or a separate area, minimal movement and waiting, then transfer to a negative-pressure room when available.",
+     "reviewer_note": "",
+     "unit": "u16",
+     "source": "en-cdc-iso",
+     "source_locator": "Airborne precautions — suspected cases",
+     "source_label": "CDC — Guideline for Isolation Precautions in Healthcare Settings",
+     "source_url": "https://www.cdc.gov/infection-control/hcp/isolation-precautions/index.html",
+     "origin": "gpt-shared bank item n=35 (reviewed batch 1)"
+    },
+    {
+     "id": "g1-016",
+     "number": 16,
+     "global_number": 303,
+     "question": "ما التصرف الصحيح عند الاشتباه في تفشي عدوى داخل قسم بالمستشفى؟",
+     "question_en": "What is the correct action when an outbreak of infection is suspected in a hospital department?",
+     "options": [
+      "انتظار ظهور عدد كبير من الحالات",
+      "إبلاغ فريق مكافحة العدوى فورًا، والتحقق من الحالات، وبدء إجراءات الاحتواء والترصد",
+      "الاكتفاء بتطهير الأرضيات",
+      "عدم توثيق الحالات"
+     ],
+     "options_en": [
+      "Waiting until a large number of cases appears",
+      "Notifying the infection control team immediately, verifying the cases and starting containment and surveillance measures",
+      "Only disinfecting the floors",
+      "Not documenting the cases"
+     ],
+     "correct_index": 1,
+     "model_answer": "الاشتباه في التفشي يُبلَّغ فورًا؛ يبدأ فريق مكافحة العدوى بالتحقق من الحالات وتأكيد الزيادة، ثم تُطبَّق إجراءات الاحتواء (فصل/تجميع الحالات، تخصيص الطاقم والمعدات، تكثيف التنظيف) مع ترصد مكثف.",
+     "model_answer_en": "A suspected outbreak is reported at once; the infection control team verifies the cases and confirms the increase, then containment follows (separation or cohorting, dedicated staff and equipment, intensified cleaning) with close surveillance.",
+     "reviewer_note": "",
+     "unit": "u10",
+     "source": "en-who-hai-surv",
+     "source_locator": "Outbreak detection and response",
+     "source_label": "WHO — Surveillance of Health Care-Associated Infections at National and Facility Levels (2024)",
+     "source_url": "https://www.who.int/publications/i/item/9789240101456",
+     "origin": "gpt-shared bank item n=41 (reviewed batch 1)"
+    },
+    {
+     "id": "g1-017",
+     "number": 17,
+     "global_number": 304,
+     "question": "ما المقصود بتعريف الحالة (Case Definition) في التحقيق الوبائي؟",
+     "question_en": "What is a case definition in an outbreak investigation?",
+     "options": [
+      "اسم المريض فقط",
+      "مجموعة معايير سريرية ووبائية ومعملية عند الحاجة لتحديد الحالات المرتبطة بالتحقيق",
+      "اسم القسم الذي حدثت فيه العدوى",
+      "نوع المضاد الحيوي المستخدم"
+     ],
+     "options_en": [
+      "The patient's name only",
+      "A set of clinical, epidemiological and, where needed, laboratory criteria used to identify cases linked to the investigation",
+      "The name of the department where the infection occurred",
+      "The type of antibiotic used"
+     ],
+     "correct_index": 1,
+     "model_answer": "تعريف الحالة هو أداة التحقيق: معايير ثابتة للزمن والمكان والشخص والأعراض والفحص، حتى يُحتسب نفس الشيء في كل مرة وتُقارن الحالات وتُكتشف الزيادة الحقيقية.",
+     "model_answer_en": "A case definition is the investigation tool: fixed criteria for time, place, person, symptoms and testing, so the same thing is counted each time and cases can be compared and a real increase detected.",
+     "reviewer_note": "",
+     "unit": "u10",
+     "source": "en-who-hai-surv",
+     "source_locator": "Case definitions in HAI surveillance",
+     "source_label": "WHO — Surveillance of Health Care-Associated Infections at National and Facility Levels (2024)",
+     "source_url": "https://www.who.int/publications/i/item/9789240101456",
+     "origin": "gpt-shared bank item n=43 (reviewed batch 1)"
+    },
+    {
+     "id": "g1-018",
+     "number": 18,
+     "global_number": 305,
+     "question": "ما الهدف من ترصد عدوى المنشآت الصحية (HAI Surveillance)؟",
+     "question_en": "What is the purpose of healthcare-associated infection surveillance?",
+     "options": [
+      "تسجيل أسماء المرضى فقط",
+      "اكتشاف العدوى وقياس معدلاتها وتحليل الاتجاهات وتوجيه إجراءات الوقاية والتحسين",
+      "زيادة عدد التحاليل دون هدف",
+      "استبدال سجلات المرضى الطبية"
+     ],
+     "options_en": [
+      "Recording patients' names only",
+      "Detecting infections, measuring their rates, analysing trends and guiding prevention and improvement actions",
+      "Increasing the number of tests without purpose",
+      "Replacing patients' medical records"
+     ],
+     "correct_index": 1,
+     "model_answer": "الترصد ليس جمع أرقام: هدفه اكتشاف الحالات بمعدلات محسوبة، ومقارنة الاتجاهات بين الأقسام والفترات، ثم توجيه إجراءات الوقاية وقياس أثرها.",
+     "model_answer_en": "Surveillance is not number collection: it detects cases with calculated rates, compares trends across units and periods, then guides prevention and measures its effect.",
+     "reviewer_note": "",
+     "unit": "u10",
+     "source": "en-cdc-nhsn",
+     "source_locator": "Surveillance principles and rates",
+     "source_label": "CDC/NHSN — Patient Safety Component Manual",
+     "source_url": "https://www.cdc.gov/nhsn/psc/index.html",
+     "origin": "gpt-shared bank item n=44 (reviewed batch 1)"
+    },
+    {
+     "id": "g1-019",
+     "number": 19,
+     "global_number": 306,
+     "question": "ما الإجراء الصحيح عند ملاحظة زيادة مفاجئة في حالات العدوى المرتبطة بالأجهزة؟",
+     "question_en": "What is the correct action when a sudden increase in device-associated infections is noticed?",
+     "options": [
+      "تعديل الأرقام لتقليل المعدل",
+      "مراجعة صحة البيانات والتعريفات، والتحقق من الحالات، وتحليل الأسباب، ووضع إجراءات تصحيحية",
+      "وقف الترصد",
+      "تجاهل الزيادة إذا كانت الحالات في العناية المركزة"
+     ],
+     "options_en": [
+      "Adjusting the figures to lower the rate",
+      "Reviewing data quality and definitions, verifying the cases, analysing causes and setting corrective actions",
+      "Stopping surveillance",
+      "Ignoring the increase if the cases are in intensive care"
+     ],
+     "correct_index": 1,
+     "model_answer": "أول ما يُفحص عند ارتفاع المعدل هو صحة البيانات وتطبيق التعريفات (قد تكون زيادة حقيقية أو تغيّرًا في التسجيل)، ثم تُتحقق الحالات وتُحلَّل أسبابها وتُوضع إجراءات تصحيحية ويُتابع أثرها.",
+     "model_answer_en": "The first thing checked when a rate rises is data quality and application of definitions (the increase may be real or a recording change), then cases are verified, causes analysed, corrective actions set and their effect followed up.",
+     "reviewer_note": "",
+     "unit": "u10",
+     "source": "en-who-core",
+     "source_locator": "Surveillance and feedback — data validation",
+     "source_label": "WHO — Guidelines on Core Components of Infection Prevention and Control Programmes (2016)",
+     "source_url": "https://www.who.int/publications/i/item/9789241549929",
+     "origin": "gpt-shared bank item n=47 (reviewed batch 1)"
+    },
+    {
+     "id": "g1-020",
+     "number": 20,
+     "global_number": 307,
+     "question": "ما أهمية تدريب العاملين على الاحتياطات القياسية؟",
+     "question_en": "Why is training staff on standard precautions important?",
+     "options": [
+      "إجراء شكلي لاستكمال الملفات",
+      "رفع كفاءة العاملين وتقليل أخطاء الممارسة والحد من انتقال العدوى",
+      "تقليل عدد العاملين",
+      "الاستغناء عن المرور والمتابعة"
+     ],
+     "options_en": [
+      "A formality to complete files",
+      "Raising staff competence, reducing practice errors and limiting transmission of infection",
+      "Reducing the number of staff",
+      "Doing without supervision and follow-up"
+     ],
+     "correct_index": 1,
+     "model_answer": "التدريب عنصر أساسي في برنامج مكافحة العدوى: يرفع الكفاءة ويقلل أخطاء الممارسة، لكنه لا يُغني عن المتابعة والتغذية الراجعة وتوفر المستلزمات.",
+     "model_answer_en": "Training is a core component of the infection control programme: it raises competence and reduces practice errors, but it does not replace supervision, feedback and the availability of supplies.",
+     "reviewer_note": "",
+     "unit": "u04",
+     "source": "en-who-core",
+     "source_locator": "Core component 4 — IPC education and training",
+     "source_label": "WHO — Guidelines on Core Components of Infection Prevention and Control Programmes (2016)",
+     "source_url": "https://www.who.int/publications/i/item/9789241549929",
+     "origin": "gpt-shared bank item n=48 (reviewed batch 1)"
+    },
+    {
+     "id": "g1-021",
+     "number": 21,
+     "global_number": 308,
+     "question": "ما الإجراء الأفضل عند ملاحظة عدم التزام أحد العاملين بنظافة اليدين؟",
+     "question_en": "What is the best action when a staff member is seen not complying with hand hygiene?",
+     "options": [
+      "تجاهل المخالفة",
+      "تقديم تغذية راجعة فورية وبطريقة مهنية، ومعرفة العوائق، واتخاذ إجراءات تحسين ومتابعة",
+      "الاكتفاء بتسجيل اسمه دون تدخل",
+      "إلغاء متابعة نظافة اليدين"
+     ],
+     "options_en": [
+      "Ignoring the lapse",
+      "Giving immediate, professional feedback, identifying the barriers, and taking improvement and follow-up actions",
+      "Just recording the name without intervention",
+      "Cancelling hand hygiene monitoring"
+     ],
+     "correct_index": 1,
+     "model_answer": "التغذية الراجعة الفورية غير اللومية هي أنجح أساليب تحسين الالتزام، مع البحث عن العوائق (توفر المطهر، ازدحام العمل) وإجراءات تحسين قابلة للتنفيذ ثم متابعة.",
+     "model_answer_en": "Immediate, non-blaming feedback is the most effective way to improve compliance, together with finding the barriers (handrub availability, workload) and making workable improvements, then following up.",
+     "reviewer_note": "",
+     "unit": "u01",
+     "source": "en-who-core",
+     "source_locator": "Multimodal strategy — feedback and reminders",
+     "source_label": "WHO — Guidelines on Core Components of Infection Prevention and Control Programmes (2016)",
+     "source_url": "https://www.who.int/publications/i/item/9789241549929",
+     "origin": "gpt-shared bank item n=49 (reviewed batch 1)"
+    },
+    {
+     "id": "g1-022",
+     "number": 22,
+     "global_number": 309,
+     "question": "ما الهدف من المراجعة الدورية لبرنامج مكافحة العدوى داخل المنشأة الصحية؟",
+     "question_en": "What is the purpose of periodically reviewing the facility's infection control programme?",
+     "options": [
+      "إعداد تقارير دون اتخاذ إجراءات",
+      "تقييم الأداء وتحديد الفجوات وقياس التحسن وتحديث خطة العمل",
+      "زيادة عدد النماذج الورقية فقط",
+      "استبدال التدريب بالاجتماعات"
+     ],
+     "options_en": [
+      "Producing reports without action",
+      "Assessing performance, identifying gaps, measuring improvement and updating the action plan",
+      "Increasing paper forms only",
+      "Replacing training with meetings"
+     ],
+     "correct_index": 1,
+     "model_answer": "المراجعة الدورية (بأداة تقييم مثل إطار تقييم برامج مكافحة العدوى) تحدد مستوى البرنامج والفجوات، وتُنتج خطة عمل بأولويات ومسؤوليات ومواعيد، ثم تُقاس مرة أخرى.",
+     "model_answer_en": "Periodic review (using an assessment tool such as the IPC assessment framework) establishes the programme's level and gaps, produces an action plan with priorities, responsibilities and dates, and is measured again later.",
+     "reviewer_note": "",
+     "unit": "u10",
+     "source": "ar-who-ipcaf",
+     "source_locator": "إطار تقييم الوقاية ومكافحة العدوى — المراجعة الدورية",
+     "source_label": "منظمة الصحة العالمية — إطار تقييم الوقاية من العدوى ومكافحتها في منشآت الرعاية الصحية",
+     "source_url": "https://cdn.who.int/media/docs/default-source/integrated-health-services-(ihs)/hand-hygiene/tools/iran/ipcaf-arabic.pdf",
+     "origin": "gpt-shared bank item n=50 (reviewed batch 1)"
+    },
+    {
+     "id": "g1-023",
+     "number": 23,
+     "global_number": 310,
+     "question": "ما المقصود بإعادة معالجة الأدوات الطبية القابلة لإعادة الاستخدام (Reprocessing)؟",
+     "question_en": "What does reprocessing of reusable medical devices mean?",
+     "options": [
+      "غسل الأدوات بالماء فقط",
+      "مجموعة خطوات تشمل التنظيف والتطهير أو التعقيم والتخزين الآمن حسب نوع الأداة",
+      "تغليف الأدوات فقط",
+      "تعريض الأدوات للهواء"
+     ],
+     "options_en": [
+      "Washing devices with water only",
+      "A sequence of steps covering cleaning, then disinfection or sterilization, and safe storage according to the device type",
+      "Packaging the devices only",
+      "Exposing devices to air"
+     ],
+     "correct_index": 1,
+     "model_answer": "إعادة المعالجة سلسلة متصلة: تنظيف ثم تطهير أو تعقيم حسب تصنيف الأداة، ثم تجفيف وتغليف وتخزين آمن؛ إغفال خطوة يُبطل ما بعدها.",
+     "model_answer_en": "Reprocessing is a continuous chain: cleaning, then disinfection or sterilization according to the device classification, then drying, packaging and safe storage; skipping a step invalidates the next.",
+     "reviewer_note": "",
+     "unit": "u06",
+     "source": "en-who-decon",
+     "source_locator": "Reprocessing cycle — overview",
+     "source_label": "WHO — Decontamination and Reprocessing of Medical Devices for Health-Care Facilities (2016)",
+     "source_url": "https://www.who.int/publications/i/item/9789241549851",
+     "origin": "gpt-shared bank item n=51 (reviewed batch 1)"
+    },
+    {
+     "id": "g1-024",
+     "number": 24,
+     "global_number": 311,
+     "question": "ما المقصود بتصنيف سبولدينج (Spaulding Classification)؟",
+     "question_en": "What is the Spaulding classification?",
+     "options": [
+      "تصنيف النفايات الطبية",
+      "تصنيف الأدوات الطبية وفق درجة خطورتها وطريقة ملامستها للمريض لتحديد مستوى إعادة المعالجة المطلوب",
+      "تصنيف العاملين حسب الوظيفة",
+      "تصنيف المطهرات حسب اللون"
+     ],
+     "options_en": [
+      "A classification of medical waste",
+      "A classification of medical devices by their risk and how they contact the patient, to set the required level of reprocessing",
+      "A classification of staff by job",
+      "A classification of disinfectants by colour"
+     ],
+     "correct_index": 1,
+     "model_answer": "تصنيف سبولدينج يقسّم الأدوات إلى حرجة (تدخل الأنسجة أو مجرى الدم وتُعقَّم)، ونصف حرجة (تلامس الأغشية المخاطية وتحتاج تطهيرًا عالي المستوى)، وغير حرجة (تلامس الجلد السليم وتحتاج تطهيرًا منخفض المستوى).",
+     "model_answer_en": "The Spaulding classification divides devices into critical (enter tissue or the bloodstream and are sterilized), semi-critical (contact mucous membranes and need high-level disinfection) and non-critical (contact intact skin and need low-level disinfection).",
+     "reviewer_note": "",
+     "unit": "u06",
+     "source": "en-cdc-ds",
+     "source_locator": "Spaulding classification",
+     "source_label": "CDC — Guideline for Disinfection and Sterilization in Healthcare Facilities",
+     "source_url": "https://www.cdc.gov/infection-control/hcp/disinfection-and-sterilization/",
+     "origin": "gpt-shared bank item n=53 (reviewed batch 1)"
+    },
+    {
+     "id": "g1-025",
+     "number": 25,
+     "global_number": 312,
+     "question": "ما المقصود بالتطهير عالي المستوى (High-Level Disinfection)؟",
+     "question_en": "What is high-level disinfection?",
+     "options": [
+      "إزالة الأتربة الظاهرة فقط",
+      "القضاء على جميع الكائنات الدقيقة تقريبًا، مع استثناء أعداد كبيرة من الأبواغ البكتيرية",
+      "القضاء على جميع الأبواغ البكتيرية بالضرورة",
+      "تعقيم الأداة بالكامل"
+     ],
+     "options_en": [
+      "Removing visible dust only",
+      "Destroying almost all microorganisms, except large numbers of bacterial spores",
+      "Necessarily destroying all bacterial spores",
+      "Fully sterilizing the device"
+     ],
+     "correct_index": 1,
+     "model_answer": "التطهير عالي المستوى يقضي على البكتيريا الفطرية والفيروسات والفطريات ومعظم الكائنات، لكنه لا يضمن القضاء على أعداد كبيرة من الأبواغ؛ لذلك لا يُستخدم للأدوات الحرجة.",
+     "model_answer_en": "High-level disinfection destroys vegetative bacteria, viruses, fungi and most organisms, but does not reliably destroy large numbers of spores, so it is not used for critical items.",
+     "reviewer_note": "",
+     "unit": "u06",
+     "source": "en-cdc-ds",
+     "source_locator": "Levels of disinfection — high-level",
+     "source_label": "CDC — Guideline for Disinfection and Sterilization in Healthcare Facilities",
+     "source_url": "https://www.cdc.gov/infection-control/hcp/disinfection-and-sterilization/",
+     "origin": "gpt-shared bank item n=60 (reviewed batch 1)"
+    },
+    {
+     "id": "g1-026",
+     "number": 26,
+     "global_number": 313,
+     "question": "ما الغرض من استخدام المنظفات الإنزيمية في تنظيف بعض الأدوات الطبية؟",
+     "question_en": "What is the purpose of enzymatic detergents in cleaning some medical devices?",
+     "options": [
+      "تعقيم الأدوات",
+      "المساعدة على تفكيك وإزالة المواد العضوية مثل الدم والبروتينات",
+      "تلميع الأدوات فقط",
+      "منع الصدأ دون تنظيف"
+     ],
+     "options_en": [
+      "Sterilizing the devices",
+      "Helping break down and remove organic matter such as blood and proteins",
+      "Polishing the devices only",
+      "Preventing rust without cleaning"
+     ],
+     "correct_index": 1,
+     "model_answer": "الإنزيمات تفكك البروتينات والدم والدهون، فتسهّل إزالة المواد العضوية من المفاصل والقنوات؛ وهي خطوة تنظيف لا تعقيم، وتحتاج تركيزًا وزمن تلامس ودرجة حرارة حسب تعليمات الشركة.",
+     "model_answer_en": "Enzymes break down proteins, blood and fats, making organic matter easier to remove from joints and lumens; they are a cleaning step, not sterilization, and need the concentration, contact time and temperature set by the manufacturer.",
+     "reviewer_note": "",
+     "unit": "u06",
+     "source": "en-cdc-ds",
+     "source_locator": "Cleaning — enzymatic detergents",
+     "source_label": "CDC — Guideline for Disinfection and Sterilization in Healthcare Facilities",
+     "source_url": "https://www.cdc.gov/infection-control/hcp/disinfection-and-sterilization/",
+     "origin": "gpt-shared bank item n=66 (reviewed batch 1)"
+    },
+    {
+     "id": "g1-027",
+     "number": 27,
+     "global_number": 314,
+     "question": "هل يمكن استخدام المنظف الإنزيمي بديلاً عن التعقيم؟",
+     "question_en": "Can an enzymatic detergent replace sterilization?",
+     "options": [
+      "نعم",
+      "نعم إذا تم النقع لمدة طويلة",
+      "لا، فهو مخصص للمساعدة في التنظيف ولا يحقق التعقيم",
+      "نعم للأدوات الجراحية فقط"
+     ],
+     "options_en": [
+      "Yes",
+      "Yes if soaked for a long time",
+      "No, it only helps cleaning and does not achieve sterilization",
+      "Yes for surgical instruments only"
+     ],
+     "correct_index": 2,
+     "model_answer": "المنظف الإنزيمي لا يقتل الميكروبات ولا يُبطلها بدرجة التعقيم؛ وظيفته إزالة المواد العضوية التي تحمي الميكروبات وتمنع المطهر أو البخار من الوصول إليها.",
+     "model_answer_en": "An enzymatic detergent does not kill microorganisms to a sterilizing level; its job is to remove the organic matter that shields them and stops disinfectant or steam reaching them.",
+     "reviewer_note": "",
+     "unit": "u06",
+     "source": "en-cdc-ds",
+     "source_locator": "Cleaning versus disinfection and sterilization",
+     "source_label": "CDC — Guideline for Disinfection and Sterilization in Healthcare Facilities",
+     "source_url": "https://www.cdc.gov/infection-control/hcp/disinfection-and-sterilization/",
+     "origin": "gpt-shared bank item n=67 (reviewed batch 1)"
+    },
+    {
+     "id": "g1-028",
+     "number": 28,
+     "global_number": 315,
+     "question": "ما أهمية شطف الأدوات جيدًا بعد استخدام المنظف؟",
+     "question_en": "Why is thorough rinsing after detergent important?",
+     "options": [
+      "لإزالة بقايا المنظف والمواد المنحلة",
+      "لتغيير درجة حرارة الأداة",
+      "لإتمام التعقيم",
+      "لتقليل عدد مرات الفحص"
+     ],
+     "options_en": [
+      "To remove detergent residues and dissolved matter",
+      "To change the device temperature",
+      "To complete sterilization",
+      "To reduce the number of inspections"
+     ],
+     "correct_index": 0,
+     "model_answer": "بقايا المنظف أو المواد المنحلة قد تتفاعل مع المطهر أو البخار وتحمي الميكروبات أو تُتلف الأداة؛ لذلك يُشطف بالماء المناسب حتى إزالة البقايا قبل التطهير أو التعقيم.",
+     "model_answer_en": "Detergent or dissolved matter residues can react with the disinfectant or steam, shielding microorganisms or damaging the device, so rinsing with suitable water follows until residues are gone before disinfection or sterilization.",
+     "reviewer_note": "",
+     "unit": "u06",
+     "source": "en-who-decon",
+     "source_locator": "Cleaning — rinsing",
+     "source_label": "WHO — Decontamination and Reprocessing of Medical Devices for Health-Care Facilities (2016)",
+     "source_url": "https://www.who.int/publications/i/item/9789241549851",
+     "origin": "gpt-shared bank item n=70 (reviewed batch 1)"
+    },
+    {
+     "id": "g1-029",
+     "number": 29,
+     "global_number": 316,
+     "question": "ما أهمية تجفيف الأدوات قبل تغليفها؟",
+     "question_en": "Why must devices be dried before packaging?",
+     "options": [
+      "لا توجد أهمية",
+      "منع الرطوبة المتبقية من التأثير في سلامة العبوة أو عملية التعقيم والتخزين",
+      "زيادة وزن العبوة",
+      "تغيير لون المؤشر الكيميائي"
+     ],
+     "options_en": [
+      "There is no importance",
+      "To stop residual moisture affecting pack integrity, the sterilization process and storage",
+      "To increase pack weight",
+      "To change the chemical indicator colour"
+     ],
+     "correct_index": 1,
+     "model_answer": "الرطوبة المتبقية تُفسد حاجز التعقيم وتُضعف نفاذ البخار وتسمح بنمو الميكروبات أثناء التخزين؛ لذلك تُجفف الأدوات وعبواتها تمامًا قبل التغليف والتخزين.",
+     "model_answer_en": "Residual moisture breaks the sterile barrier, impairs steam penetration and allows microbial growth in storage, so devices and packs are dried completely before packaging and storage.",
+     "reviewer_note": "",
+     "unit": "u06",
+     "source": "en-cdc-ds",
+     "source_locator": "Packaging — moisture and dry packs",
+     "source_label": "CDC — Guideline for Disinfection and Sterilization in Healthcare Facilities",
+     "source_url": "https://www.cdc.gov/infection-control/hcp/disinfection-and-sterilization/",
+     "origin": "gpt-shared bank item n=71 (reviewed batch 1)"
+    },
+    {
+     "id": "g1-030",
+     "number": 30,
+     "global_number": 317,
+     "question": "ما التصرف الصحيح عند اكتشاف أداة بها صدأ أو تلف أو كسر؟",
+     "question_en": "What is the correct action when a device is found to be rusty, damaged or broken?",
+     "options": [
+      "تعقيمها واستخدامها مباشرة",
+      "استبعادها من الاستخدام وإبلاغ المسؤول المختص لفحصها أو إصلاحها أو استبدالها",
+      "إخفاء التلف بالتغليف",
+      "استخدامها في الحالات الطارئة دون تقييم"
+     ],
+     "options_en": [
+      "Sterilizing and using it directly",
+      "Withdrawing it from use and informing the responsible person to inspect, repair or replace it",
+      "Hiding the damage with packaging",
+      "Using it in emergencies without assessment"
+     ],
+     "correct_index": 1,
+     "model_answer": "الأداة التالفة لا تُعقَّم تعقيمًا مضمونًا (الشقوق والصدأ يحتفظان بالمواد العضوية) وقد تُصيب المريض؛ تُستبعد وتُبلَّغ ويُقرَّر إصلاحها أو استبدالها.",
+     "model_answer_en": "A damaged device cannot be reliably sterilized (cracks and rust retain organic matter) and may injure the patient; it is withdrawn, reported and a decision made to repair or replace it.",
+     "reviewer_note": "",
+     "unit": "u06",
+     "source": "en-who-decon",
+     "source_locator": "Inspection and maintenance of devices",
+     "source_label": "WHO — Decontamination and Reprocessing of Medical Devices for Health-Care Facilities (2016)",
+     "source_url": "https://www.who.int/publications/i/item/9789241549851",
+     "origin": "gpt-shared bank item n=73 (reviewed batch 1)"
+    },
+    {
+     "id": "g1-031",
+     "number": 31,
+     "global_number": 318,
+     "question": "ما المقصود بالمؤشر الكيميائي الخارجي (External Chemical Indicator)؟",
+     "question_en": "What is an external chemical indicator?",
+     "options": [
+      "مؤشر يوضع خارج العبوة للمساعدة على تمييز العبوات التي تعرضت لعملية المعالجة",
+      "مؤشر يثبت وحده نجاح التعقيم",
+      "جهاز يقيس ضغط الغرفة",
+      "مؤشر يستخدم لتحديد تاريخ انتهاء الأداة فقط"
+     ],
+     "options_en": [
+      "An indicator placed outside the pack to help distinguish packs that have been through the process",
+      "An indicator that on its own proves sterilization succeeded",
+      "A device measuring room pressure",
+      "An indicator used only to set the device expiry date"
+     ],
+     "correct_index": 0,
+     "model_answer": "المؤشر الخارجي يوضح أن العبوة تعرضت لدورة معالجة (تمييز العبوات المعالجة من غيرها)، لكنه لا يثبت وصول عامل التعقيم إلى داخل العبوة، وهذه وظيفة المؤشر الداخلي.",
+     "model_answer_en": "The external indicator shows that the pack has been through a process cycle, distinguishing processed from unprocessed packs, but it does not prove the sterilant reached inside; that is the internal indicator's job.",
+     "reviewer_note": "",
+     "unit": "u06",
+     "source": "en-cdc-ds",
+     "source_locator": "Sterilization monitoring — chemical indicators",
+     "source_label": "CDC — Guideline for Disinfection and Sterilization in Healthcare Facilities",
+     "source_url": "https://www.cdc.gov/infection-control/hcp/disinfection-and-sterilization/",
+     "origin": "gpt-shared bank item n=76 (reviewed batch 1)"
+    },
+    {
+     "id": "g1-032",
+     "number": 32,
+     "global_number": 319,
+     "question": "ما وظيفة المؤشر الكيميائي الداخلي (Internal Chemical Indicator)؟",
+     "question_en": "What is the function of an internal chemical indicator?",
+     "options": [
+      "مراقبة ظروف التعرض داخل العبوة في موضع وضع المؤشر",
+      "تحديد اسم المريض",
+      "قياس عدد الأدوات",
+      "إثبات خلو الأداة من جميع الميكروبات بشكل قاطع"
+     ],
+     "options_en": [
+      "Monitoring exposure conditions inside the pack at the indicator's position",
+      "Identifying the patient's name",
+      "Counting the instruments",
+      "Proving categorically that the device is free of all microorganisms"
+     ],
+     "correct_index": 0,
+     "model_answer": "المؤشر الداخلي يوضع داخل العبوة ليبين أن عامل التعقيم وصل إلى ذلك الموضع بالظروف المطلوبة؛ وهو دليل على التعرض لا على التعقيم، ولا يُغني عن المؤشر الحيوي.",
+     "model_answer_en": "The internal indicator sits inside the pack to show the sterilant reached that position under the required conditions; it is evidence of exposure, not of sterilization, and does not replace the biological indicator.",
+     "reviewer_note": "",
+     "unit": "u06",
+     "source": "en-cdc-ds",
+     "source_locator": "Sterilization monitoring — internal indicators",
+     "source_label": "CDC — Guideline for Disinfection and Sterilization in Healthcare Facilities",
+     "source_url": "https://www.cdc.gov/infection-control/hcp/disinfection-and-sterilization/",
+     "origin": "gpt-shared bank item n=77 (reviewed batch 1)"
+    },
+    {
+     "id": "g1-033",
+     "number": 33,
+     "global_number": 320,
+     "question": "ما المقصود بالمؤشر البيولوجي (Biological Indicator)؟",
+     "question_en": "What is a biological indicator?",
+     "options": [
+      "شريط ورقي يتغير لونه فقط",
+      "نظام اختبار يحتوي على أبواغ بكتيرية مقاومة محددة لتقييم فعالية عملية التعقيم",
+      "جهاز لقياس الرطوبة",
+      "ملصق لتاريخ التغليف"
+     ],
+     "options_en": [
+      "A paper strip that only changes colour",
+      "A test system containing specific resistant bacterial spores to evaluate the effectiveness of the sterilization process",
+      "A device for measuring humidity",
+      "A label for the packing date"
+     ],
+     "correct_index": 1,
+     "model_answer": "المؤشر الحيوي هو الاختبار الأقرب لقياس نجاح التعقيم فعليًا: أبواغ بكتيرية معروفة المقاومة للطريقة المستخدمة (Geobacillus stearothermophilus للبخار، وBacillus atrophaeus للحرارة الجافة والإيثيلين أكسيد)؛ نموها بعد الدورة يعني فشلها.",
+     "model_answer_en": "The biological indicator is the closest test to measuring whether sterilization actually worked: bacterial spores of known resistance to the method used (Geobacillus stearothermophilus for steam, Bacillus atrophaeus for dry heat and ethylene oxide); their growth after the cycle means it failed.",
+     "reviewer_note": "",
+     "unit": "u06",
+     "source": "en-cdc-ds",
+     "source_locator": "Sterilization monitoring — biological indicators",
+     "source_label": "CDC — Guideline for Disinfection and Sterilization in Healthcare Facilities",
+     "source_url": "https://www.cdc.gov/infection-control/hcp/disinfection-and-sterilization/",
+     "origin": "gpt-shared bank item n=78 (reviewed batch 1)"
+    },
+    {
+     "id": "g1-034",
+     "number": 34,
+     "global_number": 321,
+     "question": "ما الوسائل الأساسية لمراقبة جهاز التعقيم؟",
+     "question_en": "What are the main means of monitoring a sterilizer?",
+     "options": [
+      "المراقبة الميكانيكية والكيميائية والبيولوجية",
+      "المراقبة البصرية فقط",
+      "قياس درجة حرارة الغرفة فقط",
+      "تسجيل عدد العبوات فقط"
+     ],
+     "options_en": [
+      "Mechanical, chemical and biological monitoring",
+      "Visual monitoring only",
+      "Measuring room temperature only",
+      "Recording the number of packs only"
+     ],
+     "correct_index": 0,
+     "model_answer": "مراقبة التعقيم ثلاثية: ميكانيكية (الزمن والحرارة والضغط لكل دورة)، وكيميائية (مؤشرات خارجية وداخلية)، وبيولوجية (أبواغ)؛ ولا تُغني واحدة عن الأخرى.",
+     "model_answer_en": "Sterilization monitoring is threefold: mechanical (time, temperature and pressure for each cycle), chemical (external and internal indicators) and biological (spores); none replaces another.",
+     "reviewer_note": "",
+     "unit": "u06",
+     "source": "en-cdc-ds",
+     "source_locator": "Sterilization monitoring — overview",
+     "source_label": "CDC — Guideline for Disinfection and Sterilization in Healthcare Facilities",
+     "source_url": "https://www.cdc.gov/infection-control/hcp/disinfection-and-sterilization/",
+     "origin": "gpt-shared bank item n=79 (reviewed batch 1)"
+    },
+    {
+     "id": "g1-035",
+     "number": 35,
+     "global_number": 322,
+     "question": "ما التصرف الصحيح إذا أظهر المؤشر الكيميائي نتيجة غير مقبولة؟",
+     "question_en": "What is the correct action if a chemical indicator gives an unacceptable result?",
+     "options": [
+      "صرف الأدوات للاستخدام إذا كان لون العبوة جيدًا",
+      "عدم استخدام العبوة، والتحقق من سبب الخلل واتباع سياسة التعامل مع فشل دورة التعقيم",
+      "تغيير المؤشر فقط دون مراجعة الدورة",
+      "إعادة كتابة نتيجة المؤشر في السجل"
+     ],
+     "options_en": [
+      "Releasing the items if the pack looks fine",
+      "Not using the pack, investigating the cause and following the policy for a failed sterilization cycle",
+      "Replacing the indicator only without reviewing the cycle",
+      "Rewriting the indicator result in the record"
+     ],
+     "correct_index": 1,
+     "model_answer": "نتيجة مؤشر غير مقبولة تعني أن ظروف الدورة لم تُستوفَ عند موضع المؤشر؛ تُحتجز العبوة وتُراجع الدورة (الحمولة، الترص، الجهاز) وتُعاد المعالجة، ويُوثَّق الحادث.",
+     "model_answer_en": "An unacceptable indicator result means the cycle conditions were not met at the indicator's position; the pack is held, the cycle reviewed (load, loading pattern, machine) and reprocessed, and the event documented.",
+     "reviewer_note": "",
+     "unit": "u06",
+     "source": "en-cdc-ds",
+     "source_locator": "Sterilization monitoring — failed indicators",
+     "source_label": "CDC — Guideline for Disinfection and Sterilization in Healthcare Facilities",
+     "source_url": "https://www.cdc.gov/infection-control/hcp/disinfection-and-sterilization/",
+     "origin": "gpt-shared bank item n=81 (reviewed batch 1)"
+    },
+    {
+     "id": "g1-036",
+     "number": 36,
+     "global_number": 323,
+     "question": "ما الغرض من اختبار Bowie-Dick في أجهزة التعقيم بالبخار ذات التفريغ المسبق؟",
+     "question_en": "What is the purpose of the Bowie-Dick test in pre-vacuum steam sterilizers?",
+     "options": [
+      "اختبار كفاءة إزالة الهواء واختراق البخار في الحجرة",
+      "قياس نظافة الأرضيات",
+      "اختبار جودة المياه فقط",
+      "تحديد عدد العبوات المسموح بها"
+     ],
+     "options_en": [
+      "Testing air removal efficiency and steam penetration in the chamber",
+      "Measuring floor cleanliness",
+      "Testing water quality only",
+      "Determining the permitted number of packs"
+     ],
+     "correct_index": 0,
+     "model_answer": "الاختبار يكشف الهواء المحتجز الذي يمنع وصول البخار إلى وسط الحمولة؛ يُجرى على حجرة فارغة، وفشله يعني أن إزالة الهواء غير كافية فتتوقف الدورات حتى الإصلاح.",
+     "model_answer_en": "The test detects trapped air that prevents steam reaching the middle of the load; it runs on an empty chamber, and failure means air removal is inadequate, so cycles stop until repair.",
+     "reviewer_note": "",
+     "unit": "u12",
+     "source": "en-cdc-ds",
+     "source_locator": "Bowie-Dick test — air removal",
+     "source_label": "CDC — Guideline for Disinfection and Sterilization in Healthcare Facilities",
+     "source_url": "https://www.cdc.gov/infection-control/hcp/disinfection-and-sterilization/",
+     "origin": "gpt-shared bank item n=82 (reviewed batch 1)"
+    },
+    {
+     "id": "g1-037",
+     "number": 37,
+     "global_number": 324,
+     "question": "ما الإجراء الصحيح إذا فشل اختبار Bowie-Dick؟",
+     "question_en": "What is the correct action if the Bowie-Dick test fails?",
+     "options": [
+      "بدء استخدام الجهاز بشكل طبيعي",
+      "إيقاف استخدام الجهاز للتحقيق في سبب الفشل وإبلاغ المسؤول المختص حتى يتم التحقق من سلامة أدائه",
+      "تجاهل النتيجة إذا كانت درجة الحرارة طبيعية",
+      "استخدام الجهاز للأدوات غير الحرجة فقط دون تقييم"
+     ],
+     "options_en": [
+      "Starting to use the sterilizer normally",
+      "Stopping use of the sterilizer to investigate the cause and informing the responsible person until performance is verified",
+      "Ignoring the result if the temperature looks normal",
+      "Using the sterilizer for non-critical items only without assessment"
+     ],
+     "correct_index": 1,
+     "model_answer": "فشل الاختبار يعني احتمال وجود هواء محتجز وعدم وصول البخار لكل أجزاء الحمولة؛ يُوقف الجهاز ويُصلح ويُعاد الاختبار بنجاح قبل العودة للتشغيل، وتُراجع الدورات التي أُجريت بعده.",
+     "model_answer_en": "A failed test means trapped air may be present and steam may not reach all parts of the load; the sterilizer is stopped, repaired and the test repeated successfully before use resumes, and subsequent cycles are reviewed.",
+     "reviewer_note": "",
+     "unit": "u12",
+     "source": "en-cdc-ds",
+     "source_locator": "Bowie-Dick test — failure response",
+     "source_label": "CDC — Guideline for Disinfection and Sterilization in Healthcare Facilities",
+     "source_url": "https://www.cdc.gov/infection-control/hcp/disinfection-and-sterilization/",
+     "origin": "gpt-shared bank item n=84 (reviewed batch 1)"
+    },
+    {
+     "id": "g1-038",
+     "number": 38,
+     "global_number": 325,
+     "question": "ما المقصود بحمولة التعقيم (Sterilization Load)؟",
+     "question_en": "What is a sterilization load?",
+     "options": [
+      "جميع الأدوات الموجودة بالمستشفى",
+      "مجموعة العبوات والأدوات التي تخضع لدورة تعقيم واحدة داخل الجهاز",
+      "عدد العاملين في الوردية",
+      "الأدوات الموجودة في المخزن"
+     ],
+     "options_en": [
+      "All the instruments in the hospital",
+      "The set of packs and devices that go through a single sterilization cycle in the sterilizer",
+      "The number of staff on the shift",
+      "The devices in the store"
+     ],
+     "correct_index": 1,
+     "model_answer": "الحمولة هي ما يدخل دورة واحدة، وهي وحدة التتبع والإفراج: تُسجَّل بياناتها، وتُرتبط مؤشراتها ونتائجها، ويُسحب كل ما فيها إذا فشلت الدورة.",
+     "model_answer_en": "The load is what goes through one cycle and is the unit of traceability and release: its data are recorded, its indicators and results linked, and everything in it recalled if the cycle fails.",
+     "reviewer_note": "",
+     "unit": "u12",
+     "source": "en-who-decon",
+     "source_locator": "Sterilization load and release",
+     "source_label": "WHO — Decontamination and Reprocessing of Medical Devices for Health-Care Facilities (2016)",
+     "source_url": "https://www.who.int/publications/i/item/9789241549851",
+     "origin": "gpt-shared bank item n=86 (reviewed batch 1)"
+    },
+    {
+     "id": "g1-039",
+     "number": 39,
+     "global_number": 326,
+     "question": "ما المقصود بإمكانية التتبع (Traceability) في التعقيم المركزي؟",
+     "question_en": "What does traceability mean in central sterile services?",
+     "options": [
+      "معرفة مكان العامل فقط",
+      "القدرة على ربط الأداة أو العبوة بحمولة التعقيم وتاريخ المعالجة وسجلاتها",
+      "معرفة عدد الأسرة بالمستشفى",
+      "معرفة تكلفة المطهر"
+     ],
+     "options_en": [
+      "Knowing the worker's location only",
+      "The ability to link a device or pack to its sterilization load, processing date and records",
+      "Knowing the number of hospital beds",
+      "Knowing the cost of the disinfectant"
+     ],
+     "correct_index": 1,
+     "model_answer": "التتبع يعني أن كل عبوة يمكن ربطها بدورتها وبياناتها ومن استخدمها؛ وهو ما يجعل الاستدعاء ممكنًا عند فشل مؤشر أو حدوث عدوى، ومطلوب في معايير الاعتماد.",
+     "model_answer_en": "Traceability means every pack can be linked to its cycle, its records and who used it, which makes recall possible when an indicator fails or an infection occurs, and it is required by accreditation standards.",
+     "reviewer_note": "",
+     "unit": "u12",
+     "source": "en-who-decon",
+     "source_locator": "Traceability and documentation",
+     "source_label": "WHO — Decontamination and Reprocessing of Medical Devices for Health-Care Facilities (2016)",
+     "source_url": "https://www.who.int/publications/i/item/9789241549851",
+     "origin": "gpt-shared bank item n=88 (reviewed batch 1)"
+    },
+    {
+     "id": "g1-040",
+     "number": 40,
+     "global_number": 327,
+     "question": "ما التصرف الصحيح إذا كانت العبوة معقمة ظاهريًا لكنها مبللة بعد انتهاء الدورة؟",
+     "question_en": "What is the correct action if a pack looks sterile but is wet at the end of the cycle?",
+     "options": [
+      "صرفها للاستخدام فورًا",
+      "عدم صرفها باعتبارها عبوة غير مقبولة، وتقييم السبب وإعادة معالجتها وفق السياسة المعتمدة",
+      "تجفيف سطحها فقط ثم استخدامها",
+      "وضعها تحت المروحة ثم تخزينها"
+     ],
+     "options_en": [
+      "Releasing it for use immediately",
+      "Not releasing it, treating it as an unacceptable pack, assessing the cause and reprocessing it per policy",
+      "Drying its surface only and then using it",
+      "Putting it under a fan and then storing it"
+     ],
+     "correct_index": 1,
+     "model_answer": "العبوة المبللة حاجزها غير سليم وقد تكون امتصت ميكروبات من بيئة الجهاز؛ تُستبعد وتُراجع أسباب البلل (ترص، جودة البخار، التجفيف) وتُعاد معالجتها.",
+     "model_answer_en": "A wet pack has a compromised barrier and may have drawn microorganisms from the sterilizer environment; it is rejected, the cause of the wetness reviewed (loading, steam quality, drying) and the load reprocessed.",
+     "reviewer_note": "",
+     "unit": "u12",
+     "source": "en-cdc-ds",
+     "source_locator": "Packaging — wet packs",
+     "source_label": "CDC — Guideline for Disinfection and Sterilization in Healthcare Facilities",
+     "source_url": "https://www.cdc.gov/infection-control/hcp/disinfection-and-sterilization/",
+     "origin": "gpt-shared bank item n=90 (reviewed batch 1)"
+    },
+    {
+     "id": "g1-041",
+     "number": 41,
+     "global_number": 328,
+     "question": "ما التصرف الصحيح عند سقوط عبوة معقمة على الأرض؟",
+     "question_en": "What is the correct action when a sterile pack falls on the floor?",
+     "options": [
+      "استخدامها إذا لم تتمزق",
+      "فحصها وفق سياسة المنشأة، واعتبارها غير صالحة إذا تعرض حاجزها للتلف أو التلوث، وإعادة معالجتها عند اللزوم",
+      "مسحها بمطهر واستخدامها",
+      "وضعها أعلى العبوات الأخرى"
+     ],
+     "options_en": [
+      "Using it if it is not torn",
+      "Inspecting it per facility policy and treating it as unusable if the barrier is damaged or contaminated, reprocessing it if needed",
+      "Wiping it with disinfectant and using it",
+      "Placing it on top of the other packs"
+     ],
+     "correct_index": 1,
+     "model_answer": "السقوط قد يُمزق الغلاف أو يلوثه، وحاجز التعقيم لا يُصلح بالمسح؛ تُفحص العبوة وفق السياسة، وأي شك يعني إعادة المعالجة بدل الاستخدام.",
+     "model_answer_en": "A fall may tear or contaminate the wrapper, and the sterile barrier cannot be restored by wiping; the pack is inspected per policy, and any doubt means reprocessing rather than use.",
+     "reviewer_note": "",
+     "unit": "u12",
+     "source": "en-cdc-ds",
+     "source_locator": "Storage and handling of sterile packs",
+     "source_label": "CDC — Guideline for Disinfection and Sterilization in Healthcare Facilities",
+     "source_url": "https://www.cdc.gov/infection-control/hcp/disinfection-and-sterilization/",
+     "origin": "gpt-shared bank item n=92 (reviewed batch 1)"
+    },
+    {
+     "id": "g1-042",
+     "number": 42,
+     "global_number": 329,
+     "question": "ما الإجراء الصحيح عند التعامل مع الأدوات التي تحتوي على قنوات داخلية (Lumened Instruments)؟",
+     "question_en": "What is the correct practice for devices with internal lumens?",
+     "options": [
+      "تنظيف السطح الخارجي فقط",
+      "تنظيف القنوات وشطفها بالطرق والأدوات المناسبة وفق تعليمات الشركة المصنعة",
+      "الاكتفاء بنقعها دون تمرير محلول داخل القنوات",
+      "تعريضها للهواء ثم تغليفها"
+     ],
+     "options_en": [
+      "Cleaning the outer surface only",
+      "Cleaning and rinsing the lumens with the appropriate methods and devices per the manufacturer's instructions",
+      "Soaking them without flushing the lumens",
+      "Exposing them to air and then packaging"
+     ],
+     "correct_index": 1,
+     "model_answer": "القنوات لا تُنظف بالنقع وحده؛ تحتاج فرشًا بالمقاس وتمرير المحلول والغسل بالماء تحت ضغط مناسب، ثم تجفيف بالهواء المضغوط، وإلا بقيت البقايا والرطوبة داخل القناة وأُبطل التعقيم.",
+     "model_answer_en": "Lumens are not cleaned by soaking alone; they need correctly sized brushes, flushing of the solution and rinsing under suitable pressure, then drying with compressed air, otherwise residue and moisture remain inside and sterilization fails.",
+     "reviewer_note": "",
+     "unit": "u06",
+     "source": "en-cdc-ds",
+     "source_locator": "Cleaning — lumened devices",
+     "source_label": "CDC — Guideline for Disinfection and Sterilization in Healthcare Facilities",
+     "source_url": "https://www.cdc.gov/infection-control/hcp/disinfection-and-sterilization/",
+     "origin": "gpt-shared bank item n=97 (reviewed batch 1)"
+    },
+    {
+     "id": "g1-043",
+     "number": 43,
+     "global_number": 330,
+     "question": "ما أهمية استخدام المياه المناسبة في عمليات إعادة المعالجة؟",
+     "question_en": "Why does water quality matter in reprocessing?",
+     "options": [
+      "لا تؤثر جودة المياه في إعادة المعالجة",
+      "جودة المياه قد تؤثر في التنظيف والشطف والأجهزة والأدوات، ولذلك يجب الالتزام بمواصفات العملية وتعليمات المصنع",
+      "يجب استخدام مياه غير معالجة دائمًا",
+      "يجب استخدام مياه معطرة"
+     ],
+     "options_en": [
+      "Water quality does not affect reprocessing",
+      "Water quality can affect cleaning, rinsing, equipment and devices, so the process specifications and manufacturer's instructions must be followed",
+      "Untreated water must always be used",
+      "Perfumed water must be used"
+     ],
+     "correct_index": 1,
+     "model_answer": "المياه غير المطابقة قد تترك رواسب وأملاحًا على الأدوات وتُتلف الأجهزة وتُعيق فعل المنظف أو المطهر؛ لذلك تُحدد مواصفات المياه لكل مرحلة (تنظيف، شطف نهائي، بخار) وتُراقب.",
+     "model_answer_en": "Non-compliant water can leave deposits and salts on devices, damage equipment and impair detergent or disinfectant action, so water specifications are set for each stage (cleaning, final rinse, steam) and monitored.",
+     "reviewer_note": "",
+     "unit": "u06",
+     "source": "en-who-decon",
+     "source_locator": "Water quality in reprocessing",
+     "source_label": "WHO — Decontamination and Reprocessing of Medical Devices for Health-Care Facilities (2016)",
+     "source_url": "https://www.who.int/publications/i/item/9789241549851",
+     "origin": "gpt-shared bank item n=98 (reviewed batch 1)"
+    },
+    {
+     "id": "g1-044",
+     "number": 44,
+     "global_number": 331,
+     "question": "ما التصرف الصحيح عند انتهاء صلاحية محلول التطهير عالي المستوى؟",
+     "question_en": "What is the correct action when a high-level disinfectant solution expires?",
+     "options": [
+      "استخدامه إذا كان لونه طبيعيًا",
+      "عدم استخدامه والتخلص منه وفق تعليمات المنتج وسياسة المنشأة",
+      "إضافة كمية من المطهر الجديد إليه",
+      "تخفيفه بالماء وإعادة استخدامه"
+     ],
+     "options_en": [
+      "Using it if its colour looks normal",
+      "Not using it, and disposing of it per the product instructions and facility policy",
+      "Adding fresh disinfectant to it",
+      "Diluting it with water and reusing it"
+     ],
+     "correct_index": 1,
+     "model_answer": "المحلول بعد صلاحيته أو بعد عدد الدورات المحدد يفقد فعاليته، واللون ليس دليلًا على الفعالية؛ يُستبدل ويُتخلص منه حسب تعليمات المنتج، ولا يُمدَّد بمحلول جديد.",
+     "model_answer_en": "A solution past its use life or reuse count has lost effectiveness, and colour is not a measure of it; it is replaced and disposed of per the product instructions and never topped up with fresh solution.",
+     "reviewer_note": "",
+     "unit": "u06",
+     "source": "en-cdc-ds",
+     "source_locator": "High-level disinfectants — reuse life",
+     "source_label": "CDC — Guideline for Disinfection and Sterilization in Healthcare Facilities",
+     "source_url": "https://www.cdc.gov/infection-control/hcp/disinfection-and-sterilization/",
+     "origin": "gpt-shared bank item n=99 (reviewed batch 1)"
+    },
+    {
+     "id": "g1-045",
+     "number": 45,
+     "global_number": 332,
+     "question": "ما الإجراء الصحيح عند استخدام مطهر كيميائي للأدوات الطبية؟",
+     "question_en": "What is the correct practice when using a chemical disinfectant for medical devices?",
+     "options": [
+      "تحديد زمن التلامس وتركيز الاستخدام عشوائيًا",
+      "الالتزام بتركيز الاستخدام وزمن التلامس ودرجة الحرارة ومتطلبات التوافق المحددة في تعليمات الشركة المصنعة",
+      "زيادة التركيز دائمًا لضمان الفعالية",
+      "تقليل زمن التلامس لتوفير الوقت"
+     ],
+     "options_en": [
+      "Setting contact time and concentration randomly",
+      "Following the use concentration, contact time, temperature and compatibility requirements in the manufacturer's instructions",
+      "Always increasing the concentration to ensure effectiveness",
+      "Reducing contact time to save time"
+     ],
+     "correct_index": 1,
+     "model_answer": "فعالية المطهر تعتمد على أربعة عناصر: التركيز، وزمن التلامس، ودرجة الحرارة، ونظافة الأداة؛ أي إخلال بها يُبطل الفعل، وزيادة التركيز قد تُتلف الأداة وتضر العامل.",
+     "model_answer_en": "Disinfectant effectiveness rests on four elements: concentration, contact time, temperature and the cleanliness of the device; failing any of them defeats the action, and raising the concentration can damage the device and harm the worker.",
+     "reviewer_note": "",
+     "unit": "u06",
+     "source": "en-cdc-ds",
+     "source_locator": "Chemical disinfectants — use conditions",
+     "source_label": "CDC — Guideline for Disinfection and Sterilization in Healthcare Facilities",
+     "source_url": "https://www.cdc.gov/infection-control/hcp/disinfection-and-sterilization/",
+     "origin": "gpt-shared bank item n=100 (reviewed batch 1)"
+    }
+   ]
+  }
+ ]
+}
