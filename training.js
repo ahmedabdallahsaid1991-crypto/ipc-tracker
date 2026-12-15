@@ -73,7 +73,7 @@ window.IPCTraining = (function () {
   /* إصدار بنك الأسئلة: بيتغيّر مع كل بنك جديد، وأي بند اتغيّرت إجابته الصح
      بنمسح مفتاحه المتخزن على الأجهزة مرة واحدة، عشان التصحيح يظهر بدل القديم. */
   var BANK_VERSION = 'v2';
-  var KEY_RESETS = { v2: ['mcq-21', 'mcq-28', 'mcq-37', 'ic-02', 'ic-06'] };
+  var KEY_RESETS = { v2: ['mcq-21', 'mcq-28', 'mcq-37', 'ic-02'] };
 
   function load() {
     var d = null;
