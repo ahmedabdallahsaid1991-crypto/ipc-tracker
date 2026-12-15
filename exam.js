@@ -31,9 +31,10 @@
 
   var bank = null, structure = null, loading = null, loadErr = '';
   var data = { cats: {}, diff: {}, last: null, attempts: [] };
-  var state = { cfg: { dept: '', cat: 'nur', count: 2, size: 10, diff: 'mix', mode: 'paper', sections: null }, exams: null, warn: '', panel: '', run: null, result: null, hist: null };
+  var state = { cfg: { dept: '', cat: 'nur', count: 2, size: 10, diff: 'mix', mode: 'paper', sections: null }, exams: null, warn: '', panel: '', run: null, result: null, hist: null, pick: null, whoQ: '' };
 
   function $(id) { return document.getElementById(id); }
+  function navBar() { try { return (window.IPCTrainingNav && window.IPCTrainingNav()) || ''; } catch (e) { return ''; } }
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
       return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
@@ -261,15 +262,17 @@
   }
 
   function html() {
-    if (state.run) return runHTML();
-    if (state.result) return resultHTML();
-    if (state.hist) return histHTML();
+    var nav = navBar();
+    if (state.pick) return nav + pickHTML();
+    if (state.run) return nav + runHTML();
+    if (state.result) return nav + resultHTML();
+    if (state.hist) return nav + histHTML();
     if (!bank) {
-      if (loadErr) return '<div class="empty">مش قادر أحمّل بنك الأسئلة: ' + esc(loadErr) + '</div>';
+      if (loadErr) return nav + '<div class="empty">مش قادر أحمّل بنك الأسئلة: ' + esc(loadErr) + '</div>';
       loadData().then(function () { render(); });
-      return '<div class="empty">بيحمّل بنك الأسئلة…</div>';
+      return nav + '<div class="empty">بيحمّل بنك الأسئلة…</div>';
     }
-    return formHTML();
+    return nav + formHTML();
   }
   function render() {
     var root = $('trainRoot');
@@ -294,8 +297,43 @@
     var ex = exByNo(no);
     if (!ex) return;
     state.result = null; state.hist = null;
-    state.run = { no: no, idx: 0, ans: {}, review: false, startedAt: Date.now() };
+    state.pick = { no: no };
+    state.whoQ = '';
     render(); window.scrollTo(0, 0);
+  }
+  function beginRun(no, trainee) {
+    var ex = exByNo(no);
+    if (!ex) return;
+    state.pick = null;
+    state.run = { no: no, idx: 0, ans: {}, review: false, startedAt: Date.now(),
+      traineeId: trainee ? trainee.id : '', traineeName: trainee ? trainee.name : '' };
+    render(); window.scrollTo(0, 0);
+  }
+  function regList() {
+    try { return (window.IPCTrainingRegister && window.IPCTrainingRegister.list()) || []; } catch (e) { return []; }
+  }
+  function pickHTML() {
+    var no = state.pick.no, ex = exByNo(no);
+    var list = regList(), q = (state.whoQ || '').trim();
+    var shown = q ? list.filter(function (t) { return (t.name + ' ' + t.dept + ' ' + t.category).indexOf(q) >= 0; }) : list;
+    var h = '<div class="card tr-head"><b>مين اللي بيمتحن؟</b><small>امتحان رقم ' + no + ' · ' + (ex ? ex.qs.length : 0) + ' سؤال</small></div>';
+    h += '<div class="card tr-block"><div class="hint">اختار المتدرب من سجل التدريب عشان المحاولة تتسجل باسمه في السجل، أو امتحن من غير ربط (المحاولة بتتحفظ على الجهاز بس).</div>' +
+      '<button class="btn btn-primary" type="button" data-ex-who="" style="width:100%;margin-top:10px;min-height:52px">امتحن من غير ربط (بدون اسم)</button>';
+    if (!list.length) {
+      h += '<div class="hint" style="margin-top:10px">مفيش متدربين في سجل التدريب. ضيفهم من «السجل» وبعدين اربط الامتحان بيهم.</div>';
+    } else {
+      if (list.length > 8) {
+        h += '<div class="fld" style="margin-top:12px"><label>دوّر بالاسم</label><input type="text" data-ex-whoq="1" value="' + esc(state.whoQ) + '" autocomplete="off"></div>';
+      }
+      h += '<div class="tr-bh" style="margin-top:12px">المتدربون في السجل (' + shown.length + ')</div>';
+      shown.forEach(function (t) {
+        h += '<button class="btn" type="button" data-ex-who="' + esc(t.id) + '" data-who-name="' + esc((t.name + ' ' + t.category + ' ' + t.dept)) + '" style="width:100%;margin-top:8px;text-align:right;min-height:52px;line-height:1.5">' +
+          esc(t.name) + '<small style="display:block;color:#5b6f78;font-size:11px">' + esc(t.category) + (t.dept ? ' · ' + esc(t.dept) : '') + '</small></button>';
+      });
+      if (q && !shown.length) h += '<div class="hint" style="margin-top:8px">مفيش متدرب بالاسم ده.</div>';
+    }
+    h += '<button class="btn" type="button" data-ex-back="1" style="width:100%;margin-top:12px">رجوع</button></div>';
+    return h;
   }
   function runHTML() {
     var run = state.run, ex = exByNo(run.no);
@@ -304,7 +342,8 @@
     var i = run.idx, q = ex.qs[i];
     var answered = Object.keys(run.ans).length;
     var pct = Math.round(((i + 1) / ex.qs.length) * 100);
-    var h = '<div class="card tr-head"><b>امتحان رقم ' + ex.no + '</b><small>' + esc(state.cfg.dept) + ' · ' + esc(catName(state.cfg.cat)) + '</small></div>';
+    var h = '<div class="card tr-head"><b>امتحان رقم ' + ex.no + '</b><small>' + esc(state.cfg.dept) + ' · ' + esc(catName(state.cfg.cat)) +
+      (run.traineeName ? ' · ' + esc(run.traineeName) : ' · من غير ربط') + '</small></div>';
     h += '<div class="card tr-block"><div class="tr-bh">سؤال ' + (i + 1) + ' من ' + ex.qs.length + '</div>' +
       '<div style="height:8px;background:#e6edf0;border-radius:99px;overflow:hidden;margin:6px 0"><div style="height:100%;width:' + pct + '%;background:#1f5d68"></div></div>' +
       '<div class="hint">جاوبت ' + answered + ' من ' + ex.qs.length + '</div></div>';
@@ -353,7 +392,17 @@
     data.attempts = [{ sig: sigFor(run.no), no: run.no, dept: state.cfg.dept, cat: state.cfg.cat, diff: state.cfg.diff, mode: state.cfg.mode,
       size: ex.qs.length, at: Date.now(), score: score, total: ex.qs.length, pct: pct, blank: blank }].concat(data.attempts || []).slice(0, 200);
     save();
-    state.result = { no: run.no, score: score, total: ex.qs.length, pct: pct, wrong: wrong, blank: blank, at: Date.now() };
+    var linked = false;
+    if (run.traineeId) {
+      try {
+        linked = !!(window.IPCTrainingRegister && window.IPCTrainingRegister.addAttempt(run.traineeId, {
+          at: Date.now(), no: run.no, score: score, total: ex.qs.length, pct: pct,
+          dept: state.cfg.dept, cat: catName(state.cfg.cat), diff: state.cfg.diff
+        }));
+      } catch (e) { linked = false; }
+    }
+    state.result = { no: run.no, score: score, total: ex.qs.length, pct: pct, wrong: wrong, blank: blank, at: Date.now(),
+      traineeId: run.traineeId || '', traineeName: run.traineeName || '', linked: linked };
     state.run = null;
     render(); window.scrollTo(0, 0);
   }
@@ -363,7 +412,11 @@
     h += '<div class="card tr-block" style="text-align:center">' +
       '<div style="font-size:34px;font-weight:800;color:#1f5d68;line-height:1.2">' + r.score + ' من ' + r.total + '</div>' +
       '<div style="font-size:18px;color:#41535e;margin-top:2px">' + r.pct + '٪</div>' +
-      '<div class="hint" style="margin-top:6px">صح ' + r.score + ' · غلط ' + (r.wrong.length - r.blank) + ' · من غير إجابة ' + r.blank + '</div></div>';
+      '<div class="hint" style="margin-top:6px">صح ' + r.score + ' · غلط ' + (r.wrong.length - r.blank) + ' · من غير إجابة ' + r.blank + '</div>' +
+      (r.traineeName
+        ? '<div class="hint" style="margin-top:8px;font-weight:700;color:' + (r.linked ? '#1f5d68' : '#a33') + '">' +
+          (r.linked ? ('اتسجلت في سجل المتدرب: ' + esc(r.traineeName)) : ('مش قادر أسجّلها في السجل: ' + esc(r.traineeName) + ' — المحاولة اتحفظت على الجهاز.')) + '</div>'
+        : '<div class="hint" style="margin-top:8px">محاولة من غير ربط — محفوظة على الجهاز بس.</div>') + '</div>';
     if (r.wrong.length) {
       h += '<div class="card tr-block"><div class="tr-bh">الأسئلة الغلط (' + r.wrong.length + ')</div>';
       r.wrong.forEach(function (w) {
@@ -479,11 +532,17 @@
     if (!root || root._exBound) return;
     root._exBound = true;
     root.addEventListener('click', function (e) {
-      var el = e.target.closest('[data-ex-set],[data-ex-sec],[data-ex-go],[data-ex-print],[data-ex-printall],[data-ex-panel],[data-ex-cat],[data-ex-diff],[data-ex-reset],[data-ex-run],[data-ex-ans],[data-ex-nav],[data-ex-review],[data-ex-final],[data-ex-jump],[data-ex-close],[data-ex-again],[data-ex-new],[data-ex-back],[data-ex-hist]');
+      var el = e.target.closest('[data-ex-set],[data-ex-sec],[data-ex-go],[data-ex-print],[data-ex-printall],[data-ex-panel],[data-ex-cat],[data-ex-diff],[data-ex-reset],[data-ex-run],[data-ex-ans],[data-ex-nav],[data-ex-review],[data-ex-final],[data-ex-jump],[data-ex-close],[data-ex-again],[data-ex-new],[data-ex-back],[data-ex-hist],[data-ex-who],[data-ex-whoq]');
       if (!el) return;
       var cfg = state.cfg;
       if (el.hasAttribute('data-ex-panel')) { state.panel = el.getAttribute('data-ex-panel') || ''; render(); window.scrollTo(0, 0); return; }
       if (el.hasAttribute('data-ex-run')) { startRun(Number(el.getAttribute('data-ex-run'))); return; }
+      if (el.hasAttribute('data-ex-who')) {
+        var wid = el.getAttribute('data-ex-who'), tr = null;
+        if (wid) { regList().forEach(function (x) { if (x.id === wid) tr = x; }); }
+        if (state.pick) beginRun(state.pick.no, tr);
+        return;
+      }
       if (el.hasAttribute('data-ex-ans')) {
         if (!state.run) return;
         state.run.ans[state.run.idx] = Number(el.getAttribute('data-ex-ans'));
@@ -528,6 +587,17 @@
         data.diff[p2[0]] = Number(p2[1]); save(); render(); return;
       }
       if (el.hasAttribute('data-ex-reset')) { data.cats = {}; data.diff = {}; save(); render(); toast('رجعت الإعدادات الافتراضية'); return; }
+    });
+    root.addEventListener('input', function (e) {
+      var el = e.target.closest('[data-ex-whoq]');
+      if (!el) return;
+      var q = String(el.value || '').trim();
+      state.whoQ = q;
+      var btns = root.querySelectorAll('[data-who-name]');
+      for (var i = 0; i < btns.length; i++) {
+        var nm = btns[i].getAttribute('data-who-name') || '';
+        btns[i].style.display = (!q || nm.indexOf(q) >= 0) ? '' : 'none';
+      }
     });
     root.addEventListener('change', function (e) {
       var el = e.target.closest('[data-ex-set]');

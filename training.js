@@ -55,6 +55,7 @@ window.IPCTraining = (function () {
 
   var state = { view: 'units', unitId: null, traineeId: null };
   window.IPCTrainingView = { get: function () { return state.view; } };
+  window.IPCTrainingNav = function () { try { return nav(); } catch (e) { return ''; } };
   var bank = { sections: [] };
   var data = { trainees: [], headcount: {}, content: {}, unitBank: {} };
 
@@ -244,6 +245,18 @@ window.IPCTraining = (function () {
   function isoDone(t) { return !!t && unitProgress(t, ISO).done; }
   function allDone(t) { return stdDone(t) && isoDone(t) && deptProgress(t).done; }
 
+  function whenShort(ts) {
+    var d = new Date(ts);
+    function p(n) { return (n < 10 ? '0' : '') + n; }
+    return p(d.getDate()) + '/' + p(d.getMonth() + 1) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+  }
+  function examSummary(x) {
+    var ex = Array.isArray(x.exams) ? x.exams : [];
+    if (!ex.length) return '';
+    var best = 0;
+    ex.forEach(function (a) { if (a.pct > best) best = a.pct; });
+    return 'امتحانات ' + ex.length + ' · أحسن ' + pctTxt(best);
+  }
   function traineeOverall(t) {
     var sum = 0, n = 0;
     UNITS.forEach(function (u) {
@@ -511,6 +524,7 @@ window.IPCTraining = (function () {
         '<button class="tr-pick" type="button" data-tr-pick="' + x.id + '"><b>' + esc(x.name) + '</b><small>' + esc(x.category) + (x.dept ? ' · ' + esc(x.dept) : '') + '</small></button>' +
         '<span class="tr-ov">' + pctTxt(ov) + '</span>' +
         '<span class="tr-ov" style="font-size:10px">' + bankScoreTxt(x) + '</span>' +
+        (examSummary(x) ? '<span class="tr-ov" style="font-size:10px">' + esc(examSummary(x)) + '</span>' : '') +
         '<span class="tr-done ' + (done ? 'ok' : '') + '">' + (done ? 'أتم' : 'ناقص') + '</span>' +
         '<button class="tr-x" type="button" data-tr-del="' + x.id + '" aria-label="امسح">✕</button></div>';
       if (t && t.id === x.id) html += traineeDetail(x);
@@ -532,7 +546,16 @@ window.IPCTraining = (function () {
     var html = '<div class="tr-detail"><div class="tr-parts">' +
       partChip('الاحتياطات القياسية', stdDone(x)) +
       partChip('احتياطات العزل', isoDone(x)) +
-      partChip('تدريب القسم', deptProgress(x).done) + '</div><div class="tr-modtbl">';
+      partChip('تدريب القسم', deptProgress(x).done) + '</div>';
+    var exs = Array.isArray(x.exams) ? x.exams : [];
+    if (exs.length) {
+      html += '<div class="tr-modtbl"><div class="tr-mrow" style="font-weight:700"><span>الامتحانات (' + exs.length + ')</span><span>النتيجة</span></div>';
+      exs.slice(0, 8).forEach(function (a) {
+        html += '<div class="tr-mrow"><span>' + esc(whenShort(a.at)) + ' · امتحان ' + esc(String(a.no || '')) + (a.dept ? ' · ' + esc(a.dept) : '') + '</span><span class="' + (a.pct >= 50 ? 'ok' : '') + '">' + a.score + '/' + a.total + ' · ' + pctTxt(a.pct) + '</span></div>';
+      });
+      html += '</div>';
+    }
+    html += '<div class="tr-modtbl">';
     UNITS.forEach(function (u) {
       var p = unitProgress(x, u.id);
       var lab = p.pct == null ? '—' : pctTxt(p.pct);
@@ -542,6 +565,7 @@ window.IPCTraining = (function () {
     html += '</div></div>';
     return html;
   }
+
   function partChip(t, on) { return '<span class="tr-part ' + (on ? 'ok' : '') + '">' + (on ? '✓ ' : '○ ') + t + '</span>'; }
   /* ===== ستايل ===== */
   function injectCSS() {
@@ -697,7 +721,7 @@ window.IPCTraining = (function () {
   function render() {
     var root = document.getElementById('trainRoot');
     if (!root) return;
-    var html = nav();
+    var html = (state.view === 'exams') ? '' : nav();
     if (state.view === 'unit') html += whoCard() + unitView();
     else if (state.view === 'bank') html += whoCard() + bankView();
     else if (state.view === 'keys') html += keysView();
@@ -904,6 +928,23 @@ window.IPCTraining = (function () {
       }
     });
   }
+
+  /* واجهة للسجل: مولد الامتحانات بيقرا المتدربين ويسجّل المحاولات في نفس البيانات */
+  window.IPCTrainingRegister = {
+    list: function () {
+      return data.trainees.map(function (t) { return { id: t.id, name: t.name, category: t.category || '', dept: t.dept || '' }; });
+    },
+    addAttempt: function (id, rec) {
+      var t = traineeOf(id);
+      if (!t) return false;
+      if (!Array.isArray(t.exams)) t.exams = [];
+      t.exams.unshift(rec);
+      if (t.exams.length > 50) t.exams.length = 50;
+      save();
+      return true;
+    },
+    attempts: function (id) { var t = traineeOf(id); return (t && Array.isArray(t.exams)) ? t.exams : []; }
+  };
 
   return {
     open: function () {
