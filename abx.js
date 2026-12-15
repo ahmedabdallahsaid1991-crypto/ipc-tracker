@@ -202,10 +202,17 @@ window.IPCAntibiotic = (function () {
     /* لمّا يكون المنتج تركيبة: التصنيف المحلي و AWaRe يتبعوا مدخل التركيبة، مش الاسم العام اللي اتسأل عنه */
     var localLabel = (r.b === 'combo' && r.to) ? r.to : ((r.b === 'combo_unmatched') ? '— (تركيبة)' : (r.g || '—'));
     var awareLabel = (r.b === 'combo' && r.to) ? awareOf(r.to) : ((r.b === 'combo_unmatched') ? '' : awareOf(r.g));
+    /* المجموعة المحلية (مفتوحة/مقيّدة/…) بتظهر بس لو المدخل موجود فعلاً في قائمة التطبيق — مفيش استنتاج */
+    var entryName = (r.b === 'combo' && r.to) ? r.to : ((r.b === 'combo_unmatched') ? '' : (r.g || ''));
+    var entry = entryName ? (drugList().filter(function (x) { return x.name === entryName; })[0] || null) : null;
+    var tierChip = entry
+      ? catChip('المجموعة المحلية: ' + entry.tier, 'background:#e6f2f0;color:#0f6b60')
+      : catChip('المجموعة المحلية: مش في قائمة التطبيق', 'background:#f6f7f8;color:#8a979d');
     return '<div class="card" style="padding:10px;margin-top:8px;background:#fbfcfc">' +
       '<div><b style="font-size:13px">' + esc(r.brand) + '</b> <span class="small muted">· ' + esc(r.co || '') + '</span></div>' +
       '<div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap">' +
-        catChip('التصنيف المحلي: ' + localLabel, 'background:#eef3f6;color:#41535e') +
+        catChip('مدخل الصرف: ' + localLabel, 'background:#eef3f6;color:#41535e') +
+        tierChip +
         catChip('WHO AWaRe 2023: ' + (awareLabel || '—'), 'background:#eef3f6;color:#41535e') +
         catChip(status, st) +
       '</div>' +
@@ -248,7 +255,7 @@ window.IPCAntibiotic = (function () {
     /* دليل EDA: بحث مرجعي — بيعرض الاسم العام المحلي و AWaRe وسبب الاستبعاد، ومش بيربط حاجة */
     h += '<div class="card" style="padding:12px 13px"><b>دليل الأسماء التجارية (هيئة الدواء المصرية)</b>' +
       '<div class="rn-hint">' + (CAT ? ('الدليل محمّل: ' + (CAT.meta.rows_unique || 0) + ' اسم تجاري · في قائمة الصرف ' + (CAT.meta.buckets.picker || 0) + ' · مستبعد بشكل دوائي ' + (CAT.meta.buckets.topical || 0) + ' · تركيبات مربوطة ' + (CAT.meta.buckets.combo || 0) + ' · تركيبات بدون مدخل ' + (CAT.meta.buckets.combo_unmatched || 0)) : (catErr || 'بيتحمّل…')) + '</div>' +
-      '<div class="rn-hint" style="background:#fff9ec;color:#7a4d05;margin-top:8px">التصنيف المحلي هو الاسم اللي بيتسجل بيه الصرف في التطبيق. WHO AWaRe تصنيف عالمي منفصل، و«—» معناها مش متطابق، مش إنه Access. التركيب مكتوب كما هو مسجل عند الهيئة.</div>' +
+      '<div class="rn-hint" style="background:#fff9ec;color:#7a4d05;margin-top:8px">«مدخل الصرف» هو الاسم اللي بيتسجل بيه الصرف في التطبيق. «المجموعة المحلية» (مفتوحة/مقيّدة/بالموافقة) بتظهر بس لما المدخل موجود في قائمة التطبيق، وغير كده مكتوب إنه مش في القائمة. WHO AWaRe تصنيف عالمي منفصل، و«—» معناها مش متطابق، مش إنه Access. التركيب مكتوب كما هو مسجل عند الهيئة.</div>' +
       '<div class="abx-f" style="margin-top:10px"><label>بحث في الدليل</label><input type="text" data-abx-catq value="' + esc(cq) + '" placeholder="اسم تجاري أو اسم عام…"></div>';
     if (cq) {
       var cr = catRows(cq);
