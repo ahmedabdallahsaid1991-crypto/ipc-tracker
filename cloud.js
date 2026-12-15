@@ -339,6 +339,38 @@ import {
   api.loadPolicies = loadPolicies;
   api.loadSuggestions = loadSuggestions;
   api.seedPolicies = seedPolicies;
+  /* دمج ملف اقتراحات مع اللي على السيرفر: بيقرا الموجود، يضيف الجديد، ويحدّث بحقل merge
+     عشان أي حقل مش في الملف يفضل زي ما هو. */
+  function mergeSuggestions(rows, meta, onProgress) {
+    if (!db || !user) return Promise.reject(new Error('مش مسجل دخول'));
+    var list = (rows || []).filter(function (r) { return r && r.id; });
+    if (!list.length) return Promise.reject(new Error('الملف مفيهوش ولا اقتراح'));
+    return getDocs(collection(db, 'suggestions')).then(function (snap) {
+      var have = {};
+      snap.docs.forEach(function (d) { have[d.id] = 1; });
+      var added = 0, updated = 0;
+      list.forEach(function (r) { if (have[String(r.id)]) updated++; else added++; });
+      var chunks = [], size = 200;
+      for (var i = 0; i < list.length; i += size) chunks.push(list.slice(i, i + size));
+      var sent = 0;
+      return chunks.reduce(function (chain, part) {
+        return chain.then(function () {
+          var batch = writeBatch(db);
+          part.forEach(function (r) { batch.set(doc(db, 'suggestions', String(r.id)), r, { merge: true }); });
+          return batch.commit().catch(function (e) {
+            var code = (e && (e.code || e.name)) || '';
+            throw new Error('القواعد رفضت الكتابة في «suggestions»' + (code ? ' (' + code + ')' : '') + (e && e.message ? ' — ' + e.message : ''));
+          }).then(function () { sent += part.length; if (onProgress) onProgress(sent, list.length); });
+        });
+      }, Promise.resolve()).then(function () {
+        if (!meta) return { total: sent, added: added, updated: updated };
+        return setDoc(doc(db, 'suggmeta', 'main'), meta, { merge: true }).then(function () {
+          return { total: sent, added: added, updated: updated };
+        });
+      });
+    });
+  }
+  api.mergeSuggestions = mergeSuggestions;
   api.seedSuggestions = seedSuggestions;
 
   api.pushRound = pushRound;

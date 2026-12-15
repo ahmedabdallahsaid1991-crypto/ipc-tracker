@@ -365,7 +365,8 @@ window.IPCSugg = (function () {
     var h = '<div class="card rn-block" style="padding:12px 13px"><div class="sg-bh"><b>الاقتراحات</b></div>' +
       '<div class="rn-hint">اقتراحات تعديل السياسات وفجوات التدريب، بتيجي من ملف المقارنة بالدليل القومي. التطبيق بيعرضها وبيسجل قرارك، ومش بيكتب نصوص لوحده.</div>' +
       (base.meta.rule ? '<div class="sg-note">قاعدة الملف: ' + esc(base.meta.rule) + '</div>' : '') +
-      (admin() ? '<button class="btn" type="button" data-sg-seed="1" style="width:100%;margin-top:9px">ارفع الاقتراحات للسيرفر (مرة واحدة)</button>' : '') + '</div>';
+      (admin() ? '<button class="btn" type="button" data-sg-import="1" style="width:100%;margin-top:9px">استيراد ملف اقتراحات (JSON)</button>' +
+        '<input type="file" id="sgImp" accept="application/json,.json" class="hide">' : '') + '</div>';
     if (!canRead()) {
       return h + '<div class="pl-warn"><b>' + (signedIn() ? 'الحساب ده مش مفعّل في منشأة الحمام المركزي.' : 'سجّل الدخول عشان تشوف الاقتراحات.') + '</b><br>' +
         'الاقتراحات فيها مقتطفات من نصوص سياسات المستشفى، فبقت على السيرفر ومحدش يقراها غير حساب مفعّل في المنشأة.</div>';
@@ -409,6 +410,21 @@ window.IPCSugg = (function () {
 
   function findSg(id) { for (var i = 0; i < base.items.length; i++) if (base.items[i].id === id) return base.items[i]; return null; }
 
+  /* ---------- استيراد ملف اقتراحات من الجهاز ودمجه على السيرفر ---------- */
+  function importRows(text) {
+    var j = null;
+    try { j = JSON.parse(text); } catch (e) { throw new Error('الملف مش JSON صالح'); }
+    var arr = (j && (j.suggestions || j.items)) || [];
+    if (!arr.length) throw new Error('الملف مفيهوش اقتراحات');
+    var rows = arr.map(function (x, i) {
+      var o = JSON.parse(JSON.stringify(x));
+      o.id = String(o.id || (((o.policy_code || 'sg') + '-' + h32(String(o.title || i))).replace(/\s+/g, '')));
+      return o;
+    });
+    var meta = { note: (j && j.note) || '', counts: (j && j.counts) || null, policy_status: (j && j.policy_status) || [], generated: (j && j.generated) || '', excerpt_stats: (j && j.excerpt_stats) || null };
+    return { rows: rows, meta: meta };
+  }
+
   function bindOnce() {
     if (bound) return;
     bound = true;
@@ -416,6 +432,11 @@ window.IPCSugg = (function () {
       var t = e.target.closest ? e.target.closest('[data-sg-act],[data-sg-open],[data-sg-draft],[data-sg-drop],[data-sg-jump],[data-sg-open-pol],[data-sg-f],[data-sg-seed]') : null;
       if (!t) return;
       var inSugg = !!(t.closest && t.closest('#suggRoot'));
+      if (t.hasAttribute('data-sg-import')) {
+        var inp = document.getElementById('sgImp');
+        if (inp) inp.click();
+        return;
+      }
       if (t.hasAttribute('data-sg-seed')) {
         toast('بيرفع…');
         var self = window.IPCSugg;
@@ -466,6 +487,30 @@ window.IPCSugg = (function () {
         else if (IPCTraining.openKeys) IPCTraining.openKeys();
         return;
       }
+    });
+    document.addEventListener('change', function (e) {
+      var el = e.target;
+      if (!el || el.id !== 'sgImp') return;
+      var f = el.files && el.files[0];
+      if (!f) return;
+      toast('بيستورد…');
+      var fr = new FileReader();
+      fr.onload = function () {
+        var payload;
+        try { payload = importRows(String(fr.result || '')); }
+        catch (err) { toast('الاستيراد فشل: ' + ((err && err.message) || 'الملف مش مقروء')); return; }
+        var C = window.IPCCloud;
+        if (!C || !C.mergeSuggestions) { toast('الاستيراد فشل: السحابة مش محمّلة'); return; }
+        C.mergeSuggestions(payload.rows, payload.meta).then(function (r) {
+          toast('تم الدمج: ' + r.total + ' اقتراح · جديد ' + r.added + ' · محدّث ' + r.updated);
+          loaded = false; loading = null; window.__IPC_SUGG = null;
+          if (window.IPCSugg && window.IPCSugg.open) window.IPCSugg.open();
+        }).catch(function (err) {
+          toast('الاستيراد فشل: ' + ((err && (err.code ? err.code + ' — ' : '')) || '') + ((err && err.message) || 'مش معروف'));
+        });
+      };
+      fr.readAsText(f);
+      el.value = '';
     });
   }
 
