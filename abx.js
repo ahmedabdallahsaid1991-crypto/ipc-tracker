@@ -362,7 +362,7 @@ window.IPCAntibiotic = (function () {
           '<div class="abx-f"><label>القسم</label><select data-abx-dk="dept">' + DEPTS.map(function (d) { return '<option' + (r.dept === d ? ' selected' : '') + '>' + esc(d) + '</option>'; }).join('') + '</select></div>' +
           '<div class="abx-f"><label>الشهر</label><input type="month" data-abx-dk="month" value="' + esc(r.month || '') + '"></div>' +
           '<div class="abx-f"><label>الكمية</label><input type="number" inputmode="numeric" data-abx-dk="qty" value="' + esc(r.qty == null ? '' : r.qty) + '"></div>' +
-          '<div class="abx-yn"><button class="btn btn-primary" type="button" data-abx-dsave="' + i + '">حفظ التعديل</button>' +
+          '<div class="abx-yn"><button class="btn" type="button" data-abx-dsave="' + i + '" style="background:#0f6b60;border-color:#0f6b60;color:#fff;font-weight:800">حفظ التعديل</button>' +
           '<button class="btn" type="button" data-abx-dcancel="1">إلغاء</button></div>' +
           '<div class="rn-hint" style="margin-top:6px">نفس الصف ونفس المفاتيح — مفيش صف جديد ومفيش حذف.</div></div>';
         return;
