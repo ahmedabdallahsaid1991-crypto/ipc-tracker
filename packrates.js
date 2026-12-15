@@ -7,12 +7,12 @@ window.IPCPack = (function () {
   'use strict';
 
   var CFG0 = {
-    cvcIns: { n: 3, t: 'قساطر وريدية مركزية — التركيب', app: 'cvc-insert', src: 'عرض الحزم: 3 عناصر' },
-    cvcCare: { n: 3, t: 'قساطر وريدية مركزية — العناية', app: 'cvc-care', src: 'عرض الحزم: 3 عناصر' },
-    uriIns: { n: 2, t: 'قساطر بولية — التركيب', app: 'urine-insert', src: 'عرض الحزم: عنصران' },
-    uriCare: { n: 6, t: 'قساطر بولية — العناية', app: 'urine-care', src: 'عرض الحزم: 6 عناصر' },
-    vent: { n: 6, t: 'توصيل جهاز التنفس الصناعي', app: 'vent', src: 'عرض الحزم: 6 عناصر' },
-    surg: { n: 8, t: 'عمليات جراحية', app: 'surg-site', src: 'عرض الحزم: 8 عناصر' }
+    cvcIns: { n: 5, t: 'قساطر وريدية مركزية — التركيب', app: 'cvc-insert', src: 'استمارة 3 المطبوعة: 5 عناصر' },
+    cvcCare: { n: 6, t: 'قساطر وريدية مركزية — العناية', app: 'cvc-care', src: 'استمارة 4 المطبوعة: 6 عناصر' },
+    uriIns: { n: 7, t: 'قساطر بولية — التركيب', app: 'urine-insert', src: 'استمارة 5 المطبوعة: 7 عناصر' },
+    uriCare: { n: 6, t: 'قساطر بولية — العناية', app: 'urine-care', src: 'استمارة 6 المطبوعة: 6 عناصر' },
+    vent: { n: 6, t: 'توصيل جهاز التنفس الصناعي', app: 'vent', src: 'استمارة 7 المطبوعة: 6 عناصر' },
+    surg: { n: 6, t: 'عمليات جراحية', app: 'surg-site', src: 'استمارة 8 المطبوعة: 6 عناصر' }
   };
 
   var FORMS = [
@@ -59,8 +59,11 @@ window.IPCPack = (function () {
       if (B && app) { for (var i = 0; i < B.length; i++) if (B[i].id === app) out = (B[i].items || []).slice(); }
     } catch (e) { out = []; }
     var k = n(key), res = [];
-    for (var j = 0; j < k; j++) res.push({ n: j + 1, t: out[j] || '' });
-    return { items: res, appCount: out.length };
+    /* الأسماء بتظهر بس لو عددها مطابق لعدد أعمدة الاستمارة. لو مش مطابق، العمود بيفضل «بند رقم N — الاسم من الورق»
+       بدل ما نعرض اسم في عمود مش بتاعه. */
+    var named = (out.length === k) ? out : [];
+    for (var j = 0; j < k; j++) res.push({ n: j + 1, t: named[j] || '' });
+    return { items: res, appCount: out.length, named: named.length === k };
   }
 
   function injectCSS() {
