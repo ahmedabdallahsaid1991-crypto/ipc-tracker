@@ -107,6 +107,28 @@ window.IPCStatus = (function () {
     return { v: clamp(pct(yes * 2 + no, (yes + no) * 2)), src: 'أقسام البيئة في مرور ' + dmy(v.date) + ': ' + yes + ' نعم · ' + no + ' لا' };
   }
 
+
+  /* عزل التلامس: آخر استمارة تقييم احتياطات (39 بند، 2/1/0/NA) — مؤشر مساند بره الـ٨٠٠.
+     بيقرأ من نفس مخزن «العزل» (blob iso) اللي شاشة التقييم وتاب العزل في المرورات بيكتبوا فيه،
+     عشان الرقم يتحسب مرة واحدة ومفيش عد مزدوج مع بنود العزل اللي جوّا المرور الشهري. */
+  function isoInd() {
+    var d = blob('iso') || {};
+    var fac = Array.isArray(d.fac) ? d.fac : [];
+    if (!fac.length) return { pct: null, src: 'مفيش استمارة تقييم احتياطات عزل التلامس محفوظة' };
+    var latest = fac.slice().sort(function (a, b) { return String(b.date || '').localeCompare(String(a.date || '')); })[0];
+    var ans = latest.answers || {}, sc = 0, ap = 0, na = 0;
+    Object.keys(ans).forEach(function (k) {
+      var v = ans[k];
+      if (v === 'y') { sc += 2; ap++; } else if (v === 'p') { sc += 1; ap++; } else if (v === 'z') { ap++; } else if (v === 'na') { na++; }
+    });
+    if (!ap) return { pct: null, src: 'آخر استمارة (' + dmy(latest.date) + ') ملهاش بنود محسوبة' };
+    return {
+      pct: Math.round(sc * 1000 / (2 * ap)) / 10,
+      src: 'آخر استمارة ' + dmy(latest.date) + ' · ' + (latest.hosp || 'بدون مستشفى') +
+        (latest.dept ? ' — ' + latest.dept : '') + ' · ' + sc + ' من ' + (2 * ap) + ' (' + ap + ' بند محسوب، ' + na + ' NA)'
+    };
+  }
+
   var AXES = [
     { id: 'a1', t: 'برنامج مكافحة العدوى', f: ax1 },
     { id: 'a2', t: 'الإرشادات والسياسات', f: ax2 },
@@ -221,6 +243,13 @@ window.IPCStatus = (function () {
         (man[x.id] != null ? '<button class="btn" type="button" data-fs-clear="' + x.id + '">رجّع للمحسوب</button>' : '') + '</div>' +
         '<div class="fs-err" id="fs-err-' + x.id + '">اكتب رقم من ٠ لـ ١٠٠</div></div>';
     }).join('');
+
+    var iso = isoInd();
+    h += '<div class="fs-ax" style="border-style:dashed"><div class="fs-ah"><b>مؤشر مساند: عزل التلامس (احتياطات العزل — 39 بند)</b>' +
+      '<span class="fs-v' + (iso.pct == null ? ' none' : '') + '">' + (iso.pct == null ? 'مش محسوب' : iso.pct + ' / 100') + '</span></div>' +
+      (iso.pct == null ? '' : '<div class="fs-bar"><i style="width:' + iso.pct + '%"></i></div>') +
+      '<div class="fs-src">المصدر: ' + esc(iso.src) + '</div>' +
+      '<div class="fs-src">الرقم ده مش داخل في الـ٨٠٠ — الدرجة فوق على ٨ محاور IPCAF بس.</div></div>';
 
     h += '<div class="fs-note" style="padding:0 4px">درجة IPCAF من ٨٠٠ على ٨ محاور (١٠٠ لكل محور). الأرقام هنا محسوبة من بيانات التطبيق نفسها، مش من استبيان IPCAF الرسمي، وكل محور مكتوب تحتيه من فين جاله الرقم.</div>';
     root.innerHTML = h;
