@@ -212,6 +212,15 @@ window.IPCJobs = (function () {
 
   /* الصف الأساسي + النص المشترك، من غير تعديلات الجهاز — بنقارن بيه عشان
      الحفظ ما يكتبش نسخة كاملة من الصف، ويكتب الحقول اللي اتغيّرت بس. */
+  /* مقارنة قيمة الفورم بالقيمة المرجعية: الفاضي والغايب زي بعض،
+     عشان الحقل اللي ما اتغيّرش ما يتكتبش كنسخة جهاز. */
+  function sameVal(a, b) {
+    var oa = (a === undefined || a === null) ? '' : a;
+    var ob = (b === undefined || b === null) ? '' : b;
+    if (typeof oa === 'object' || typeof ob === 'object') return JSON.stringify(oa) === JSON.stringify(ob);
+    return String(oa) === String(ob);
+  }
+
   function refFor(id) {
     var b = null;
     (base || []).forEach(function (j, i) { if ((j.id || ('b' + i)) === id) b = j; });
@@ -239,8 +248,7 @@ window.IPCJobs = (function () {
       var next = {};
       Object.keys(prev).forEach(function (k) { if (!(k in obj)) next[k] = prev[k]; });
       Object.keys(obj).forEach(function (k) {
-        var same = JSON.stringify(obj[k]) === JSON.stringify(ref[k]);
-        if (same) delete next[k]; else next[k] = obj[k];
+        if (sameVal(obj[k], ref[k])) delete next[k]; else next[k] = obj[k];
       });
       if (Object.keys(next).length) edits.overrides[id] = next;
       else delete edits.overrides[id];
