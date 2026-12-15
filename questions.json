@@ -7312,5 +7312,363 @@
     "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf"
    }
   ]
+ },
+ {
+  "id": "ext-defs",
+  "type": "اختيار من متعدد وصح وغلط",
+  "title": "التعريفات — اختيار من متعدد وصح/غلط",
+  "title_en": "Definitions — multiple choice and true/false",
+  "instruction": "اختر الإجابة الصحيحة (واحدة فقط):",
+  "instruction_en": "Choose the single best answer:",
+  "count": 13,
+  "source_ids": [
+   "programme"
+  ],
+  "items": [
+   {
+    "id": "dfm-01",
+    "number": 1,
+    "global_number": 275,
+    "question": "بروتينات يفرزها جهاز المناعة استجابةً لدخول مولدات الأجسام المضادة (Antigens)، ووظيفتها مهاجمة الميكروبات ومنعها من الانتشار في الجسم. أي مصطلح يطابق هذا الوصف؟",
+    "question_en": "Proteins secreted by the immune system in response to antigens, whose role is to attack microorganisms and stop them spreading in the body. Which term matches this description?",
+    "options": [
+     "الأجسام المضادة",
+     "مولدات الأجسام المضادة (Antigens)",
+     "البلاعم",
+     "المناعة المكتسبة"
+    ],
+    "options_en": [
+     "Antibodies",
+     "Antigens",
+     "Phagocytes",
+     "Acquired immunity"
+    ],
+    "correct_index": 0,
+    "model_answer": "الوصف يطابق الأجسام المضادة: بروتينات يفرزها جهاز المناعة استجابةً لدخول مولدات الأجسام المضادة، ووظيفتها مهاجمة الميكروبات ومنع انتشارها. مولدات الأجسام المضادة هي ما يحفز إنتاجها، وليست هي الناتج.",
+    "model_answer_en": "The description matches antibodies: proteins secreted by the immune system in response to antigens, whose role is to attack microorganisms and stop them spreading. Antigens are what trigger their production, not the product itself.",
+    "reviewer_note": "",
+    "unit": "",
+    "source": "programme",
+    "source_locator": "",
+    "source_label": "بنك أسئلة البرنامج التدريبي للمستشفى (النسخة الأصلية)",
+    "source_url": ""
+   },
+   {
+    "id": "dfm-02",
+    "number": 2,
+    "global_number": 276,
+    "question": "إزالة الملوثات (الدم وسوائل الجسم والمواد العضوية وبقايا الأنسجة والقاذورات) من سطح الأدوات والآلات والمعدات باستخدام الماء والمنظفات الرغوية، يدويًا أو ميكانيكيًا. أي مصطلح يطابق هذا الوصف؟",
+    "question_en": "Removal of contaminants (blood, body fluids, organic matter, tissue remnants and dirt) from the surfaces of instruments and equipment using water and foaming detergents, manually or mechanically. Which term matches this description?",
+    "options": [
+     "التطهير",
+     "التعقيم",
+     "التنظيف",
+     "إعادة المعالجة"
+    ],
+    "options_en": [
+     "Disinfection",
+     "Sterilization",
+     "Cleaning",
+     "Reprocessing"
+    ],
+    "correct_index": 2,
+    "model_answer": "الوصف يطابق التنظيف، وهو إزالة المواد العضوية والقاذورات بالماء والمنظف. التطهير والتعقيم مرحلتان بعده، ولا يصلحان بديلًا عنه لأن المواد العضوية تُبطل فعلهما.",
+    "model_answer_en": "The description matches cleaning: removing organic matter and dirt with water and detergent. Disinfection and sterilization come after it and are no substitute, because organic matter defeats them.",
+    "reviewer_note": "",
+    "unit": "u06",
+    "source": "programme",
+    "source_locator": "",
+    "source_label": "بنك أسئلة البرنامج التدريبي للمستشفى (النسخة الأصلية)",
+    "source_url": ""
+   },
+   {
+    "id": "dfm-03",
+    "number": 3,
+    "global_number": 277,
+    "question": "التخلص من جميع الميكروبات (البكتيريا والفيروسات والفطريات والطفيليات) بما في ذلك الحويصلات البكتيرية، وهو المطلوب لكل ما يتلامس مع مجرى الدم أو يخترق الأنسجة. أي مصطلح يطابق هذا الوصف؟",
+    "question_en": "Elimination of all microorganisms (bacteria, viruses, fungi and parasites), including bacterial spores, and the requirement for anything that contacts the bloodstream or penetrates tissue. Which term matches this description?",
+    "options": [
+     "التطهير عالي المستوى",
+     "التنظيف",
+     "التعقيم",
+     "التطهير منخفض المستوى"
+    ],
+    "options_en": [
+     "High-level disinfection",
+     "Cleaning",
+     "Sterilization",
+     "Low-level disinfection"
+    ],
+    "correct_index": 2,
+    "model_answer": "الوصف يطابق التعقيم، لأنه الوحيد الذي يشمل الحويصلات البكتيرية، ويُستخدم للأدوات الحرجة التي تخترق الأنسجة أو تدخل مجرى الدم (بالبخار أو الحرارة الجافة أو الكيماويات أو البلازما والإيثيلين أكسيد).",
+    "model_answer_en": "The description matches sterilization, the only process that covers bacterial spores, and it is used for critical items that penetrate tissue or enter the bloodstream (by steam, dry heat, chemicals, plasma or ethylene oxide).",
+    "reviewer_note": "",
+    "unit": "u06",
+    "source": "programme",
+    "source_locator": "",
+    "source_label": "بنك أسئلة البرنامج التدريبي للمستشفى (النسخة الأصلية)",
+    "source_url": ""
+   },
+   {
+    "id": "dfm-04",
+    "number": 4,
+    "global_number": 278,
+    "question": "عدوى لم تكن موجودة لدى المريض عند دخوله المنشأة الصحية ولم تكن في فترة حضانة، وتحدث أثناء إقامته في المستشفى. أي مصطلح يطابق هذا الوصف؟",
+    "question_en": "An infection that was not present or incubating when the patient was admitted, and that occurs during the hospital stay. Which term matches this description?",
+    "options": [
+     "العدوى المرتبطة بتقديم الخدمة الصحية",
+     "العدوى المجتمعية",
+     "التلوث (Colonization)",
+     "العدوى الانتهازية"
+    ],
+    "options_en": [
+     "Healthcare-associated infection",
+     "Community-acquired infection",
+     "Colonization",
+     "Opportunistic infection"
+    ],
+    "correct_index": 0,
+    "model_answer": "الوصف يطابق العدوى المرتبطة بتقديم الخدمة الصحية: لم تكن موجودة أو في حضانة عند الدخول وحدثت أثناء الإقامة. العدوى المجتمعية موجودة أو في حضانة عند الدخول، والتلوث وجود ميكروبات دون عدوى.",
+    "model_answer_en": "The description matches healthcare-associated infection: not present or incubating on admission, occurring during the stay. A community-acquired infection is present or incubating on admission, and colonization is microorganisms without infection.",
+    "reviewer_note": "",
+    "unit": "",
+    "source": "programme",
+    "source_locator": "",
+    "source_label": "بنك أسئلة البرنامج التدريبي للمستشفى (النسخة الأصلية)",
+    "source_url": ""
+   },
+   {
+    "id": "dfm-05",
+    "number": 5,
+    "global_number": 279,
+    "question": "مجموعة الإجراءات والاحتياطات التي تمنع وصول الميكروبات إلى الأنسجة أو الأغشية المخاطية أو المجال المعقم أثناء الإجراءات الطبية، ومن صورها أسلوب عدم اللمس (No-touch technique). أي مصطلح يطابق هذا الوصف؟",
+    "question_en": "The set of procedures and precautions that prevent microorganisms reaching tissue, mucous membranes or the sterile field during medical procedures, including the no-touch technique. Which term matches this description?",
+    "options": [
+     "الاحتياطات القياسية",
+     "الأسلوب المعقم",
+     "احتياطات العزل",
+     "التطهير النهائي"
+    ],
+    "options_en": [
+     "Standard precautions",
+     "Aseptic technique",
+     "Isolation precautions",
+     "Terminal disinfection"
+    ],
+    "correct_index": 1,
+    "model_answer": "الوصف يطابق الأسلوب المعقم: إجراءات تمنع وصول الميكروبات للأنسجة والأغشية والمجال المعقم، ومنها عدم لمس الأجزاء المعقمة واستخدام الأدوات والقفازات المعقمة.",
+    "model_answer_en": "The description matches aseptic technique: measures that keep microorganisms away from tissue, mucous membranes and the sterile field, including not touching sterile parts and using sterile instruments and gloves.",
+    "reviewer_note": "",
+    "unit": "u04",
+    "source": "programme",
+    "source_locator": "",
+    "source_label": "بنك أسئلة البرنامج التدريبي للمستشفى (النسخة الأصلية)",
+    "source_url": ""
+   },
+   {
+    "id": "dfm-06",
+    "number": 6,
+    "global_number": 280,
+    "question": "الالتهاب الرئوي عدوى تصيب الأغشية المخاطية للأنف والحلق فقط، ولا تصل إلى أنسجة الرئة.",
+    "question_en": "Pneumonia is an infection of the mucous membranes of the nose and throat only, and does not reach lung tissue.",
+    "options": [
+     "صح",
+     "غلط"
+    ],
+    "options_en": [
+     "True",
+     "False"
+    ],
+    "correct_index": 1,
+    "model_answer": "العبارة خاطئة: الالتهاب الرئوي عدوى تصيب أنسجة الرئة والحويصلات الهوائية، ومن أعراضها الحمى العالية والكحة وضيق النفس، وتنتقل عن طريق الرذاذ والاستنشاق.",
+    "model_answer_en": "False: pneumonia infects lung tissue and the air sacs, with high fever, cough and breathlessness, and it spreads by droplets and inhalation.",
+    "reviewer_note": "",
+    "unit": "u03",
+    "source": "programme",
+    "source_locator": "",
+    "source_label": "بنك أسئلة البرنامج التدريبي للمستشفى (النسخة الأصلية)",
+    "source_url": ""
+   },
+   {
+    "id": "dfm-07",
+    "number": 7,
+    "global_number": 281,
+    "question": "حامل مسببات العدوى قد ينقل الميكروبات إلى الآخرين دون أن تظهر عليه أعراض المرض.",
+    "question_en": "A carrier can transmit microorganisms to others without showing symptoms of the disease.",
+    "options": [
+     "صح",
+     "غلط"
+    ],
+    "options_en": [
+     "True",
+     "False"
+    ],
+    "correct_index": 0,
+    "model_answer": "العبارة صحيحة: الحامل توجد لديه الميكروبات دون أعراض مرضية، وأحيانًا دون أي علامة لاستجابة مناعية، ومع ذلك يستطيع نقلها للآخرين، ولهذا لا يكفي الاعتماد على الأعراض لاكتشافه.",
+    "model_answer_en": "True: a carrier harbours microorganisms without clinical symptoms, sometimes without any sign of immune response, yet can transmit them, which is why symptoms alone cannot be relied on to detect carriers.",
+    "reviewer_note": "",
+    "unit": "",
+    "source": "programme",
+    "source_locator": "",
+    "source_label": "بنك أسئلة البرنامج التدريبي للمستشفى (النسخة الأصلية)",
+    "source_url": ""
+   },
+   {
+    "id": "dfm-08",
+    "number": 8,
+    "global_number": 282,
+    "question": "الاحتياطات القياسية هي أهم الإجراءات المتبعة لرعاية كافة المرضى بصرف النظر عما إذا كانوا مصابين بأمراض معدية أم لا.",
+    "question_en": "Standard precautions are the main measures used in the care of all patients whether or not they have an infectious disease.",
+    "options": [
+     "صح",
+     "غلط"
+    ],
+    "options_en": [
+     "True",
+     "False"
+    ],
+    "correct_index": 0,
+    "model_answer": "العبارة صحيحة، وتشمل: نظافة وتطهير الأيدي، أدوات الوقاية الشخصية، الاحتياطات التنفسية وآداب السعال، الحقن الآمن، إعادة معالجة الأدوات، تنظيف وتطهير البيئة، إعادة معالجة المنسوجات، وإدارة المخلفات.",
+    "model_answer_en": "True, and the measures include hand hygiene, personal protective equipment, respiratory hygiene and cough etiquette, safe injection practice, reprocessing of devices, cleaning and disinfection of the environment, textile reprocessing and waste management.",
+    "reviewer_note": "",
+    "unit": "u04",
+    "source": "programme",
+    "source_locator": "",
+    "source_label": "بنك أسئلة البرنامج التدريبي للمستشفى (النسخة الأصلية)",
+    "source_url": ""
+   },
+   {
+    "id": "dfm-09",
+    "number": 9,
+    "global_number": 283,
+    "question": "عدوى تحدث في موضع العملية الجراحية بعد الجراحة، وتشمل عدوى الجرح السطحي والعميق وعدوى العضو أو التجويف الذي جرى فيه الإجراء. أي مصطلح يطابق هذا الوصف؟",
+    "question_en": "An infection at the surgical site after an operation, covering superficial and deep wound infection and infection of the organ or cavity involved. Which term matches this description?",
+    "options": [
+     "عدوى موضع الجراحة",
+     "عدوى مجرى الدم المرتبطة بالقسطرة المركزية",
+     "الالتهاب الرئوي المرتبط بالمنفسة",
+     "عدوى المسالك البولية المرتبطة بالقسطرة"
+    ],
+    "options_en": [
+     "Surgical site infection",
+     "Central line-associated bloodstream infection",
+     "Ventilator-associated pneumonia",
+     "Catheter-associated urinary tract infection"
+    ],
+    "correct_index": 0,
+    "model_answer": "الوصف يطابق عدوى موضع الجراحة، وأهم طرق الوقاية منها: التطهير الجراحي لليدين، والجونلة والقفاز المعقم، والحفاظ على المجال المعقم، والتحكم في عدد الموجودين في غرفة العمليات وحركتهم.",
+    "model_answer_en": "The description matches surgical site infection, and its main preventive measures are surgical hand antisepsis, sterile gown and gloves, maintaining the sterile field, and controlling the number and movement of people in the operating room.",
+    "reviewer_note": "",
+    "unit": "u11",
+    "source": "programme",
+    "source_locator": "",
+    "source_label": "بنك أسئلة البرنامج التدريبي للمستشفى (النسخة الأصلية)",
+    "source_url": ""
+   },
+   {
+    "id": "dfm-10",
+    "number": 10,
+    "global_number": 284,
+    "question": "التطهير يقضي على أعداد كبيرة من الحويصلات البكتيرية كما يفعل التعقيم.",
+    "question_en": "Disinfection destroys large numbers of bacterial spores just as sterilization does.",
+    "options": [
+     "صح",
+     "غلط"
+    ],
+    "options_en": [
+     "True",
+     "False"
+    ],
+    "correct_index": 1,
+    "model_answer": "العبارة خاطئة: التطهير يقضي على البكتيريا غير المتحوصلة وبعض الحويصلات باستخدام مواد كيميائية بتركيز وزمن تلامس محددين، ولا يقضي على أعداد كبيرة من الحويصلات، ولهذا تحتاج الأدوات الحرجة إلى تعقيم لا تطهير.",
+    "model_answer_en": "False: disinfection destroys non-sporing bacteria and some spores using chemicals at a defined concentration and contact time, but it does not destroy large numbers of spores, which is why critical items need sterilization, not disinfection.",
+    "reviewer_note": "",
+    "unit": "u06",
+    "source": "programme",
+    "source_locator": "",
+    "source_label": "بنك أسئلة البرنامج التدريبي للمستشفى (النسخة الأصلية)",
+    "source_url": ""
+   },
+   {
+    "id": "dfm-11",
+    "number": 11,
+    "global_number": 285,
+    "question": "تسمم الدم يظهر في صورة حمى وقشعريرة وتسارع في النبض وهبوط في ضغط الدم.",
+    "question_en": "Septicaemia presents with fever, chills, rapid pulse and falling blood pressure.",
+    "options": [
+     "صح",
+     "غلط"
+    ],
+    "options_en": [
+     "True",
+     "False"
+    ],
+    "correct_index": 0,
+    "model_answer": "العبارة صحيحة: تسمم الدم (تجرثم الدم) حالة خطيرة تنتج عن وجود الميكروبات أو سمومها في مجرى الدم وتكاثرها وانتشارها بالجسم، وتظهر بهذه العلامات.",
+    "model_answer_en": "True: septicaemia (bacteraemia) is a serious condition caused by microorganisms or their toxins in the bloodstream multiplying and spreading through the body, and it presents with these signs.",
+    "reviewer_note": "",
+    "unit": "u10",
+    "source": "programme",
+    "source_locator": "",
+    "source_label": "بنك أسئلة البرنامج التدريبي للمستشفى (النسخة الأصلية)",
+    "source_url": ""
+   },
+   {
+    "id": "dfm-12",
+    "number": 12,
+    "global_number": 286,
+    "question": "مقاومة الجسم لوجود وانتشار مسببات العدوى من أنواع الجراثيم المختلفة. أي مصطلح يطابق هذا الوصف؟",
+    "question_en": "The body's resistance to the presence and spread of pathogens of various types. Which term matches this description?",
+    "options": [
+     "القابلية للإصابة (Susceptibility)",
+     "المناعة",
+     "فترة الحضانة",
+     "العدوى الانتهازية"
+    ],
+    "options_en": [
+     "Susceptibility",
+     "Immunity",
+     "Incubation period",
+     "Opportunistic infection"
+    ],
+    "correct_index": 1,
+    "model_answer": "الوصف يطابق المناعة. القابلية للإصابة هي عكسها (غياب مقاومة فعّالة لمسبب معين)، وفترة الحضانة زمن بين الإصابة وظهور الأعراض.",
+    "model_answer_en": "The description matches immunity. Susceptibility is its opposite (absence of effective resistance to a pathogen), and the incubation period is the time between infection and symptoms.",
+    "reviewer_note": "",
+    "unit": "",
+    "source": "programme",
+    "source_locator": "",
+    "source_label": "بنك أسئلة البرنامج التدريبي للمستشفى (النسخة الأصلية)",
+    "source_url": ""
+   },
+   {
+    "id": "dfm-13",
+    "number": 13,
+    "global_number": 287,
+    "question": "الفترة الزمنية ما بين الإصابة بالميكروبات المعدية وظهور أول الأعراض المرضية للمرض. أي مصطلح يطابق هذا الوصف؟",
+    "question_en": "The period between infection with the microorganisms and the appearance of the first symptoms of the disease. Which term matches this description?",
+    "options": [
+     "فترة النقاهة",
+     "مرحلة المرض",
+     "فترة الحضانة",
+     "فترة العدوى"
+    ],
+    "options_en": [
+     "Convalescent period",
+     "Disease stage",
+     "Incubation period",
+     "Infectious period"
+    ],
+    "correct_index": 2,
+    "model_answer": "الوصف يطابق فترة الحضانة. مرحلة المرض هي فترة ظهور العلامات والأعراض، وفترة النقاهة تأتي بعدها، ولذلك لا تُخلط الحضانة بمرحلة المرض.",
+    "model_answer_en": "The description matches the incubation period. The disease stage is when signs and symptoms appear, and the convalescent period follows it, so incubation must not be confused with the disease stage.",
+    "reviewer_note": "",
+    "unit": "",
+    "source": "programme",
+    "source_locator": "",
+    "source_label": "بنك أسئلة البرنامج التدريبي للمستشفى (النسخة الأصلية)",
+    "source_url": ""
+   }
+  ]
  }
 ]

@@ -185,7 +185,7 @@
       [['paper', 'ورقي (طباعة)'], ['elec', 'إلكتروني (على الشاشة)']].map(function (o) {
         return '<option value="' + o[0] + '"' + (o[0] === cfg.mode ? ' selected' : '') + '>' + o[1] + '</option>';
       }).join('') + '</select></div>' +
-      (cfg.mode === 'elec' ? '<div class="hint">الامتحان الإلكتروني بيتسحب من أسئلة الاختيار من متعدد وصح وغلط بس، لأن التصحيح تلقائي. أسئلة التعريف بتفضل في الامتحان الورقي.</div>' : '') +
+      (cfg.mode === 'elec' ? '<div class="hint">كل أسئلة البنك دلوقتي اختيار من متعدد أو صح وغلط، فالتصحيح تلقائي في الامتحان الإلكتروني.</div>' : '') +
       '<div class="fld" style="margin-top:10px"><label>القسم</label><select data-ex-set="dept">' + opts(deptList(), cfg.dept) + '</select></div>' +
       '<div class="fld" style="margin-top:10px"><label>الفئة</label><select data-ex-set="cat">' +
       CATS.map(function (c) { return '<option value="' + c.id + '"' + (c.id === cfg.cat ? ' selected' : '') + '>' + c.t + '</option>'; }).join('') + '</select></div>' +
