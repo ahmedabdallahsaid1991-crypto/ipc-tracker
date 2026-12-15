@@ -144,6 +144,7 @@ window.IPCLibrary = (function () {
   },
   {
     "g": "العروض",
+    "hidden": true,
     "n": "L3 الحزم الوقائية لمنع العدوى.pptx",
     "t": "PPTX",
     "s": "1.03 ميجا",
@@ -365,15 +366,17 @@ window.IPCLibrary = (function () {
     document.head.appendChild(st);
   }
 
+  /* الصفوف المعلّمة hidden بتفضل في الملف (نقدر نرجّعها) بس مش بتظهر في القائمة */
+  function visible() { return ITEMS.filter(function (i) { return !i.hidden; }); }
   function counts() {
     var c = {};
-    ITEMS.forEach(function (i) { c[i.g] = (c[i.g] || 0) + 1; });
+    visible().forEach(function (i) { c[i.g] = (c[i.g] || 0) + 1; });
     return c;
   }
 
   function shown() {
     var q = state.q.trim();
-    return ITEMS.filter(function (i) {
+    return visible().filter(function (i) {
       if (state.g !== 'الكل' && i.g !== state.g) return false;
       if (!q) return true;
       return (i.n + ' ' + i.g + ' ' + i.t).toLowerCase().indexOf(q.toLowerCase()) >= 0;
@@ -391,7 +394,7 @@ window.IPCLibrary = (function () {
     var root = $('libRoot');
     if (!root) return;
     var c = counts();
-    var total = ITEMS.length;
+    var total = visible().length;
     var h = '<div class="card rn-block" style="padding:13px 14px"><div class="rn-bh">المكتبة المرجعية</div>' +
       '<div class="rn-hint">الدليل القومي والعروض التدريبية بتاعة أحمد، والمراجع العربية من WHO وCDC. كل مرجع متأكد منه: الملف بيفتح، ونوعه وحجمه وعدد صفحاته من الملف نفسه.</div></div>';
     h += '<div class="lb-sum"><div><b>' + total + '</b><small>مرجع</small></div>' +
