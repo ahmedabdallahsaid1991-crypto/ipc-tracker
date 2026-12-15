@@ -10,7 +10,7 @@ window.IPCAntibiotic = (function () {
     or: { t: 'العمليات', totalLabel: 'العدد الإجمالي للعمليات أثناء اليوم', unit: 'عملية' }
   };
 
-  var state = { view: 'list', variant: 'wards', editId: null, month: '', dept: '', err: '', msg: '' };
+  var state = { dispEdit: null, view: 'list', variant: 'wards', editId: null, month: '', dept: '', err: '', msg: '' };
   var data = { items: [] };
 
   function $(id) { return document.getElementById(id); }
@@ -332,16 +332,45 @@ window.IPCAntibiotic = (function () {
     return h;
   }
 
+  /* بصمة السجل: بنقارنها وقت الحفظ عشان التعديل ما يقعش على صف تاني لو القايمة اتغيرت */
+  function rowPrint(r) { return [r.drug || '', r.dept || '', r.month || '', String(r.qty == null ? '' : r.qty)].join('|'); }
+  function dispSave(i, patch) {
+    var sv = null;
+    try { sv = IPCStore.getBlob ? IPCStore.getBlob('surveillance') : null; } catch (e) { sv = null; }
+    if (!sv || !Array.isArray(sv.abx) || !sv.abx[i]) return 'الصف مش موجود';
+    if (rowPrint(sv.abx[i]) !== state.dispEdit.print) return 'السجل اتغير من مكان تاني — اقفل وافتح تاني';
+    Object.keys(patch).forEach(function (k) { sv.abx[i][k] = patch[k]; });   /* نفس المفاتيح، مفيش حقول جديدة */
+    try { IPCStore.setBlob('surveillance', sv); } catch (e) { return 'الحفظ على الجهاز فشل'; }
+    return '';
+  }
+
   function dispView() {
     var sv = null;
     try { sv = IPCStore.getBlob ? IPCStore.getBlob('surveillance') : null; } catch (e) { sv = null; }
     var rows = (sv && Array.isArray(sv.abx)) ? sv.abx : [];
     var h = '<div class="card" style="padding:12px 13px"><b>صرف المضادات الشهري</b>' +
-      '<div class="rn-hint">ده سجل الصرف اللي كان جوّه الترصد. البيانات زي ما هي، ومعروضة هنا بدل ما تكون في تابين.</div>';
+      '<div class="rn-hint">ده سجل الصرف اللي كان جوّه الترصد. البيانات زي ما هي، ومعروضة هنا بدل ما تكون في تابين.</div>' +
+      '<div class="rn-hint" style="background:#fff9ec;color:#7a4d05;margin-top:8px"><b>السجل ده محفوظ على الجهاز ده بس.</b> مفيش مزامنة مع السيرفر، والتعديل هنا بيغيّر نسخة الجهاز بس.</div>';
     if (!rows.length) h += '<div class="rn-hint" style="margin-top:8px">مفيش صرف مسجل.</div>';
-    rows.slice().reverse().forEach(function (r) {
-      h += '<div class="card" style="padding:10px;margin-top:8px;background:#fbfcfc"><b style="font-size:13px">' + esc(r.drug || '—') + '</b>' +
-        '<div class="small muted">' + esc(r.dept || '—') + ' · ' + esc(r.month || '') + ' · الكمية: ' + esc(r.qty || '') + '</div></div>';
+    var n = rows.length;
+    rows.slice().reverse().forEach(function (r, di) {
+      var i = n - 1 - di;                       /* فهرس الصف الحقيقي في المخزن */
+      if (state.dispEdit && state.dispEdit.i === i) {
+        h += '<div class="card" style="padding:10px;margin-top:8px;background:#f2f8f7;border:1px solid #bcd9d3">' +
+          '<b style="font-size:13px">تعديل الصف</b>' +
+          '<div class="abx-f" style="margin-top:8px"><label>الصنف</label><select data-abx-dk="drug">' + drugOptions(r.drug || '') + '</select></div>' +
+          '<div class="abx-f"><label>القسم</label><select data-abx-dk="dept">' + DEPTS.map(function (d) { return '<option' + (r.dept === d ? ' selected' : '') + '>' + esc(d) + '</option>'; }).join('') + '</select></div>' +
+          '<div class="abx-f"><label>الشهر</label><input type="month" data-abx-dk="month" value="' + esc(r.month || '') + '"></div>' +
+          '<div class="abx-f"><label>الكمية</label><input type="number" inputmode="numeric" data-abx-dk="qty" value="' + esc(r.qty == null ? '' : r.qty) + '"></div>' +
+          '<div class="abx-yn"><button class="btn btn-primary" type="button" data-abx-dsave="' + i + '">حفظ التعديل</button>' +
+          '<button class="btn" type="button" data-abx-dcancel="1">إلغاء</button></div>' +
+          '<div class="rn-hint" style="margin-top:6px">نفس الصف ونفس المفاتيح — مفيش صف جديد ومفيش حذف.</div></div>';
+        return;
+      }
+      h += '<div class="card" style="padding:10px;margin-top:8px;background:#fbfcfc"><div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start">' +
+        '<div><b style="font-size:13px">' + esc(r.drug || '—') + '</b>' +
+        '<div class="small muted">' + esc(r.dept || '—') + ' · ' + esc(r.month || '') + ' · الكمية: ' + esc(r.qty == null ? '' : r.qty) + '</div></div>' +
+        '<button class="btn small" type="button" data-abx-dedit="' + i + '">تعديل</button></div></div>';
     });
     h += '</div>';
     return h;
@@ -561,7 +590,7 @@ window.IPCAntibiotic = (function () {
     if (!root || root._bound) return;
     root._bound = true;
     root.addEventListener('click', function (e) {
-      var t = e.target.closest('[data-abx-var],[data-abx-view],[data-abx-new],[data-abx-back],[data-abx-addrow],[data-abx-save],[data-abx-edit],[data-abx-rm],[data-abx-delrow],[data-abx-yn],[data-abx-del],[data-abx-undel],[data-abx-delnew],[data-abx-adddrug],[data-abx-linkbrand],[data-abx-unlink]');
+      var t = e.target.closest('[data-abx-var],[data-abx-view],[data-abx-new],[data-abx-back],[data-abx-addrow],[data-abx-save],[data-abx-edit],[data-abx-rm],[data-abx-delrow],[data-abx-yn],[data-abx-del],[data-abx-undel],[data-abx-delnew],[data-abx-adddrug],[data-abx-linkbrand],[data-abx-unlink],[data-abx-dedit],[data-abx-dsave],[data-abx-dcancel]');
       if (!t) return;
       if (t.hasAttribute('data-abx-view')) {
         state.view = t.getAttribute('data-abx-view'); state.err = '';
@@ -617,6 +646,23 @@ window.IPCAntibiotic = (function () {
       if (t.hasAttribute('data-abx-back')) { state.view = 'list'; render(); return; }
       if (t.hasAttribute('data-abx-addrow')) { curRec().rows.push({}); render(); return; }
       if (t.hasAttribute('data-abx-delrow')) { curRec().rows.splice(Number(t.getAttribute('data-abx-delrow')), 1); render(); return; }
+      if (t.hasAttribute('data-abx-dedit')) {
+        var di = Number(t.getAttribute('data-abx-dedit'));
+        var sv0 = null; try { sv0 = IPCStore.getBlob('surveillance'); } catch (e) { sv0 = null; }
+        var r0 = sv0 && sv0.abx ? sv0.abx[di] : null;
+        if (!r0) { if (window.toast) window.toast('الصف مش موجود'); return; }
+        state.dispEdit = { i: di, print: rowPrint(r0) }; render(); window.scrollTo(0, 0); return;
+      }
+      if (t.hasAttribute('data-abx-dcancel')) { state.dispEdit = null; render(); return; }
+      if (t.hasAttribute('data-abx-dsave')) {
+        var si = Number(t.getAttribute('data-abx-dsave'));
+        var pick = function (k) { var el = document.querySelector('[data-abx-dk="' + k + '"]'); return el ? el.value : ''; };
+        var err = dispSave(si, { drug: pick('drug'), dept: pick('dept'), month: pick('month'), qty: pick('qty') });
+        if (err) { if (window.toast) window.toast(err); return; }
+        state.dispEdit = null; render();
+        if (window.toast) window.toast('التعديل اتحفظ على الجهاز');
+        return;
+      }
       if (t.hasAttribute('data-abx-yn')) {
         var p = t.getAttribute('data-abx-yn').split('|');
         var row = curRec().rows[Number(p[0])];
