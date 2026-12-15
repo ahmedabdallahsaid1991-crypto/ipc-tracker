@@ -7,6 +7,15 @@ window.IPCLibrary = (function () {
   var ITEMS = [
   {
     "g": "الدليل القومي",
+    "n": "الحزم الوقائية",
+    "s2": "المصدر: الخطة التنفيذية لمكافحة المقاومة لمضادات الميكروبات 2023 — منع ومكافحة العدوى (وزارة الصحة والسكان — الإدارة العامة لمكافحة العدوى)",
+    "t": "PDF",
+    "s": "638 كيلوبايت",
+    "p": 22,
+    "u": "https://drive.google.com/file/d/1QRqA64rLxQlXzyfSxQ6G-JKc6z1Pb9n5/view"
+  },
+  {
+    "g": "الدليل القومي",
     "n": "الدليل القومي لمكافحة العدوى 2020 — الجزء الأول",
     "t": "PDF",
     "s": "13.00 ميجا",
@@ -346,6 +355,7 @@ window.IPCLibrary = (function () {
       '.lb-g{font-size:12px;font-weight:800;color:var(--teal-d);margin:14px 2px 7px;display:flex;justify-content:space-between;align-items:center}',
       '.lb-g span{font-weight:500;color:var(--muted);font-size:11px}',
       '.lb-row{display:flex;align-items:center;gap:9px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 11px;margin-bottom:7px}',
+      '.lb-src{display:block;font-size:10.5px;color:var(--muted);line-height:1.65;margin:2px 0 0;font-style:normal}',
       '.lb-r1{flex:1;min-width:0}',
       '.lb-r1 b{display:block;font-size:13px;line-height:1.5;color:var(--ink);overflow-wrap:anywhere}',
       '.lb-r1 small{display:block;font-size:11px;color:var(--muted);margin-top:3px}',
@@ -401,7 +411,7 @@ window.IPCLibrary = (function () {
       if (!rows.length) return;
       h += '<div class="lb-g">' + esc(g) + '<span>' + rows.length + '</span></div>';
       rows.forEach(function (i) {
-        h += '<div class="lb-row"><div class="lb-r1"><b>' + esc(i.n) + '</b><small>' + esc(meta(i)) + '</small></div>' +
+        h += '<div class="lb-row"><div class="lb-r1"><b>' + esc(i.n) + '</b>' + (i.s2 ? '<i class="lb-src">' + esc(i.s2) + '</i>' : '') + '<small>' + esc(meta(i)) + '</small></div>' +
           '<a class="lb-open" href="' + esc(i.u) + '" target="_blank" rel="noopener">فتح</a></div>';
       });
     });
