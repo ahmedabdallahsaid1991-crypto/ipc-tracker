@@ -205,7 +205,7 @@ window.IPCCare = (function () {
     if (!D) return '<div class="card rn-block">' + (loadErr || 'بيتحمّل…') + '</div>';
     var t = total(a);
     var html = '<button class="back" type="button" data-cr-back="1" style="padding:6px 0">→ رجوع</button>';
-    html += '<div class="card rn-block"><div class="rn-bh">ترويسة النموذج</div>' +
+    html += '<div class="card rn-block"><div class="rn-bh">header النموذج</div>' +
       '<div class="fld"><label>اسم المنشأة</label><input id="cr-fac" class="rn-in" value="' + esc(a.facility) + '" autocomplete="off"></div>' +
       '<div class="rn-two" style="margin-top:7px"><div class="fld"><label>المحافظة</label><input id="cr-gov" class="rn-in" value="' + esc(a.gov) + '" autocomplete="off"></div>' +
       '<div class="fld"><label>التاريخ</label><input id="cr-date" class="rn-in" inputmode="numeric" placeholder="يوم/شهر/سنة" value="' + esc(dmy(a.date)) + '"></div></div>' +
