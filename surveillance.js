@@ -382,7 +382,7 @@ window.IPCSurv = (function () {
   }
 
   function tabsHTML(active) {
-    var t = [['cases', 'الحالات'], ['rates', 'المعدلات'], ['stmt', 'البيان'], ['abx', 'استهلاك المضادات']];
+    var t = [['cases', 'الحالات'], ['rates', 'المعدلات'], ['stmt', 'البيان']];
     return '<div class="chips" style="margin-bottom:10px">' + t.map(function (x) {
       return '<button class="chip-btn' + (x[0] === active ? ' on' : '') + '" type="button" data-sv-tab="' + x[0] + '">' + x[1] + '</button>';
     }).join('') + '</div>';

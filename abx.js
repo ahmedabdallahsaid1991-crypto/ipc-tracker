@@ -65,6 +65,98 @@ window.IPCAntibiotic = (function () {
     ]
   };
 
+  /* ---------- قائمة المضادات (من جدول التصنيف الموجود في surv.json) ---------- */
+  var drugDef = null, drugLoad = null;
+  function loadDrugs() {
+    if (drugDef || drugLoad) return drugLoad || Promise.resolve(drugDef);
+    drugLoad = fetch('./surv.json', { cache: 'default' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) {
+        drugDef = (j && j.antibiotics) || { tiers: [], source: '' };
+        return drugDef;
+      })
+      .catch(function () { drugDef = { tiers: [], source: '' }; return drugDef; });
+    return drugLoad;
+  }
+  function drugList() {
+    var out = [];
+    var tiers = (drugDef && drugDef.tiers) || [];
+    tiers.forEach(function (t) {
+      (t.drugs || []).forEach(function (d) { out.push({ name: d, tier: t.tier, group: t.label, tid: t.id }); });
+    });
+    var custom = (data.list && data.list.items) || [];
+    custom.forEach(function (x) { if (x && x.name) out.push({ name: x.name, tier: x.tier || 'مضافة', group: x.group || 'مضافة', tid: 'custom' }); });
+    var hidden = (data.list && data.list.hidden) || [];
+    return out.filter(function (x) { return hidden.indexOf(x.name) < 0; });
+  }
+  function drugOptions(cur) {
+    var list = drugList();
+    var groups = {};
+    list.forEach(function (d) { (groups[d.group] = groups[d.group] || []).push(d); });
+    var h = '<option value="">— اختر —</option>';
+    Object.keys(groups).forEach(function (g) {
+      h += '<optgroup label="' + esc(g) + ' — ' + esc(groups[g][0].tier) + '">';
+      groups[g].forEach(function (d) {
+        h += '<option value="' + esc(d.name) + '"' + (cur === d.name ? ' selected' : '') + '>' + esc(d.name) + ' — ' + esc(d.tier) + '</option>';
+      });
+      h += '</optgroup>';
+    });
+    if (cur && !list.some(function (d) { return d.name === cur; })) h += '<option value="' + esc(cur) + '" selected>' + esc(cur) + ' (مش في القائمة)</option>';
+    return h;
+  }
+
+  function drugsView() {
+    var tiers = (drugDef && drugDef.tiers) || [];
+    var hidden = (data.list && data.list.hidden) || [];
+    var custom = (data.list && data.list.items) || [];
+    var h = '<div class="card" style="padding:12px 13px"><b>قائمة المضادات والتصنيف</b>' +
+      '<div class="rn-hint">التصنيف جاي من جدول التصنيف في ملف الترصد' + (drugDef && drugDef.source ? ' (المصدر: ' + esc(drugDef.source) + ')' : '') + '. تقدر تضيف دواء أو تشيله أو تغيّر مجموعته، والتغيير بيتحفظ على الجهاز.</div>';
+    tiers.forEach(function (t) {
+      var drugs = (t.drugs || []).filter(function (d) { return hidden.indexOf(d) < 0; });
+      h += '<div style="margin-top:10px"><div class="rn-hint"><b>' + esc(t.label) + ' — ' + esc(t.tier) + '</b> (' + drugs.length + ')</div>' +
+        '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">' +
+        drugs.map(function (d) {
+          return '<span style="display:inline-flex;align-items:center;gap:6px;background:#f4f8f7;border:1px solid #dfe9e7;border-radius:999px;padding:6px 10px;font-size:12px">' + esc(d) +
+            '<button type="button" data-abx-del="' + esc(d) + '" style="border:0;background:transparent;color:#b4453c;font-weight:800">×</button></span>';
+        }).join('') + '</div></div>';
+    });
+    if (custom.length) {
+      h += '<div style="margin-top:10px"><div class="rn-hint"><b>مضافة يدويًا</b></div><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">' +
+        custom.map(function (x) {
+          return '<span style="display:inline-flex;align-items:center;gap:6px;background:#fdf6e8;border:1px solid #eadfc4;border-radius:999px;padding:6px 10px;font-size:12px">' + esc(x.name) + ' — ' + esc(x.tier || '') +
+            '<button type="button" data-abx-delnew="' + esc(x.name) + '" style="border:0;background:transparent;color:#b4453c;font-weight:800">×</button></span>';
+        }).join('') + '</div></div>';
+    }
+    if (hidden.length) {
+      h += '<div style="margin-top:10px"><div class="rn-hint">مشالة من القائمة (' + hidden.length + ')</div>' +
+        '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">' + hidden.map(function (d) {
+          return '<button class="btn small" type="button" data-abx-undel="' + esc(d) + '">' + esc(d) + ' ↺</button>';
+        }).join('') + '</div></div>';
+    }
+    h += '<div style="margin-top:12px;border-top:1px solid #e6ecee;padding-top:10px">' +
+      '<div class="abx-f"><label>إضافة دواء للقائمة</label><input type="text" data-abx-newname placeholder="اسم المضاد"></div>' +
+      '<div class="abx-f"><label>المجموعة</label><select data-abx-newtier>' +
+      ['مفتوحة', 'مقيّدة', 'بموافقة'].map(function (t) { return '<option>' + t + '</option>'; }).join('') + '</select></div>' +
+      '<button class="btn btn-primary" type="button" data-abx-adddrug="1" style="width:100%">ضيف للقائمة</button></div>';
+    h += '</div>';
+    return h;
+  }
+
+  function dispView() {
+    var sv = null;
+    try { sv = IPCStore.getBlob ? IPCStore.getBlob('surveillance') : null; } catch (e) { sv = null; }
+    var rows = (sv && Array.isArray(sv.abx)) ? sv.abx : [];
+    var h = '<div class="card" style="padding:12px 13px"><b>صرف المضادات الشهري</b>' +
+      '<div class="rn-hint">ده سجل الصرف اللي كان جوّه الترصد. البيانات زي ما هي، ومعروضة هنا بدل ما تكون في تابين.</div>';
+    if (!rows.length) h += '<div class="rn-hint" style="margin-top:8px">مفيش صرف مسجل.</div>';
+    rows.slice().reverse().forEach(function (r) {
+      h += '<div class="card" style="padding:10px;margin-top:8px;background:#fbfcfc"><b style="font-size:13px">' + esc(r.drug || '—') + '</b>' +
+        '<div class="small muted">' + esc(r.dept || '—') + ' · ' + esc(r.month || '') + ' · الكمية: ' + esc(r.qty || '') + '</div></div>';
+    });
+    h += '</div>';
+    return h;
+  }
+
   var DEPTS = ['العناية المركزة', 'الحضانة', 'العمليات', 'الداخلي', 'كشك النساء', 'الرعاية الوسطية', 'الكلى', 'الاستقبال', 'العيادات', 'التعقيم', 'عناية الأطفال', 'بنك الدم', 'المعمل'];
 
   /* ---------- الحسابات ---------- */
@@ -133,6 +225,10 @@ window.IPCAntibiotic = (function () {
       '<div class="abx-yn" style="margin-top:10px">' +
       Object.keys(VARIANTS).map(function (k) {
         return '<button type="button" data-abx-var="' + k + '" class="' + (v === k ? 'on' : '') + '">' + VARIANTS[k].t + '</button>';
+      }).join('') + '</div>' +
+      '<div class="abx-yn" style="margin-top:8px">' +
+      [['list', 'التقييمات'], ['disp', 'صرف المضادات'], ['drugs', 'قائمة المضادات']].map(function (x) {
+        return '<button type="button" data-abx-view="' + x[0] + '" class="' + (state.view === x[0] ? 'on' : '') + '">' + x[1] + '</button>';
       }).join('') + '</div></div>';
     return h;
   }
@@ -163,6 +259,8 @@ window.IPCAntibiotic = (function () {
           h += '<input type="time" data-abx-row="' + i + '|' + f.k + '" value="' + esc(row[f.k] || '') + '">';
         } else if (f.type === 'num') {
           h += '<input type="number" inputmode="numeric" data-abx-row="' + i + '|' + f.k + '" value="' + esc(row[f.k] || '') + '">';
+        } else if (/^(ab[1-4]|pre[12]|post[12])$/.test(f.k)) {
+          h += '<select data-abx-row="' + i + '|' + f.k + '">' + drugOptions(row[f.k] || '') + '</select>';
         } else {
           h += '<input type="text" data-abx-row="' + i + '|' + f.k + '" value="' + esc(row[f.k] || '') + '">';
         }
@@ -241,7 +339,12 @@ window.IPCAntibiotic = (function () {
     var root = $('abxRoot');
     if (!root) return;
     css();
-    root.innerHTML = state.view === 'form' ? headerCard() + formCard(curRec()) : headerCard() + listCard();
+    var body;
+    if (state.view === 'form') body = formCard(curRec());
+    else if (state.view === 'drugs') body = drugsView();
+    else if (state.view === 'disp') body = dispView();
+    else body = listCard();
+    root.innerHTML = headerCard() + body;
   }
 
   var draft = null;
@@ -258,6 +361,7 @@ window.IPCAntibiotic = (function () {
     bind();
     state.view = 'list'; state.err = '';
     render();
+    loadDrugs().then(function () { if (state.view === 'drugs' || state.view === 'form') render(); });
   }
 
   function bind() {
@@ -265,8 +369,42 @@ window.IPCAntibiotic = (function () {
     if (!root || root._bound) return;
     root._bound = true;
     root.addEventListener('click', function (e) {
-      var t = e.target.closest('[data-abx-var],[data-abx-new],[data-abx-back],[data-abx-addrow],[data-abx-save],[data-abx-edit],[data-abx-rm],[data-abx-delrow],[data-abx-yn]');
+      var t = e.target.closest('[data-abx-var],[data-abx-view],[data-abx-new],[data-abx-back],[data-abx-addrow],[data-abx-save],[data-abx-edit],[data-abx-rm],[data-abx-delrow],[data-abx-yn],[data-abx-del],[data-abx-undel],[data-abx-delnew],[data-abx-adddrug]');
       if (!t) return;
+      if (t.hasAttribute('data-abx-view')) {
+        state.view = t.getAttribute('data-abx-view'); state.err = '';
+        if (state.view === 'drugs') loadDrugs().then(function () { render(); });
+        render(); return;
+      }
+      if (t.hasAttribute('data-abx-del')) {
+        data.list = data.list || { items: [], hidden: [] };
+        data.list.hidden = data.list.hidden || [];
+        if (data.list.hidden.indexOf(t.getAttribute('data-abx-del')) < 0) data.list.hidden.push(t.getAttribute('data-abx-del'));
+        save(); render(); return;
+      }
+      if (t.hasAttribute('data-abx-undel')) {
+        var u = t.getAttribute('data-abx-undel');
+        data.list = data.list || { items: [], hidden: [] };
+        data.list.hidden = (data.list.hidden || []).filter(function (x) { return x !== u; });
+        save(); render(); return;
+      }
+      if (t.hasAttribute('data-abx-delnew')) {
+        var dn = t.getAttribute('data-abx-delnew');
+        data.list = data.list || { items: [], hidden: [] };
+        data.list.items = (data.list.items || []).filter(function (x) { return x.name !== dn; });
+        save(); render(); return;
+      }
+      if (t.hasAttribute('data-abx-adddrug')) {
+        var nm = (document.querySelector('[data-abx-newname]') || {}).value || '';
+        var tr = (document.querySelector('[data-abx-newtier]') || {}).value || 'مضافة';
+        nm = String(nm).trim();
+        if (!nm) { toast('اكتب اسم المضاد'); return; }
+        data.list = data.list || { items: [], hidden: [] };
+        data.list.items = data.list.items || [];
+        data.list.hidden = (data.list.hidden || []).filter(function (x) { return x !== nm; });
+        if (!data.list.items.some(function (x) { return x.name === nm; })) data.list.items.push({ name: nm, tier: tr, group: 'مضافة' });
+        save(); render(); toast('اتضاف'); return;
+      }
       if (t.hasAttribute('data-abx-var')) { state.variant = t.getAttribute('data-abx-var'); draft = null; state.view = 'list'; render(); return; }
       if (t.hasAttribute('data-abx-new')) { draft = blankRec(); state.editId = null; state.view = 'form'; state.err = ''; render(); return; }
       if (t.hasAttribute('data-abx-back')) { state.view = 'list'; render(); return; }
