@@ -9,7 +9,10 @@
   var LEVELS = { 1: 'سهل', 2: 'متوسط', 3: 'صعب' };
   /* الأقسام اللي بتتسحب منها أسئلة كل قسم: العام دايمًا + بنك القسم لو موجود */
   /* وحدات الأقسام: أسئلة الوحدة بتتسحب من قسم الوحدة بس، عشان السؤال مايبقاش في قسمين */
-  var UNIT_SEC = { u14: 'المعمل', u17: 'الغسيل الكلوي', u18: 'الحضانات', u19: 'طب الأسنان', u20: 'المغسلة', u21: 'الأشعة' };
+  var UNIT_SEC = { u14: 'المعمل', u17: 'الغسيل الكلوي', u18: 'الحضانات', u19: 'طب الأسنان', u20: 'المغسلة', u21: 'الأشعة', u22: 'الأطفال' };
+  /* وحدة كل قسم — عشان الأسئلة المشتركة (زي أسئلة المغسلة) تدخل امتحان القسم */
+  var DEPT_UNIT = { 'العمليات': 'u11', 'التعقيم': 'u12', 'العناية المركزة': 'u13', 'المعمل': 'u14', 'بنك الدم': 'u15',
+    'الكلى الصناعي': 'u17', 'الأطفال المبتسرين': 'u18', 'طب الأسنان': 'u19', 'المغسلة': 'u20', 'الأشعة': 'u21', 'الأطفال': 'u22' };
   function unitSecId(u) { return 'u:' + u; }
   var GEN = ['truefalse', 'mcq', 'gen-sp', 'gen-surv', 'gen-bun', 'sec-iso', 'ext-inj', 'ext-linen', 'ext-env', 'ext-clean2', 'ext-waste', 'ext-defs', 'ext-reviewed'];
   var DEPT_SEC = {
@@ -18,6 +21,7 @@
     'طب الأسنان': ['u:u19'],
     'المغسلة': ['u:u20'],
     'الأشعة': ['u:u21'],
+    'الأطفال': ['u:u22'],
     'العمليات': ['sec-or'],
     'التعقيم': ['sec-cssd'],
     'العناية المركزة': ['sec-icu'],
@@ -36,7 +40,7 @@
     'ext-waste': [2, 1, 3, 1], 'ext-clean2': [2, 1, 3, 1], 'ext-lab2': [1, 1, 0, 3], 'ext-bb2': [1, 1, 0, 3],
     'ext-defs': [3, 3, 1, 2], 'ext-reviewed': [3, 3, 2, 2],
     'u:u14': [1, 1, 0, 3], 'u:u17': [3, 2, 1, 3], 'u:u18': [3, 3, 1, 2],
-    'u:u19': [2, 3, 1, 3], 'u:u20': [2, 1, 3, 1], 'u:u21': [2, 2, 1, 3]
+    'u:u19': [2, 3, 1, 3], 'u:u20': [2, 1, 3, 1], 'u:u21': [2, 2, 1, 3], 'u:u22': [3, 3, 1, 2]
   };
   var SCEN = ['أثناء', 'عند', 'إذا', 'مريض', 'حالة', 'انسكاب', 'حدث', 'أصيب', 'قبل إدخال'];
 
@@ -92,6 +96,7 @@
           items: (s.items || []).map(function (it) {
             return {
               id: it.id, n: it.global_number || it.number || 0, unit: it.unit || '',
+              also: Array.isArray(it.also) ? it.also : [],
               q: it.question || it.term || '', options: it.options || [],
               answer: (it.correct_index == null ? null : it.correct_index),
               model: it.model_answer || '', rat: it.rationale || '',
@@ -103,7 +108,12 @@
       var dn = 0;
       bank.forEach(function (s) { s.items.forEach(function (it) { it.dn = ++dn; }); });
       var byUnit = {};
-      bank.forEach(function (s) { s.items.forEach(function (it) { if (it.unit) { (byUnit[it.unit] = byUnit[it.unit] || []).push(it); } }); });
+      bank.forEach(function (s) {
+        s.items.forEach(function (it) {
+          if (it.unit) { (byUnit[it.unit] = byUnit[it.unit] || []).push(it); }
+          (it.also || []).forEach(function (a) { if (a !== it.unit) { (byUnit[a] = byUnit[a] || []).push(it); } });
+        });
+      });
       Object.keys(UNIT_SEC).forEach(function (u) {
         var list = byUnit[u] || [];
         if (list.length) bank.push({ id: unitSecId(u), title: UNIT_SEC[u] + ' — بنك الوحدة', type: '', items: list });
@@ -142,7 +152,9 @@
       if (!w) return;
       s.items.forEach(function (it) {
         var pu = (it.unit && UNIT_SEC[it.unit]) ? unitSecId(it.unit) : null;
-        if (pu && pu !== s.id) return; /* سؤال الوحدة بيتسحب من قسم الوحدة بس */
+        var du = DEPT_UNIT[cfg.dept] || '';
+        var shared = !!(du && (it.also || []).indexOf(du) >= 0);
+        if (pu && pu !== s.id && !shared) return; /* سؤال الوحدة بيتسحب من قسم الوحدة بس، أو لما يكون مشترك مع قسم الامتحان */
         var own = !!(cfg.dept && (DEPT_SEC[cfg.dept] || []).indexOf(s.id) >= 0);
         out.push({ sec: s, it: it, w: w, lv: levelOf(s, it), p: own ? 1 : 0 });
       });

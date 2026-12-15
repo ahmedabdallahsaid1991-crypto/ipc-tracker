@@ -25,7 +25,8 @@ window.IPCTraining = (function () {
     { id: 'u18', n: 18, t: 'الحضانات', p: null },
     { id: 'u19', n: 19, t: 'طب الأسنان', p: null },
     { id: 'u20', n: 20, t: 'المغسلة', p: null },
-    { id: 'u21', n: 21, t: 'الأشعة', p: null }
+    { id: 'u21', n: 21, t: 'الأشعة', p: null },
+    { id: 'u22', n: 22, t: 'الأطفال', p: null }
   ];
 
   var CATS = ['طبيب بشري', 'طبيب أسنان', 'صيدلي', 'علاج طبيعي', 'تمريض', 'فني', 'عمال', 'فئات أخرى'];
@@ -41,6 +42,7 @@ window.IPCTraining = (function () {
     { u: 'u17', t: 'الغسيل الكلوي', k: ['كلى صناعي', 'غسيل كلوي', 'غسيل', 'كلوي', 'الكلي', 'ديلزة', 'hemodial', 'dialysis'] },
     { u: 'u18', t: 'الحضانات', k: ['مبتسر', 'حضان', 'حديثي الولادة', 'مولود', 'nicu', 'neonat'] },
     { u: 'u19', t: 'طب الأسنان', k: ['أسنان', 'اسنان', 'dental'] },
+    { u: 'u22', t: 'الأطفال', k: ['أطفال', 'اطفال', 'طفل', 'pediatric'] },
     { u: 'u20', t: 'المغسلة', k: ['مغسلة', 'بياضات', 'مفروشات', 'laundry'] },
     { u: 'u21', t: 'الأشعة', k: ['أشعة', 'اشعة', 'اشعه', 'تصوير', 'سونار', 'x-ray', 'radiolog'] },
     { u: 'u11', t: 'جناح العمليات', k: ['عمليات', 'جراح'] },
@@ -120,7 +122,7 @@ window.IPCTraining = (function () {
           answer: (it.correct_index == null ? null : it.correct_index),
           model: it.model_answer || '', model_en: it.model_answer_en || '',
           flag: it.flag || '', type: s.type || '', reviewer_note: it.reviewer_note || '',
-          unit: it.unit || '', unitOk: false,
+          unit: it.unit || '', unitOk: false, also: Array.isArray(it.also) ? it.also : [],
           source: it.source || '', source_label: it.source_label || '', source_url: it.source_url || ''
         };
       })
@@ -231,7 +233,7 @@ window.IPCTraining = (function () {
   function itemsForUnit(unitId) {
     var ids = (data.unitBank || {})[unitId] || [];
     if (ids.length) return itemsOfSections(ids);
-    return allItems().filter(function (i) { return i.unitOk && i.unit === unitId; });
+    return allItems().filter(function (i) { return i.unitOk && (i.unit === unitId || (i.also || []).indexOf(unitId) >= 0); });
   }
   /* أسئلة القسم = وحدة القسم في البرنامج وبس. مفيش قسم بيتخترع. */
   function deptItems(name) {
@@ -368,11 +370,11 @@ window.IPCTraining = (function () {
   /* ===== الوحدات ===== */
   function unitsView() {
     var t = cur(), html = '';
-    html += '<div class="hint">البرنامج ١٧ وحدة من ملفه (مقدمة + ١٦ موضوع)، وزيهم ٥ وحدات إضافية للأقسام اللي اتضافت: الغسيل الكلوي، الحضانات، طب الأسنان، المغسلة، الأشعة. الوحدة بتتفتح كموديول: محتوى، وبعده أسئلة.</div>';
+    html += '<div class="hint">البرنامج ١٧ وحدة من ملفه (مقدمة + ١٦ موضوع)، وزيهم ٦ وحدات إضافية للأقسام اللي اتضافت: الغسيل الكلوي، الحضانات، طب الأسنان، المغسلة، الأشعة، الأطفال. الوحدة بتتفتح كموديول: محتوى، وبعده أسئلة.</div>';
     html += '<div class="tr-list">';
     UNITS.forEach(function (u) {
       var p = unitProgress(t, u.id), qn = itemsForUnit(u.id).length, c = contentOf(u.id);
-      var qp = allItems().filter(function (i) { return i.unit === u.id && !i.unitOk; }).length;
+      var qp = allItems().filter(function (i) { return (i.unit === u.id || (i.also || []).indexOf(u.id) >= 0) && !i.unitOk; }).length;
       var status, cls = '';
       if (!t) status = 'اختار متدرب';
       else if (p.done) { status = 'خلص'; cls = 'ok'; }
@@ -398,7 +400,7 @@ window.IPCTraining = (function () {
   function linkerHTML(unitId) {
     var ids = (data.unitBank || {})[unitId] || [];
     if (!bank.sections.length) return '<div class="hint">الأسئلة لسه ما وصلتش.</div>';
-    var prop = allItems().filter(function (i) { return i.unit === unitId && !i.unitOk; }).length;
+    var prop = allItems().filter(function (i) { return (i.unit === unitId || (i.also || []).indexOf(unitId) >= 0) && !i.unitOk; }).length;
     var chips = bank.sections.map(function (s) {
       var on = ids.indexOf(s.id) >= 0;
       return '<button class="chip-btn' + (on ? ' on' : '') + '" type="button" data-tr-link="' + unitId + '|' + s.id + '">' + esc(s.title) + ' (' + s.items.length + ')</button>';
@@ -412,6 +414,11 @@ window.IPCTraining = (function () {
     var c = contentOf(u.id), items = itemsForUnit(u.id), p = unitProgress(t, u.id);
     var html = '<button class="back" type="button" data-tr-nav="units" style="padding:6px 0">→ كل الوحدات</button>';
     html += '<div class="card tr-head"><b>' + u.n + '. ' + esc(u.t) + '</b><small>' + (u.p ? ('صفحة ' + u.p + ' من البرنامج') : 'وحدة إضافية — مش في البرنامج الورقي') + (t ? ' · ' + esc(t.name) : '') + '</small></div>';
+    var shAll = allItems().filter(function (i) { return (i.also || []).indexOf(u.id) >= 0; });
+    if (shAll.length) {
+      var ownT = unitOf(shAll[0].unit);
+      html += '<div class="hint">فيه ' + shAll.length + ' سؤال مشترك من وحدة «' + esc(ownT ? ownT.t : '') + '» بيخص تعامل الأقسام مع المغسلة — بيظهر هنا وفي وحدته بعد اعتماد الربط.</div>';
+    }
 
     html += '<div class="card tr-block"><div class="tr-bh">المحتوى</div>';
     if (c) {
@@ -432,7 +439,7 @@ window.IPCTraining = (function () {
     }
     html += '</div>';
 
-    html += '<div class="card tr-block"><div class="tr-bh">أسئلة الوحدة' + (items.length ? ' (' + p.answered + ' من ' + items.length + ')' : '') + '</div>';
+    html += '<div class="card tr-block"><div class="tr-bh">أسئلة الوحدة' + (items.length ? ' (' + p.answered + ' من ' + items.length + ')' : '') + '</div>' + (function(){ var sh = items.filter(function (i) { return i.unit !== u.id; }).length; return sh ? '<div class="hint">منهم ' + sh + ' سؤال مشترك من وحدة «' + esc((unitOf(items.filter(function (i) { return i.unit !== u.id; })[0].unit) || {}).t || '') + '» — بتظهر هنا وفي وحدتها.</div>' : ''; })();
     if (!items.length) html += linkerHTML(u.id);
     else html += questionsHTML(items, (t && t.marks && t.marks['unit:' + u.id] && t.marks['unit:' + u.id].answers) || {}, 'unit:' + u.id);
     html += '</div>';
