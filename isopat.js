@@ -145,6 +145,8 @@ window.IPCIsolPat = (function () {
     h += '<div class="card ip-day"><div class="ip-dayh"><button type="button" class="ip-ar" data-ip-day="-1"' + (d <= 1 ? ' disabled' : '') + '>‹</button>' +
       '<div class="ip-dayc"><b>اليوم ' + d + '</b><small>' + (dayDate(p, d) || 'بدون تاريخ بداية') + ' · ' + ((s.byDay || {})[d] || 0) + ' / 14 اتسجلوا</small></div>' +
       '<button type="button" class="ip-ar" data-ip-day="1"' + (d >= DAYS ? ' disabled' : '') + '>›</button></div>' +
+      '<div class="ip-daypct">نسبة المريض <b>' + fmt(s.pct) + '</b>' + (s.pass ? ' <i class="ip-badge">عدّى ٨٥٪</i>' : ' <i class="ip-lbl">تحت ٨٥٪</i>') +
+      ' · اتحسب ' + s.sum + ' من ' + (s.days * 14) + '</div>' +
       '<div class="ip-jump"><button type="button" class="btn" data-ip-today="1">اليوم الحالي</button>' +
       '<input id="ip-goto" type="text" inputmode="numeric" placeholder="يوم 1-31" class="ip-gotoin">' +
       '<button type="button" class="btn" data-ip-goto="1">روح</button></div></div>';
@@ -247,6 +249,7 @@ window.IPCIsolPat = (function () {
       '.ip-ar{flex:0 0 auto;width:56px;height:56px;border:1px solid var(--line);border-radius:14px;background:#f8fbfc;font-size:22px;font-weight:800;color:var(--teal-d)}',
       '.ip-ar[disabled]{opacity:.35}',
       '.ip-dayc{flex:1;text-align:center}.ip-dayc b{display:block;font-size:15px}.ip-dayc small{font-size:10.5px;color:var(--muted)}',
+      '.ip-daypct{font-size:12px;text-align:center;margin-top:8px;color:var(--muted)}.ip-daypct b{font-size:16px;color:var(--teal-d)}',
       '.ip-jump{display:grid;grid-template-columns:1fr 84px 64px;gap:7px;margin-top:9px;align-items:center}',
       '.ip-gotoin{min-height:46px;border:1px solid var(--line);border-radius:11px;text-align:center;font-family:inherit;font-size:13px;background:#fff;color:var(--ink)}',
       '.ip-item{display:flex;gap:9px;align-items:center;padding:8px 0;border-bottom:1px solid #eef3f2}',
