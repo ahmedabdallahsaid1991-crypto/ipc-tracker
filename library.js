@@ -428,7 +428,7 @@ window.IPCLibrary = (function () {
         h += '<div class="lb-g">' + (lg === 'ar' ? 'مراجع عربية' : 'English references') + '<span>' + rows.length + '</span></div>';
         rows.forEach(function (x) {
           var lb = (lg === 'en' && x.label_en) ? x.label_en : (x.label || '');
-          h += '<div class="lb-row"><div class="lb-r1"><b>' + esc(lb) + '</b><small>' + esc(x.url ? 'مرجع إلكتروني' : 'مرجع مطبوع') + '</small></div>' +
+          h += '<div class="lb-row" id="ref-' + esc(x.id || '') + '"><div class="lb-r1"><b>' + esc(lb) + '</b><small>' + esc(x.url ? 'مرجع إلكتروني' : 'مرجع مطبوع') + '</small></div>' +
             (x.url ? '<a class="lb-open" href="' + esc(x.url) + '" target="_blank" rel="noopener">فتح</a>' : '') + '</div>';
         });
       });

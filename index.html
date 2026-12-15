@@ -346,6 +346,28 @@ body.editing .edit-banner{display:flex}
 .at-c1 small{display:block;font-size:10.5px;color:var(--muted);margin-top:2px}
 .at-c2{font-size:11px;line-height:1.7;color:var(--muted);margin-top:7px}
 .at-warn{font-size:11.5px;line-height:1.75;color:#8a5a00;background:#fff7e6;border:1px solid #f0dcae;border-radius:10px;padding:8px 10px;margin-top:8px;font-weight:700}
+/* ===== بحث عام في الهيدر ===== */
+.gsbtn{display:inline-flex;align-items:center;justify-content:center;gap:5px;flex:none;border:1px solid var(--line);background:#fff;color:var(--teal-d);border-radius:12px;font-family:inherit;font-weight:800;font-size:11.5px;padding:0 10px;min-height:48px;min-width:48px}
+.gsbtn svg{width:16px;height:16px;flex:none}
+.gsbtn:active{background:#eef5f4}
+body.gs-lock{overflow:hidden}
+.gsovl{position:fixed;inset:0;z-index:80;background:var(--bg);display:flex;flex-direction:column}
+.gsovl[hidden]{display:none}
+.gsbar{display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;background:var(--card);border-bottom:1px solid var(--line);flex:none}
+.gsbar .gs-x{flex:none;width:48px;height:48px;border:1px solid var(--line);background:#fff;border-radius:12px;font-size:17px;line-height:1;color:var(--muted);font-family:inherit}
+.gsbar input{flex:1;min-width:0;height:48px;border:1px solid var(--line);border-radius:12px;padding:0 12px;font-family:inherit;font-size:14px;background:#fff;color:var(--ink);outline:none;-webkit-appearance:none}
+.gsbar input:focus{border-color:var(--teal);box-shadow:0 0 0 3px #2e7f8d26}
+.gsbar input::-webkit-search-cancel-button,.gsbar input::-webkit-search-decoration{display:none}
+.gsbody{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+.gs-hint{background:#e8f2f1;border:1px solid #d3e5e2;color:#0f5f63;border-radius:12px;padding:10px 12px;font-size:11.5px;line-height:1.75;margin-bottom:10px}
+.gs-count{font-size:11.5px;color:var(--muted);font-weight:700;margin:0 2px 8px}
+.gs-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #eef3f2}
+.gs-row:last-child{border-bottom:0}
+.gs-r1{flex:1;min-width:0}
+.gs-r1 b{display:block;font-size:12.5px;line-height:1.5;word-break:break-word}
+.gs-r1 small{display:block;color:var(--muted);font-size:11px;line-height:1.5;margin-top:2px}
+.gs-go{flex:none;min-height:48px;padding:0 16px}
+
 </style>
 </head>
 <body data-screen="hh">
@@ -428,6 +450,7 @@ body.editing .edit-banner{display:flex}
       <div class="mark">IPC</div>
       <div class="brand"><b>IPC tracker</b><small>متابعة مكافحة العدوى</small></div>
       <div class="build" id="buildId">—</div>
+      <button id="gsBtn" type="button" class="gsbtn" aria-label="بحث في المحتوى" title="بحث"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.6-3.6"></path></svg><span>بحث</span></button>
       <button id="au-out" type="button" class="authout" style="display:none">خروج</button>
     </div>
     <div class="gnav" id="gnav" role="tablist"></div>
@@ -462,6 +485,13 @@ body.editing .edit-banner{display:flex}
       <button type="button" data-screen="pack">نسب الحزم</button>
     </div>
   </div>
+</div>
+<div class="gsovl" id="gsPanel" hidden>
+  <div class="gsbar">
+    <button type="button" class="gs-x" id="gsX" aria-label="إغلاق البحث">✕</button>
+    <input id="gsQ" type="text" inputmode="search" autocomplete="off" placeholder="ابحث في المراجع والمضادات والأسماء التجارية">
+  </div>
+  <div class="gsbody" id="gsRoot"></div>
 </div>
 <div id="pwaHint" class="pwahint" style="display:none">
   <span id="pwaHintTxt">ثبّت التطبيق على الشاشة الرئيسية عشان يفتح من غير نت.</span>
@@ -674,39 +704,40 @@ body.editing .edit-banner{display:flex}
 <div class="upd" id="upd"><span>فيه نسخة جديدة من التطبيق</span><button type="button" id="updBtn">تحديث</button></div>
 
 <script>
-window.__IPC_BUILD_ID = '202612151445';
-window.__IPC_VERSION = "3.18.6";
+window.__IPC_BUILD_ID = '202612151232';
+window.__IPC_VERSION = "3.18.7";
 </script>
-<script src="./store.js?v=202612151445"></script>
-<script src="./training.js?v=202612151445"></script>
-<script src="./structure.js?v=202612151445"></script>
-<script src="./orientation.js?v=202612151445"></script>
-<script src="./surveillance.js?v=202612151445"></script>
-<script src="./jobs.js?v=202612151445"></script>
-<script src="./plans.js?v=202612151445"></script>
-<script src="./library.js?v=202612151445"></script>
-<script src="./actions.js?v=202612151445"></script>
-<script src="./status.js?v=202612151445"></script>
-<script src="./policies.js?v=202612151445"></script>
-<script src="./suggestions.js?v=202612151445"></script>
-<script src="./abx.js?v=202612151445"></script>
-<script src="./delete.js?v=202612151445"></script>
-<script src="./xlsx.js?v=202612151445"></script>
-<script src="./xlsxw.js?v=202612151445"></script>
-<script src="./register.js?v=202612151445"></script>
+<script src="./store.js?v=202612151232"></script>
+<script src="./training.js?v=202612151232"></script>
+<script src="./structure.js?v=202612151232"></script>
+<script src="./orientation.js?v=202612151232"></script>
+<script src="./surveillance.js?v=202612151232"></script>
+<script src="./jobs.js?v=202612151232"></script>
+<script src="./plans.js?v=202612151232"></script>
+<script src="./library.js?v=202612151232"></script>
+<script src="./actions.js?v=202612151232"></script>
+<script src="./status.js?v=202612151232"></script>
+<script src="./policies.js?v=202612151232"></script>
+<script src="./suggestions.js?v=202612151232"></script>
+<script src="./abx.js?v=202612151232"></script>
+<script src="./delete.js?v=202612151232"></script>
+<script src="./xlsx.js?v=202612151232"></script>
+<script src="./xlsxw.js?v=202612151232"></script>
+<script src="./register.js?v=202612151232"></script>
 <script src="./legacy.js?v=202612132230"></script>
-<script src="./handeval.js?v=202612151445"></script>
-<script src="./isoassess.js?v=202612151445"></script>
-<script src="./isopat.js?v=202612151445"></script>
-<script src="./bundlepat.js?v=202612151445"></script>
-<script src="./rounds.js?v=202612151445"></script>
-<script src="./hygiene.js?v=202612151445"></script>
-<script src="./care.js?v=202612151445"></script>
-<script src="./iso.js?v=202612151445"></script>
-<script src="./admin.js?v=202612151445"></script>
-<script src="./monthly.js?v=202612151445"></script>
-<script src="./packrates.js?v=202612151445"></script>
-<script src="./serology.js?v=202612151445"></script>
+<script src="./handeval.js?v=202612151232"></script>
+<script src="./isoassess.js?v=202612151232"></script>
+<script src="./isopat.js?v=202612151232"></script>
+<script src="./bundlepat.js?v=202612151232"></script>
+<script src="./rounds.js?v=202612151232"></script>
+<script src="./hygiene.js?v=202612151232"></script>
+<script src="./care.js?v=202612151232"></script>
+<script src="./iso.js?v=202612151232"></script>
+<script src="./admin.js?v=202612151232"></script>
+<script src="./monthly.js?v=202612151232"></script>
+<script src="./packrates.js?v=202612151232"></script>
+<script src="./serology.js?v=202612151232"></script>
+<script src="./globalsearch.js?v=202612151232"></script>
 <script>
 (function () {
   'use strict';
@@ -2018,9 +2049,9 @@ window.__IPC_VERSION = "3.18.6";
   go('hh');
 })();
 </script>
-<script src="./firebase-config.js?v=202612151445"></script>
-<script type="module" src="./auth.js?v=202612151445"></script>
-<script type="module" src="./cloud.js?v=202612151445"></script>
+<script src="./firebase-config.js?v=202612151232"></script>
+<script type="module" src="./auth.js?v=202612151232"></script>
+<script type="module" src="./cloud.js?v=202612151232"></script>
 <script>
 (function () {
   var gate = document.getElementById('authGate');

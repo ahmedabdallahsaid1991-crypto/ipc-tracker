@@ -1,15 +1,24 @@
-/* IPC tracker — «بحث» في المحتوى المتاح في التطبيق نفسه.
-   النطاق: بنك الأسئلة، المراجع، عناوين المكتبة (بدون روابط)، قائمة المضادات، دليل الأسماء التجارية،
-   معايير الحزم، عناوين نماذج المرورات.
-   مستبعد تماماً: السياسات، الاقتراحات، سجلات الصرف والتقييمات، بيانات المرضى، القوى البشرية، وأي رابط خاص.
-   الفهرس بيتبني على الجهاز من الملفات المحمّلة — مفيش سيرفر ومفيش فهرس منشور. */
+/* IPC tracker — «بحث» عام في المحتوى المتاح، من زرار في هيدر التطبيق.
+   النطاق (الإصدار الأول):
+   - المراجع الرسمية المنشورة: WHO / CDC / GAHAR / وزارات الصحة (sources.json)
+   - أسماء المضادات الجنيسة (surv.json) — الاسم بس، من غير أي تصنيف محلي
+   - دليل الأسماء التجارية من سجل هيئة الدواء المصرية (brands.json) + المادة الفعالة
+   مستبعد بالكامل: بنك الأسئلة، معايير الحزم، نماذج المرورات، عناوين المكتبة، السياسات،
+   الاقتراحات، سجلات الصرف والتقييمات، بيانات المرضى، القوى البشرية، وأي رابط خاص.
+   الفهرس بيتبني على الجهاز من ملفات التطبيق نفسها — مفيش سيرفر ومفيش فهرس منشور،
+   ومفيش أي توسيع لصلاحيات الشاشات اللي المحتوى جاي منها. */
 window.IPCSearch = (function () {
   'use strict';
-  var state = { q: '', idx: null, loading: false };
+  var state = { q: '', idx: null, loading: false, isOpen: false };
   var root = null, bound = false;
+  var MAX = 40;
 
   function $(id) { return document.getElementById(id); }
-  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+    });
+  }
   function norm(s) {
     s = String(s == null ? '' : s).toLowerCase();
     s = s.replace(/[\u064B-\u0652\u0670\u0640]/g, '');
@@ -17,99 +26,156 @@ window.IPCSearch = (function () {
     s = s.replace(/[^\p{L}\p{N} ]+/gu, ' ');
     return s.replace(/\s+/g, ' ').trim();
   }
-  function add(idx, o) { if (o && o.t) idx.push(o); }
+  function getJSON(f) {
+    return fetch(f + '?t=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+  }
 
   function build() {
     var idx = [];
     var jobs = [];
-    jobs.push(fetch('./questions.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
-      var items = (j && (j.items || j.questions)) || [];
-      items.forEach(function (q) {
-        var txt = q.q || q.text || q.question || '';
-        add(idx, { t: txt, src: 'بنك الأسئلة', meta: q.section || q.sec || '', go: ['training', 'bank'] });
-      });
-    }).catch(function () {}));
-    jobs.push(fetch('./sources.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
-      var items = (j && (j.items || j.sources)) || [];
+
+    /* المراجع الرسمية — قائمة مسموح بها صريحة: لازم يكون للمرجع رابط منشور http(s)،
+       ومفيش أي مدخل داخلي (بنك أسئلة البرنامج التدريبي للمستشفى وأمثاله) يدخل الفهرس. */
+    jobs.push(getJSON('./sources.json').then(function (j) {
+      var items = (j && (j.sources || j.items)) || [];
       items.forEach(function (s) {
-        var txt = s.label || s.title || s.name || '';
-        add(idx, { t: txt, src: 'المراجع', meta: s.lang || '', go: ['training', 'refs'] });
+        if (!s) return;
+        if (!/^https?:\/\//i.test(String(s.url || ''))) return;   /* مرجع منشور بس */
+        if (s.id === 'programme') return;                          /* بنك أسئلة المستشفى — داخلي */
+        var en = s.lang === 'en';
+        var t = (en && s.label_en) ? s.label_en : (s.label || s.label_en || '');
+        if (!t) return;
+        if (/بنك أسئلة|برنامج تدريبي للمستشفى/.test(t)) return;     /* حماية زيادة بالعنوان */
+        idx.push({
+          t: t, src: 'المراجع',
+          meta: en ? 'مرجع رسمي منشور — English' : 'مرجع رسمي منشور — عربي',
+          nav: { screen: 'lib', anchor: 'ref-' + (s.id || '') },
+          pri: 1
+        });
       });
-    }).catch(function () {}));
-    jobs.push(fetch('./surv.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
+    }));
+
+    /* أسماء المضادات الجنيسة — الاسم لوحده، من غير تصنيف محلي ولا AWaRe */
+    jobs.push(getJSON('./surv.json').then(function (j) {
       var tiers = (j && j.antibiotics && j.antibiotics.tiers) || [];
+      var seen = {};
       tiers.forEach(function (t) {
         (t.drugs || []).forEach(function (d) {
-          add(idx, { t: d, src: 'قائمة المضادات', meta: t.label + ' — ' + t.tier, go: ['abx', 'drugs'] });
+          var n = String(d || '').trim();
+          if (!n) return;
+          var k = norm(n);
+          if (seen[k]) return;
+          seen[k] = 1;
+          idx.push({ t: n, src: 'قائمة المضادات', meta: 'اسم جنيس', nav: { screen: 'abx', view: 'drugs' }, pri: 0 });
         });
       });
-    }).catch(function () {}));
-    jobs.push(fetch('./brands.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
+    }));
+
+    /* دليل الأسماء التجارية — سجل هيئة الدواء المصرية.
+       الليبل بيتكتب من التركيب المسجل نفسه: مادة فعالة واحدة بس لو التركيب مادة واحدة،
+       والتركيبات بتتكتب كتركيب مسجل أو كمدخل تركيبة متحقق منه — مفيش استنتاج مادة واحدة لتركيبة. */
+    jobs.push(getJSON('./brands.json').then(function (j) {
       ((j && j.rows) || []).forEach(function (b) {
-        add(idx, { t: b.brand, src: 'دليل الأسماء التجارية', meta: 'مدخل الصرف: ' + (b.to || b.g || '—'), go: ['abx', 'brands'] });
-      });
-    }).catch(function () {}));
-    jobs.push(fetch('./bundlepat.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
-      ((j && j.types) || []).forEach(function (ty) {
-        (ty.crit || []).forEach(function (c) { add(idx, { t: c, src: 'معايير الحزم', meta: ty.t, go: ['bpat', ''] }); });
-        (ty.blocks || []).forEach(function (bl) {
-          (bl.crit || []).forEach(function (c) { add(idx, { t: c, src: 'معايير الحزم', meta: bl.t, go: ['bpat', ''] }); });
+        var n = String((b && b.brand) || '').trim();
+        if (!n) return;
+        var comp = String((b && b.comp) || '').trim();
+        var compShow = comp.replace(/\s*;\s*/g, ' + ');
+        if (compShow.length > 90) compShow = compShow.slice(0, 88) + '…';
+        var g = String((b && b.g) || '').trim();
+        var to = String((b && b.to) || '').trim();
+        var meta;
+        if (b.b === 'picker' && g) meta = 'المادة الفعالة: ' + g;
+        else if (b.b === 'combo' && to) meta = 'تركيبة: ' + to;
+        else if (b.b === 'combo_unmatched') meta = 'تركيبة مش مربوطة بمدخل — التركيب المسجل: ' + compShow;
+        else meta = 'تركيب مسجل: ' + compShow;
+        idx.push({
+          t: n, src: 'دليل الأسماء التجارية', meta: meta, extra: comp,
+          nav: { screen: 'abx', view: 'brands' }, pri: 2
         });
       });
-    }).catch(function () {}));
-    jobs.push(fetch('./rounds.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
-      Object.keys(j || {}).forEach(function (k) {
-        var g = j[k];
-        if (!g || !g.sections) return;
-        add(idx, { t: g.title || k, src: 'نماذج المرورات', meta: 'استمارة', go: ['rounds', ''] });
-        g.sections.forEach(function (s) { add(idx, { t: s.t, src: 'نماذج المرورات', meta: g.title || '', go: ['rounds', ''] }); });
-      });
-    }).catch(function () {}));
+    }));
+
     return Promise.all(jobs).then(function () {
-      idx.forEach(function (o) { o.n = norm(o.t + ' ' + (o.meta || '')); });
+      idx.forEach(function (o) { o.nt = norm(o.t); o.n = norm(o.t + ' ' + (o.meta || '') + ' ' + (o.extra || '')); });
       state.idx = idx;
       return idx;
     });
   }
 
-  function results(q) {
+  function search(q) {
     var nq = norm(q);
-    if (!nq || !state.idx) return [];
+    if (!nq || nq.length < 2 || !state.idx) return [];
+    var tokens = nq.split(' ');
     var out = [];
     state.idx.forEach(function (o) {
-      if (o.n.indexOf(nq) >= 0) out.push(o);
+      var i, ok = true, sc;
+      for (i = 0; i < tokens.length; i++) { if (o.n.indexOf(tokens[i]) < 0) { ok = false; break; } }
+      if (!ok) return;
+      if (o.nt === nq) sc = 0;
+      else if (o.nt.indexOf(nq) === 0) sc = 1;
+      else if (o.nt.indexOf(nq) >= 0) sc = 2;
+      else sc = 3;
+      out.push({ o: o, sc: sc });
     });
-    return out.slice(0, 40);
+    out.sort(function (a, b) {
+      if (a.sc !== b.sc) return a.sc - b.sc;
+      if (a.o.pri !== b.o.pri) return a.o.pri - b.o.pri;
+      return a.o.t.localeCompare(b.o.t, 'ar');
+    });
+    return out.slice(0, MAX).map(function (x) { return x.o; });
   }
 
-  function go(screen, view) {
-    var tab = document.querySelector('[data-screen="' + screen + '"]');
+  function go(nav) {
+    if (!nav) return;
+    close();
+    var tab = document.querySelector('[data-screen="' + nav.screen + '"]');
     if (tab) { tab.hidden = false; tab.click(); }
-    if (!view) return;
-    setTimeout(function () {
-      var chip = document.querySelector('[data-abx-view="' + view + '"]') || document.querySelector('[data-tr-nav="' + view + '"]');
-      if (chip) chip.click();
-    }, 400);
+    if (nav.view) {
+      setTimeout(function () {
+        var chip = document.querySelector('[data-abx-view="' + nav.view + '"]') ||
+                   document.querySelector('[data-lib-g="' + nav.view + '"]');
+        if (chip) chip.click();
+        window.scrollTo(0, 0);
+      }, 420);
+      return;
+    }
+    if (nav.anchor) {
+      setTimeout(function () {
+        var el = document.getElementById(nav.anchor);
+        if (!el) { window.scrollTo(0, 0); return; }
+        el.scrollIntoView({ block: 'center' });
+        el.style.transition = 'background .25s';
+        el.style.background = '#e8f2f1';
+        setTimeout(function () { el.style.background = ''; }, 1600);
+      }, 520);
+    }
   }
 
   function render() {
     if (!root) return;
     var q = state.q || '';
-    var hits = results(q);
-    var h = '<div class="card" style="padding:12px 13px"><b>بحث</b>' +
-      '<div class="rn-hint">بيدوّر في المحتوى المتاح في التطبيق: بنك الأسئلة، المراجع، عناوين المكتبة، قائمة المضادات، دليل الأسماء التجارية، معايير الحزم، ونماذج المرورات. ' +
-      'مفيش سياسات ولا اقتراحات ولا أي سجل مرضى أو صرف، ومفيش روابط خاصة. الفهرس بيتبني على الجهاز.</div>' +
-      '<div class="abx-f" style="margin-top:10px"><input type="text" data-gs-q value="' + esc(q) + '" placeholder="اكتب كلمة…"></div>';
-    if (!state.idx) h += '<div class="rn-hint">' + (state.loading ? 'بيبني الفهرس…' : '') + '</div>';
-    if (q) h += '<div class="rn-hint">' + (hits.length ? hits.length + ' نتيجة' : 'مفيش نتيجة') + '</div>';
-    h += '</div>';
-    if (q && hits.length) {
-      h += '<div class="card" style="padding:12px 13px">';
+    var hits = search(q);
+    var h = '';
+    if (!q) {
+      h += '<div class="gs-hint">بيدوّر في المراجع الرسمية (WHO / CDC / GAHAR / وزارات الصحة)، ' +
+        'أسماء المضادات، والأسماء التجارية من سجل هيئة الدواء المصرية. ' +
+        'مفيش سياسات ولا اقتراحات ولا بنك أسئلة ولا سجلات صرف ولا بيانات مرضى أو قوى بشرية، ومفيش روابط خاصة. ' +
+        'الفهرس بيتبني على الجهاز.</div>';
+    } else if (q.trim().length < 2) {
+      h += '<div class="gs-hint">اكتب حرفين على الأقل.</div>';
+    } else if (!state.idx) {
+      h += '<div class="gs-hint">بيبني الفهرس…</div>';
+    } else if (!hits.length) {
+      h += '<div class="gs-hint">مفيش نتيجة لـ «' + esc(q) + '».</div>';
+    } else {
+      h += '<div class="gs-count">' + (hits.length >= MAX ? 'أكتر من ' + MAX : hits.length) + ' نتيجة</div>';
+      h += '<div class="card" style="padding:6px 13px">';
       hits.forEach(function (o, i) {
-        h += '<div style="padding:8px 0;border-bottom:1px solid #eef3f2"><div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start">' +
-          '<div style="flex:1"><b style="font-size:12.5px">' + esc(o.t) + '</b>' +
-          '<div class="small muted">' + esc(o.src) + (o.meta ? ' · ' + esc(o.meta) : '') + '</div></div>' +
-          '<button class="btn small" type="button" data-gs-go="' + i + '">افتح</button></div></div>';
+        h += '<div class="gs-row">' +
+          '<div class="gs-r1"><b>' + esc(o.t) + '</b>' +
+          '<small>' + esc(o.src) + (o.meta ? ' · ' + esc(o.meta) : '') + '</small></div>' +
+          '<button class="btn small gs-go" type="button" data-gs-go="' + i + '">افتح</button></div>';
       });
       h += '</div>';
     }
@@ -117,30 +183,65 @@ window.IPCSearch = (function () {
   }
 
   function bind() {
-    if (!root || bound) return;
+    if (bound) return;
     bound = true;
-    root.addEventListener('input', function (e) {
-      var el = e.target;
-      if (el.hasAttribute && el.hasAttribute('data-gs-q')) {
-        state.q = el.value; render();
-        var again = document.querySelector('[data-gs-q]');
-        if (again) { again.focus(); try { again.setSelectionRange(again.value.length, again.value.length); } catch (x) {} }
-      }
-    });
-    root.addEventListener('click', function (e) {
-      var t = e.target.closest('[data-gs-go]');
-      if (!t) return;
-      var hits = results(state.q), o = hits[Number(t.getAttribute('data-gs-go'))];
-      if (o && o.go) go(o.go[0], o.go[1]);
+    root = $('gsRoot');
+    var inp = $('gsQ');
+    if (inp) {
+      inp.addEventListener('input', function () {
+        state.q = inp.value; render();
+      });
+      inp.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') close();
+      });
+    }
+    if (root) {
+      root.addEventListener('click', function (e) {
+        var t = e.target.closest('[data-gs-go]');
+        if (!t) return;
+        var hits = search(state.q), o = hits[Number(t.getAttribute('data-gs-go'))];
+        if (o && o.nav) go(o.nav);
+      });
+    }
+    var x = $('gsX'), b = $('gsBtn');
+    if (x) x.addEventListener('click', close);
+    if (b) b.addEventListener('click', open);
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && state.isOpen) close();
     });
   }
 
   function open() {
-    root = $('gsRoot');
-    if (!root) return;
+    var panel = $('gsPanel');
+    if (!panel) return;
     bind();
-    if (!state.idx && !state.loading) { state.loading = true; build().then(function () { state.loading = false; render(); }); }
-    render();
+    state.isOpen = true;
+    panel.hidden = false;
+    panel.classList.add('on');
+    document.body.classList.add('gs-lock');
+    if (!state.idx && !state.loading) {
+      state.loading = true;
+      render();
+      build().then(function () { state.loading = false; render(); });
+    } else {
+      render();
+    }
+    var inp = $('gsQ');
+    if (inp) { try { inp.focus(); } catch (e) {} }
   }
-  return { open: open, build: build, results: results };
+
+  function close() {
+    var panel = $('gsPanel');
+    state.isOpen = false;
+    if (panel) { panel.hidden = true; panel.classList.remove('on'); }
+    document.body.classList.remove('gs-lock');
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', bind);
+  } else {
+    bind();
+  }
+
+  return { open: open, close: close, build: build, search: search };
 })();
