@@ -811,10 +811,10 @@
      "Black",
      "Red"
     ],
-    "source": "ar-sa-waste",
-    "source_label": "وزارة الصحة السعودية — إدارة نفايات الرعاية الصحية الخطرة والحادة",
-    "source_url": "https://www.moh.gov.sa/Ministry/Rules/Documents/Medical-waste-classification.pdf",
-    "model_answer": "المخلفات التشريحية الآدمية (الأجزاء والأنسجة) تُجمع في أكياس حمراء موسومة وتُعامل كمخلفات خطرة.",
+    "source": "ar-eg-waste",
+    "source_label": "وزارة البيئة المصرية — إدارة نفايات الرعاية الصحية في مصر، دليل إرشادي 2015",
+    "source_url": "https://edaegypt.gov.eg/media/qbfk2zun/%D8%A7%D9%84%D8%AF%D9%84%D9%8A%D9%84-%D8%A7%D9%84%D8%AE%D8%A7%D8%B5-%D8%A8%D8%A7%D8%AF%D8%A7%D8%B1%D8%A9-%D8%A7%D9%84%D9%86%D9%81%D8%A7%D9%8A%D8%A7%D8%AA.pdf",
+    "model_answer": "المخلفات التشريحية الآدمية من النفايات الخطرة، وتُجمع في أكياس حمراء موسومة؛ والنفايات العادية في أكياس سوداء.",
     "model_answer_en": "Human anatomical waste (body parts and tissue) is collected in labelled red bags and handled as hazardous waste."
    },
    {
@@ -1654,8 +1654,9 @@
   "title_en": "Standard precautions",
   "instruction": "اختر الإجابة الصحيحة (واحدة فقط):",
   "instruction_en": "Choose the single best answer:",
-  "count": 36,
+  "count": 37,
   "source_ids": [
+   "ar-eg-waste",
    "ar-ipc-part2",
    "ar-sa-waste",
    "ar-who-hh",
@@ -1690,6 +1691,7 @@
     "model_answer": "اللحظة الأولى من اللحظات الخمس لنظافة اليدين: قبل لمس المريض، حتى لو كانت اليدان نظيفتين بالمظهر، لمنع انتقال الميكروبات من يد العامل الصحي إلى المريض.",
     "model_answer_en": "Moment 1 of the WHO 5 Moments: before touching a patient, even when hands look clean, to stop microorganisms passing from the health worker's hands to the patient.",
     "unit": "u01",
+    "reviewer_note": "",
     "source": "ar-who-hh",
     "source_label": "منظمة الصحة العالمية — اللحظات الخمس لنظافة اليدين، دليل العامل الصحي (نسخة عربية)",
     "source_url": "http://applications.emro.who.int/docs/hhd_2018/EMROPUB_2018_17023_AR.pdf"
@@ -1716,6 +1718,7 @@
     "model_answer": "المطهر الكحولي لا يزيل الملوثات العضوية؛ عند التلوث الظاهر بالدم أو سوائل الجسم يكون الغسل بالماء والصابون هو الإجراء الصحيح، وكذلك بعد التعامل مع مريض مصاب بعدوى معوية مثل المطثية العسيرة.",
     "model_answer_en": "Alcohol-based handrub does not remove organic matter; when hands are visibly soiled with blood or body fluids they must be washed with soap and water, as after contact with a patient who has a gastrointestinal infection such as C. difficile.",
     "unit": "u01",
+    "reviewer_note": "",
     "source": "en-who-hh",
     "source_label": "WHO — Guidelines on Hand Hygiene in Health Care (2009)",
     "source_url": "https://www.who.int/publications/i/item/9789241597906"
@@ -1742,6 +1745,7 @@
     "model_answer": "الفرك بالمطهر الكحولي يستغرق 20 إلى 30 ثانية ويُستمر حتى يجف المطهر تمامًا، أما الغسل بالماء والصابون فيستغرق 40 إلى 60 ثانية.",
     "model_answer_en": "Handrubbing takes 20 to 30 seconds and continues until the product has dried completely; handwashing with soap and water takes 40 to 60 seconds.",
     "unit": "u01",
+    "reviewer_note": "",
     "source": "en-who-hh",
     "source_label": "WHO — Guidelines on Hand Hygiene in Health Care (2009)",
     "source_url": "https://www.who.int/publications/i/item/9789241597906"
@@ -1768,6 +1772,7 @@
     "model_answer": "القفازات جزء من معدات الوقاية ولا تُغني عن نظافة اليدين؛ اليدان تُطهَّران قبل لبس القفاز وبعد خلعه، والقفاز يُخلع فورًا بعد الانتهاء من التعامل مع المريض أو سوائل جسمه.",
     "model_answer_en": "Gloves are part of personal protective equipment and never replace hand hygiene: hands are cleaned before donning and after removing gloves, and gloves are removed immediately after contact with the patient or body fluids ends.",
     "unit": "u01",
+    "reviewer_note": "",
     "source": "en-cdc-std",
     "source_label": "CDC — Standard Precautions for All Patient Care",
     "source_url": "https://www.cdc.gov/infection-control/hcp/basics/standard-precautions.html"
@@ -1794,6 +1799,7 @@
     "model_answer": "القفاز يُخصص لمريض واحد ولمهمة واحدة؛ بين المرضى يُخلع القفاز وتُطهَّر اليدان ثم يُلبس قفاز جديد، لأن تلوث القفاز ينقل الميكروبات بين المرضى.",
     "model_answer_en": "Gloves are for one patient and one task; between patients the gloves are removed, hands are cleaned and a fresh pair is put on, because contaminated gloves transfer microorganisms between patients.",
     "unit": "u01",
+    "reviewer_note": "",
     "source": "en-cdc-std",
     "source_label": "CDC — Standard Precautions for All Patient Care",
     "source_url": "https://www.cdc.gov/infection-control/hcp/basics/standard-precautions.html"
@@ -1820,6 +1826,7 @@
     "model_answer": "الترتيب المعتمد: الجونلة أولًا، ثم الكمامة أو الكمامة المرشحة، ثم واقي العين، والقفازات أخيرًا لأنها تُلبس فوق أكمام الجونلة.",
     "model_answer_en": "The accepted order is gown first, then mask or respirator, then eye protection, and gloves last, because gloves go over the gown cuffs.",
     "unit": "u02",
+    "reviewer_note": "",
     "source": "en-cdc-std",
     "source_label": "CDC — Standard Precautions for All Patient Care",
     "source_url": "https://www.cdc.gov/infection-control/hcp/basics/standard-precautions.html"
@@ -1846,6 +1853,7 @@
     "model_answer": "الخلع يبدأ بالأكثر تلوثًا: القفازات، ثم واقي العين، ثم الجونلة، والكمامة أخيرًا، مع تطهير اليدين بعد كل خطوة وبعد الخلع النهائي.",
     "model_answer_en": "Removal starts with the most contaminated item: gloves, then eye protection, then gown, and the mask last, with hand hygiene after each step and after the final removal.",
     "unit": "u02",
+    "reviewer_note": "",
     "source": "en-cdc-std",
     "source_label": "CDC — Standard Precautions for All Patient Care",
     "source_url": "https://www.cdc.gov/infection-control/hcp/basics/standard-precautions.html"
@@ -1872,6 +1880,7 @@
     "model_answer": "منع إعادة تغطية الإبرة هو أهم إجراء للوقاية من إصابات الوخز؛ تُلقى الإبرة والمحقنة كوحدة واحدة في حاوية مقاومة للثقب عند مكان الاستخدام مباشرة.",
     "model_answer_en": "Not recapping is the single most important measure against needlestick injury; the needle and syringe are discarded as one unit into a puncture-resistant container immediately at the point of use.",
     "unit": "u05",
+    "reviewer_note": "",
     "source": "en-who-inj",
     "source_label": "WHO — Best Practices for Injections and Related Procedures Toolkit",
     "source_url": "https://www.who.int/publications/i/item/9789241599252"
@@ -1898,6 +1907,7 @@
     "model_answer": "الحاوية تُغلق وتُستبدل عند امتلائها إلى ثلاثة أرباع سعتها حتى لا يحدث وخز عند محاولة إدخال أدوات إضافية أو أثناء النقل.",
     "model_answer_en": "The container is closed and replaced when three quarters full, so that no injury occurs while forcing in more sharps or during transport.",
     "unit": "u05",
+    "reviewer_note": "",
     "source": "ar-sa-waste",
     "source_label": "وزارة الصحة السعودية — إدارة نفايات الرعاية الصحية الخطرة والحادة",
     "source_url": "https://www.moh.gov.sa/Ministry/Rules/Documents/Medical-waste-classification.pdf"
@@ -1924,6 +1934,7 @@
     "model_answer": "تسربات الدم تُطهَّر بمحلول هيبوكلوريت 1:10 من المحلول المنزلي (حوالي 0.5% أو 5000 جزء في المليون) بعد إزالة المادة العضوية، لأن المواد العضوية تُبطل فعل الكلور.",
     "model_answer_en": "Blood spills are disinfected with a 1:10 dilution of household hypochlorite (about 0.5% or 5000 ppm) after the organic matter is removed, because organic matter inactivates chlorine.",
     "unit": "u07",
+    "reviewer_note": "",
     "source": "en-cdc-env",
     "source_label": "CDC — Guidelines for Environmental Infection Control in Health-Care Facilities",
     "source_url": "https://www.cdc.gov/infection-control/hcp/environmental-control/index.html"
@@ -1950,6 +1961,7 @@
     "model_answer": "التنظيف خطوة إلزامية قبل التطهير والتعقيم؛ المواد العضوية المتبقية تحمي الميكروبات من المطهر وتُبطل فعله، ولا يُمكن تعقيم أداة غير نظيفة.",
     "model_answer_en": "Cleaning is mandatory before disinfection and sterilization; residual organic matter shields microorganisms from the disinfectant and defeats it, and an unclean instrument cannot be sterilized.",
     "unit": "u06",
+    "reviewer_note": "",
     "source": "en-cdc-ds",
     "source_label": "CDC — Guideline for Disinfection and Sterilization in Healthcare Facilities",
     "source_url": "https://www.cdc.gov/infection-control/hcp/disinfection-and-sterilization/"
@@ -1976,6 +1988,7 @@
     "model_answer": "تصنيف سبولدنج يقسّم الأدوات حسب خطر انتقال العدوى: حرجة (تخترق الأنسجة أو مجرى الدم) وتُعقَّم، ونصف حرجة (تلامس الأغشية المخاطية) وتحتاج تطهيرًا عالي المستوى، وغير حرجة (تلامس الجلد السليم) وتحتاج تطهيرًا منخفض المستوى.",
     "model_answer_en": "The Spaulding classification grades devices by infection risk: critical (penetrate tissue or the bloodstream) are sterilized, semi-critical (contact mucous membranes) need high-level disinfection, and non-critical (contact intact skin) need low-level disinfection.",
     "unit": "u06",
+    "reviewer_note": "",
     "source": "en-cdc-ds",
     "source_label": "CDC — Guideline for Disinfection and Sterilization in Healthcare Facilities",
     "source_url": "https://www.cdc.gov/infection-control/hcp/disinfection-and-sterilization/"
@@ -2002,6 +2015,7 @@
     "model_answer": "الأدوات نصف الحرجة تحتاج تطهيرًا عالي المستوى (مثل الجلوتارالدهيد أو فوق أكسيد الهيدروجين) بعد تنظيف دقيق، لأن التعقيم بالبخار غالبًا غير متوافق مع المناظير المرنة.",
     "model_answer_en": "Semi-critical devices need high-level disinfection (for example glutaraldehyde or hydrogen peroxide) after meticulous cleaning, because steam sterilization is usually incompatible with flexible endoscopes.",
     "unit": "u06",
+    "reviewer_note": "",
     "source": "en-cdc-ds",
     "source_label": "CDC — Guideline for Disinfection and Sterilization in Healthcare Facilities",
     "source_url": "https://www.cdc.gov/infection-control/hcp/disinfection-and-sterilization/"
@@ -2028,6 +2042,7 @@
     "model_answer": "الأدوات غير الحرجة تلامس الجلد السليم فقط، وتكفيها المعالجة منخفضة المستوى (منظف ومطهر مناسب لسطح الجهاز) عند التلوث أو بشكل دوري حسب سياسة القسم.",
     "model_answer_en": "Non-critical items touch only intact skin and need low-level processing (a detergent and a disinfectant compatible with the device surface) when soiled or on a routine schedule set by department policy.",
     "unit": "u07",
+    "reviewer_note": "",
     "source": "en-cdc-ds",
     "source_label": "CDC — Guideline for Disinfection and Sterilization in Healthcare Facilities",
     "source_url": "https://www.cdc.gov/infection-control/hcp/disinfection-and-sterilization/"
@@ -2054,6 +2069,7 @@
     "model_answer": "نفض الملاءات ينشر الميكروبات في الهواء وعلى الأسطح؛ تُجمع في كيس عند مكان الاستخدام، ويُمنع فرزها في غرف المرضى، ويُستخدم كيس مخصص للمنسوجات الملوثة.",
     "model_answer_en": "Shaking linen disperses microorganisms into the air and onto surfaces; linen is bagged at the point of use, never sorted in patient rooms, and goes into a bag reserved for contaminated textiles.",
     "unit": "u08",
+    "reviewer_note": "",
     "source": "ar-ipc-part2",
     "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
     "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf"
@@ -2080,6 +2096,7 @@
     "model_answer": "النظافة التنفسية وآداب السعال جزء من الاحتياطات القياسية لكل من لديه أعراض تنفسية، وتشمل الكمامة والمنديل ونظافة اليدين ومسافة كافية في الانتظار.",
     "model_answer_en": "Respiratory hygiene and cough etiquette are part of standard precautions for anyone with respiratory symptoms, and include a mask, tissues, hand hygiene and adequate spacing in waiting areas.",
     "unit": "u03",
+    "reviewer_note": "",
     "source": "en-cdc-std",
     "source_label": "CDC — Standard Precautions for All Patient Care",
     "source_url": "https://www.cdc.gov/infection-control/hcp/basics/standard-precautions.html"
@@ -2106,6 +2123,7 @@
     "model_answer": "حماية الوجه تُقيَّم حسب الخطر: الإجراءات التي قد تُطاير منها رشاشات دم أو سوائل جسم (سحب عينات، شفط، تنظيف، جراحة) تستوجب واقي عين أو وجه، وتُلبس مع الكمامة والجونلة.",
     "model_answer_en": "Face protection follows the assessed risk: procedures that may generate splashes of blood or body fluids (sampling, suctioning, cleaning, surgery) require eye or face protection worn together with a mask and gown.",
     "unit": "u02",
+    "reviewer_note": "",
     "source": "en-cdc-std",
     "source_label": "CDC — Standard Precautions for All Patient Care",
     "source_url": "https://www.cdc.gov/infection-control/hcp/basics/standard-precautions.html"
@@ -2132,6 +2150,7 @@
     "model_answer": "الأداة أحادية الاستخدام مصممة ومُعتمدة للاستخدام مرة واحدة، وإعادة تعقيمها لا يضمن سلامتها أو نظافتها وقد يُبطل ضمانها ويسبب عدوى.",
     "model_answer_en": "A single-use device is designed and validated for one use; resterilizing it does not guarantee its safety or cleanliness, may void its warranty and can cause infection.",
     "unit": "u06",
+    "reviewer_note": "",
     "source": "en-cdc-ds",
     "source_label": "CDC — Guideline for Disinfection and Sterilization in Healthcare Facilities",
     "source_url": "https://www.cdc.gov/infection-control/hcp/disinfection-and-sterilization/"
@@ -2158,6 +2177,7 @@
     "model_answer": "مبدأ «حقنة واحدة، إبرة واحدة، مرة واحدة» يمنع انتقال مسببات العدوى المنقولة بالدم بين المرضى وبين العاملين الصحيين.",
     "model_answer_en": "The principle of one injection, one needle, one time prevents transmission of bloodborne pathogens between patients and between health workers.",
     "unit": "u05",
+    "reviewer_note": "",
     "source": "en-who-inj",
     "source_label": "WHO — Best Practices for Injections and Related Procedures Toolkit",
     "source_url": "https://www.who.int/publications/i/item/9789241599252"
@@ -2184,6 +2204,7 @@
     "model_answer": "قارورة متعددة الجرعات مصدر معروف لانتقال العدوى إذا لم تُخصص ولم تُحفظ بطريقة صحيحة؛ تُطهَّر السدادة قبل كل سحب، وتُحفظ خارج غرف المرضى، وتُرمى عند التلوث أو انتهاء الصلاحية.",
     "model_answer_en": "A multi-dose vial is a known source of cross-infection if it is not dedicated and stored correctly; the septum is disinfected before each entry, the vial is kept out of patient rooms, and it is discarded when contaminated or expired.",
     "unit": "u05",
+    "reviewer_note": "",
     "source": "en-who-inj",
     "source_label": "WHO — Best Practices for Injections and Related Procedures Toolkit",
     "source_url": "https://www.who.int/publications/i/item/9789241599252"
@@ -2210,6 +2231,7 @@
     "model_answer": "الفرز عند المصدر هو أساس إدارة النفايات: يُمنع خلط النفايات المعدية بالعادية أو الحادة، ويُمنع إعادة الفرز باليد بعد الخلط.",
     "model_answer_en": "Segregation at the point of generation is the basis of waste management: infectious waste must not be mixed with general or sharps waste, and hand sorting after mixing is prohibited.",
     "unit": "u09",
+    "reviewer_note": "",
     "source": "en-who-waste",
     "source_label": "WHO — Safe Management of Wastes from Health-Care Activities, 2nd ed. (2014)",
     "source_url": "https://www.who.int/publications/i/item/9789241548564"
@@ -2236,6 +2258,7 @@
     "model_answer": "الأكياس لا تُضغط ولا تُفرغ ولا تُفتح بعد غلقها، وتُنقل في عربات مخصصة مغلقة إلى مكان التخزين، لأن أي تعامل مباشر يعرّض العاملين للتلوث وللإصابات.",
     "model_answer_en": "Bags are never compressed, emptied or reopened once closed; they are moved on dedicated closed trolleys to the storage area, because any direct handling exposes workers to contamination and injury.",
     "unit": "u09",
+    "reviewer_note": "",
     "source": "ar-sa-waste",
     "source_label": "وزارة الصحة السعودية — إدارة نفايات الرعاية الصحية الخطرة والحادة",
     "source_url": "https://www.moh.gov.sa/Ministry/Rules/Documents/Medical-waste-classification.pdf"
@@ -2262,6 +2285,7 @@
     "model_answer": "اللحظات الخمس بالترتيب: قبل لمس المريض، قبل إجراء نظيف/معقم، بعد خطر التعرض لسوائل الجسم، بعد لمس المريض، بعد لمس محيط المريض.",
     "model_answer_en": "The five moments in order: before touching a patient, before a clean or aseptic procedure, after body fluid exposure risk, after touching a patient, and after touching patient surroundings.",
     "unit": "u01",
+    "reviewer_note": "",
     "source": "ar-who-hh",
     "source_label": "منظمة الصحة العالمية — اللحظات الخمس لنظافة اليدين، دليل العامل الصحي (نسخة عربية)",
     "source_url": "http://applications.emro.who.int/docs/hhd_2018/EMROPUB_2018_17023_AR.pdf"
@@ -2288,6 +2312,7 @@
     "model_answer": "محيط المريض (السرير، المسند، الطاولة، الأجهزة الملاصقة) ملوث بميكروبات المريض، ولمسه لحظة خامسة مستقلة تستوجب نظافة اليدين.",
     "model_answer_en": "The patient's immediate surroundings (bed, side rail, table, attached equipment) are contaminated with the patient's microorganisms, and touching them is the fifth independent moment requiring hand hygiene.",
     "unit": "u01",
+    "reviewer_note": "",
     "source": "ar-who-hh",
     "source_label": "منظمة الصحة العالمية — اللحظات الخمس لنظافة اليدين، دليل العامل الصحي (نسخة عربية)",
     "source_url": "http://applications.emro.who.int/docs/hhd_2018/EMROPUB_2018_17023_AR.pdf"
@@ -2314,6 +2339,7 @@
     "model_answer": "الحويصلات لا تتأثر بالكحول، والفعل الميكانيكي للغسل بالماء والصابون هو الذي يزيلها؛ يُضاف لذلك استخدام معدات مخصصة وتنظيف البيئة بمطهر قاتل للحويصلات.",
     "model_answer_en": "Spores survive alcohol, and the mechanical action of washing with soap and water is what removes them; this is combined with dedicated equipment and environmental cleaning with a sporicidal disinfectant.",
     "unit": "u01",
+    "reviewer_note": "",
     "source": "en-cdc-std",
     "source_label": "CDC — Standard Precautions for All Patient Care",
     "source_url": "https://www.cdc.gov/infection-control/hcp/basics/standard-precautions.html"
@@ -2340,6 +2366,7 @@
     "model_answer": "الأظافر الطويلة والصناعية والطلاء المتشقق والخواتم تحتجز الميكروبات وتقلل فعالية نظافة اليدين، ولذلك تُمنع أثناء رعاية المرضى.",
     "model_answer_en": "Long or artificial nails, chipped polish and rings harbour microorganisms and reduce the effectiveness of hand hygiene, so they are not permitted during patient care.",
     "unit": "u01",
+    "reviewer_note": "",
     "source": "en-who-hh",
     "source_label": "WHO — Guidelines on Hand Hygiene in Health Care (2009)",
     "source_url": "https://www.who.int/publications/i/item/9789241597906"
@@ -2366,6 +2393,7 @@
     "model_answer": "المهام النظيفة تُؤدى بعد المهام الملوثة فقط بعد نظافة اليدين وخلع القفاز الملوث؛ الانتقال المباشر ينقل الميكروبات من المريض الأول إلى الدواء والثاني.",
     "model_answer_en": "Clean tasks follow dirty tasks only after hand hygiene and removal of contaminated gloves; moving straight on carries microorganisms from the first patient to the medicine and the second patient.",
     "unit": "u04",
+    "reviewer_note": "",
     "source": "en-cdc-core",
     "source_label": "CDC — Core Infection Prevention and Control Practices for Safe Healthcare Delivery",
     "source_url": "https://www.cdc.gov/infection-control/hcp/core-practices/"
@@ -2392,6 +2420,7 @@
     "model_answer": "أسلوب عدم اللمس (No-touch) هو جوهر التعقيم عند التحضير: أي ملامسة لطرف الإبرة أو السدادة أو المكبس تُدخل ميكروبات مباشرة إلى الدواء أو مجرى دم المريض.",
     "model_answer_en": "The no-touch technique is the core of aseptic preparation: any contact with the needle tip, the stopper or the plunger introduces microorganisms straight into the medicine or the patient's bloodstream.",
     "unit": "u04",
+    "reviewer_note": "",
     "source": "en-who-inj",
     "source_label": "WHO — Best Practices for Injections and Related Procedures Toolkit",
     "source_url": "https://www.who.int/publications/i/item/9789241599252"
@@ -2418,6 +2447,7 @@
     "model_answer": "تجهيز الدواء إجراء نظيف يتطلب سطحًا مخصصًا ونظيفًا؛ القرب من الأحواض أو النفايات أو استخدام نفس ترابيزة الضمادات يعرض الدواء للتلوث.",
     "model_answer_en": "Medicine preparation is a clean procedure needing a dedicated clean surface; being near sinks or waste, or sharing a dressing trolley, exposes the medicine to contamination.",
     "unit": "u04",
+    "reviewer_note": "",
     "source": "en-cdc-core",
     "source_label": "CDC — Core Infection Prevention and Control Practices for Safe Healthcare Delivery",
     "source_url": "https://www.cdc.gov/infection-control/hcp/core-practices/"
@@ -2444,6 +2474,7 @@
     "model_answer": "الترتيب يمنع نقل التلوث من المكان الأكثر تلوثًا إلى الأنظف؛ البدء بالحمام ثم السرير ينشر ميكروبات الحمام على أسطح رعاية المريض.",
     "model_answer_en": "The order prevents contamination moving from the dirtiest area to the cleanest; starting with the bathroom and then the bed spreads bathroom organisms onto patient-care surfaces.",
     "unit": "u07",
+    "reviewer_note": "",
     "source": "en-cdc-env",
     "source_label": "CDC — Guidelines for Environmental Infection Control in Health-Care Facilities",
     "source_url": "https://www.cdc.gov/infection-control/hcp/environmental-control/index.html"
@@ -2470,6 +2501,7 @@
     "model_answer": "المريض التالي يرث ما تركه السابق على الأسطح؛ التنظيف النهائي الشامل هو ما يمنع انتقال الكائنات متعددة المقاومة بين المرضى في نفس الغرفة.",
     "model_answer_en": "The next patient inherits what the previous one left on surfaces; thorough terminal cleaning is what prevents multidrug-resistant organisms passing between patients in the same room.",
     "unit": "u07",
+    "reviewer_note": "",
     "source": "en-cdc-env",
     "source_label": "CDC — Guidelines for Environmental Infection Control in Health-Care Facilities",
     "source_url": "https://www.cdc.gov/infection-control/hcp/environmental-control/index.html"
@@ -2496,6 +2528,7 @@
     "model_answer": "الممسحة الملوثة تنشر الميكروبات من غرفة إلى أخرى؛ التغيير بين الغرف وتجفيف الأدوات يمنعان أن تصبح أداة التنظيف نفسها ناقلة للعدوى.",
     "model_answer_en": "A contaminated mop spreads microorganisms from one room to the next; changing between rooms and drying equipment stops the cleaning tool itself becoming a vehicle of infection.",
     "unit": "u07",
+    "reviewer_note": "",
     "source": "en-cdc-env",
     "source_label": "CDC — Guidelines for Environmental Infection Control in Health-Care Facilities",
     "source_url": "https://www.cdc.gov/infection-control/hcp/environmental-control/index.html"
@@ -2522,6 +2555,7 @@
     "model_answer": "المنسوجات النظيفة يجب أن تبقى نظيفة حتى لحظة الاستخدام؛ الخزن المغلق والفصل عن الملوث ومنع ملامسة الأرض هي الشروط الأساسية.",
     "model_answer_en": "Clean linen must stay clean until the moment of use; closed storage, separation from soiled items and keeping it off the floor are the basic conditions.",
     "unit": "u08",
+    "reviewer_note": "",
     "source": "ar-ipc-part2",
     "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
     "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf"
@@ -2548,6 +2582,7 @@
     "model_answer": "الشطف والفرز داخل الأقسام ينشر الميكروبات ويُعرض العاملين للخطر؛ التغليف المحكم والنقل المغلق والمعالجة في المغسلة ببروتوكول مخصص هو المسار الصحيح.",
     "model_answer_en": "Rinsing and sorting inside departments spread microorganisms and expose staff; sealed bagging, closed transport and processing in the laundry under a dedicated protocol is the correct route.",
     "unit": "u08",
+    "reviewer_note": "",
     "source": "ar-ipc-part2",
     "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
     "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf"
@@ -2574,6 +2609,7 @@
     "model_answer": "الإغلاق عند ثلاثة أرباع يمنع انفجار الكيس وتناثر محتواه، والوسم يحدد نوع النفايات لمن يتعامل معها لاحقًا.",
     "model_answer_en": "Closing at three quarters prevents the bag bursting and spilling its contents, and labelling tells whoever handles it later what the waste is.",
     "unit": "u09",
+    "reviewer_note": "",
     "source": "ar-sa-waste",
     "source_label": "وزارة الصحة السعودية — إدارة نفايات الرعاية الصحية الخطرة والحادة",
     "source_url": "https://www.moh.gov.sa/Ministry/Rules/Documents/Medical-waste-classification.pdf"
@@ -2600,9 +2636,37 @@
     "model_answer": "التخزين المؤقت يجب أن يمنع التعرض والروائح والحشرات؛ المكان المخصص المغلق والمدة المحددة يقللان خطر التلوث والانتشار داخل المنشأة.",
     "model_answer_en": "Temporary storage must prevent exposure, odour and pests; a dedicated closed area and a defined maximum period reduce contamination and spread inside the facility.",
     "unit": "u09",
+    "reviewer_note": "",
     "source": "en-who-waste",
     "source_label": "WHO — Safe Management of Wastes from Health-Care Activities, 2nd ed. (2014)",
     "source_url": "https://www.who.int/publications/i/item/9789241548564"
+   },
+   {
+    "id": "sp-37",
+    "number": 37,
+    "global_number": 112,
+    "question": "في مستشفانا، أكياس النفايات الخطرة (المعدية) تكون بلون:",
+    "question_en": "In our hospital, bags for hazardous (infectious) waste are:",
+    "options": [
+     "الأصفر",
+     "الأسود",
+     "الأحمر",
+     "الأزرق"
+    ],
+    "options_en": [
+     "Yellow",
+     "Black",
+     "Red",
+     "Blue"
+    ],
+    "correct_index": 2,
+    "model_answer": "الأحمر: النفايات الخطرة ومنها المعدية تُجمع في أكياس حمراء، والنفايات العادية في أكياس سوداء، وهو ما يُعمل به في مستشفانا ومطابق لدليل إدارة نفايات الرعاية الصحية في مصر (2015). ملاحظة للمراجع: دليل وزارة الصحة السعودية يستخدم الأصفر للمخلفات المعدية؛ كود الألوان يختلف من دولة لأخرى، والمعتمد هنا ممارسة المستشفى والدليل المصري.",
+    "model_answer_en": "Red: hazardous waste, including infectious waste, is collected in red bags while ordinary waste goes in black bags. This is the practice in our hospital and matches the Egyptian healthcare waste management guidance (2015). Reviewer note: the Saudi MoH guide uses yellow for infectious waste; colour codes differ between countries, and what applies here is the hospital's practice and the Egyptian guidance.",
+    "unit": "u09",
+    "reviewer_note": "اللون الأحمر هنا مبني على ممارسة المستشفى (إفادة د. أحمد) وعلى الدليل المصري 2015 (النفايات الخطرة في أكياس حمراء، والعادية سوداء). دليل وزارة الصحة السعودية يخالف ذلك ويستخدم الأصفر للمخلفات المعدية، فلم يُستخدم مرجعًا لهذا السؤال.",
+    "source": "ar-eg-waste",
+    "source_label": "وزارة البيئة المصرية — إدارة نفايات الرعاية الصحية في مصر، دليل إرشادي 2015",
+    "source_url": "https://edaegypt.gov.eg/media/qbfk2zun/%D8%A7%D9%84%D8%AF%D9%84%D9%8A%D9%84-%D8%A7%D9%84%D8%AE%D8%A7%D8%B5-%D8%A8%D8%A7%D8%AF%D8%A7%D8%B1%D8%A9-%D8%A7%D9%84%D9%86%D9%81%D8%A7%D9%8A%D8%A7%D8%AA.pdf"
    }
   ]
  },
@@ -2624,7 +2688,7 @@
    {
     "id": "sv-01",
     "number": 1,
-    "global_number": 112,
+    "global_number": 113,
     "question": "العدوى المرتبطة بتقديم الرعاية الصحية هي:",
     "question_en": "A healthcare-associated infection is:",
     "options": [
@@ -2643,6 +2707,7 @@
     "model_answer": "التعريف المعتمد يشترط ألا تكون العدوى موجودة أو في فترة الحضانة عند الدخول، وتشمل ما يظهر أثناء الإقامة أو بعد الخروج ضمن فترة المتابعة المحددة لكل نوع عدوى.",
     "model_answer_en": "The accepted definition requires that the infection was neither present nor incubating on admission, and it covers infections appearing during the stay or after discharge within the follow-up window defined for each infection type.",
     "unit": "u10",
+    "reviewer_note": "",
     "source": "en-who-hai-surv",
     "source_label": "WHO — Surveillance of Health Care-Associated Infections at National and Facility Levels (2024)",
     "source_url": "https://www.who.int/publications/i/item/9789240101456"
@@ -2650,7 +2715,7 @@
    {
     "id": "sv-02",
     "number": 2,
-    "global_number": 113,
+    "global_number": 114,
     "question": "كثافة الإصابة (Incidence density) لعدوى مجرى الدم المرتبطة بالقسطرة المركزية تُحسب كالآتي:",
     "question_en": "The incidence density of central line-associated bloodstream infection is calculated as:",
     "options": [
@@ -2669,6 +2734,7 @@
     "model_answer": "كثافة الإصابة تُعبَّر عنها لكل 1000 يوم جهاز (أيام القسطرة)، لأنها تأخذ في الحسبان مدة التعرض للخطر وتسمح بمقارنة الأقسام والمستشفيات.",
     "model_answer_en": "Incidence density is expressed per 1000 device days (catheter days) because it accounts for the duration of exposure to risk and allows comparison between units and hospitals.",
     "unit": "u10",
+    "reviewer_note": "",
     "source": "en-cdc-nhsn",
     "source_label": "CDC/NHSN — Patient Safety Component Manual",
     "source_url": "https://www.cdc.gov/nhsn/psc/index.html"
@@ -2676,7 +2742,7 @@
    {
     "id": "sv-03",
     "number": 3,
-    "global_number": 114,
+    "global_number": 115,
     "question": "نسبة استخدام الأجهزة (Device utilization ratio) لخط مركزي في وحدة عناية:",
     "question_en": "The device utilization ratio for central lines in an intensive care unit is:",
     "options": [
@@ -2695,6 +2761,7 @@
     "model_answer": "نسبة استخدام الجهاز = أيام الجهاز ÷ أيام المرضى، وهي مؤشر مساعد لفهم معدل الإصابة: كلما زاد الاستخدام زاد التعرض للخطر، ومراجعة الاستخدام ضرورة لتقليل العدوى.",
     "model_answer_en": "The utilization ratio is device days divided by patient days; it helps interpret infection rates because more use means more exposure, and reviewing use is part of reducing infection.",
     "unit": "u10",
+    "reviewer_note": "",
     "source": "en-cdc-nhsn",
     "source_label": "CDC/NHSN — Patient Safety Component Manual",
     "source_url": "https://www.cdc.gov/nhsn/psc/index.html"
@@ -2702,7 +2769,7 @@
    {
     "id": "sv-04",
     "number": 4,
-    "global_number": 115,
+    "global_number": 116,
     "question": "الترصد النشط (Active surveillance) يعني:",
     "question_en": "Active surveillance means:",
     "options": [
@@ -2721,6 +2788,7 @@
     "model_answer": "الترصد النشط هو بحث منظم ومستمر يقوم به فريق مدرب، ويكشف حالات أكثر وأدق من الترصد السلبي المعتمد على الإبلاغ التلقائي.",
     "model_answer_en": "Active surveillance is a systematic, ongoing search by a trained team and detects more and more accurate cases than passive surveillance based on spontaneous reporting.",
     "unit": "u10",
+    "reviewer_note": "",
     "source": "en-who-hai-surv",
     "source_label": "WHO — Surveillance of Health Care-Associated Infections at National and Facility Levels (2024)",
     "source_url": "https://www.who.int/publications/i/item/9789240101456"
@@ -2728,7 +2796,7 @@
    {
     "id": "sv-05",
     "number": 5,
-    "global_number": 116,
+    "global_number": 117,
     "question": "أولوية الترصد المستهدف (Targeted surveillance) تكون عادةً لـ:",
     "question_en": "Targeted surveillance is usually prioritised for:",
     "options": [
@@ -2747,6 +2815,7 @@
     "model_answer": "الترصد المستهدف يوجَّه إلى الأقسام والإجراءات الأعلى خطورة والأكثر استهلاكًا للموارد، مثل العناية المركزة والعمليات والحضانات، لأن التدخل فيها يعطي أكبر أثر.",
     "model_answer_en": "Targeted surveillance focuses on the highest-risk and most resource-intensive units and procedures, such as intensive care, surgery and nurseries, because intervention there gives the greatest impact.",
     "unit": "u10",
+    "reviewer_note": "",
     "source": "en-who-core",
     "source_label": "WHO — Guidelines on Core Components of Infection Prevention and Control Programmes (2016)",
     "source_url": "https://www.who.int/publications/i/item/9789241549929"
@@ -2754,7 +2823,7 @@
    {
     "id": "sv-06",
     "number": 6,
-    "global_number": 117,
+    "global_number": 118,
     "question": "لماذا تُستخدم تعريفات موحدة للحالات (Case definitions) في الترصد؟",
     "question_en": "Why are standardised case definitions used in surveillance?",
     "options": [
@@ -2773,6 +2842,7 @@
     "model_answer": "بدون تعريف موحد لا يمكن مقارنة المعدلات؛ التعريف الموحد يجعل البيانات قابلة للتحليل ويحمي القرار من الاختلاف بين المُقيِّمين.",
     "model_answer_en": "Without a standard definition rates cannot be compared; a uniform definition makes data analysable and protects decisions from variation between assessors.",
     "unit": "u10",
+    "reviewer_note": "",
     "source": "en-cdc-nhsn",
     "source_label": "CDC/NHSN — Patient Safety Component Manual",
     "source_url": "https://www.cdc.gov/nhsn/psc/index.html"
@@ -2780,7 +2850,7 @@
    {
     "id": "sv-07",
     "number": 7,
-    "global_number": 118,
+    "global_number": 119,
     "question": "التفشي (Outbreak) في منشأة صحية يُعرَّف بأنه:",
     "question_en": "An outbreak in a healthcare facility is defined as:",
     "options": [
@@ -2799,6 +2869,7 @@
     "model_answer": "التفشي هو تجاوز العدد المتوقع من الحالات في زمن ومكان محددين؛ وقد يكون حالتين لمرض شديد الخطر أو حالات أكثر من المعتاد لعدوى شائعة.",
     "model_answer_en": "An outbreak is more cases than expected in a defined time and place; it may be two cases of a highly dangerous disease or a larger number than usual of a common infection.",
     "unit": "u10",
+    "reviewer_note": "",
     "source": "en-who-hai-surv",
     "source_label": "WHO — Surveillance of Health Care-Associated Infections at National and Facility Levels (2024)",
     "source_url": "https://www.who.int/publications/i/item/9789240101456"
@@ -2806,7 +2877,7 @@
    {
     "id": "sv-08",
     "number": 8,
-    "global_number": 119,
+    "global_number": 120,
     "question": "في التحقيق في تفشي عدوى، الخطوة الأولى هي:",
     "question_en": "In an outbreak investigation, the first step is:",
     "options": [
@@ -2825,6 +2896,7 @@
     "model_answer": "التحقيق يبدأ بتأكيد الحالات ومراجعة التعريفات والتأكد من أن الزيادة حقيقية وليست نتيجة تغير في طريقة التسجيل، ثم يُبنى تعريف الحالة ويُبحث عن المصدر.",
     "model_answer_en": "The investigation starts by confirming the cases, reviewing definitions and establishing that the rise is real rather than a change in recording, then building a case definition and searching for the source.",
     "unit": "u10",
+    "reviewer_note": "",
     "source": "en-who-hai-surv",
     "source_label": "WHO — Surveillance of Health Care-Associated Infections at National and Facility Levels (2024)",
     "source_url": "https://www.who.int/publications/i/item/9789240101456"
@@ -2832,7 +2904,7 @@
    {
     "id": "sv-09",
     "number": 9,
-    "global_number": 120,
+    "global_number": 121,
     "question": "معدل الإصابة (Attack rate) في تفشٍّ محدد يُحسب كالآتي:",
     "question_en": "The attack rate in a defined outbreak is calculated as:",
     "options": [
@@ -2851,6 +2923,7 @@
     "model_answer": "معدل الإصابة = الحالات بين المعرضين ÷ كل المعرضين، ويُستخدم لمقارنة مجموعات مختلفة في نفس التفشي وتحديد عوامل الخطر.",
     "model_answer_en": "The attack rate is cases among those exposed divided by all those exposed, and it is used to compare groups within the same outbreak and identify risk factors.",
     "unit": "u10",
+    "reviewer_note": "",
     "source": "en-who-hai-surv",
     "source_label": "WHO — Surveillance of Health Care-Associated Infections at National and Facility Levels (2024)",
     "source_url": "https://www.who.int/publications/i/item/9789240101456"
@@ -2858,7 +2931,7 @@
    {
     "id": "sv-10",
     "number": 10,
-    "global_number": 121,
+    "global_number": 122,
     "question": "نسبة الالتزام بنظافة اليدين تُحسب كالآتي:",
     "question_en": "Hand hygiene compliance is calculated as:",
     "options": [
@@ -2877,6 +2950,7 @@
     "model_answer": "الالتزام يُقاس بعدد الفرص التي أوجبت نظافة اليدين مقابل المرات التي تمت فيها فعلًا؛ قياس الفرص أدق من حساب استهلاك المطهر وحده.",
     "model_answer_en": "Compliance is measured as the opportunities that required hand hygiene against the actions actually taken; measuring opportunities is more accurate than consumption of handrub alone.",
     "unit": "u01",
+    "reviewer_note": "",
     "source": "ar-gahar",
     "source_label": "هيئة الاعتماد والرقابة الصحية (GAHAR) — معايير اعتماد المستشفيات، النسخة العربية",
     "source_url": "https://admin.gahar.gov.eg/uploads/media/the-arabic-manual-for-gahar-hospital-standards.pdf"
@@ -2884,7 +2958,7 @@
    {
     "id": "sv-11",
     "number": 11,
-    "global_number": 122,
+    "global_number": 123,
     "question": "في ترصد عدوى مجرى الدم المرتبطة بالقسطرة المركزية، المقام (Denominator) هو:",
     "question_en": "In surveillance of central line-associated bloodstream infection, the denominator is:",
     "options": [
@@ -2903,6 +2977,7 @@
     "model_answer": "المقام هو أيام القسطرة المركزية لأن الخطر مرتبط بوجود القسطرة ومدة بقائها، لا بعدد المرضى فقط.",
     "model_answer_en": "The denominator is central line days because risk is tied to the presence and duration of the line, not merely to the number of patients.",
     "unit": "u10",
+    "reviewer_note": "",
     "source": "en-cdc-nhsn",
     "source_label": "CDC/NHSN — Patient Safety Component Manual",
     "source_url": "https://www.cdc.gov/nhsn/psc/index.html"
@@ -2910,7 +2985,7 @@
    {
     "id": "sv-12",
     "number": 12,
-    "global_number": 123,
+    "global_number": 124,
     "question": "في ترصد عدوى موقع الجراحة، فترة المتابعة بعد العملية:",
     "question_en": "In surgical site infection surveillance, the follow-up period after surgery is:",
     "options": [
@@ -2929,6 +3004,7 @@
     "model_answer": "المتابعة 30 يومًا بعد العملية، وتُمد إلى 90 يومًا في العمليات التي تُزرع فيها غرسة، حتى تُكتشف العدوى المتأخرة وتُحتسب في المعدل.",
     "model_answer_en": "Follow-up is 30 days after surgery, extended to 90 days for operations involving an implant, so that late infections are detected and counted in the rate.",
     "unit": "u10",
+    "reviewer_note": "",
     "source": "en-cdc-nhsn",
     "source_label": "CDC/NHSN — Patient Safety Component Manual",
     "source_url": "https://www.cdc.gov/nhsn/psc/index.html"
@@ -2936,7 +3012,7 @@
    {
     "id": "sv-13",
     "number": 13,
-    "global_number": 124,
+    "global_number": 125,
     "question": "إرجاع نتائج الترصد إلى الأقسام والفرق المعنية:",
     "question_en": "Feeding surveillance results back to the units and teams involved:",
     "options": [
@@ -2955,6 +3031,7 @@
     "model_answer": "الترصد بلا تغذية راجعة لا يُنتج تحسنًا؛ إبلاغ كل قسم بمعدلاته ومقارنتها بالمستهدف هو ما يحوّل الأرقام إلى إجراءات.",
     "model_answer_en": "Surveillance without feedback produces no improvement; telling each unit its rates and comparing them with targets is what turns numbers into action.",
     "unit": "u10",
+    "reviewer_note": "",
     "source": "en-who-core",
     "source_label": "WHO — Guidelines on Core Components of Infection Prevention and Control Programmes (2016)",
     "source_url": "https://www.who.int/publications/i/item/9789241549929"
@@ -2962,7 +3039,7 @@
    {
     "id": "sv-14",
     "number": 14,
-    "global_number": 125,
+    "global_number": 126,
     "question": "مسح الانتشار اللحظي (Point prevalence survey) يفيد في:",
     "question_en": "A point prevalence survey is useful for:",
     "options": [
@@ -2981,6 +3058,7 @@
     "model_answer": "مسح الانتشار يقيس الحالات الموجودة في يوم محدد (القديمة والجديدة)، ويُستخدم للتقييم السريع وللمقارنة بين المستشفيات، لا لقياس معدل الحدوث.",
     "model_answer_en": "A prevalence survey counts the cases present on a given day, old and new, and is used for rapid assessment and hospital comparison, not for measuring incidence.",
     "unit": "u10",
+    "reviewer_note": "",
     "source": "en-who-hai-surv",
     "source_label": "WHO — Surveillance of Health Care-Associated Infections at National and Facility Levels (2024)",
     "source_url": "https://www.who.int/publications/i/item/9789240101456"
@@ -3005,7 +3083,7 @@
    {
     "id": "bn-01",
     "number": 1,
-    "global_number": 126,
+    "global_number": 127,
     "question": "حزمة الرعاية (Care bundle) هي:",
     "question_en": "A care bundle is:",
     "options": [
@@ -3024,6 +3102,7 @@
     "model_answer": "الحزمة عدد صغير من الإجراءات المثبتة بالفعل، تُطبَّق كوحدة واحدة على كل مريض مؤهل؛ تطبيق جزء منها لا يعطي نفس الأثر.",
     "model_answer_en": "A bundle is a small number of proven practices applied as one unit to every eligible patient; applying only part of it does not give the same effect.",
     "unit": "u13",
+    "reviewer_note": "",
     "source": "ar-sa-ica",
     "source_label": "وزارة الصحة السعودية — معايير مكافحة العدوى في المنشآت الصحية (ICA) 2025",
     "source_url": "https://www.moh.gov.sa/Ministry/Rules/Documents/ICA-2024.pdf"
@@ -3031,7 +3110,7 @@
    {
     "id": "bn-02",
     "number": 2,
-    "global_number": 127,
+    "global_number": 128,
     "question": "قياس الالتزام بالحزمة بطريقة «الكل أو لا شيء» (All-or-none) يعني:",
     "question_en": "Measuring bundle compliance all-or-none means:",
     "options": [
@@ -3050,6 +3129,7 @@
     "model_answer": "«الكل أو لا شيء» يمنع إخفاء ضعف الأداء بمتوسط مرتفع؛ الحالة تُحتسب ملتزمة فقط عند تطبيق كل بنود الحزمة، وهذا ما يجعل القياس صادقًا.",
     "model_answer_en": "All-or-none stops a high average from hiding poor performance: a case counts as compliant only when every element is applied, which is what makes the measure honest.",
     "unit": "u13",
+    "reviewer_note": "",
     "source": "ar-sa-ica",
     "source_label": "وزارة الصحة السعودية — معايير مكافحة العدوى في المنشآت الصحية (ICA) 2025",
     "source_url": "https://www.moh.gov.sa/Ministry/Rules/Documents/ICA-2024.pdf"
@@ -3057,7 +3137,7 @@
    {
     "id": "bn-03",
     "number": 3,
-    "global_number": 128,
+    "global_number": 129,
     "question": "من بنود حزمة الوقاية من الالتهاب الرئوي المرتبط بالمنفسة:",
     "question_en": "One element of the ventilator-associated pneumonia prevention bundle is:",
     "options": [
@@ -3076,6 +3156,7 @@
     "model_answer": "رفع رأس السرير 30 إلى 45 درجة يقلل الارتجاع والشفط الرئوي؛ ويُضاف إليه تقييم الاستيقاظ والتسكين يوميًا وبروتوكولات الفطام ورعاية الفم.",
     "model_answer_en": "Elevating the head of the bed to 30 to 45 degrees reduces reflux and aspiration; it is combined with daily sedation and weaning assessment and oral care.",
     "unit": "u13",
+    "reviewer_note": "",
     "source": "en-cdc-nhsn",
     "source_label": "CDC/NHSN — Patient Safety Component Manual",
     "source_url": "https://www.cdc.gov/nhsn/psc/index.html"
@@ -3083,7 +3164,7 @@
    {
     "id": "bn-04",
     "number": 4,
-    "global_number": 129,
+    "global_number": 130,
     "question": "في حزمة الوقاية من الالتهاب الرئوي المرتبط بالمنفسة، التقييم اليومي لـ:",
     "question_en": "In the ventilator bundle, there is a daily assessment of:",
     "options": [
@@ -3102,6 +3183,7 @@
     "model_answer": "الإيقاف اليومي للتسكين مع تقييم جاهزية الفطام يقصّر مدة التنفس الصناعي، ومدة التنفس الصناعي هي أهم عامل خطر للالتهاب الرئوي المرتبط بالمنفسة.",
     "model_answer_en": "Daily sedation interruption with a readiness-to-wean assessment shortens time on the ventilator, and ventilator duration is the main risk factor for ventilator-associated pneumonia.",
     "unit": "u13",
+    "reviewer_note": "",
     "source": "en-cdc-nhsn",
     "source_label": "CDC/NHSN — Patient Safety Component Manual",
     "source_url": "https://www.cdc.gov/nhsn/psc/index.html"
@@ -3109,7 +3191,7 @@
    {
     "id": "bn-05",
     "number": 5,
-    "global_number": 130,
+    "global_number": 131,
     "question": "بالنسبة لدائرة المنفسة (Ventilator circuit):",
     "question_en": "With regard to the ventilator circuit:",
     "options": [
@@ -3128,6 +3210,7 @@
     "model_answer": "التغيير الروتيني للدائرة لا يقلل العدوى ويزيد التكلفة وخطر التلوث عند الفك والتركيب؛ تُغيَّر عند التلوث المرئي أو الخلل.",
     "model_answer_en": "Routine circuit changes do not reduce infection and add cost and contamination risk during disconnection; circuits are changed when visibly soiled or malfunctioning.",
     "unit": "u13",
+    "reviewer_note": "",
     "source": "en-cdc-nhsn",
     "source_label": "CDC/NHSN — Patient Safety Component Manual",
     "source_url": "https://www.cdc.gov/nhsn/psc/index.html"
@@ -3135,7 +3218,7 @@
    {
     "id": "bn-06",
     "number": 6,
-    "global_number": 131,
+    "global_number": 132,
     "question": "من بنود حزمة القسطرة الوريدية المركزية عند الإدخال:",
     "question_en": "One element of the central line insertion bundle is:",
     "options": [
@@ -3154,6 +3237,7 @@
     "model_answer": "أقصى احتياطات التعقيم أثناء الإدخال من أهم بنود الحزمة وأكثرها ارتباطًا بانخفاض عدوى مجرى الدم، وتشمل كل من يقوم بالإدخال والمساعد.",
     "model_answer_en": "Maximal sterile barrier precautions at insertion are among the most important bundle elements and are strongly linked to lower bloodstream infection, and they apply to both the operator and the assistant.",
     "unit": "u13",
+    "reviewer_note": "",
     "source": "en-who-cath",
     "source_label": "WHO — Guidelines for the Prevention of Bloodstream Infections Associated with Intravascular Catheters (2024)",
     "source_url": "https://www.who.int/publications/i/item/9789240093829"
@@ -3161,7 +3245,7 @@
    {
     "id": "bn-07",
     "number": 7,
-    "global_number": 132,
+    "global_number": 133,
     "question": "مطهر الجلد المفضل قبل إدخال قسطرة وريدية مركزية:",
     "question_en": "The preferred skin antiseptic before central venous catheter insertion is:",
     "options": [
@@ -3180,6 +3264,7 @@
     "model_answer": "كلورهيكسيدين مع كحول أكثر فعالية من البوفيدون أيودين ومن الكحول وحده في تقليل عدوى مجرى الدم، مع الانتظار حتى يجف تمامًا قبل الإدخال.",
     "model_answer_en": "Chlorhexidine in alcohol is more effective than povidone iodine or alcohol alone in reducing bloodstream infection, and it must be allowed to dry completely before insertion.",
     "unit": "u13",
+    "reviewer_note": "",
     "source": "en-who-cath",
     "source_label": "WHO — Guidelines for the Prevention of Bloodstream Infections Associated with Intravascular Catheters (2024)",
     "source_url": "https://www.who.int/publications/i/item/9789240093829"
@@ -3187,7 +3272,7 @@
    {
     "id": "bn-08",
     "number": 8,
-    "global_number": 133,
+    "global_number": 134,
     "question": "المراجعة اليومية لضرورة استمرار القسطرة المركزية تهدف إلى:",
     "question_en": "The daily review of whether a central line is still needed aims to:",
     "options": [
@@ -3206,6 +3291,7 @@
     "model_answer": "كل يوم تبقى فيه القسطرة يضيف خطرًا؛ المراجعة اليومية تمنع بقاءها دون داعٍ، وهي بند أساسي في الحزمة.",
     "model_answer_en": "Every day a line stays in adds risk; daily review prevents unnecessary dwell time and is a core bundle element.",
     "unit": "u13",
+    "reviewer_note": "",
     "source": "en-who-cath",
     "source_label": "WHO — Guidelines for the Prevention of Bloodstream Infections Associated with Intravascular Catheters (2024)",
     "source_url": "https://www.who.int/publications/i/item/9789240093829"
@@ -3213,7 +3299,7 @@
    {
     "id": "bn-09",
     "number": 9,
-    "global_number": 134,
+    "global_number": 135,
     "question": "القسطرة الوريدية الطرفية تُزال:",
     "question_en": "A peripheral venous catheter is removed:",
     "options": [
@@ -3232,6 +3318,7 @@
     "model_answer": "الأساس هو إزالة القسطرة بمجرد انتفاء الحاجة إليها ومراجعة مكان الإدخال كل وردية؛ الاستبدال الروتيني بالزمن ليس شرطًا إذا كانت القسطرة سليمة ومكان الإدخال نظيفًا.",
     "model_answer_en": "The principle is to remove the catheter as soon as it is no longer needed and to check the site every shift; routine time-based replacement is not required when the device is intact and the site clean.",
     "unit": "u13",
+    "reviewer_note": "",
     "source": "en-who-cath",
     "source_label": "WHO — Guidelines for the Prevention of Bloodstream Infections Associated with Intravascular Catheters (2024)",
     "source_url": "https://www.who.int/publications/i/item/9789240093829"
@@ -3239,7 +3326,7 @@
    {
     "id": "bn-10",
     "number": 10,
-    "global_number": 135,
+    "global_number": 136,
     "question": "أول بند في حزمة الوقاية من عدوى المسالك البولية المرتبطة بالقسطرة:",
     "question_en": "The first element of the catheter-associated urinary tract infection bundle is:",
     "options": [
@@ -3258,6 +3345,7 @@
     "model_answer": "أهم خطوة هي عدم تركيب القسطرة أصلًا بدون داعٍ؛ كل يوم قسطرة يضيف خطرًا، والتقليل من استخدامها هو أكثر ما يخفض المعدل.",
     "model_answer_en": "The most important step is not inserting a catheter without an indication; every catheter day adds risk, and reducing use lowers the rate more than anything else.",
     "unit": "u13",
+    "reviewer_note": "",
     "source": "en-cdc-nhsn",
     "source_label": "CDC/NHSN — Patient Safety Component Manual",
     "source_url": "https://www.cdc.gov/nhsn/psc/index.html"
@@ -3265,7 +3353,7 @@
    {
     "id": "bn-11",
     "number": 11,
-    "global_number": 136,
+    "global_number": 137,
     "question": "كيس التجميع في القسطرة البولية:",
     "question_en": "The drainage bag of a urinary catheter:",
     "options": [
@@ -3284,6 +3372,7 @@
     "model_answer": "الرفع فوق المثانة يسبب ارتجاع البول الملوث إلى المثانة، وفصل النظام المغلق يفتح بابًا للميكروبات؛ لذلك يبقى الكيس أسفل المثانة ولا يلامس الأرض.",
     "model_answer_en": "Raising the bag above the bladder causes contaminated urine to flow back, and breaking the closed system lets microorganisms in; the bag therefore stays below bladder level and off the floor.",
     "unit": "u13",
+    "reviewer_note": "",
     "source": "en-cdc-nhsn",
     "source_label": "CDC/NHSN — Patient Safety Component Manual",
     "source_url": "https://www.cdc.gov/nhsn/psc/index.html"
@@ -3291,7 +3380,7 @@
    {
     "id": "bn-12",
     "number": 12,
-    "global_number": 137,
+    "global_number": 138,
     "question": "مراجعة الحاجة إلى القسطرة البولية يوميًا وإزالتها مبكرًا:",
     "question_en": "Reviewing the need for a urinary catheter daily and removing it early:",
     "options": [
@@ -3310,6 +3399,7 @@
     "model_answer": "مدة القسطرة هي المحدد الأول للخطر؛ مراجعة الحاجة يوميًا وإزالة القسطرة في أقرب وقت من بنود الحزمة الأساسية.",
     "model_answer_en": "Catheter duration is the primary determinant of risk; daily review of need and early removal are core bundle elements.",
     "unit": "u13",
+    "reviewer_note": "",
     "source": "en-cdc-nhsn",
     "source_label": "CDC/NHSN — Patient Safety Component Manual",
     "source_url": "https://www.cdc.gov/nhsn/psc/index.html"
@@ -3317,7 +3407,7 @@
    {
     "id": "bn-13",
     "number": 13,
-    "global_number": 138,
+    "global_number": 139,
     "question": "المضاد الحيوي الوقائي في جراحات الوقاية من عدوى موقع الجراحة يُعطى:",
     "question_en": "Surgical antibiotic prophylaxis for prevention of surgical site infection is given:",
     "options": [
@@ -3336,6 +3426,7 @@
     "model_answer": "توقيت الجرعة الوقائية قبل الشق الجراحي هو ما يحدد فعاليتها؛ التأخير أو الإطالة بعد العملية لا يضيف حماية ويزيد المقاومة.",
     "model_answer_en": "The timing of the prophylactic dose before incision determines its effectiveness; delaying it, or continuing it after surgery, adds no protection and increases resistance.",
     "unit": "u11",
+    "reviewer_note": "",
     "source": "en-who-ssi",
     "source_label": "WHO — Global Guidelines for the Prevention of Surgical Site Infection (2018)",
     "source_url": "https://www.who.int/publications/i/item/9789241550475"
@@ -3343,7 +3434,7 @@
    {
     "id": "bn-14",
     "number": 14,
-    "global_number": 139,
+    "global_number": 140,
     "question": "لإزالة شعر منطقة العملية:",
     "question_en": "For hair removal at the surgical site:",
     "options": [
@@ -3362,6 +3453,7 @@
     "model_answer": "الحلاقة بالموس تُحدث جروحًا دقيقة تنمو فيها الميكروبات؛ إن كان إزالة الشعر ضروريًا فيكون بالقص أو الماكينة وقبل العملية بوقت قصير.",
     "model_answer_en": "Razors create micro-abrasions where microorganisms multiply; if hair removal is necessary it is done with clippers or scissors shortly before surgery.",
     "unit": "u11",
+    "reviewer_note": "",
     "source": "en-who-ssi",
     "source_label": "WHO — Global Guidelines for the Prevention of Surgical Site Infection (2018)",
     "source_url": "https://www.who.int/publications/i/item/9789241550475"
@@ -3369,7 +3461,7 @@
    {
     "id": "bn-15",
     "number": 15,
-    "global_number": 140,
+    "global_number": 141,
     "question": "من بنود حزمة الوقاية من عدوى موقع الجراحة أثناء العملية:",
     "question_en": "One intraoperative element of the surgical site infection prevention bundle is:",
     "options": [
@@ -3388,6 +3480,7 @@
     "model_answer": "انخفاض حرارة الجسم وارتفاع سكر الدم يُضعفان المناعة ويزيدان عدوى الموقع؛ ضبطهما جزء من الحزمة، ويُضاف إليهما الأكسجين المُكمّل والتحكم في السوائل حسب الأدلة.",
     "model_answer_en": "Hypothermia and high blood glucose impair immunity and increase site infection; controlling both is part of the bundle, alongside evidence-based supplemental oxygen and fluid management.",
     "unit": "u11",
+    "reviewer_note": "",
     "source": "en-who-ssi",
     "source_label": "WHO — Global Guidelines for the Prevention of Surgical Site Infection (2018)",
     "source_url": "https://www.who.int/publications/i/item/9789241550475"
@@ -3395,7 +3488,7 @@
    {
     "id": "bn-16",
     "number": 16,
-    "global_number": 141,
+    "global_number": 142,
     "question": "إذا طُبّق جزء من بنود الحزمة فقط، فإن الأثر المتوقع:",
     "question_en": "If only some bundle elements are applied, the expected effect is:",
     "options": [
@@ -3414,6 +3507,7 @@
     "model_answer": "الحزمة تُقاس بالكل أو لا شيء، وفاعليتها في الدراسات مرتبطة بتطبيق بنودها مجتمعة؛ التطبيق الجزئي يُضعف الأثر ويُخفي مواطن الخلل.",
     "model_answer_en": "A bundle is measured all-or-none, and its effectiveness in studies depends on all elements being applied together; partial application weakens the effect and hides where the gap is.",
     "unit": "u13",
+    "reviewer_note": "",
     "source": "ar-sa-ica",
     "source_label": "وزارة الصحة السعودية — معايير مكافحة العدوى في المنشآت الصحية (ICA) 2025",
     "source_url": "https://www.moh.gov.sa/Ministry/Rules/Documents/ICA-2024.pdf"
@@ -3441,7 +3535,7 @@
    {
     "id": "or-01",
     "number": 1,
-    "global_number": 142,
+    "global_number": 143,
     "question": "قبل كل عملية، فريق الجراحة (الجراح والمساعد والمسعف):",
     "question_en": "Before every operation, the surgical team (surgeon, assistant and scrub person) must:",
     "options": [
@@ -3460,6 +3554,7 @@
     "model_answer": "التطهير الجراحي يقلل الفلورا المتبقية على اليدين مدة العملية، ويُجرى بمطهر جراحي أو كحولي حسب تعليمات الشركة، مع أظافر قصيرة وبدون حلي أو طلاء.",
     "model_answer_en": "Surgical hand antisepsis reduces the resident flora on the hands for the duration of the operation, using a surgical or alcohol-based product as instructed, with short nails and no jewellery or polish.",
     "unit": "u11",
+    "reviewer_note": "",
     "source": "ar-sa-ica",
     "source_label": "وزارة الصحة السعودية — معايير مكافحة العدوى في المنشآت الصحية (ICA) 2025",
     "source_url": "https://www.moh.gov.sa/Ministry/Rules/Documents/ICA-2024.pdf"
@@ -3467,7 +3562,7 @@
    {
     "id": "or-02",
     "number": 2,
-    "global_number": 143,
+    "global_number": 144,
     "question": "ارتداء الجونلة المعقمة والقفازات المعقمة في غرفة العمليات:",
     "question_en": "Donning the sterile gown and sterile gloves in the operating room:",
     "options": [
@@ -3486,6 +3581,7 @@
     "model_answer": "الجونلة والقفاز المعقمان يُلبسان بتقنية معقمة، وأي لمس لسطح غير معقم يفسد التعقيم ويعيد التلوث إلى الموقع الجراحي.",
     "model_answer_en": "The sterile gown and gloves are donned with sterile technique, and touching any non-sterile surface breaks sterility and carries contamination back to the surgical site.",
     "unit": "u11",
+    "reviewer_note": "",
     "source": "en-cdc-ds",
     "source_label": "CDC — Guideline for Disinfection and Sterilization in Healthcare Facilities",
     "source_url": "https://www.cdc.gov/infection-control/hcp/disinfection-and-sterilization/"
@@ -3493,7 +3589,7 @@
    {
     "id": "or-03",
     "number": 3,
-    "global_number": 144,
+    "global_number": 145,
     "question": "التحكم في الحركة داخل غرفة العمليات:",
     "question_en": "Traffic control inside the operating room:",
     "options": [
@@ -3512,6 +3608,7 @@
     "model_answer": "الحركة الزائدة ترفع الحمل الميكروبي في الهواء وتزيد تلوث المجال المعقم؛ تُغلق الأبواب ويُحدَّد عدد الحاضرين بالضرورة.",
     "model_answer_en": "Excess movement raises the airborne microbial load and contaminates the sterile field; doors stay closed and attendance is limited to those required.",
     "unit": "u11",
+    "reviewer_note": "",
     "source": "en-cdc-env",
     "source_label": "CDC — Guidelines for Environmental Infection Control in Health-Care Facilities",
     "source_url": "https://www.cdc.gov/infection-control/hcp/environmental-control/index.html"
@@ -3519,7 +3616,7 @@
    {
     "id": "or-04",
     "number": 4,
-    "global_number": 145,
+    "global_number": 146,
     "question": "غطاء الرأس والكمامة في غرفة العمليات:",
     "question_en": "Cap and mask in the operating room:",
     "options": [
@@ -3538,6 +3635,7 @@
     "model_answer": "الشعر والأنف والفم مصادر ميكروبات للجرح؛ الغطاء يغطي كل الشعر والكمامة تغطي الأنف والفم طوال وجود الفريق في الغرفة.",
     "model_answer_en": "Hair, nose and mouth are sources of microorganisms for the wound; the cap covers all hair and the mask covers nose and mouth for as long as the team is in the room.",
     "unit": "u11",
+    "reviewer_note": "",
     "source": "ar-sa-ica",
     "source_label": "وزارة الصحة السعودية — معايير مكافحة العدوى في المنشآت الصحية (ICA) 2025",
     "source_url": "https://www.moh.gov.sa/Ministry/Rules/Documents/ICA-2024.pdf"
@@ -3545,7 +3643,7 @@
    {
     "id": "or-05",
     "number": 5,
-    "global_number": 146,
+    "global_number": 147,
     "question": "المجال المعقم (Sterile field) في غرفة العمليات:",
     "question_en": "The sterile field in the operating room:",
     "options": [
@@ -3564,6 +3662,7 @@
     "model_answer": "حدود المجال المعقم تُراعى من الجميع، وأي شك في تعقيم سطح أو أداة يعني اعتباره ملوثًا واستبداله، لا مجرد التحفظ عليه.",
     "model_answer_en": "The limits of the sterile field are respected by everyone, and any doubt about the sterility of a surface or item means treating it as contaminated and replacing it, not merely being careful with it.",
     "unit": "u11",
+    "reviewer_note": "",
     "source": "en-cdc-ds",
     "source_label": "CDC — Guideline for Disinfection and Sterilization in Healthcare Facilities",
     "source_url": "https://www.cdc.gov/infection-control/hcp/disinfection-and-sterilization/"
@@ -3571,7 +3670,7 @@
    {
     "id": "or-06",
     "number": 6,
-    "global_number": 147,
+    "global_number": 148,
     "question": "تطهير جلد المريض قبل الشق الجراحي:",
     "question_en": "Preparing the patient's skin before the incision:",
     "options": [
@@ -3590,6 +3689,7 @@
     "model_answer": "التطهير يبدأ من مركز الشق إلى الخارج لتجنب إعادة تلويث المنطقة النظيفة، والانتظار حتى الجفاف شرط لتحقيق الفعالية.",
     "model_answer_en": "Antisepsis starts at the incision centre and moves outwards to avoid re-contaminating the clean area, and waiting for it to dry is required for the product to work.",
     "unit": "u11",
+    "reviewer_note": "",
     "source": "en-who-ssi",
     "source_label": "WHO — Global Guidelines for the Prevention of Surgical Site Infection (2018)",
     "source_url": "https://www.who.int/publications/i/item/9789241550475"
@@ -3597,7 +3697,7 @@
    {
     "id": "or-07",
     "number": 7,
-    "global_number": 148,
+    "global_number": 149,
     "question": "بعد وضع الملاءات المعقمة على المريض:",
     "question_en": "After the sterile drapes are placed on the patient:",
     "options": [
@@ -3616,6 +3716,7 @@
     "model_answer": "تحريك الملاءة يكشف الجلد غير المطهر ويمرر التلوث إلى المجال؛ لذلك تُوضع مرة واحدة وتُثبَّت.",
     "model_answer_en": "Moving the drape exposes unprepared skin and carries contamination into the field; it is therefore placed once and fixed in position.",
     "unit": "u11",
+    "reviewer_note": "",
     "source": "en-cdc-ds",
     "source_label": "CDC — Guideline for Disinfection and Sterilization in Healthcare Facilities",
     "source_url": "https://www.cdc.gov/infection-control/hcp/disinfection-and-sterilization/"
@@ -3623,7 +3724,7 @@
    {
     "id": "or-08",
     "number": 8,
-    "global_number": 149,
+    "global_number": 150,
     "question": "تمرير الأدوات الحادة بين أفراد الفريق الجراحي:",
     "question_en": "Passing sharp instruments between members of the surgical team:",
     "options": [
@@ -3642,6 +3743,7 @@
     "model_answer": "التمرير اليدوي للحواد هو سبب شائع لإصابات الفريق؛ المنطقة المحايدة أو الحاوية تمنع التلامس المباشر بين اليدين.",
     "model_answer_en": "Hand-to-hand passing of sharps is a common cause of team injuries; a neutral zone or tray prevents direct hand contact.",
     "unit": "u11",
+    "reviewer_note": "",
     "source": "en-who-inj",
     "source_label": "WHO — Best Practices for Injections and Related Procedures Toolkit",
     "source_url": "https://www.who.int/publications/i/item/9789241599252"
@@ -3649,7 +3751,7 @@
    {
     "id": "or-09",
     "number": 9,
-    "global_number": 150,
+    "global_number": 151,
     "question": "قبل استخدام عبوة أدوات معقمة في العملية:",
     "question_en": "Before using a sterile instrument pack in an operation:",
     "options": [
@@ -3668,6 +3770,7 @@
     "model_answer": "الغلاف الممزق أو المبلل أو منتهي الصلاحية أو مؤشره لم يتغيّر يعني أن التعقيم غير مضمون، والعبوة تُستبعد ولا تُستخدم.",
     "model_answer_en": "A torn or wet wrapper, an expired date or an unchanged indicator means sterility is not assured, and the pack is set aside and not used.",
     "unit": "u11",
+    "reviewer_note": "",
     "source": "ar-sa-cssd",
     "source_label": "وزارة الصحة السعودية — معايير مكافحة العدوى في مراكز خدمات التعقيم المركزي 2025",
     "source_url": "https://www.moh.gov.sa/Ministry/Rules/Documents/Medical-sterilization.pdf"
@@ -3675,7 +3778,7 @@
    {
     "id": "or-10",
     "number": 10,
-    "global_number": 151,
+    "global_number": 152,
     "question": "التنظيف بين العمليات (Concurrent cleaning) في غرفة العمليات يشمل:",
     "question_en": "Between-case cleaning in the operating room includes:",
     "options": [
@@ -3694,6 +3797,7 @@
     "model_answer": "التنظيف بين المرضى يمنع انتقال التلوث من العملية السابقة؛ ويشمل الأسطح الملامسة للمريض وما تلوث بسوائل الجسم والأرضية حول الطاولة، مع التنظيف الشامل في نهاية اليوم.",
     "model_answer_en": "Between-case cleaning prevents contamination carrying over from the previous operation; it covers patient-contact surfaces, anything soiled with body fluids, and the floor around the table, with terminal cleaning at the end of the day.",
     "unit": "u11",
+    "reviewer_note": "",
     "source": "en-cdc-env",
     "source_label": "CDC — Guidelines for Environmental Infection Control in Health-Care Facilities",
     "source_url": "https://www.cdc.gov/infection-control/hcp/environmental-control/index.html"
@@ -3701,7 +3805,7 @@
    {
     "id": "or-11",
     "number": 11,
-    "global_number": 152,
+    "global_number": 153,
     "question": "تهوية غرفة العمليات:",
     "question_en": "Operating room ventilation:",
     "options": [
@@ -3720,6 +3824,7 @@
     "model_answer": "غرف العمليات تحت ضغط موجب لدفع الهواء للخارج، مع فلترة عالية الكفاءة وتغييرات هواء كافية، والضغط السالب يُستخدم لغرف العزل التنفسي لا للعمليات.",
     "model_answer_en": "Operating rooms are kept at positive pressure to push air outwards, with high-efficiency filtration and adequate air changes; negative pressure belongs to airborne isolation rooms, not to theatres.",
     "unit": "u11",
+    "reviewer_note": "",
     "source": "en-cdc-env",
     "source_label": "CDC — Guidelines for Environmental Infection Control in Health-Care Facilities",
     "source_url": "https://www.cdc.gov/infection-control/hcp/environmental-control/index.html"
@@ -3727,7 +3832,7 @@
    {
     "id": "or-12",
     "number": 12,
-    "global_number": 153,
+    "global_number": 154,
     "question": "قائمة التحقق الجراحية الآمنة (Surgical Safety Checklist) تشمل:",
     "question_en": "The surgical safety checklist includes:",
     "options": [
@@ -3746,6 +3851,7 @@
     "model_answer": "القائمة ثلاث مراحل: قبل التخدير، وقفة تعريفية قبل الشق يشترك فيها الفريق كله (هوية المريض، العملية، الموقع، المضاد الحيوي، الصور)، وقبل الخروج (العدّ، العينات، الملصقات).",
     "model_answer_en": "The checklist has three stages: before anaesthesia, a team time-out before incision covering patient identity, procedure, site, antibiotic and imaging, and a sign-out covering counts, specimens and labelling.",
     "unit": "u11",
+    "reviewer_note": "",
     "source": "ar-sa-ica",
     "source_label": "وزارة الصحة السعودية — معايير مكافحة العدوى في المنشآت الصحية (ICA) 2025",
     "source_url": "https://www.moh.gov.sa/Ministry/Rules/Documents/ICA-2024.pdf"
@@ -3753,7 +3859,7 @@
    {
     "id": "or-13",
     "number": 13,
-    "global_number": 154,
+    "global_number": 155,
     "question": "عضو من الفريق الجراحي لديه التهاب جلدي متقيح في اليد:",
     "question_en": "A surgical team member has a purulent skin lesion on the hand:",
     "options": [
@@ -3772,6 +3878,7 @@
     "model_answer": "الالتهابات الجلدية المتقيحة مصدر مباشر للعدوى، ولو كانت مغطاة؛ الاستبعاد المؤقت هو الإجراء الصحيح مع تقييم طب العمل.",
     "model_answer_en": "Purulent skin lesions are a direct source of infection even when covered; temporary exclusion with occupational health assessment is the correct action.",
     "unit": "u11",
+    "reviewer_note": "",
     "source": "ar-sa-ica",
     "source_label": "وزارة الصحة السعودية — معايير مكافحة العدوى في المنشآت الصحية (ICA) 2025",
     "source_url": "https://www.moh.gov.sa/Ministry/Rules/Documents/ICA-2024.pdf"
@@ -3779,7 +3886,7 @@
    {
     "id": "or-14",
     "number": 14,
-    "global_number": 155,
+    "global_number": 156,
     "question": "تحضير المريض قبل العملية لتقليل عدوى الموقع الجراحي يشمل:",
     "question_en": "Preparing the patient before surgery to reduce surgical site infection includes:",
     "options": [
@@ -3798,6 +3905,7 @@
     "model_answer": "عدوى الموقع الجراحي تبدأ قبل الشق: تحضير المريض يشمل الاستحمام، وإزالة الشعر بالقص، وضبط السكر، والإقلاع عن التدخين، وتطهير الجلد في الغرفة.",
     "model_answer_en": "Surgical site infection starts before the incision: preparation covers bathing, clipping rather than shaving, glucose control, smoking cessation, and skin antisepsis in the room.",
     "unit": "u11",
+    "reviewer_note": "",
     "source": "en-who-ssi",
     "source_label": "WHO — Global Guidelines for the Prevention of Surgical Site Infection (2018)",
     "source_url": "https://www.who.int/publications/i/item/9789241550475"
@@ -3805,7 +3913,7 @@
    {
     "id": "or-15",
     "number": 15,
-    "global_number": 156,
+    "global_number": 157,
     "question": "عدّ الأدوات والإسفنج (Sponge count) قبل إغلاق الجرح:",
     "question_en": "The instrument and sponge count before closing the wound:",
     "options": [
@@ -3824,6 +3932,7 @@
     "model_answer": "العدّ إجراء سلامة إلزامي يُسجَّل، وأي فرق في العدّ يوقف الإغلاق حتى يُحل، ويُبلَّغ عنه ويُوثَّق.",
     "model_answer_en": "The count is a mandatory safety step that is documented; any discrepancy halts closure until resolved, and it is reported and recorded.",
     "unit": "u11",
+    "reviewer_note": "",
     "source": "ar-sa-ica",
     "source_label": "وزارة الصحة السعودية — معايير مكافحة العدوى في المنشآت الصحية (ICA) 2025",
     "source_url": "https://www.moh.gov.sa/Ministry/Rules/Documents/ICA-2024.pdf"
@@ -3831,7 +3940,7 @@
    {
     "id": "or-16",
     "number": 16,
-    "global_number": 157,
+    "global_number": 158,
     "question": "نقل الأدوات المستخدمة من غرفة العمليات إلى وحدة التعقيم:",
     "question_en": "Transporting used instruments from the operating room to the sterile services unit:",
     "options": [
@@ -3850,6 +3959,7 @@
     "model_answer": "الدم وسوائل الجسم إذا جفت على الأداة تتحول إلى طبقة يصعب إزالتها وتحمي الميكروبات؛ لذلك تُنقل مغلقة ومرطبة وبسرعة إلى منطقة إعادة المعالجة.",
     "model_answer_en": "Blood and body fluids that dry on an instrument form a film that is hard to remove and protects microorganisms, so instruments travel closed, moist and promptly to the reprocessing area.",
     "unit": "u11",
+    "reviewer_note": "",
     "source": "en-who-decon",
     "source_label": "WHO — Decontamination and Reprocessing of Medical Devices for Health-Care Facilities (2016)",
     "source_url": "https://www.who.int/publications/i/item/9789241549851"
@@ -3873,7 +3983,7 @@
    {
     "id": "cs-01",
     "number": 1,
-    "global_number": 158,
+    "global_number": 159,
     "question": "تصميم وحدة التعقيم المركزي يقوم على:",
     "question_en": "The layout of the central sterile services department is based on:",
     "options": [
@@ -3892,6 +4002,7 @@
     "model_answer": "الفصل والحركة أحادية الاتجاه يمنعان إعادة تلوث الأدوات النظيفة أو المعقمة بالهواء أو الأيدي أو العربات القادمة من منطقة التنظيف.",
     "model_answer_en": "Separation and one-way flow prevent clean or sterile items being recontaminated by air, hands or trolleys coming from the cleaning area.",
     "unit": "u12",
+    "reviewer_note": "",
     "source": "en-who-decon",
     "source_label": "WHO — Decontamination and Reprocessing of Medical Devices for Health-Care Facilities (2016)",
     "source_url": "https://www.who.int/publications/i/item/9789241549851"
@@ -3899,7 +4010,7 @@
    {
     "id": "cs-02",
     "number": 2,
-    "global_number": 159,
+    "global_number": 160,
     "question": "معدات الوقاية الشخصية المطلوبة في منطقة استقبال وتنظيف الأدوات:",
     "question_en": "Personal protective equipment required in the receiving and cleaning area:",
     "options": [
@@ -3918,6 +4029,7 @@
     "model_answer": "منطقة التنظيف هي الأكثر تعرضًا للرشاشات والثقوب؛ الجونلة المقاومة للماء والقفازات الطويلة وواقي الوجه تحمي الجلد والأغشية من التلوث.",
     "model_answer_en": "The cleaning area carries the highest splash and puncture risk; a water-resistant gown, long gloves and face protection shield skin and mucous membranes from contamination.",
     "unit": "u12",
+    "reviewer_note": "",
     "source": "en-who-decon",
     "source_label": "WHO — Decontamination and Reprocessing of Medical Devices for Health-Care Facilities (2016)",
     "source_url": "https://www.who.int/publications/i/item/9789241549851"
@@ -3925,7 +4037,7 @@
    {
     "id": "cs-03",
     "number": 3,
-    "global_number": 160,
+    "global_number": 161,
     "question": "التحقق من كفاءة التنظيف اليدوي للأدوات:",
     "question_en": "Verifying the effectiveness of manual instrument cleaning:",
     "options": [
@@ -3944,6 +4056,7 @@
     "model_answer": "النظر بالعين لا يكشف البقايا العضوية الدقيقة، ووجود البروتين يعني أن التعقيم لن ينجح؛ لذلك تُستخدم اختبارات موضوعية مع تسجيل.",
     "model_answer_en": "The eye cannot detect fine organic residue, and residual protein means sterilization will fail; objective tests are used and their results recorded.",
     "unit": "u12",
+    "reviewer_note": "",
     "source": "en-who-decon",
     "source_label": "WHO — Decontamination and Reprocessing of Medical Devices for Health-Care Facilities (2016)",
     "source_url": "https://www.who.int/publications/i/item/9789241549851"
@@ -3951,7 +4064,7 @@
    {
     "id": "cs-04",
     "number": 4,
-    "global_number": 161,
+    "global_number": 162,
     "question": "قبل التنظيف، الأدوات ذات المفاصل أو الأجزاء القابلة للفك:",
     "question_en": "Before cleaning, instruments with joints or removable parts:",
     "options": [
@@ -3970,6 +4083,7 @@
     "model_answer": "ما لا يصل إليه المنظف لا يصل إليه المطهر ولا البخار؛ التفكيك وفتح المفاصل شرط لتنظيف وتعقيم فعّالين.",
     "model_answer_en": "What the detergent cannot reach, neither disinfectant nor steam will reach; disassembly and opening joints is a condition for effective cleaning and sterilization.",
     "unit": "u12",
+    "reviewer_note": "",
     "source": "en-who-decon",
     "source_label": "WHO — Decontamination and Reprocessing of Medical Devices for Health-Care Facilities (2016)",
     "source_url": "https://www.who.int/publications/i/item/9789241549851"
@@ -3977,7 +4091,7 @@
    {
     "id": "cs-05",
     "number": 5,
-    "global_number": 162,
+    "global_number": 163,
     "question": "يُستخدم المنظف بالموجات فوق الصوتية بشكل أساسي لـ:",
     "question_en": "The ultrasonic cleaner is used mainly for:",
     "options": [
@@ -3996,6 +4110,7 @@
     "model_answer": "الموجات فوق الصوتية تُحدث فقاعات دقيقة تزيل البقايا من الشقوق والتجاويف؛ وهي خطوة تنظيف لا تعقيم، وتحتاج مراقبة دورية بكفاءة التنظيف.",
     "model_answer_en": "Ultrasound creates fine bubbles that lift residue from crevices and lumens; it is a cleaning step, not sterilization, and needs periodic performance monitoring.",
     "unit": "u12",
+    "reviewer_note": "",
     "source": "en-who-decon",
     "source_label": "WHO — Decontamination and Reprocessing of Medical Devices for Health-Care Facilities (2016)",
     "source_url": "https://www.who.int/publications/i/item/9789241549851"
@@ -4003,7 +4118,7 @@
    {
     "id": "cs-06",
     "number": 6,
-    "global_number": 163,
+    "global_number": 164,
     "question": "التغليف الصحيح للأدوات قبل التعقيم:",
     "question_en": "Correct packaging of instruments before sterilization:",
     "options": [
@@ -4022,6 +4137,7 @@
     "model_answer": "الغلاف يجب أن يسمح بمرور العامل المعقم ويحجب الميكروبات بعد ذلك، مع مؤشر داخلي يؤكد وصول العامل إلى داخل العبوة، وأبعاد لا تعوق النفاذ.",
     "model_answer_en": "The wrapper must let the sterilant through and then block microorganisms, with an internal indicator confirming the agent reached inside, and dimensions that do not obstruct penetration.",
     "unit": "u12",
+    "reviewer_note": "",
     "source": "en-cdc-ds",
     "source_label": "CDC — Guideline for Disinfection and Sterilization in Healthcare Facilities",
     "source_url": "https://www.cdc.gov/infection-control/hcp/disinfection-and-sterilization/"
@@ -4029,7 +4145,7 @@
    {
     "id": "cs-07",
     "number": 7,
-    "global_number": 164,
+    "global_number": 165,
     "question": "معايير التعقيم بالبخار تحت الضغط (Autoclave) المعتادة:",
     "question_en": "The usual steam sterilization parameters are:",
     "options": [
@@ -4048,6 +4164,7 @@
     "model_answer": "البخار الرطب المشبع تحت ضغط يعقّم عند 134 درجة لمدة 3 إلى 4 دقائق أو 121 درجة لمدة 15 دقيقة، مع مراعاة تعليمات الشركة والحمولة.",
     "model_answer_en": "Saturated steam under pressure sterilizes at 134 °C for 3 to 4 minutes or 121 °C for about 15 minutes, subject to the manufacturer's instructions and the load.",
     "unit": "u12",
+    "reviewer_note": "",
     "source": "en-cdc-ds",
     "source_label": "CDC — Guideline for Disinfection and Sterilization in Healthcare Facilities",
     "source_url": "https://www.cdc.gov/infection-control/hcp/disinfection-and-sterilization/"
@@ -4055,7 +4172,7 @@
    {
     "id": "cs-08",
     "number": 8,
-    "global_number": 165,
+    "global_number": 166,
     "question": "اختبار Bowie-Dick في أجهزة التعقيم بالبخار ذات التفريغ المسبق:",
     "question_en": "The Bowie-Dick test in pre-vacuum steam sterilizers:",
     "options": [
@@ -4074,6 +4191,7 @@
     "model_answer": "الاختبار يكشف وجود هواء محتجز يمنع وصول البخار لكل أجزاء الحمولة؛ يُجرى صباحًا على جهاز فارغ، وأي فشل يوقف استخدام الجهاز حتى الإصلاح.",
     "model_answer_en": "The test detects trapped air that stops steam reaching all parts of the load; it runs in the morning on an empty chamber, and any failure stops use of the sterilizer until repaired.",
     "unit": "u12",
+    "reviewer_note": "",
     "source": "ar-sa-cssd",
     "source_label": "وزارة الصحة السعودية — معايير مكافحة العدوى في مراكز خدمات التعقيم المركزي 2025",
     "source_url": "https://www.moh.gov.sa/Ministry/Rules/Documents/Medical-sterilization.pdf"
@@ -4081,7 +4199,7 @@
    {
     "id": "cs-09",
     "number": 9,
-    "global_number": 166,
+    "global_number": 167,
     "question": "المؤشر الحيوي (Biological indicator) المستخدم لمراقبة التعقيم بالبخار يحتوي على:",
     "question_en": "The biological indicator used to monitor steam sterilization contains:",
     "options": [
@@ -4100,6 +4218,7 @@
     "model_answer": "الجيونيلا المكورة الحرارية (Geobacillus stearothermophilus) أكثر مقاومة للبخار الرطب، ونموها بعد التعقيم يعني فشل الدورة؛ أما التعقيم الحراري الجاف والإيثيلين أكسيد فيُراقب بـBacillus atrophaeus.",
     "model_answer_en": "Geobacillus stearothermophilus is the most steam-resistant organism, and its growth after sterilization means the cycle failed; dry heat and ethylene oxide are monitored with Bacillus atrophaeus.",
     "unit": "u12",
+    "reviewer_note": "",
     "source": "en-cdc-ds",
     "source_label": "CDC — Guideline for Disinfection and Sterilization in Healthcare Facilities",
     "source_url": "https://www.cdc.gov/infection-control/hcp/disinfection-and-sterilization/"
@@ -4107,7 +4226,7 @@
    {
     "id": "cs-10",
     "number": 10,
-    "global_number": 167,
+    "global_number": 168,
     "question": "كل حمولة تحتوي على غرسات (Implants):",
     "question_en": "Every load containing implants:",
     "options": [
@@ -4126,6 +4245,7 @@
     "model_answer": "الغرسات تُزرع في الجسم وتُبقي خطرًا عاليًا؛ لذلك تُراقب بمؤشر حيوي في كل حمولة، وتُحفظ معزولة حتى صدور النتيجة إن لم يكن هناك بروتوكول إفراج موقوت.",
     "model_answer_en": "Implants stay in the body and carry high risk, so every load is monitored with a biological indicator and items are held until the result is known unless a validated delayed-release protocol exists.",
     "unit": "u12",
+    "reviewer_note": "",
     "source": "ar-sa-cssd",
     "source_label": "وزارة الصحة السعودية — معايير مكافحة العدوى في مراكز خدمات التعقيم المركزي 2025",
     "source_url": "https://www.moh.gov.sa/Ministry/Rules/Documents/Medical-sterilization.pdf"
@@ -4133,7 +4253,7 @@
    {
     "id": "cs-11",
     "number": 11,
-    "global_number": 168,
+    "global_number": 169,
     "question": "تسجيل بيانات كل دورة تعقيم:",
     "question_en": "Recording the data for every sterilization cycle:",
     "options": [
@@ -4152,6 +4272,7 @@
     "model_answer": "السجل هو ما يسمح بمعرفة أي مريض تعرض لأداة من دورة فاشلة؛ بدون سجل لا يمكن سحب الأدوات ولا إبلاغ الأقسام.",
     "model_answer_en": "The record is what allows identification of which patients received an item from a failed cycle; without it, neither recall nor notification is possible.",
     "unit": "u12",
+    "reviewer_note": "",
     "source": "ar-sa-cssd",
     "source_label": "وزارة الصحة السعودية — معايير مكافحة العدوى في مراكز خدمات التعقيم المركزي 2025",
     "source_url": "https://www.moh.gov.sa/Ministry/Rules/Documents/Medical-sterilization.pdf"
@@ -4159,7 +4280,7 @@
    {
     "id": "cs-12",
     "number": 12,
-    "global_number": 169,
+    "global_number": 170,
     "question": "تحميل جهاز التعقيم بالبخار:",
     "question_en": "Loading a steam sterilizer:",
     "options": [
@@ -4178,6 +4299,7 @@
     "model_answer": "الترص المحكم يمنع وصول البخار إلى وسط الحمولة ويطيل زمن الاختراق؛ الحمل الزائد أو الملاصق للجدران ينتج دورات غير فعّالة رغم ظهور المؤشرات.",
     "model_answer_en": "Tight packing prevents steam reaching the middle of the load and lengthens penetration time; overloading or packs against the walls produce ineffective cycles even when indicators change.",
     "unit": "u12",
+    "reviewer_note": "",
     "source": "ar-sa-cssd",
     "source_label": "وزارة الصحة السعودية — معايير مكافحة العدوى في مراكز خدمات التعقيم المركزي 2025",
     "source_url": "https://www.moh.gov.sa/Ministry/Rules/Documents/Medical-sterilization.pdf"
@@ -4185,7 +4307,7 @@
    {
     "id": "cs-13",
     "number": 13,
-    "global_number": 170,
+    "global_number": 171,
     "question": "تخزين الأدوات المعقمة:",
     "question_en": "Storing sterile items:",
     "options": [
@@ -4204,6 +4326,7 @@
     "model_answer": "الرطوبة والغبار والأتربة تفسد حاجز التعقيم؛ التخزين في خزائن مغلقة بظروف مضبوطة يحفظ الصلاحية، وأي غلاف مبلل أو ممزق يعني إعادة المعالجة.",
     "model_answer_en": "Humidity, dust and dirt break the sterile barrier; closed cabinets under controlled conditions preserve shelf life, and a wet or torn wrapper means reprocessing.",
     "unit": "u12",
+    "reviewer_note": "",
     "source": "ar-sa-cssd",
     "source_label": "وزارة الصحة السعودية — معايير مكافحة العدوى في مراكز خدمات التعقيم المركزي 2025",
     "source_url": "https://www.moh.gov.sa/Ministry/Rules/Documents/Medical-sterilization.pdf"
@@ -4211,7 +4334,7 @@
    {
     "id": "cs-14",
     "number": 14,
-    "global_number": 171,
+    "global_number": 172,
     "question": "إذا أظهر المؤشر الحيوي لدورة تعقيم نموًا، الإجراء الصحيح:",
     "question_en": "If the biological indicator for a sterilization cycle shows growth, the correct action is:",
     "options": [
@@ -4230,6 +4353,7 @@
     "model_answer": "فشل المؤشر الحيوي يعني أن الدورة لم تحقق شروط التعقيم؛ تُسحب الأدوات وتُعاد معالجتها من البداية، ويُبلغ عن الحادث ويُستبعد الجهاز حتى إثبات كفاءته.",
     "model_answer_en": "A failed biological indicator means the cycle did not meet sterilization conditions; items are recalled and reprocessed from the start, the event is reported, and the sterilizer is withdrawn until proven.",
     "unit": "u12",
+    "reviewer_note": "",
     "source": "ar-sa-cssd",
     "source_label": "وزارة الصحة السعودية — معايير مكافحة العدوى في مراكز خدمات التعقيم المركزي 2025",
     "source_url": "https://www.moh.gov.sa/Ministry/Rules/Documents/Medical-sterilization.pdf"
@@ -4237,7 +4361,7 @@
    {
     "id": "cs-15",
     "number": 15,
-    "global_number": 172,
+    "global_number": 173,
     "question": "ظروف منطقة التغليف والتخزين النظيفة:",
     "question_en": "Conditions in the clean packing and storage area:",
     "options": [
@@ -4256,6 +4380,7 @@
     "model_answer": "الضغط الموجب يمنع انتقال الهواء الملوث من منطقة التنظيف، والرطوبة العالية تُبلل العبوات وتُفسد حاجز التعقيم.",
     "model_answer_en": "Positive pressure keeps contaminated air from the cleaning area out, and high humidity wets packs and ruins the sterile barrier.",
     "unit": "u12",
+    "reviewer_note": "",
     "source": "ar-sa-cssd",
     "source_label": "وزارة الصحة السعودية — معايير مكافحة العدوى في مراكز خدمات التعقيم المركزي 2025",
     "source_url": "https://www.moh.gov.sa/Ministry/Rules/Documents/Medical-sterilization.pdf"
@@ -4263,7 +4388,7 @@
    {
     "id": "cs-16",
     "number": 16,
-    "global_number": 173,
+    "global_number": 174,
     "question": "الأدوات الحساسة للحرارة (مثل المناظير والأجهزة الإلكترونية الدقيقة):",
     "question_en": "Heat-sensitive devices (such as endoscopes and delicate electronics):",
     "options": [
@@ -4282,6 +4407,7 @@
     "model_answer": "الحرارة العالية تُتلف هذه الأدوات؛ البديل طرق منخفضة الحرارة، والإيثيلين أكسيد يحتاج وقت تهوية كافيًا لإزالة البقايا السامة قبل الاستخدام.",
     "model_answer_en": "High temperature destroys these devices; low-temperature methods are the alternative, and ethylene oxide needs adequate aeration to remove toxic residues before use.",
     "unit": "u12",
+    "reviewer_note": "",
     "source": "en-cdc-ds",
     "source_label": "CDC — Guideline for Disinfection and Sterilization in Healthcare Facilities",
     "source_url": "https://www.cdc.gov/infection-control/hcp/disinfection-and-sterilization/"
@@ -4309,7 +4435,7 @@
    {
     "id": "ic-01",
     "number": 1,
-    "global_number": 174,
+    "global_number": 175,
     "question": "ضمادة مكان إدخال القسطرة المركزية الشفافة:",
     "question_en": "A transparent dressing over a central line site:",
     "options": [
@@ -4328,6 +4454,7 @@
     "model_answer": "تقليل تغيير الضمادة يقلل خطر التلوث عند كل تغيير، لكن أي علامة تلوث أو التهاب تستوجب الكشف والتغيير الفوري ومراجعة مكان الإدخال.",
     "model_answer_en": "Fewer dressing changes reduce contamination risk at each change, but any sign of soiling or inflammation requires immediate inspection and change and review of the site.",
     "unit": "u13",
+    "reviewer_note": "",
     "source": "en-who-cath",
     "source_label": "WHO — Guidelines for the Prevention of Bloodstream Infections Associated with Intravascular Catheters (2024)",
     "source_url": "https://www.who.int/publications/i/item/9789240093829"
@@ -4335,7 +4462,7 @@
    {
     "id": "ic-02",
     "number": 2,
-    "global_number": 175,
+    "global_number": 176,
     "question": "الاستحمام اليومي بمحلول كلورهيكسيدين لمرضى العناية المركزة:",
     "question_en": "Daily bathing with chlorhexidine solution for intensive care patients:",
     "options": [
@@ -4354,6 +4481,7 @@
     "model_answer": "الاستحمام بالكلورهيكسيدين يقلل الحمل الميكروبي على الجلد وبالتالي خطر عدوى مجرى الدم والكائنات متعددة المقاومة، ويحتاج تطبيقًا صحيحًا وتقييمًا للحساسية.",
     "model_answer_en": "Chlorhexidine bathing reduces the skin microbial load and therefore bloodstream infection and multidrug-resistant organisms, and needs correct application with allergy assessment.",
     "unit": "u13",
+    "reviewer_note": "",
     "source": "en-who-cath",
     "source_label": "WHO — Guidelines for the Prevention of Bloodstream Infections Associated with Intravascular Catheters (2024)",
     "source_url": "https://www.who.int/publications/i/item/9789240093829"
@@ -4361,7 +4489,7 @@
    {
     "id": "ic-03",
     "number": 3,
-    "global_number": 176,
+    "global_number": 177,
     "question": "قبل سحب دواء أو توصيل محلول من وصلة القسطرة (Hub):",
     "question_en": "Before drawing medication or connecting a fluid at the catheter hub:",
     "options": [
@@ -4380,6 +4508,7 @@
     "model_answer": "الوصلة نقطة دخول مباشرة إلى مجرى الدم؛ الفرك الميكانيكي بالمطهر وتركه ليجف هو ما يمنع إدخال الميكروبات من خلالها.",
     "model_answer_en": "The hub is a direct gateway to the bloodstream; mechanical friction with an antiseptic and allowing it to dry is what stops microorganisms entering through it.",
     "unit": "u13",
+    "reviewer_note": "",
     "source": "en-who-cath",
     "source_label": "WHO — Guidelines for the Prevention of Bloodstream Infections Associated with Intravascular Catheters (2024)",
     "source_url": "https://www.who.int/publications/i/item/9789240093829"
@@ -4387,7 +4516,7 @@
    {
     "id": "ic-04",
     "number": 4,
-    "global_number": 177,
+    "global_number": 178,
     "question": "تقييم مكان القسطرة الطرفية أو الشريانية في العناية المركزة:",
     "question_en": "Assessing a peripheral or arterial line site in intensive care:",
     "options": [
@@ -4406,6 +4535,7 @@
     "model_answer": "العلامات المبكرة للالتهاب تُكتشف بالفحص المنتظم؛ التقييم كل وردية يسمح بإزالة القسطرة مبكرًا قبل تطور عدوى موضعية أو مجرى دم.",
     "model_answer_en": "Early signs of inflammation are found by regular inspection; shift-by-shift assessment allows early removal before local or bloodstream infection develops.",
     "unit": "u13",
+    "reviewer_note": "",
     "source": "en-who-cath",
     "source_label": "WHO — Guidelines for the Prevention of Bloodstream Infections Associated with Intravascular Catheters (2024)",
     "source_url": "https://www.who.int/publications/i/item/9789240093829"
@@ -4413,7 +4543,7 @@
    {
     "id": "ic-05",
     "number": 5,
-    "global_number": 178,
+    "global_number": 179,
     "question": "شفط إفرازات المريض الموضوع على المنفسة:",
     "question_en": "Suctioning secretions from a ventilated patient:",
     "options": [
@@ -4432,6 +4562,7 @@
     "model_answer": "الشفط المتكرر بلا داعٍ يُحدث إصابات بالمخاطية ويزيد خطر العدوى؛ الشفط عند الحاجة فقط وبتقنية معقمة هو القاعدة.",
     "model_answer_en": "Unnecessary repeated suctioning injures the mucosa and raises infection risk; suctioning only when needed, using aseptic technique, is the rule.",
     "unit": "u13",
+    "reviewer_note": "",
     "source": "en-cdc-nhsn",
     "source_label": "CDC/NHSN — Patient Safety Component Manual",
     "source_url": "https://www.cdc.gov/nhsn/psc/index.html"
@@ -4439,7 +4570,7 @@
    {
     "id": "ic-06",
     "number": 6,
-    "global_number": 179,
+    "global_number": 180,
     "question": "أنبوب المنفسة بتصريف الإفرازات تحت المزمار (Subglottic secretion drainage):",
     "question_en": "An endotracheal tube with subglottic secretion drainage:",
     "options": [
@@ -4458,6 +4589,7 @@
     "model_answer": "الإفرازات المتجمعة فوق الكفة تُشفط إلى الرئة حول الكفة؛ الأنبوب المزود بتصريف تحت المزمار يقلل هذا التراكم ويُقلل الالتهاب الرئوي في المرضى المتوقع تنبيبهم طويلًا.",
     "model_answer_en": "Secretions pooling above the cuff leak into the lung around it; a tube with subglottic drainage reduces that pool and lowers pneumonia in patients expected to be ventilated for long.",
     "unit": "u13",
+    "reviewer_note": "",
     "source": "en-cdc-nhsn",
     "source_label": "CDC/NHSN — Patient Safety Component Manual",
     "source_url": "https://www.cdc.gov/nhsn/psc/index.html"
@@ -4465,7 +4597,7 @@
    {
     "id": "ic-07",
     "number": 7,
-    "global_number": 180,
+    "global_number": 181,
     "question": "رعاية الفم للمريض الموضوع على المنفسة:",
     "question_en": "Oral care for a ventilated patient:",
     "options": [
@@ -4484,6 +4616,7 @@
     "model_answer": "الفلورا الفموية تُشفط إلى الرئة حول الكفة؛ رعاية الفم اليومية تقلل الحمل الميكروبي في الفم وبالتالي خطر الالتهاب الرئوي.",
     "model_answer_en": "Oral flora is aspirated into the lung around the cuff; daily oral care lowers the oral microbial load and therefore pneumonia risk.",
     "unit": "u13",
+    "reviewer_note": "",
     "source": "en-cdc-nhsn",
     "source_label": "CDC/NHSN — Patient Safety Component Manual",
     "source_url": "https://www.cdc.gov/nhsn/psc/index.html"
@@ -4491,7 +4624,7 @@
    {
     "id": "ic-08",
     "number": 8,
-    "global_number": 181,
+    "global_number": 182,
     "question": "تقليل مدة التسكين وتحريك المريض مبكرًا في العناية المركزة:",
     "question_en": "Minimising sedation and mobilising the patient early in intensive care:",
     "options": [
@@ -4510,6 +4643,7 @@
     "model_answer": "مدة الجهاز هي عامل الخطر الأساسي؛ تقليل التسكين والتحريك المبكر يقصّران مدة المنفسة والقسطرة وبالتالي التعرض للعدوى.",
     "model_answer_en": "Device duration is the main risk factor; lighter sedation and early mobilisation shorten ventilator and catheter time and therefore exposure to infection.",
     "unit": "u13",
+    "reviewer_note": "",
     "source": "en-who-core",
     "source_label": "WHO — Guidelines on Core Components of Infection Prevention and Control Programmes (2016)",
     "source_url": "https://www.who.int/publications/i/item/9789241549929"
@@ -4517,7 +4651,7 @@
    {
     "id": "ic-09",
     "number": 9,
-    "global_number": 182,
+    "global_number": 183,
     "question": "ضبط سكر الدم في العناية المركزة:",
     "question_en": "Blood glucose control in intensive care:",
     "options": [
@@ -4536,6 +4670,7 @@
     "model_answer": "ارتفاع سكر الدم يُضعف وظيفة خلايا المناعة ويزيد العدوى؛ الضبط المعتدل جزء من رعاية المريض الحرج، ويُتجنب الهبوط لأنه خطر أيضًا.",
     "model_answer_en": "Hyperglycaemia impairs immune cell function and increases infection; moderate control is part of critical care, avoiding hypoglycaemia because it is also dangerous.",
     "unit": "u13",
+    "reviewer_note": "",
     "source": "en-who-core",
     "source_label": "WHO — Guidelines on Core Components of Infection Prevention and Control Programmes (2016)",
     "source_url": "https://www.who.int/publications/i/item/9789241549929"
@@ -4543,7 +4678,7 @@
    {
     "id": "ic-10",
     "number": 10,
-    "global_number": 183,
+    "global_number": 184,
     "question": "مريض في العناية المركزة لديه مزرعة إيجابية لبكتيريا مقاومة للكوليستين (MDRO). الإجراء:",
     "question_en": "An intensive care patient has a positive culture for a colistin-resistant organism (MDRO). The action is:",
     "options": [
@@ -4562,6 +4697,7 @@
     "model_answer": "الكائنات متعددة المقاومة تنتقل بالتلامس والبيئة؛ الاحتياطات والتخصيص والتجميع والتنظيف وترشيد المضادات الحيوية هي حزمة السيطرة المعتمدة.",
     "model_answer_en": "Multidrug-resistant organisms spread by contact and through the environment; precautions, dedicated equipment, cohorting, cleaning and antimicrobial stewardship form the accepted control package.",
     "unit": "u13",
+    "reviewer_note": "",
     "source": "ar-sa-ica",
     "source_label": "وزارة الصحة السعودية — معايير مكافحة العدوى في المنشآت الصحية (ICA) 2025",
     "source_url": "https://www.moh.gov.sa/Ministry/Rules/Documents/ICA-2024.pdf"
@@ -4569,7 +4705,7 @@
    {
     "id": "ic-11",
     "number": 11,
-    "global_number": 184,
+    "global_number": 185,
     "question": "تكرار تنظيف الأسطح كثيرة اللمس في العناية المركزة:",
     "question_en": "How often high-touch surfaces in intensive care are cleaned:",
     "options": [
@@ -4588,6 +4724,7 @@
     "model_answer": "الأسطح كثيرة اللمس (أسِرّة، مساند، أجهزة مراقبة، مفاتيح، هواتف) هي المستودع الذي ينقل الميكروبات؛ تنظيفها المتكرر وتوثيقه يقلل الانتقال.",
     "model_answer_en": "High-touch surfaces (beds, rails, monitors, switches, phones) are the reservoir that carries microorganisms; frequent, documented cleaning reduces transfer.",
     "unit": "u13",
+    "reviewer_note": "",
     "source": "en-cdc-env",
     "source_label": "CDC — Guidelines for Environmental Infection Control in Health-Care Facilities",
     "source_url": "https://www.cdc.gov/infection-control/hcp/environmental-control/index.html"
@@ -4595,7 +4732,7 @@
    {
     "id": "ic-12",
     "number": 12,
-    "global_number": 185,
+    "global_number": 186,
     "question": "زوار العناية المركزة:",
     "question_en": "Visitors to intensive care:",
     "options": [
@@ -4614,6 +4751,7 @@
     "model_answer": "الزوار حلقة نقل محتملة؛ التوجيه البسيط عن نظافة اليدين وعدم لمس الأسطح الحساسة يقلل الخطر دون منع الزيارة التي يحتاجها المريض.",
     "model_answer_en": "Visitors are a potential transmission link; simple guidance on hand hygiene and not touching sensitive surfaces reduces risk without denying the visits patients need.",
     "unit": "u13",
+    "reviewer_note": "",
     "source": "ar-ipc-part2",
     "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
     "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf"
@@ -4621,7 +4759,7 @@
    {
     "id": "ic-13",
     "number": 13,
-    "global_number": 186,
+    "global_number": 187,
     "question": "جولات الأجهزة اليومية (Device rounds) في العناية المركزة تهدف إلى:",
     "question_en": "Daily device rounds in intensive care aim to:",
     "options": [
@@ -4640,6 +4778,7 @@
     "model_answer": "الجولات تحوّل قرار الإزالة إلى إجراء يومي جماعي، وتقلل أيام الأجهزة — وهو العامل الذي يخفض معدلات العدوى المرتبطة بها.",
     "model_answer_en": "Rounds turn removal into a daily team decision and cut device days, the factor that lowers device-associated infection rates.",
     "unit": "u13",
+    "reviewer_note": "",
     "source": "en-who-cath",
     "source_label": "WHO — Guidelines for the Prevention of Bloodstream Infections Associated with Intravascular Catheters (2024)",
     "source_url": "https://www.who.int/publications/i/item/9789240093829"
@@ -4647,7 +4786,7 @@
    {
     "id": "ic-14",
     "number": 14,
-    "global_number": 187,
+    "global_number": 188,
     "question": "في تفشٍّ لعدوى في العناية المركزة، من إجراءات الاحتواء:",
     "question_en": "During an outbreak in intensive care, containment measures include:",
     "options": [
@@ -4666,6 +4805,7 @@
     "model_answer": "الاحتواء يعتمد على كسر سلسلة الانتقال: فصل المصابين، تخصيص الطاقم والمعدات، تشديد التنظيف، وتكثيف الترصد حتى انتهاء التفشي.",
     "model_answer_en": "Containment breaks the chain of transmission: separating infected patients, dedicating staff and equipment, tightening cleaning and intensifying surveillance until the outbreak ends.",
     "unit": "u13",
+    "reviewer_note": "",
     "source": "en-who-hai-surv",
     "source_label": "WHO — Surveillance of Health Care-Associated Infections at National and Facility Levels (2024)",
     "source_url": "https://www.who.int/publications/i/item/9789240101456"
@@ -4673,7 +4813,7 @@
    {
     "id": "ic-15",
     "number": 15,
-    "global_number": 188,
+    "global_number": 189,
     "question": "التعامل مع ماء التكثف في دائرة المنفسة:",
     "question_en": "Handling condensate in the ventilator circuit:",
     "options": [
@@ -4692,6 +4832,7 @@
     "model_answer": "ماء التكثف ملوث بإفرازات المريض؛ تصريفه تجاه المريض يعيد الميكروبات إلى الرئة، وفرك الدائرة ينشر الرشاشات.",
     "model_answer_en": "Condensate is contaminated with the patient's secretions; draining it towards the patient returns microorganisms to the lung, and shaking the circuit disperses droplets.",
     "unit": "u13",
+    "reviewer_note": "",
     "source": "en-cdc-nhsn",
     "source_label": "CDC/NHSN — Patient Safety Component Manual",
     "source_url": "https://www.cdc.gov/nhsn/psc/index.html"
@@ -4699,7 +4840,7 @@
    {
     "id": "ic-16",
     "number": 16,
-    "global_number": 189,
+    "global_number": 190,
     "question": "الوصلة بلا إبرة (Needleless connector) على القسطرة:",
     "question_en": "The needleless connector on a catheter:",
     "options": [
@@ -4718,6 +4859,7 @@
     "model_answer": "الوصلة المغلقة ليست معقمة؛ سطحها يلتقط الميكروبات من الأيدي والأسطح، والفرك قبل كل دخول هو ما يحمي مجرى الدم.",
     "model_answer_en": "A closed connector is not sterile; its surface picks up microorganisms from hands and surfaces, and friction before every access is what protects the bloodstream.",
     "unit": "u13",
+    "reviewer_note": "",
     "source": "en-who-cath",
     "source_label": "WHO — Guidelines for the Prevention of Bloodstream Infections Associated with Intravascular Catheters (2024)",
     "source_url": "https://www.who.int/publications/i/item/9789240093829"
@@ -4742,7 +4884,7 @@
    {
     "id": "lb-01",
     "number": 1,
-    "global_number": 190,
+    "global_number": 191,
     "question": "من ممارسات مستوى الأمان الحيوي الثاني (BSL-2) في المعمل:",
     "question_en": "Practices at biosafety level 2 (BSL-2) in the laboratory include:",
     "options": [
@@ -4761,6 +4903,7 @@
     "model_answer": "مستوى الأمان الثاني يفترض التعامل مع عوامل قد تسبب مرضًا متوسط الخطورة؛ الممارسات القياسية والحد من الوصول وتطهير الأسطح هي ما يمنع إصابة العاملين وتلوث البيئة.",
     "model_answer_en": "Biosafety level 2 assumes work with agents that can cause moderate disease; standard practices, access limitation and surface disinfection are what prevent staff infection and environmental contamination.",
     "unit": "u14",
+    "reviewer_note": "",
     "source": "en-who-biosafety",
     "source_label": "WHO — Laboratory Biosafety Manual, 4th edition (2020)",
     "source_url": "https://www.who.int/publications/i/item/9789240011311"
@@ -4768,7 +4911,7 @@
    {
     "id": "lb-02",
     "number": 2,
-    "global_number": 191,
+    "global_number": 192,
     "question": "يُستخدم كابينة الأمان الحيوي من الفئة الثانية (Class II BSC) عند:",
     "question_en": "A class II biological safety cabinet is used when:",
     "options": [
@@ -4787,6 +4930,7 @@
     "model_answer": "الكابينة تحمي العامل والبيئة والعينة عبر تدفق هواء مصفّى؛ استخدامها إلزامي للإجراءات المولدة للهباء، مع العمل في عمق الكابينة وعدم سد فتحات الهواء.",
     "model_answer_en": "The cabinet protects the worker, the environment and the sample through filtered airflow; it is mandatory for aerosol-generating work, with work performed deep inside and the air grilles left clear.",
     "unit": "u14",
+    "reviewer_note": "",
     "source": "en-who-biosafety",
     "source_label": "WHO — Laboratory Biosafety Manual, 4th edition (2020)",
     "source_url": "https://www.who.int/publications/i/item/9789240011311"
@@ -4794,7 +4938,7 @@
    {
     "id": "lb-03",
     "number": 3,
-    "global_number": 192,
+    "global_number": 193,
     "question": "نقل عينات الدم والأجسام الملوثة داخل المستشفى:",
     "question_en": "Transporting blood and contaminated specimens inside the hospital:",
     "options": [
@@ -4813,6 +4957,7 @@
     "model_answer": "التغليف الثلاثي (أنبوب، حاوية ثانوية، حاوية نقل) يحمي العاملين من الكسر والتسرب، ويجب أن يكون مصحوبًا بملصق واضح ونموذج طلب محمي.",
     "model_answer_en": "Triple packaging (tube, secondary container, transport container) protects workers from breakage and leakage, and must be accompanied by a clear label and a protected request form.",
     "unit": "u14",
+    "reviewer_note": "",
     "source": "en-who-biosafety",
     "source_label": "WHO — Laboratory Biosafety Manual, 4th edition (2020)",
     "source_url": "https://www.who.int/publications/i/item/9789240011311"
@@ -4820,7 +4965,7 @@
    {
     "id": "lb-04",
     "number": 4,
-    "global_number": 193,
+    "global_number": 194,
     "question": "عند حدوث انسكاب عينة دم على سطح العمل في المعمل:",
     "question_en": "When a blood specimen spills on a laboratory bench:",
     "options": [
@@ -4839,6 +4984,7 @@
     "model_answer": "الانسكاب يُدار بترتيب: تأمين المكان، معدات وقاية، إزالة المادة العضوية أولًا، تطهير بالكلور بتركيز مناسب (0.5% للدم)، زمن تلامس كافٍ، ثم تجفيف وتوثيق.",
     "model_answer_en": "A spill is managed in order: secure the area, wear protective equipment, remove organic matter first, disinfect with an appropriate chlorine concentration (0.5% for blood) for adequate contact time, then dry and document.",
     "unit": "u14",
+    "reviewer_note": "",
     "source": "en-who-biosafety",
     "source_label": "WHO — Laboratory Biosafety Manual, 4th edition (2020)",
     "source_url": "https://www.who.int/publications/i/item/9789240011311"
@@ -4846,7 +4992,7 @@
    {
     "id": "lb-05",
     "number": 5,
-    "global_number": 194,
+    "global_number": 195,
     "question": "التخلص من النفايات المعدية في المعمل:",
     "question_en": "Disposing of infectious laboratory waste:",
     "options": [
@@ -4865,6 +5011,7 @@
     "model_answer": "نفايات المعمل الميكروبيولوجي تُعدّ معدية حتى تُعالج؛ المعالجة قبل الخروج من المعمل شرط، وتوثيقها هو ما يثبت أن النفايات عولجت.",
     "model_answer_en": "Microbiology laboratory waste is infectious until treated; treatment before it leaves the lab is required, and documentation is the evidence that it was treated.",
     "unit": "u14",
+    "reviewer_note": "",
     "source": "en-who-waste",
     "source_label": "WHO — Safe Management of Wastes from Health-Care Activities, 2nd ed. (2014)",
     "source_url": "https://www.who.int/publications/i/item/9789241548564"
@@ -4872,7 +5019,7 @@
    {
     "id": "lb-06",
     "number": 6,
-    "global_number": 195,
+    "global_number": 196,
     "question": "عند إصابة عامل معمل بوخز إبرة من عينة مريض:",
     "question_en": "When a laboratory worker sustains a needlestick from a patient specimen:",
     "options": [
@@ -4891,6 +5038,7 @@
     "model_answer": "الإبلاغ والتقييم السريع هما ما يتيح بدء الوقاية بعد التعرض في نافذة فعالة، خصوصًا لفيروس الكبد B وHIV؛ والعصر يزيد خطر انتقال الدم المصاب.",
     "model_answer_en": "Prompt reporting and assessment are what allow post-exposure prophylaxis to start within its effective window, especially for hepatitis B and HIV; squeezing increases the risk of transmitting infected blood.",
     "unit": "u14",
+    "reviewer_note": "",
     "source": "en-who-biosafety",
     "source_label": "WHO — Laboratory Biosafety Manual, 4th edition (2020)",
     "source_url": "https://www.who.int/publications/i/item/9789240011311"
@@ -4898,7 +5046,7 @@
    {
     "id": "lb-07",
     "number": 7,
-    "global_number": 196,
+    "global_number": 197,
     "question": "العاملون في المعامل الطبية وضرورة التطعيم:",
     "question_en": "Medical laboratory staff and vaccination:",
     "options": [
@@ -4917,6 +5065,7 @@
     "model_answer": "العاملون في المعامل الأكثر تعرضًا للدم وسوائل الجسم، وتطعيم التهاب الكبد B مع توثيق الاستجابة المناعية هو الحماية الأساسية قبل التعرض.",
     "model_answer_en": "Laboratory workers have the highest exposure to blood and body fluids, and hepatitis B vaccination with documented immune response is the primary protection before exposure.",
     "unit": "u14",
+    "reviewer_note": "",
     "source": "ar-gahar",
     "source_label": "هيئة الاعتماد والرقابة الصحية (GAHAR) — معايير اعتماد المستشفيات، النسخة العربية",
     "source_url": "https://admin.gahar.gov.eg/uploads/media/the-arabic-manual-for-gahar-hospital-standards.pdf"
@@ -4924,7 +5073,7 @@
    {
     "id": "lb-08",
     "number": 8,
-    "global_number": 197,
+    "global_number": 198,
     "question": "استخدام جهاز الطرد المركزي في المعمل:",
     "question_en": "Using a laboratory centrifuge:",
     "options": [
@@ -4943,6 +5092,7 @@
     "model_answer": "الطرد المركزي من أكثر أسباب توليد الهباء في المعمل؛ الأنابيب المغلقة والأكواب المانعة والانتظار بعد التوقف يمنعون تعرض العاملين للرشاش.",
     "model_answer_en": "Centrifugation is one of the commonest sources of laboratory aerosol; capped tubes, aerosol-tight cups and waiting after the rotor stops prevent staff exposure to droplets.",
     "unit": "u14",
+    "reviewer_note": "",
     "source": "en-who-biosafety",
     "source_label": "WHO — Laboratory Biosafety Manual, 4th edition (2020)",
     "source_url": "https://www.who.int/publications/i/item/9789240011311"
@@ -4950,7 +5100,7 @@
    {
     "id": "lb-09",
     "number": 9,
-    "global_number": 198,
+    "global_number": 199,
     "question": "قبل سحب عينة زراعة الدم:",
     "question_en": "Before drawing a blood culture:",
     "options": [
@@ -4969,6 +5119,7 @@
     "model_answer": "تلوث العينة بفلورا الجلد هو أهم سبب لنتائج إيجابية كاذبة؛ التطهير والجفاف والحجم الكافي والسحب قبل المضاد الحيوي ترفع دقة النتيجة.",
     "model_answer_en": "Skin flora contamination is the leading cause of false-positive cultures; antisepsis, drying, adequate volume and sampling before antibiotics improve accuracy.",
     "unit": "u14",
+    "reviewer_note": "",
     "source": "ar-ipc-part2",
     "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
     "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf"
@@ -4976,7 +5127,7 @@
    {
     "id": "lb-10",
     "number": 10,
-    "global_number": 199,
+    "global_number": 200,
     "question": "ملابس المعمل (Lab coat) والقفازات:",
     "question_en": "Laboratory coats and gloves:",
     "options": [
@@ -4995,6 +5146,7 @@
     "model_answer": "المعطف الملوث ينقل الميكروبات خارج المعمل؛ خلعه عند الباب وغسله مركزيًا يحمي العاملين والمرضى، والقفاز الملوث لا يلمس مقابض الأبواب أو الأجهزة المشتركة.",
     "model_answer_en": "A contaminated coat carries microorganisms out of the lab; removing it at the door and washing it centrally protects staff and patients, and soiled gloves never touch door handles or shared equipment.",
     "unit": "u14",
+    "reviewer_note": "",
     "source": "en-who-biosafety",
     "source_label": "WHO — Laboratory Biosafety Manual, 4th edition (2020)",
     "source_url": "https://www.who.int/publications/i/item/9789240011311"
@@ -5002,7 +5154,7 @@
    {
     "id": "lb-11",
     "number": 11,
-    "global_number": 200,
+    "global_number": 201,
     "question": "أسطح العمل في المعمل:",
     "question_en": "Laboratory work surfaces:",
     "options": [
@@ -5021,6 +5173,7 @@
     "model_answer": "سطح العمل نقطة تلامس مباشرة مع العينات والقفازات؛ التطهير المنتظم وبعد كل انسكاب هو ما يمنع انتقال التلوث إلى العاملين والعينات التالية.",
     "model_answer_en": "The bench is a direct contact point for specimens and gloves; routine disinfection and disinfection after every spill prevent contamination passing to staff and to later specimens.",
     "unit": "u14",
+    "reviewer_note": "",
     "source": "en-who-biosafety",
     "source_label": "WHO — Laboratory Biosafety Manual, 4th edition (2020)",
     "source_url": "https://www.who.int/publications/i/item/9789240011311"
@@ -5028,7 +5181,7 @@
    {
     "id": "lb-12",
     "number": 12,
-    "global_number": 201,
+    "global_number": 202,
     "question": "عينة مصل مريض معروف أنه مصاب بفيروس التهاب الكبد B:",
     "question_en": "A serum sample from a patient known to be infected with hepatitis B virus:",
     "options": [
@@ -5047,6 +5200,7 @@
     "model_answer": "الاحتياطات القياسية تُطبَّق على كل العينات لأن حالة كثير من المرضى غير معلومة؛ الملصق والتغليف والتطهير يضيفون حماية إضافية في الحالات المعروفة.",
     "model_answer_en": "Standard precautions apply to every specimen because many patients' status is unknown; labelling, packaging and disinfection add protection in known cases.",
     "unit": "u14",
+    "reviewer_note": "",
     "source": "en-who-biosafety",
     "source_label": "WHO — Laboratory Biosafety Manual, 4th edition (2020)",
     "source_url": "https://www.who.int/publications/i/item/9789240011311"
@@ -5071,7 +5225,7 @@
    {
     "id": "bb-01",
     "number": 1,
-    "global_number": 202,
+    "global_number": 203,
     "question": "الفحوص الإلزامية على كل وحدة دم متبرع بها قبل الاستخدام:",
     "question_en": "The mandatory tests on every donated unit of blood before use are:",
     "options": [
@@ -5090,6 +5244,7 @@
     "model_answer": "الفحص الروتيني للمتبرعين هو خط الدفاع الأول ضد نقل العدوى؛ ويُستخدم فحص عالي الحساسية لكل وحدة، ولا تُستخدم وحدة دون نتيجة سلبية موثقة.",
     "model_answer_en": "Routine donor screening is the first line of defence against transfusion-transmitted infection; a highly sensitive test is used on each unit, and no unit is used without a documented negative result.",
     "unit": "u15",
+    "reviewer_note": "",
     "source": "en-who-blood",
     "source_label": "WHO — Screening Donated Blood for Transfusion-Transmissible Infections (2009)",
     "source_url": "https://www.who.int/publications/i/item/9789241547888"
@@ -5097,7 +5252,7 @@
    {
     "id": "bb-02",
     "number": 2,
-    "global_number": 203,
+    "global_number": 204,
     "question": "درجة تخزين كرات الدم الحمراء (أو الدم الكامل):",
     "question_en": "Storage temperature for red cell concentrates (or whole blood):",
     "options": [
@@ -5116,6 +5271,7 @@
     "model_answer": "كرات الدم الحمراء تُحفظ في نطاق 2 إلى 6 درجات، والبلازما المجمدة عند -18 درجة أو أقل، والصفائح في 20 إلى 24 درجة مع رجّ مستمر.",
     "model_answer_en": "Red cells are stored at 2 to 6 °C, frozen plasma at -18 °C or colder, and platelets at 20 to 24 °C with continuous agitation.",
     "unit": "u15",
+    "reviewer_note": "",
     "source": "ar-sa-ica",
     "source_label": "وزارة الصحة السعودية — معايير مكافحة العدوى في المنشآت الصحية (ICA) 2025",
     "source_url": "https://www.moh.gov.sa/Ministry/Rules/Documents/ICA-2024.pdf"
@@ -5123,7 +5279,7 @@
    {
     "id": "bb-03",
     "number": 3,
-    "global_number": 204,
+    "global_number": 205,
     "question": "تخزين الصفائح الدموية:",
     "question_en": "Platelet storage:",
     "options": [
@@ -5142,6 +5298,7 @@
     "model_answer": "الصفائح تحتاج حرارة الغرفة والرجّ للحفاظ على وظيفتها، ولهذا صلاحيتها قصيرة وخطر تلوثها بالبكتيريا أعلى، ويجب فحصها بصريًا قبل الاستخدام.",
     "model_answer_en": "Platelets need room temperature and agitation to keep their function, which is why their shelf life is short and bacterial contamination risk is higher, and they must be visually inspected before use.",
     "unit": "u15",
+    "reviewer_note": "",
     "source": "ar-sa-ica",
     "source_label": "وزارة الصحة السعودية — معايير مكافحة العدوى في المنشآت الصحية (ICA) 2025",
     "source_url": "https://www.moh.gov.sa/Ministry/Rules/Documents/ICA-2024.pdf"
@@ -5149,7 +5306,7 @@
    {
     "id": "bb-04",
     "number": 4,
-    "global_number": 205,
+    "global_number": 206,
     "question": "البلازما المجمدة الطازجة (FFP):",
     "question_en": "Fresh frozen plasma (FFP):",
     "options": [
@@ -5168,6 +5325,7 @@
     "model_answer": "البلازما تحتاج التجميد للحفاظ على عوامل التخثر؛ إعادة التجميد بعد الذوبان ممنوعة لأنها تُتلف العوامل وتزيد خطر التلوث.",
     "model_answer_en": "Plasma must stay frozen to preserve clotting factors; refreezing after thawing is prohibited because it destroys factors and increases contamination risk.",
     "unit": "u15",
+    "reviewer_note": "",
     "source": "en-who-blood",
     "source_label": "WHO — Screening Donated Blood for Transfusion-Transmissible Infections (2009)",
     "source_url": "https://www.who.int/publications/i/item/9789241547888"
@@ -5175,7 +5333,7 @@
    {
     "id": "bb-05",
     "number": 5,
-    "global_number": 206,
+    "global_number": 207,
     "question": "قبل بدء نقل الدم عند سرير المريض:",
     "question_en": "Before starting a transfusion at the patient's bedside:",
     "options": [
@@ -5194,6 +5352,7 @@
     "model_answer": "أخطاء الهوية هي السبب الأول لحوادث نقل الدم الكارثية؛ التحقق المزدوج عند السرير بمطابقة السوار والملصق والوثائق هو الإجراء الحاكم.",
     "model_answer_en": "Identity errors are the leading cause of catastrophic transfusion incidents; double checking at the bedside against the wristband, the unit label and the paperwork is the governing step.",
     "unit": "u15",
+    "reviewer_note": "",
     "source": "ar-ipc-part2",
     "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
     "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf"
@@ -5201,7 +5360,7 @@
    {
     "id": "bb-06",
     "number": 6,
-    "global_number": 207,
+    "global_number": 208,
     "question": "توقيت نقل الدم بعد خروج الوحدة من بنك الدم:",
     "question_en": "Timing of transfusion after the unit leaves the blood bank:",
     "options": [
@@ -5220,6 +5379,7 @@
     "model_answer": "الوحدة تخرج من التبريد المبرمج؛ البدء السريع والانتهاء خلال 4 ساعات يمنع نمو البكتيريا وتلف الخلايا، وأي وحدة تتجاوز 30 دقيقة خارج التخزين لا تُعاد للمخزون.",
     "model_answer_en": "The unit has left controlled refrigeration; prompt starting and completion within 4 hours prevent bacterial growth and cell damage, and any unit out of storage beyond 30 minutes is not returned to stock.",
     "unit": "u15",
+    "reviewer_note": "",
     "source": "ar-sa-ica",
     "source_label": "وزارة الصحة السعودية — معايير مكافحة العدوى في المنشآت الصحية (ICA) 2025",
     "source_url": "https://www.moh.gov.sa/Ministry/Rules/Documents/ICA-2024.pdf"
@@ -5227,7 +5387,7 @@
    {
     "id": "bb-07",
     "number": 7,
-    "global_number": 208,
+    "global_number": 209,
     "question": "المواد التي يجوز إضافتها إلى كيس الدم أثناء النقل:",
     "question_en": "What may be added to the blood bag during transfusion:",
     "options": [
@@ -5246,6 +5406,7 @@
     "model_answer": "الكالسيوم في رينجر والجلوكوز يسببان تخثرًا أو انحلالًا لخلايا الدم، والأدوية تُعطى في خط منفصل؛ الممحل الوحيد المتوافق هو كلوريد الصوديوم 0.9%.",
     "model_answer_en": "Calcium in Ringer's and glucose cause clotting or red cell lysis, and drugs are given through a separate line; the only compatible diluent is 0.9% sodium chloride.",
     "unit": "u15",
+    "reviewer_note": "",
     "source": "ar-ipc-part2",
     "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
     "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf"
@@ -5253,7 +5414,7 @@
    {
     "id": "bb-08",
     "number": 8,
-    "global_number": 209,
+    "global_number": 210,
     "question": "الفلتر المستخدم في خط نقل الدم:",
     "question_en": "The filter used in the transfusion line:",
     "options": [
@@ -5272,6 +5433,7 @@
     "model_answer": "الفلتر القياسي يحجز الكتل الصغيرة والبقايا دون حجز الخلايا؛ ويُغيَّر مع كل وحدة أو كل وحدتين حسب تعليمات الشركة.",
     "model_answer_en": "The standard filter traps small clots and debris without holding back cells, and is changed with each unit or every two units per the manufacturer.",
     "unit": "u15",
+    "reviewer_note": "",
     "source": "ar-ipc-part2",
     "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
     "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf"
@@ -5279,7 +5441,7 @@
    {
     "id": "bb-09",
     "number": 9,
-    "global_number": 210,
+    "global_number": 211,
     "question": "عند ظهور رجفة وارتفاع حرارة وضيق نفس بعد بدء نقل الدم:",
     "question_en": "When shivering, fever and breathlessness appear shortly after a transfusion starts:",
     "options": [
@@ -5298,6 +5460,7 @@
     "model_answer": "أي علامة تفاعل تعني إيقاف النقل فورًا؛ الإيقاف والخط المفتوح والفحص والإبلاغ هم أساس التعامل، والوحدة والأنابيب دليل لا يُهمل.",
     "model_answer_en": "Any sign of a reaction means stopping the transfusion at once; stopping, keeping the line open, assessment and reporting are the basis of management, and the unit and tubing are evidence that must be kept.",
     "unit": "u15",
+    "reviewer_note": "",
     "source": "ar-sa-ica",
     "source_label": "وزارة الصحة السعودية — معايير مكافحة العدوى في المنشآت الصحية (ICA) 2025",
     "source_url": "https://www.moh.gov.sa/Ministry/Rules/Documents/ICA-2024.pdf"
@@ -5305,7 +5468,7 @@
    {
     "id": "bb-10",
     "number": 10,
-    "global_number": 211,
+    "global_number": 212,
     "question": "وحدة دم خرجت من بنك الدم وبقيت 40 دقيقة في القسم ولم تُستخدم:",
     "question_en": "A blood unit left the blood bank, stayed 40 minutes in the ward and was not used:",
     "options": [
@@ -5324,6 +5487,7 @@
     "model_answer": "الخروج من التبريد المبرمج لأكثر من 30 دقيقة يفتح احتمال نمو البكتيريا وتلف الخلايا؛ إعادة الوحدة للمخزون خطر لا يُقبل.",
     "model_answer_en": "More than 30 minutes out of controlled refrigeration allows bacterial growth and cell damage; returning the unit to stock is an unacceptable risk.",
     "unit": "u15",
+    "reviewer_note": "",
     "source": "ar-sa-ica",
     "source_label": "وزارة الصحة السعودية — معايير مكافحة العدوى في المنشآت الصحية (ICA) 2025",
     "source_url": "https://www.moh.gov.sa/Ministry/Rules/Documents/ICA-2024.pdf"
@@ -5331,7 +5495,7 @@
    {
     "id": "bb-11",
     "number": 11,
-    "global_number": 212,
+    "global_number": 213,
     "question": "ثلاجة بنك الدم:",
     "question_en": "The blood bank refrigerator:",
     "options": [
@@ -5350,6 +5514,7 @@
     "model_answer": "سلامة الدم تعتمد على سلسلة تبريد موثقة؛ التخصيص والإنذار والتسجيل يمنحان كشف أي انحراف قبل استخدام وحدة تضررت.",
     "model_answer_en": "Blood safety depends on a documented cold chain; dedication, alarm and recording detect any deviation before a damaged unit is used.",
     "unit": "u15",
+    "reviewer_note": "",
     "source": "ar-sa-blood",
     "source_label": "وزارة الصحة السعودية — دليل رحلة التبرع بالدم",
     "source_url": "https://www.moh.gov.sa/Documents/blood-donation.pdf"
@@ -5357,7 +5522,7 @@
    {
     "id": "bb-12",
     "number": 12,
-    "global_number": 213,
+    "global_number": 214,
     "question": "قبل سحب الدم من المتبرع:",
     "question_en": "Before drawing blood from a donor:",
     "options": [
@@ -5376,6 +5541,7 @@
     "model_answer": "سلامة المتبرع والمستقبل تبدأ من الاستمارة والتقييم؛ تطهير الجلد ومنع تلوث نقطة السحب بمجموعة أحادية الاستخدام يقلل تلوث الوحدة بالبكتيريا.",
     "model_answer_en": "Donor and recipient safety start with the questionnaire and assessment; skin antisepsis and preventing contamination at the phlebotomy site with a single-use set reduce bacterial contamination of the unit.",
     "unit": "u15",
+    "reviewer_note": "",
     "source": "ar-sa-blood",
     "source_label": "وزارة الصحة السعودية — دليل رحلة التبرع بالدم",
     "source_url": "https://www.moh.gov.sa/Documents/blood-donation.pdf"
@@ -5400,7 +5566,7 @@
    {
     "id": "is-01",
     "number": 1,
-    "global_number": 214,
+    "global_number": 215,
     "question": "الاحتياطات القياسية تُطبَّق:",
     "question_en": "Standard precautions are applied:",
     "options": [
@@ -5419,6 +5585,7 @@
     "model_answer": "الاحتياطات القياسية هي الأساس: تُطبَّق على الجميع لأن كثيرًا من المرضى حاملون لمسببات العدوى دون أعراض أو تشخيص، ولا يمكن الاعتماد على معرفة الحالة.",
     "model_answer_en": "Standard precautions are the foundation: they apply to everyone because many patients carry pathogens without symptoms or diagnosis, so known status cannot be relied on.",
     "unit": "u16",
+    "reviewer_note": "",
     "source": "en-cdc-std",
     "source_label": "CDC — Standard Precautions for All Patient Care",
     "source_url": "https://www.cdc.gov/infection-control/hcp/basics/standard-precautions.html"
@@ -5426,7 +5593,7 @@
    {
     "id": "is-02",
     "number": 2,
-    "global_number": 215,
+    "global_number": 216,
     "question": "احتياطات التلامس (Contact precautions) تشمل:",
     "question_en": "Contact precautions include:",
     "options": [
@@ -5445,6 +5612,7 @@
     "model_answer": "التلامس هو طريق الانتقال في معظم الكائنات متعددة المقاومة؛ القفاز والجونلة لكل دخول والمعدات المخصصة تمنع نقل الميكروب على الأيدي والملابس والأجهزة.",
     "model_answer_en": "Contact is the route of spread for most multidrug-resistant organisms; gloves and gown for every entry and dedicated equipment stop the organism travelling on hands, clothing and devices.",
     "unit": "u16",
+    "reviewer_note": "",
     "source": "en-cdc-iso",
     "source_label": "CDC — Guideline for Isolation Precautions in Healthcare Settings",
     "source_url": "https://www.cdc.gov/infection-control/hcp/isolation-precautions/index.html"
@@ -5452,7 +5620,7 @@
    {
     "id": "is-03",
     "number": 3,
-    "global_number": 216,
+    "global_number": 217,
     "question": "احتياطات الرشاش (Droplet precautions) تتطلب:",
     "question_en": "Droplet precautions require:",
     "options": [
@@ -5471,6 +5639,7 @@
     "model_answer": "الرشاشات الكبيرة تسقط على مسافة قصيرة، فالكمامة والمسافة تكفيان، بخلاف النوى الرشاشية الصغيرة التي تحتاج احتياطات الهواء والضغط السالب.",
     "model_answer_en": "Large droplets fall within a short distance, so a mask and distance suffice, unlike small droplet nuclei which require airborne precautions and negative pressure.",
     "unit": "u16",
+    "reviewer_note": "",
     "source": "en-cdc-iso",
     "source_label": "CDC — Guideline for Isolation Precautions in Healthcare Settings",
     "source_url": "https://www.cdc.gov/infection-control/hcp/isolation-precautions/index.html"
@@ -5478,7 +5647,7 @@
    {
     "id": "is-04",
     "number": 4,
-    "global_number": 217,
+    "global_number": 218,
     "question": "احتياطات الهواء (Airborne precautions) تتطلب:",
     "question_en": "Airborne precautions require:",
     "options": [
@@ -5497,6 +5666,7 @@
     "model_answer": "النوى الرشاشية تبقى معلقة في الهواء وتنتقل لمسافات طويلة؛ الكمامة المرشحة والضغط السالب وتغييرات الهواء والباب المغلق هي الحماية.",
     "model_answer_en": "Droplet nuclei stay suspended in the air and travel far; a respirator, negative pressure, air changes and a closed door are the protection.",
     "unit": "u16",
+    "reviewer_note": "",
     "source": "en-cdc-iso",
     "source_label": "CDC — Guideline for Isolation Precautions in Healthcare Settings",
     "source_url": "https://www.cdc.gov/infection-control/hcp/isolation-precautions/index.html"
@@ -5504,7 +5674,7 @@
    {
     "id": "is-05",
     "number": 5,
-    "global_number": 218,
+    "global_number": 219,
     "question": "أي من الأمراض التالية يستوجب احتياطات الهواء؟",
     "question_en": "Which of the following requires airborne precautions?",
     "options": [
@@ -5523,6 +5693,7 @@
     "model_answer": "الدرن والحصبة والجديري المائي تنتقل بالنوى الرشاشية وتحتاج احتياطات الهواء، أما الإنفلونزا والسحائي فهما رشاش، والعنقودية المقاومة تلامس.",
     "model_answer_en": "Tuberculosis, measles and varicella spread by droplet nuclei and need airborne precautions, whereas influenza and meningococcal disease are droplet and MRSA is contact.",
     "unit": "u16",
+    "reviewer_note": "",
     "source": "en-cdc-iso",
     "source_label": "CDC — Guideline for Isolation Precautions in Healthcare Settings",
     "source_url": "https://www.cdc.gov/infection-control/hcp/isolation-precautions/index.html"
@@ -5530,7 +5701,7 @@
    {
     "id": "is-06",
     "number": 6,
-    "global_number": 219,
+    "global_number": 220,
     "question": "الالتهاب السحائي بالمكورات السحائية يستوجب:",
     "question_en": "Meningococcal meningitis requires:",
     "options": [
@@ -5549,6 +5720,7 @@
     "model_answer": "المكورات السحائية تنتقل بالرشاش من البلعوم، وتُضاف احتياطات الرشاش لمدة يحددها البروتوكول، عادةً حتى 24 ساعة من بدء العلاج الفعال.",
     "model_answer_en": "Meningococci spread by droplets from the pharynx, and droplet precautions are added for the period the protocol sets, usually until 24 hours of effective treatment.",
     "unit": "u16",
+    "reviewer_note": "",
     "source": "en-cdc-iso",
     "source_label": "CDC — Guideline for Isolation Precautions in Healthcare Settings",
     "source_url": "https://www.cdc.gov/infection-control/hcp/isolation-precautions/index.html"
@@ -5556,7 +5728,7 @@
    {
     "id": "is-07",
     "number": 7,
-    "global_number": 220,
+    "global_number": 221,
     "question": "العدوى بالمطثية العسيرة (C. difficile) تستوجب:",
     "question_en": "Clostridioides difficile infection requires:",
     "options": [
@@ -5575,6 +5747,7 @@
     "model_answer": "الحويصلات تنتقل بالتلامس وبقائها على الأسطح، ولا يتأثر بالكحول؛ لذلك التلامس وغسل اليدين والمنظف القاتل للحويصلات (مثل هيبوكلوريت) هي الحزمة الصحيحة.",
     "model_answer_en": "Spores spread by contact and persist on surfaces and are not killed by alcohol; contact precautions, handwashing and a sporicidal disinfectant such as hypochlorite are the correct package.",
     "unit": "u16",
+    "reviewer_note": "",
     "source": "en-cdc-iso",
     "source_label": "CDC — Guideline for Isolation Precautions in Healthcare Settings",
     "source_url": "https://www.cdc.gov/infection-control/hcp/isolation-precautions/index.html"
@@ -5582,7 +5755,7 @@
    {
     "id": "is-08",
     "number": 8,
-    "global_number": 221,
+    "global_number": 222,
     "question": "لوحة الاحتياطات على باب غرفة المريض المعزول:",
     "question_en": "The precautions sign on an isolated patient's door:",
     "options": [
@@ -5601,6 +5774,7 @@
     "model_answer": "اللوحة تُخبر كل من يدخل — بما في ذلك من لا يعرف الحالة كالزوار وعمال النظافة — بما يجب لبسه، وهي وسيلة عملية لمنع الدخول بدون حماية.",
     "model_answer_en": "The sign tells everyone entering, including visitors and cleaners who do not know the case, what must be worn, and is the practical way to stop unprotected entry.",
     "unit": "u16",
+    "reviewer_note": "",
     "source": "ar-ipc-part2",
     "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
     "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf"
@@ -5608,7 +5782,7 @@
    {
     "id": "is-09",
     "number": 9,
-    "global_number": 222,
+    "global_number": 223,
     "question": "نقل مريض تحت احتياطات الهواء (مثل الدرن) إلى قسم الأشعة:",
     "question_en": "Moving a patient under airborne precautions (such as tuberculosis) to radiology:",
     "options": [
@@ -5627,6 +5801,7 @@
     "model_answer": "الكمامة على المريض تحجز معظم الرشاش عند المصدر، والإبلاغ المسبق يسمح للقسم المستقبل بالاستعداد، وتقليل الزمن يقلل تعرض الآخرين.",
     "model_answer_en": "A mask on the patient contains most droplets at source, advance notice lets the receiving area prepare, and shortening the time reduces others' exposure.",
     "unit": "u16",
+    "reviewer_note": "",
     "source": "en-cdc-iso",
     "source_label": "CDC — Guideline for Isolation Precautions in Healthcare Settings",
     "source_url": "https://www.cdc.gov/infection-control/hcp/isolation-precautions/index.html"
@@ -5634,7 +5809,7 @@
    {
     "id": "is-10",
     "number": 10,
-    "global_number": 223,
+    "global_number": 224,
     "question": "زوار المريض المعزول:",
     "question_en": "Visitors of an isolated patient:",
     "options": [
@@ -5653,6 +5828,7 @@
     "model_answer": "الزوار قد ينقلون العدوى للخارج أو يدخلون ملوثين؛ التعليم وتحديد العدد والتسجيل يحققان الزيارة الآمنة ويسمحان بالتتبع لو ظهرت إصابة.",
     "model_answer_en": "Visitors can carry infection out or bring contamination in; teaching, limiting numbers and recording entrants allow safe visiting and tracing if infection appears.",
     "unit": "u16",
+    "reviewer_note": "",
     "source": "en-cdc-iso",
     "source_label": "CDC — Guideline for Isolation Precautions in Healthcare Settings",
     "source_url": "https://www.cdc.gov/infection-control/hcp/isolation-precautions/index.html"
@@ -5660,7 +5836,7 @@
    {
     "id": "is-11",
     "number": 11,
-    "global_number": 224,
+    "global_number": 225,
     "question": "إيقاف العزل للمريض:",
     "question_en": "Discontinuing a patient's isolation:",
     "options": [
@@ -5679,6 +5855,7 @@
     "model_answer": "مدة العزل تعتمد على الميكروب وموقع العدوى واستمرار الإفراز، وليست عددًا ثابتًا من الأيام؛ القرار يحتاج معايير موثقة لتجنب رفع العزل مبكرًا أو إطالته بلا داعٍ.",
     "model_answer_en": "Isolation duration depends on the organism, the site and continuing shedding rather than a fixed number of days; the decision needs documented criteria to avoid ending it too early or prolonging it needlessly.",
     "unit": "u16",
+    "reviewer_note": "",
     "source": "en-cdc-iso",
     "source_label": "CDC — Guideline for Isolation Precautions in Healthcare Settings",
     "source_url": "https://www.cdc.gov/infection-control/hcp/isolation-precautions/index.html"
@@ -5686,7 +5863,7 @@
    {
     "id": "is-12",
     "number": 12,
-    "global_number": 225,
+    "global_number": 226,
     "question": "البيئة الوقائية (Protective environment) للمرضى ناقصي المناعة بعد زرع النخاع:",
     "question_en": "A protective environment for severely immunocompromised patients after stem cell transplant:",
     "options": [
@@ -5705,6 +5882,7 @@
     "model_answer": "هؤلاء المرضى لا يستطيعون مقاومة الميكروبات البيئية كالفطريات؛ الضغط الموجب والفلترة ومنع مصادر الفطريات (نباتات، تربة، أعمال إنشائية) يحميهم.",
     "model_answer_en": "These patients cannot resist environmental organisms such as fungi; positive pressure, filtration and removing fungal sources (plants, soil, construction work) protect them.",
     "unit": "u16",
+    "reviewer_note": "",
     "source": "en-cdc-env",
     "source_label": "CDC — Guidelines for Environmental Infection Control in Health-Care Facilities",
     "source_url": "https://www.cdc.gov/infection-control/hcp/environmental-control/index.html"

@@ -96,7 +96,7 @@ window.IPCTraining = (function () {
           options: it.options || [], options_en: it.options_en || [],
           answer: (it.correct_index == null ? null : it.correct_index),
           model: it.model_answer || '', model_en: it.model_answer_en || '',
-          flag: it.flag || '', type: s.type || '',
+          flag: it.flag || '', type: s.type || '', reviewer_note: it.reviewer_note || '',
           unit: it.unit || '', unitOk: false,
           source: it.source || '', source_label: it.source_label || '', source_url: it.source_url || ''
         };
@@ -308,6 +308,7 @@ window.IPCTraining = (function () {
           '<div class="hint">' + (it.unitOk ? 'الوحدة معتمدة: ' + esc(uo ? (uo.n + '. ' + uo.t) : uNow) + '.' : 'الوحدة مقترحة (' + esc(uo ? (uo.n + '. ' + uo.t) : 'مش محددة') + ') — السؤال مابيظهرش في أي وحدة لحد ما تعتمدها.') + '</div>';
         html += '<div class="tr-two" style="margin-top:8px"><button class="btn' + (it.approved ? '' : ' btn-primary') + '" type="button" data-key-approve="' + esc(it.id) + '">' + (it.approved ? 'إلغاء الاعتماد' : 'معتمد ✓') + '</button></div>';
         if (it.flag) html += '<div class="tr-flagnote">' + esc(it.flag) + '</div>';
+        if (it.reviewer_note) html += '<div class="tr-revnote" style="margin-top:8px;padding:9px 11px;border-radius:10px;background:#f3f6f8;border:1px solid #dde5ea;font-size:12px;line-height:1.6;color:#31434f"><b>ملاحظة للمراجع:</b> ' + esc(it.reviewer_note) + '</div>';
         html += '</div>';
       });
       html += '</div>';

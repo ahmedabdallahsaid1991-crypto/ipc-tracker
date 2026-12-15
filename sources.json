@@ -66,6 +66,13 @@
       "url": "https://cdn.who.int/media/docs/default-source/integrated-health-services-(ihs)/hand-hygiene/tools/iran/ipcaf-arabic.pdf"
     },
     {
+      "id": "ar-eg-waste",
+      "lang": "ar",
+      "label": "وزارة البيئة المصرية — إدارة نفايات الرعاية الصحية في مصر، دليل إرشادي 2015",
+      "label_en": "Egyptian Ministry of Environment — Healthcare Waste Management in Egypt, Guidance Manual 2015",
+      "url": "https://edaegypt.gov.eg/media/qbfk2zun/%D8%A7%D9%84%D8%AF%D9%84%D9%8A%D9%84-%D8%A7%D9%84%D8%AE%D8%A7%D8%B5-%D8%A8%D8%A7%D8%AF%D8%A7%D8%B1%D8%A9-%D8%A7%D9%84%D9%86%D9%81%D8%A7%D9%8A%D8%A7%D8%AA.pdf"
+    },
+    {
       "id": "en-who-hh",
       "lang": "en",
       "label": "WHO — Guidelines on Hand Hygiene in Health Care (2009)",
