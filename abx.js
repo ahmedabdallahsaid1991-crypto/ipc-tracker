@@ -154,6 +154,7 @@ window.IPCAntibiotic = (function () {
     return hit ? hit.aware : '';
   }
   function awareEn(name) { var hit = AWARE_MAP[name]; return hit ? hit.en : ''; }
+  function awareOf(g) { var m = AWARE_MAP[g]; return m ? m.aware : ''; }
   function awareBadge(name) {
     var a = awareOf(name);
     return '<span style="font-size:10.5px;padding:2px 7px;border-radius:999px;border:1px solid ' + (a ? '#c9dbe8' : '#e2e6e8') + ';background:' + (a ? '#eef5fa' : '#f6f7f8') + ';color:' + (a ? '#2b5f86' : '#8a979d') + '">' + (a ? 'AWaRe: ' + a : 'AWaRe: —') + '</span>';
@@ -172,6 +173,45 @@ window.IPCAntibiotic = (function () {
     });
     if (cur && !list.some(function (d) { return d.name === cur; })) h += '<option value="' + esc(cur) + '" selected>' + esc(cur) + ' (مش في القائمة)</option>';
     return h;
+  }
+
+  /* ---------- دليل هيئة الدواء المصرية (EDA): مرجع للبحث، مش ربط تلقائي ---------- */
+  var CAT = null, catErr = '';
+  function loadCat() {
+    if (CAT) return Promise.resolve(CAT);
+    return fetch('./brands.json?t=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
+      .then(function (j) { CAT = j; catErr = ''; return j; })
+      .catch(function (e) { catErr = 'دليل الأسماء التجارية مش محمّل: ' + e.message; return null; });
+  }
+  function catRows(q) {
+    if (!CAT || !CAT.rows) return [];
+    var nq = String(q || '').trim().toLowerCase();
+    if (!nq) return [];
+    return CAT.rows.filter(function (r) {
+      return String(r.brand || '').toLowerCase().indexOf(nq) >= 0 || String(r.g || '').toLowerCase().indexOf(nq) >= 0;
+    }).slice(0, 25);
+  }
+  function catChip(t, cls) { return '<span style="font-size:10.5px;padding:2px 7px;border-radius:999px;' + cls + '">' + esc(t) + '</span>'; }
+  function catCard(r) {
+    var status = '', st = 'background:#f6f7f8;color:#8a979d';
+    if (r.b === 'picker') { status = 'في قائمة الصرف'; st = 'background:#e6f4ec;color:#0f5132'; }
+    else if (r.b === 'topical') { status = 'مستبعد: شكل دوائي'; }
+    else if (r.b === 'combo') { status = 'تركيبة → ' + (r.to || '—'); st = 'background:#e6f2f0;color:#0f6b60'; }
+    else { status = 'تركيبة بدون مدخل — مش في قائمة الصرف'; st = 'background:#fff3d6;color:#8a5b06'; }
+    /* لمّا يكون المنتج تركيبة: التصنيف المحلي و AWaRe يتبعوا مدخل التركيبة، مش الاسم العام اللي اتسأل عنه */
+    var localLabel = (r.b === 'combo' && r.to) ? r.to : ((r.b === 'combo_unmatched') ? '— (تركيبة)' : (r.g || '—'));
+    var awareLabel = (r.b === 'combo' && r.to) ? awareOf(r.to) : ((r.b === 'combo_unmatched') ? '' : awareOf(r.g));
+    return '<div class="card" style="padding:10px;margin-top:8px;background:#fbfcfc">' +
+      '<div><b style="font-size:13px">' + esc(r.brand) + '</b> <span class="small muted">· ' + esc(r.co || '') + '</span></div>' +
+      '<div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap">' +
+        catChip('التصنيف المحلي: ' + localLabel, 'background:#eef3f6;color:#41535e') +
+        catChip('WHO AWaRe 2023: ' + (awareLabel || '—'), 'background:#eef3f6;color:#41535e') +
+        catChip(status, st) +
+      '</div>' +
+      (r.note ? '<div class="small muted" style="margin-top:6px">' + esc(r.note) + '</div>' : '') +
+      '<div class="small muted" style="margin-top:6px">الشكل الدوائي: ' + esc(r.form || '—') + '</div>' +
+      '<div class="small muted">التركيب كما هو مسجل: ' + esc(r.comp || '—') + '</div></div>';
   }
 
   /* ---------- الأسماء التجارية: ربط مؤكد فقط، مفيش تخمين ---------- */
@@ -203,7 +243,21 @@ window.IPCAntibiotic = (function () {
     var q = state.brandQ || '';
     var hits = findBrand(q);
     var all = brands();
-    var h = '<div class="card" style="padding:12px 13px"><b>الأسماء التجارية</b>' +
+    var cq = state.catQ || '';
+    var h = '';
+    /* دليل EDA: بحث مرجعي — بيعرض الاسم العام المحلي و AWaRe وسبب الاستبعاد، ومش بيربط حاجة */
+    h += '<div class="card" style="padding:12px 13px"><b>دليل الأسماء التجارية (هيئة الدواء المصرية)</b>' +
+      '<div class="rn-hint">' + (CAT ? ('الدليل محمّل: ' + (CAT.meta.rows_unique || 0) + ' اسم تجاري · في قائمة الصرف ' + (CAT.meta.buckets.picker || 0) + ' · مستبعد بشكل دوائي ' + (CAT.meta.buckets.topical || 0) + ' · تركيبات مربوطة ' + (CAT.meta.buckets.combo || 0) + ' · تركيبات بدون مدخل ' + (CAT.meta.buckets.combo_unmatched || 0)) : (catErr || 'بيتحمّل…')) + '</div>' +
+      '<div class="rn-hint" style="background:#fff9ec;color:#7a4d05;margin-top:8px">التصنيف المحلي هو الاسم اللي بيتسجل بيه الصرف في التطبيق. WHO AWaRe تصنيف عالمي منفصل، و«—» معناها مش متطابق، مش إنه Access. التركيب مكتوب كما هو مسجل عند الهيئة.</div>' +
+      '<div class="abx-f" style="margin-top:10px"><label>بحث في الدليل</label><input type="text" data-abx-catq value="' + esc(cq) + '" placeholder="اسم تجاري أو اسم عام…"></div>';
+    if (cq) {
+      var cr = catRows(cq);
+      h += '<div class="rn-hint">' + (cr.length ? cr.length + ' نتيجة' : 'مفيش نتيجة بالاسم ده') + '</div>';
+      cr.forEach(function (r) { h += catCard(r); });
+    }
+    h += '</div>';
+
+    h += '<div class="card" style="padding:12px 13px"><b>الأسماء التجارية</b>' +
       '<div class="rn-hint">اكتب اسم تجاري أو اسم عام. التطبيق يقترح الاسم العام والمجموعة، ومش بيربط حاجة من نفسه — الربط بيتم بتأكيدك مرة واحدة ويفضل محفوظ.</div>' +
       '<div class="abx-f" style="margin-top:10px"><label>بحث</label><input type="text" data-abx-brandq value="' + esc(q) + '" placeholder="اسم تجاري أو عام…"></div>';
     if (q) {
@@ -492,6 +546,7 @@ window.IPCAntibiotic = (function () {
     state.view = 'list'; state.err = '';
     render();
     loadDrugs().then(function () { if (state.view === 'drugs' || state.view === 'form') render(); });
+    loadCat().then(function () { if (state.view === 'brands') render(); });
   }
 
   function bind() {
@@ -584,6 +639,7 @@ window.IPCAntibiotic = (function () {
     });
     root.addEventListener('input', function (e) {
       var el = e.target;
+      if (el.hasAttribute && el.hasAttribute('data-abx-catq')) { state.catQ = el.value; render(); var i3 = document.querySelector('[data-abx-catq]'); if (i3) { i3.focus(); try { i3.setSelectionRange(i3.value.length, i3.value.length); } catch (x) {} } return; }
       if (el.hasAttribute && el.hasAttribute('data-abx-brandq')) { state.brandQ = el.value; render(); var i2 = document.querySelector('[data-abx-brandq]'); if (i2) { i2.focus(); try { i2.setSelectionRange(i2.value.length, i2.value.length); } catch (x) {} } return; }
     });
     root.addEventListener('change', function (e) {
