@@ -89,11 +89,71 @@ window.IPCAntibiotic = (function () {
     var hidden = (data.list && data.list.hidden) || [];
     return out.filter(function (x) { return hidden.indexOf(x.name) < 0; });
   }
+  /* تصنيف AWaRe 2023 (WHO/MHP/HPS/EML/2023.04) — مطابقة الاسم العام بس، وكل اللي مش متطابق بيفضل فاضي. */
+  var AWARE_MAP = {
+    "أموكسيسيلين": { en: "Amoxicillin", aware: "Access" },
+    "أمبيسيلين": { en: "Ampicillin", aware: "Access" },
+    "أمبيسيلين-سلباكتام": { en: "Ampicillin/sulbactam", aware: "Access" },
+    "بنزيل بنيسيلين": { en: "Benzylpenicillin", aware: "Access" },
+    "كلوكساسيلين": { en: "Cloxacillin", aware: "Access" },
+    "فلوكولوكساسيلين": { en: "Flucloxacillin", aware: "Access" },
+    "أوكساسيلين": { en: "Oxacillin", aware: "Access" },
+    "سيفادروكسيل": { en: "Cefadroxil", aware: "Access" },
+    "سيفازولين": { en: "Cefazolin", aware: "Access" },
+    "سيفرادين": { en: "Cefradine", aware: "Access" },
+    "كلورامفينيكول": { en: "Chloramphenicol", aware: "Access" },
+    "كليندامايسين": { en: "Clindamycin", aware: "Access" },
+    "دوكسيسيكلين": { en: "Doxycycline", aware: "Access" },
+    "تيتراسيكلين": { en: "Tetracycline", aware: "Access" },
+    "جنتاميسين": { en: "Gentamicin", aware: "Access" },
+    "أميكسين": { en: "Amikacin", aware: "Access" },
+    "نيتروفورانتوين": { en: "Nitrofurantoin", aware: "Access" },
+    "سبكتينوميسين": { en: "Spectinomycin", aware: "Access" },
+    "تراي ميثوبريم سلفاميثوكسازول": { en: "Sulfamethoxazole/trimethoprim", aware: "Access" },
+    "بيبراسيللين": { en: "Piperacillin", aware: "Watch" },
+    "تازوباكتام": { en: "Tazobactam", aware: "Watch" },
+    "سيفيكسيم": { en: "Cefixime", aware: "Watch" },
+    "سيفاكلور": { en: "Cefaclor", aware: "Watch" },
+    "سيفيروكسيم": { en: "Cefuroxime", aware: "Watch" },
+    "سيفتازيديم": { en: "Ceftazidime", aware: "Watch" },
+    "سيفوتيتان": { en: "Cefotetan", aware: "Watch" },
+    "سيفوكسيتين": { en: "Cefoxitin", aware: "Watch" },
+    "سيفترياكسون": { en: "Ceftriaxone", aware: "Watch" },
+    "سيفوتاكسيم": { en: "Cefotaxime", aware: "Watch" },
+    "سيفيبيم": { en: "Cefepime", aware: "Watch" },
+    "سيفوبيرازون": { en: "Cefoperazone", aware: "Watch" },
+    "سيبروفلوكساسين": { en: "Ciprofloxacin", aware: "Watch" },
+    "ليفوفلوكساسين": { en: "Levofloxacin", aware: "Watch" },
+    "كلاريثروميسين": { en: "Clarithromycin", aware: "Watch" },
+    "أزيثروميسين": { en: "Azithromycin", aware: "Watch" },
+    "إريثرومايسين": { en: "Erythromycin", aware: "Watch" },
+    "ميروبينيم": { en: "Meropenem", aware: "Watch" },
+    "ارتابينيم": { en: "Ertapenem", aware: "Watch" },
+    "تايكوبلانين": { en: "Teicoplanin", aware: "Watch" },
+    "ريفامبيسين": { en: "Rifampicin", aware: "Watch" },
+    "توبراميسين": { en: "Tobramycin", aware: "Watch" },
+    "نورفلوكساسين": { en: "Norfloxacin", aware: "Watch" },
+    "تيجاسيكلين": { en: "Tigecycline", aware: "Reserve" },
+    "ازترونام": { en: "Aztreonam", aware: "Reserve" },
+    "دابتوميسين": { en: "Daptomycin", aware: "Reserve" },
+    "لينزوليد": { en: "Linezolid", aware: "Reserve" },
+    "أموكسيسيلين-حمض كلافولينيك": { en: "Amoxicillin/clavulanic-acid", aware: "Access" },
+    "بنزاثين بنزيل بنيسيلين": { en: "Benzathine-benzylpenicillin", aware: "Access" },
+    "سيفاليكسين": { en: "Cefalexin", aware: "Access" },
+    "ميترونيدازول": { en: "Metronidazole_IV / _oral", aware: "Access" },
+    "فانكوميسين": { en: "Vancomycin_IV / _oral", aware: "Watch" },
+    "بوليميكسين ب": { en: "Polymyxin-B_IV / _oral", aware: "Reserve" },
+    "كوليستين": { en: "Colistin_IV / _oral", aware: "Reserve" },
+    "سيفتارولين": { en: "Ceftaroline-fosamil", aware: "Reserve" }
+  };
   var AWARE = ['Access', 'Watch', 'Reserve'];
   function awareOf(name) {
     var m = (data.list && data.list.aware) || {};
-    return m[name] || '';
+    if (m[name]) return m[name];
+    var hit = AWARE_MAP[name];
+    return hit ? hit.aware : '';
   }
+  function awareEn(name) { var hit = AWARE_MAP[name]; return hit ? hit.en : ''; }
   function awareBadge(name) {
     var a = awareOf(name);
     return '<span style="font-size:10.5px;padding:2px 7px;border-radius:999px;border:1px solid ' + (a ? '#c9dbe8' : '#e2e6e8') + ';background:' + (a ? '#eef5fa' : '#f6f7f8') + ';color:' + (a ? '#2b5f86' : '#8a979d') + '">' + (a ? 'AWaRe: ' + a : 'AWaRe: —') + '</span>';
