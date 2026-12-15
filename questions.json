@@ -801,8 +801,8 @@
      "الأسود",
      "الأحمر"
     ],
-    "correct_index": null,
-    "flag": "الجزء الثاني من الدليل يذكر فقط «أكياس سوداء» للمخلفات العادية، ولا يحتوي جدول ألوان الحاويات. الإجابة (a) معتمدة على كود الألوان المتعارف عليه، فراجعها على جدول المخلفات المعتمد بالمستشفى.",
+    "correct_index": 3,
+    "flag": "",
     "unit": "u09",
     "question_en": "Which coloured container should be used to dispose of human anatomical waste in the hospital?",
     "options_en": [
@@ -811,9 +811,11 @@
      "Black",
      "Red"
     ],
-    "source": "programme",
-    "source_label": "بنك أسئلة البرنامج التدريبي للمستشفى (النسخة الأصلية)",
-    "source_url": ""
+    "source": "ar-sa-waste",
+    "source_label": "وزارة الصحة السعودية — إدارة نفايات الرعاية الصحية الخطرة والحادة",
+    "source_url": "https://www.moh.gov.sa/Ministry/Rules/Documents/Medical-waste-classification.pdf",
+    "model_answer": "المخلفات التشريحية الآدمية (الأجزاء والأنسجة) تُجمع في أكياس حمراء موسومة وتُعامل كمخلفات خطرة.",
+    "model_answer_en": "Human anatomical waste (body parts and tissue) is collected in labelled red bags and handled as hazardous waste."
    },
    {
     "id": "mcq-12",

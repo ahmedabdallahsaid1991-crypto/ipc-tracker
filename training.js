@@ -159,7 +159,25 @@ window.IPCTraining = (function () {
         it.approved = !!o.approved;
       });
     });
+    applyPins();
   }
+  /* تصحيحات مثبتة: إجابة صح اتغيرت بعد ما أجهزة تانية خزّنت الإجابة القديمة.
+     البند هنا بياخد الأولوية على أي مفتاح قديم متخزن على الجهاز. */
+  var KEY_PINS = { 'mcq-11': 3 };
+  function applyPins() {
+    var dirty = false;
+    bank.sections.forEach(function (s) {
+      s.items.forEach(function (it) {
+        if (!Object.prototype.hasOwnProperty.call(KEY_PINS, it.id)) return;
+        var want = KEY_PINS[it.id];
+        it.answer = want;
+        data.keys[it.id] = data.keys[it.id] || {};
+        if (data.keys[it.id].answer !== want) { data.keys[it.id].answer = want; dirty = true; }
+      });
+    });
+    if (dirty) save();
+  }
+
   function approvedCount() { return allItems().filter(function (i) { return !!i.approved; }).length; }
 
   function allItems() {
