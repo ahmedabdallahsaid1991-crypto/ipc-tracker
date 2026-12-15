@@ -79,6 +79,7 @@ window.IPCTraining = (function () {
     if (!data.content) data.content = {};
     if (!data.unitBank) data.unitBank = {};
     if (!data.keys || typeof data.keys !== 'object') data.keys = {};
+    if (data.lang !== 'en' && data.lang !== 'ar') data.lang = 'ar';
   }
   function save() { try { if (IPCStore.setBlob) IPCStore.setBlob('training', data); } catch (e) {} }
 
@@ -86,16 +87,52 @@ window.IPCTraining = (function () {
   function normSection(s) {
     return {
       id: s.id, type: s.type || '', title: s.title || s.id, instruction: s.instruction || '',
+      title_en: s.title_en || '', instruction_en: s.instruction_en || '', source_ids: s.source_ids || [],
       items: (s.items || []).map(function (it) {
         return {
           id: it.id, n: it.global_number || it.number || 0,
           q: it.question || it.term || '', term_en: it.term_en || '',
-          options: it.options || [], answer: (it.correct_index == null ? null : it.correct_index),
-          model: it.model_answer || '', flag: it.flag || '', type: s.type || '',
-          unit: it.unit || '', unitOk: false
+          q_en: it.question_en || it.term_en || '',
+          options: it.options || [], options_en: it.options_en || [],
+          answer: (it.correct_index == null ? null : it.correct_index),
+          model: it.model_answer || '', model_en: it.model_answer_en || '',
+          flag: it.flag || '', type: s.type || '',
+          unit: it.unit || '', unitOk: false,
+          source: it.source || '', source_label: it.source_label || '', source_url: it.source_url || ''
         };
       })
     };
+  }
+
+  /* ===== اللغة والمراجع ===== */
+  var srcMap = null, srcLoading = null;
+  function lang() { return data.lang === 'en' ? 'en' : 'ar'; }
+  function L(ar, en) { return (lang() === 'en' && en) ? en : ar; }
+  function dirA() { return lang() === 'en' ? ' dir="ltr" style="text-align:left"' : ''; }
+  function loadSources() {
+    if (srcMap || srcLoading) return srcLoading || Promise.resolve(srcMap);
+    srcLoading = fetch('./sources.json', { cache: 'default' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) {
+        var arr = (j && j.sources) || (Array.isArray(j) ? j : []);
+        srcMap = {};
+        arr.forEach(function (x) { if (x && x.id) srcMap[x.id] = x; });
+        return srcMap;
+      })
+      .catch(function () { srcMap = {}; return srcMap; });
+    return srcLoading;
+  }
+  function srcLabel(it) {
+    if (lang() === 'en' && srcMap && srcMap[it.source] && srcMap[it.source].label_en) return srcMap[it.source].label_en;
+    return it.source_label || '';
+  }
+  function srcLine(it) {
+    var lb = srcLabel(it);
+    if (!lb) return '';
+    var body = it.source_url
+      ? '<a href="' + esc(it.source_url) + '" target="_blank" rel="noopener">' + esc(lb) + '</a>'
+      : esc(lb);
+    return '<div class="tr-src">' + (lang() === 'en' ? 'Source: ' : 'المصدر: ') + body + '</div>';
   }
 
   function loadBank() {
@@ -203,7 +240,8 @@ window.IPCTraining = (function () {
   function nav() {
     var v = state.view;
     function b(k, t) { return '<button class="chip-btn' + (v === k ? ' on' : '') + '" type="button" data-tr-nav="' + k + '">' + t + '</button>'; }
-    return '<div class="chips" style="margin-bottom:10px">' + b('units', 'الوحدات') + b('bank', 'بنك الأسئلة') + b('keys', 'الإجابات') + b('dept', 'أسئلة الأقسام') + b('register', 'السجل') + '</div>';
+    var tgl = '<button class="chip-btn" type="button" data-tr-lang="1" style="margin-inline-start:auto;font-weight:700">' + (lang() === 'en' ? 'عربي' : 'EN') + '</button>';
+    return '<div class="chips" style="margin-bottom:10px">' + b('units', 'الوحدات') + b('bank', 'بنك الأسئلة') + b('keys', 'الإجابات') + b('dept', 'أسئلة الأقسام') + b('sources', 'المراجع') + b('register', 'السجل') + tgl + '</div>';
   }
 
   function whoCard() {
@@ -226,6 +264,10 @@ window.IPCTraining = (function () {
     var tot = allItems().length, ap = approvedCount(), uok = allItems().filter(function (i) { return i.unitOk; }).length;
     var html = '<div class="card tr-head"><b>الإجابات النموذجية</b><small>' + ap + ' معتمد من ' + tot + ' · ' + uok + ' وحدتهم معتمدة · الباقي مقترح</small></div>';
     html += '<div class="tr-note">غيّر الإجابة الصح أو اكتب نص الإجابة النموذجية، وبعدين علّم «معتمد» على البند اللي راجعته. لحد ما تعتمد، النتائج مبدئية.</div>';
+    var pendUnits = allItems().filter(function (i) { return i.unit && !i.unitOk; }).length;
+    if (pendUnits) html += '<div class="card tr-block"><div class="tr-bh">ربط الوحدات المقترحة</div>' +
+      '<div class="hint">' + pendUnits + ' سؤال ليهم وحدة مقترحة من البرنامج ومستنية الاعتماد.</div>' +
+      '<button class="btn btn-primary" type="button" data-key-unitall="1" style="width:100%;margin-top:8px">اعتمد كل الروابط المقترحة (' + pendUnits + ')</button></div>';
     bank.sections.forEach(function (s) {
       html += '<div class="card tr-block"><div class="tr-bh">' + esc(s.title) + ' (' + s.items.length + ')</div>';
       s.items.forEach(function (it) {
@@ -345,8 +387,8 @@ window.IPCTraining = (function () {
     html += '<div class="card tr-head"><b>بنك الأسئلة</b><small>' + allItems().length + ' سؤال في ' + bank.sections.length + ' أقسام' + (t ? ' · ' + esc(t.name) + ': ' + bp.answered + ' من ' + bp.total : '') + '</small></div>';
     bank.sections.forEach(function (s) {
       var p = progressOf(t, 'bank', s.items);
-      html += '<div class="card tr-block"><div class="tr-bh">' + esc(s.title) + ' (' + s.items.length + ')' + (p.answered ? ' · ' + p.answered + ' اتجاوب' : '') + '</div>';
-      if (s.instruction) html += '<div class="hint" style="margin-bottom:8px">' + esc(s.instruction) + '</div>';
+      html += '<div class="card tr-block"><div class="tr-bh">' + esc(L(s.title, s.title_en)) + ' (' + s.items.length + ')' + (p.answered ? ' · ' + p.answered + ' اتجاوب' : '') + '</div>';
+      if (s.instruction || s.instruction_en) html += '<div class="hint" style="margin-bottom:8px"' + dirA() + '>' + esc(L(s.instruction, s.instruction_en)) + '</div>';
       html += questionsHTML(s.items, (t && t.marks && t.marks['bank'] && t.marks['bank'].answers) || {}, 'bank');
       html += '</div>';
     });
@@ -359,10 +401,11 @@ window.IPCTraining = (function () {
       var given = answers[it.n];
       var head = '<div class="tr-qh"><span class="tr-gn">' + it.n + '</span>' +
         (it.flag ? '<span class="tr-flag">⚑ محتاج مراجعة</span>' : '') + '</div>';
-      var title = '<p>' + esc(it.q) + (it.term_en ? ' <small class="tr-en">' + esc(it.term_en) + '</small>' : '') + '</p>';
+      var title = '<p' + dirA() + '>' + esc(L(it.q, it.q_en)) + (lang() === 'ar' && it.term_en ? ' <small class="tr-en">' + esc(it.term_en) + '</small>' : '') + '</p>';
 
       if (it.options && it.options.length) {
-        var opts = it.options.map(function (o, oi) {
+        var olist = (lang() === 'en' && it.options_en && it.options_en.length === it.options.length) ? it.options_en : it.options;
+        var opts = olist.map(function (o, oi) {
           var cls = '';
           if (given != null) {
             if (it.answer != null && oi === it.answer) cls = ' correct';
@@ -370,22 +413,22 @@ window.IPCTraining = (function () {
           }
           return '<button class="tr-opt' + cls + '" type="button" data-tr-ans="' + setId + '|' + it.n + '|' + oi + '"' + (given != null ? ' disabled' : '') + '>' + esc(o) + '</button>';
         }).join('');
-        return '<div class="tr-q">' + head + title + '<div class="tr-opts">' + opts + '</div>' +
+        return '<div class="tr-q">' + head + title + '<div class="tr-opts"' + dirA() + '>' + opts + '</div>' + srcLine(it) +
           (it.flag ? '<div class="tr-flagnote">' + esc(it.flag) + '</div>' : '') + '</div>';
       }
 
       var revealed = state.revealed && state.revealed[setId + '|' + it.n];
       var body;
       if (given != null) {
-        body = '<div class="tr-model">' + esc(it.model) + '</div><div class="tr-self">' + (given === 1 ? '✓ عرفتها' : '✗ مش متأكد') + '</div>';
+        body = '<div class="tr-model"' + dirA() + '>' + esc(L(it.model, it.model_en)) + '</div><div class="tr-self">' + (given === 1 ? '✓ عرفتها' : '✗ مش متأكد') + '</div>';
       } else if (revealed) {
-        body = '<div class="tr-model">' + esc(it.model) + '</div>' +
+        body = '<div class="tr-model"' + dirA() + '>' + esc(L(it.model, it.model_en)) + '</div>' +
           '<div class="tr-two"><button class="btn" type="button" data-tr-ans="' + setId + '|' + it.n + '|1">عرفتها</button>' +
           '<button class="btn" type="button" data-tr-ans="' + setId + '|' + it.n + '|0">مش متأكد</button></div>';
       } else {
         body = '<button class="btn" type="button" data-tr-reveal="' + setId + '|' + it.n + '">شوف الإجابة</button>';
       }
-      return '<div class="tr-q">' + head + title + body +
+      return '<div class="tr-q">' + head + title + body + srcLine(it) +
         (it.flag ? '<div class="tr-flagnote">' + esc(it.flag) + '</div>' : '') + '</div>';
     }).join('') + '</div>';
   }
@@ -595,6 +638,32 @@ window.IPCTraining = (function () {
     return [];
   }
 
+  /* ===== شاشة المراجع ===== */
+  function sourcesView() {
+    var html = '<div class="card tr-head"><b>المراجع</b><small>قايمة المراجع اللي بنك الأسئلة مبني عليها</small></div>';
+    if (!srcMap) {
+      html += '<div class="empty">بيحمّل المراجع…</div>';
+      loadSources().then(function () { render(); });
+      return html;
+    }
+    var arr = Object.keys(srcMap).map(function (k) { return srcMap[k]; });
+    var ar = arr.filter(function (x) { return (x.lang || '') !== 'en'; });
+    var en = arr.filter(function (x) { return (x.lang || '') === 'en'; });
+    function blk(title, list) {
+      if (!list.length) return '';
+      var h = '<div class="card tr-block"><div class="tr-bh">' + esc(title) + ' (' + list.length + ')</div>';
+      list.forEach(function (x) {
+        var lb = (lang() === 'en' && x.label_en) ? x.label_en : (x.label || '');
+        h += '<div class="tr-q" style="padding:8px 0"><div' + (lang() === 'en' ? ' dir="ltr" style="text-align:left"' : '') + '>' + esc(lb) + '</div>' +
+          (x.url ? '<div class="hint"><a href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(x.url) + '</a></div>' : '') + '</div>';
+      });
+      return h + '</div>';
+    }
+    html += blk('مراجع عربية', ar);
+    html += blk('English references', en);
+    return html;
+  }
+
   function render() {
     var root = document.getElementById('trainRoot');
     if (!root) return;
@@ -603,6 +672,7 @@ window.IPCTraining = (function () {
     else if (state.view === 'bank') html += whoCard() + bankView();
     else if (state.view === 'keys') html += keysView();
     else if (state.view === 'dept') html += whoCard() + deptView();
+    else if (state.view === 'sources') html += sourcesView();
     else if (state.view === 'register') html += registerView();
     else html += whoCard() + unitsView();
     root.innerHTML = html;
@@ -614,7 +684,7 @@ window.IPCTraining = (function () {
     root._bound = true;
 
     root.addEventListener('click', function (e) {
-      var el = e.target.closest('[data-tr-nav],[data-tr-unit],[data-tr-pick],[data-tr-del],[data-tr-add],[data-tr-ans],[data-tr-reveal],[data-tr-link],[data-tr-done],[data-tr-deptdone],[data-tr-setyt],[data-tr-clear],[data-tr-up],[data-tr-open],[data-key-set],[data-key-approve],[data-key-unit]');
+      var el = e.target.closest('[data-tr-nav],[data-tr-unit],[data-tr-pick],[data-tr-del],[data-tr-add],[data-tr-ans],[data-tr-reveal],[data-tr-link],[data-tr-done],[data-tr-deptdone],[data-tr-setyt],[data-tr-clear],[data-tr-up],[data-tr-open],[data-key-set],[data-key-approve],[data-key-unit],[data-key-unitall],[data-tr-lang]');
       if (!el) return;
       var t = cur();
 
@@ -629,6 +699,22 @@ window.IPCTraining = (function () {
         data.keys[ukey] = data.keys[ukey] || {};
         data.keys[ukey].unitOk = !data.keys[ukey].unitOk;
         applyKeys(); save(); render(); return;
+      }
+      if (el.hasAttribute('data-tr-lang')) {
+        data.lang = (lang() === 'en' ? 'ar' : 'en');
+        save(); render(); return;
+      }
+      if (el.hasAttribute('data-key-unitall')) {
+        var cnt = 0;
+        allItems().forEach(function (i) {
+          if (!i.unit) return;
+          if (!i.unitOk) cnt++;
+          data.keys[i.id] = data.keys[i.id] || {};
+          data.keys[i.id].unitOk = true;
+        });
+        applyKeys(); save(); render();
+        if (window.toast) { try { window.toast('اتعتمدت ' + cnt + ' رابطة وحدة'); } catch (e) {} }
+        return;
       }
       if (el.hasAttribute('data-key-approve')) {
         var kid = el.getAttribute('data-key-approve');
@@ -794,6 +880,7 @@ window.IPCTraining = (function () {
       bind();
       if (!state.traineeId && data.trainees.length) state.traineeId = data.trainees[0].id;
       render();
+      loadSources().then(function () { if (state.view === 'sources') render(); });
       loadBank().then(function () { render(); });
     },
     openUnit: function (id) { if (!unitOf(id)) return; state.view = 'unit'; state.unitId = id; render(); window.scrollTo(0, 0); },
