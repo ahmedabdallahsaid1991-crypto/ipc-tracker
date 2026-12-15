@@ -20,7 +20,12 @@ window.IPCTraining = (function () {
     { id: 'u13', n: 13, t: 'العناية المركزة', p: 91 },
     { id: 'u14', n: 14, t: 'إجراءات الأمان بالمعمل', p: 93 },
     { id: 'u15', n: 15, t: 'بنك الدم', p: 97 },
-    { id: 'u16', n: 16, t: 'احتياطات العزل', p: 100 }
+    { id: 'u16', n: 16, t: 'احتياطات العزل', p: 100 },
+    { id: 'u17', n: 17, t: 'الغسيل الكلوي', p: null },
+    { id: 'u18', n: 18, t: 'الحضانات', p: null },
+    { id: 'u19', n: 19, t: 'طب الأسنان', p: null },
+    { id: 'u20', n: 20, t: 'المغسلة', p: null },
+    { id: 'u21', n: 21, t: 'الأشعة', p: null }
   ];
 
   var CATS = ['طبيب بشري', 'طبيب أسنان', 'صيدلي', 'علاج طبيعي', 'تمريض', 'فني', 'عمال', 'فئات أخرى'];
@@ -33,6 +38,11 @@ window.IPCTraining = (function () {
 
   /* ربط أقسام المستشفى بوحدات البرنامج. مفيش قسم بيتخترع: الوحدات دي موجودة في البرنامج نفسه. */
   var DEPT_MAP = [
+    { u: 'u17', t: 'الغسيل الكلوي', k: ['كلى صناعي', 'غسيل كلوي', 'غسيل', 'كلوي', 'الكلي', 'ديلزة', 'hemodial', 'dialysis'] },
+    { u: 'u18', t: 'الحضانات', k: ['مبتسر', 'حضان', 'حديثي الولادة', 'مولود', 'nicu', 'neonat'] },
+    { u: 'u19', t: 'طب الأسنان', k: ['أسنان', 'اسنان', 'dental'] },
+    { u: 'u20', t: 'المغسلة', k: ['مغسلة', 'بياضات', 'مفروشات', 'laundry'] },
+    { u: 'u21', t: 'الأشعة', k: ['أشعة', 'اشعة', 'اشعه', 'تصوير', 'سونار', 'x-ray', 'radiolog'] },
     { u: 'u11', t: 'جناح العمليات', k: ['عمليات', 'جراح'] },
     { u: 'u12', t: 'المبسترين', k: ['مبستر', 'تعقيم', 'cssd'] },
     { u: 'u13', t: 'العناية المركزة', k: ['عناية مركز', 'رعايه مركز', 'icu'] },
@@ -69,6 +79,7 @@ window.IPCTraining = (function () {
   function pct(a, b) { return b ? Math.round((a / b) * 1000) / 10 : null; }
   function pctTxt(v) { return v == null ? '—' : (v % 1 ? v.toFixed(1) : String(v)) + '٪'; }
   function unitOf(id) { for (var i = 0; i < UNITS.length; i++) if (UNITS[i].id === id) return UNITS[i]; return null; }
+  function pageTxt(u) { return (u && u.p) ? ('ص ' + u.p) : 'وحدة إضافية'; }
   function traineeOf(id) { for (var i = 0; i < data.trainees.length; i++) if (data.trainees[i].id === id) return data.trainees[i]; return null; }
   function cur() { return traineeOf(state.traineeId); }
 
@@ -357,7 +368,7 @@ window.IPCTraining = (function () {
   /* ===== الوحدات ===== */
   function unitsView() {
     var t = cur(), html = '';
-    html += '<div class="hint">البرنامج ١٧ وحدة من ملفه (مقدمة + ١٦ موضوع). الوحدة بتتفتح كموديول: محتوى، وبعده أسئلة.</div>';
+    html += '<div class="hint">البرنامج ١٧ وحدة من ملفه (مقدمة + ١٦ موضوع)، وزيهم ٥ وحدات إضافية للأقسام اللي اتضافت: الغسيل الكلوي، الحضانات، طب الأسنان، المغسلة، الأشعة. الوحدة بتتفتح كموديول: محتوى، وبعده أسئلة.</div>';
     html += '<div class="tr-list">';
     UNITS.forEach(function (u) {
       var p = unitProgress(t, u.id), qn = itemsForUnit(u.id).length, c = contentOf(u.id);
@@ -371,7 +382,7 @@ window.IPCTraining = (function () {
       else status = 'فاضية';
       html += '<button class="tr-row" type="button" data-tr-unit="' + u.id + '">' +
         '<span class="tr-num">' + u.n + '</span>' +
-        '<span class="tr-t">' + esc(u.t) + '<small>ص ' + u.p + (qn ? ' · ' + qn + ' سؤال' : '') + '</small></span>' +
+        '<span class="tr-t">' + esc(u.t) + '<small>' + pageTxt(u) + (qn ? ' · ' + qn + ' سؤال' : '') + '</small></span>' +
         '<span class="tr-s ' + cls + '">' + esc(status) + '</span></button>';
     });
     html += '</div>';
@@ -400,7 +411,7 @@ window.IPCTraining = (function () {
     if (!u) return unitsView();
     var c = contentOf(u.id), items = itemsForUnit(u.id), p = unitProgress(t, u.id);
     var html = '<button class="back" type="button" data-tr-nav="units" style="padding:6px 0">→ كل الوحدات</button>';
-    html += '<div class="card tr-head"><b>' + u.n + '. ' + esc(u.t) + '</b><small>صفحة ' + u.p + ' من البرنامج' + (t ? ' · ' + esc(t.name) : '') + '</small></div>';
+    html += '<div class="card tr-head"><b>' + u.n + '. ' + esc(u.t) + '</b><small>' + (u.p ? ('صفحة ' + u.p + ' من البرنامج') : 'وحدة إضافية — مش في البرنامج الورقي') + (t ? ' · ' + esc(t.name) : '') + '</small></div>';
 
     html += '<div class="card tr-block"><div class="tr-bh">المحتوى</div>';
     if (c) {
@@ -496,7 +507,7 @@ window.IPCTraining = (function () {
     if (!t) return '<div class="empty">اختار متدرب الأول من السجل.</div>';
     var items = deptItems(t.dept), p = deptProgress(t), m = deptUnit(t.dept);
     var html = '<div class="card tr-head"><b>أسئلة قسم ' + esc(t.dept || '—') + '</b><small>' + esc(t.name) + ' · ' + esc(t.category) + '</small></div>';
-    if (m) html += '<div class="hint">القسم ده اتربط بوحدة «' + esc(m.t) + '» من البرنامج (ص ' + unitOf(m.u).p + ').</div>';
+    if (m) html += '<div class="hint">القسم ده اتربط بوحدة «' + esc(m.t) + '»' + (unitOf(m.u).p ? (' من البرنامج (ص ' + unitOf(m.u).p + ')') : ' (وحدة إضافية)') + '.</div>';
     html += '<div class="card tr-block"><div class="tr-bh">الأسئلة' + (items.length ? ' (' + p.answered + ' من ' + items.length + ')' : '') + '</div>';
     if (!m) html += '<div class="hint">مفيش تدريب مخصوص للقسم ده في البرنامج. البرنامج فيه وحدات للأقسام دي وبس: ' + DEPT_MAP.map(function (d) { return d.t; }).join('، ') + '. التدريب الخاص بالقسم بيتعلّم من تحت بعد ما يتم.</div>';
     else if (!items.length) html += '<div class="hint">' + (allItems().filter(function (i) { return i.unit === m.u; }).length ? ('أسئلة وحدة «' + esc(m.t) + '» لسه محتاجة اعتماد الربط في تبويب الإجابات، فمفيش أسئلة تتعرض هنا.') : ('مفيش أسئلة للوحدة «' + esc(m.t) + '» في بنك الأسئلة. التدريب الخاص بالقسم بيتعلّم من تحت بعد ما يتم.')) + '</div>';

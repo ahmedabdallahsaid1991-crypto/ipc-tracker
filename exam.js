@@ -8,15 +8,23 @@
   var CATS = [{ id: 'nur', t: 'تمريض' }, { id: 'doc', t: 'طبيب' }, { id: 'wkr', t: 'عامل' }, { id: 'tech', t: 'فني' }];
   var LEVELS = { 1: 'سهل', 2: 'متوسط', 3: 'صعب' };
   /* الأقسام اللي بتتسحب منها أسئلة كل قسم: العام دايمًا + بنك القسم لو موجود */
+  /* وحدات الأقسام: أسئلة الوحدة بتتسحب من قسم الوحدة بس، عشان السؤال مايبقاش في قسمين */
+  var UNIT_SEC = { u14: 'المعمل', u17: 'الغسيل الكلوي', u18: 'الحضانات', u19: 'طب الأسنان', u20: 'المغسلة', u21: 'الأشعة' };
+  function unitSecId(u) { return 'u:' + u; }
   var GEN = ['truefalse', 'mcq', 'gen-sp', 'gen-surv', 'gen-bun', 'sec-iso', 'ext-inj', 'ext-linen', 'ext-env', 'ext-clean2', 'ext-waste', 'ext-defs', 'ext-reviewed'];
   var DEPT_SEC = {
+    'الكلى الصناعي': ['u:u17'],
+    'الأطفال المبتسرين': ['u:u18'],
+    'طب الأسنان': ['u:u19'],
+    'المغسلة': ['u:u20'],
+    'الأشعة': ['u:u21'],
     'العمليات': ['sec-or'],
     'التعقيم': ['sec-cssd'],
     'العناية المركزة': ['sec-icu'],
-    'المعمل': ['sec-lab', 'ext-lab2'],
+    'المعمل': ['u:u14'],
     'بنك الدم': ['sec-bb', 'ext-bb2'],
     'التمريض': ['sec-iso'],
-    'مكافحة العدوى': ['sec-or', 'sec-cssd', 'sec-icu', 'sec-lab', 'ext-lab2', 'sec-bb', 'ext-bb2']
+    'مكافحة العدوى': ['sec-or', 'sec-cssd', 'sec-icu', 'sec-lab', 'ext-lab2', 'sec-bb', 'ext-bb2', 'u:u14', 'u:u17', 'u:u18', 'u:u19', 'u:u20', 'u:u21']
   };
   /* أوزان الفئات على الأقسام — استنتاج مبدئي وقابل للتعديل: [تمريض، طبيب، عامل، فني] */
   var DEF_CATS = {
@@ -26,7 +34,9 @@
     'sec-lab': [1, 1, 0, 3], 'sec-bb': [1, 1, 0, 3], 'sec-iso': [3, 3, 1, 2],
     'ext-linen': [2, 1, 3, 1], 'ext-inj': [3, 3, 0, 1], 'ext-env': [2, 1, 3, 1],
     'ext-waste': [2, 1, 3, 1], 'ext-clean2': [2, 1, 3, 1], 'ext-lab2': [1, 1, 0, 3], 'ext-bb2': [1, 1, 0, 3],
-    'ext-defs': [3, 3, 1, 2], 'ext-reviewed': [3, 3, 2, 2]
+    'ext-defs': [3, 3, 1, 2], 'ext-reviewed': [3, 3, 2, 2],
+    'u:u14': [1, 1, 0, 3], 'u:u17': [3, 2, 1, 3], 'u:u18': [3, 3, 1, 2],
+    'u:u19': [2, 3, 1, 3], 'u:u20': [2, 1, 3, 1], 'u:u21': [2, 2, 1, 3]
   };
   var SCEN = ['أثناء', 'عند', 'إذا', 'مريض', 'حالة', 'انسكاب', 'حدث', 'أصيب', 'قبل إدخال'];
 
@@ -81,7 +91,7 @@
           id: s.id, title: s.title || s.id, type: s.type || '',
           items: (s.items || []).map(function (it) {
             return {
-              id: it.id, n: it.global_number || it.number || 0,
+              id: it.id, n: it.global_number || it.number || 0, unit: it.unit || '',
               q: it.question || it.term || '', options: it.options || [],
               answer: (it.correct_index == null ? null : it.correct_index),
               model: it.model_answer || '', rat: it.rationale || '',
@@ -92,6 +102,12 @@
       });
       var dn = 0;
       bank.forEach(function (s) { s.items.forEach(function (it) { it.dn = ++dn; }); });
+      var byUnit = {};
+      bank.forEach(function (s) { s.items.forEach(function (it) { if (it.unit) { (byUnit[it.unit] = byUnit[it.unit] || []).push(it); } }); });
+      Object.keys(UNIT_SEC).forEach(function (u) {
+        var list = byUnit[u] || [];
+        if (list.length) bank.push({ id: unitSecId(u), title: UNIT_SEC[u] + ' — بنك الوحدة', type: '', items: list });
+      });
       structure = res[1] || {};
       loading = null;
     }).catch(function (e) { loadErr = String(e && e.message || e); loading = null; });
@@ -124,7 +140,12 @@
       if (cfg.mode === 'elec' && s.type === 'تعريف') return; /* المقالي بيتصحح ورقي */
       var w = catW(s.id)[ci] || 0;
       if (!w) return;
-      s.items.forEach(function (it) { out.push({ sec: s, it: it, w: w, lv: levelOf(s, it) }); });
+      s.items.forEach(function (it) {
+        var pu = (it.unit && UNIT_SEC[it.unit]) ? unitSecId(it.unit) : null;
+        if (pu && pu !== s.id) return; /* سؤال الوحدة بيتسحب من قسم الوحدة بس */
+        var own = !!(cfg.dept && (DEPT_SEC[cfg.dept] || []).indexOf(s.id) >= 0);
+        out.push({ sec: s, it: it, w: w, lv: levelOf(s, it), p: own ? 1 : 0 });
+      });
     });
     return out;
   }
@@ -142,6 +163,7 @@
     for (var e = 0; e < cfg.count; e++) {
       var cand = pool.slice().sort(function (a, b) {
         if (usage[a.it.id] !== usage[b.it.id]) return usage[a.it.id] - usage[b.it.id];
+        if (a.p !== b.p) return b.p - a.p; /* أسئلة بنك القسم نفسه الأول */
         if (a.w !== b.w) return b.w - a.w;
         return Math.random() - 0.5;
       });
