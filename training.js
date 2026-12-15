@@ -382,7 +382,7 @@ window.IPCTraining = (function () {
       else status = 'فاضية';
       html += '<button class="tr-row" type="button" data-tr-unit="' + u.id + '">' +
         '<span class="tr-num">' + u.n + '</span>' +
-        '<span class="tr-t">' + esc(u.t) + '<small>' + pageTxt(u) + (qn ? ' · ' + qn + ' سؤال' : '') + '</small></span>' +
+        '<span class="tr-t">' + esc(u.t) + '<small>' + pageTxt(u) + (qn ? ' · ' + qn + ' سؤال' : '') + (qp ? ' · ' + qp + ' مقترح' : '') + '</small></span>' +
         '<span class="tr-s ' + cls + '">' + esc(status) + '</span></button>';
     });
     html += '</div>';
