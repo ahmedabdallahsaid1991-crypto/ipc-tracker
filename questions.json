@@ -6809,5 +6809,691 @@
     "source_url": "https://edaegypt.gov.eg/media/qbfk2zun/%D8%A7%D9%84%D8%AF%D9%84%D9%8A%D9%84-%D8%A7%D9%84%D8%AE%D8%A7%D8%B5-%D8%A8%D8%A7%D8%AF%D8%A7%D8%B1%D8%A9-%D8%A7%D9%84%D9%86%D9%81%D8%A7%D9%8A%D8%A7%D8%AA.pdf"
    }
   ]
+ },
+ {
+  "id": "ext-clean2",
+  "type": "اختيار من متعدد",
+  "title": "تنظيف البيئة — أسئلة إضافية (٢)",
+  "title_en": "Environmental cleaning — additional questions (2)",
+  "instruction": "اختر الإجابة الصحيحة (واحدة فقط):",
+  "instruction_en": "Choose the single best answer:",
+  "count": 12,
+  "source_ids": [
+   "ar-ipc-part2"
+  ],
+  "items": [
+   {
+    "id": "cv-01",
+    "number": 1,
+    "global_number": 252,
+    "question": "ترتيب تنظيف المناطق داخل المنشأة:",
+    "question_en": "The order of cleaning areas within the facility:",
+    "options": [
+     "من دورات المياه إلى المكاتب الإدارية",
+     "من الأماكن الأقل اتساخًا إلى الأكثر اتساخًا (المكاتب الإدارية، ثم غرف المرضى العادية، ثم غرف العزل، وأخيرًا دورات المياه)",
+     "تبدأ بغرف العزل لتوفير الوقت",
+     "لا يهم الترتيب إذا استُخدم مطهر قوي"
+    ],
+    "options_en": [
+     "From the toilets to the administrative offices",
+     "From the least soiled areas to the most soiled (administrative offices, then ordinary patient rooms, then isolation rooms, and the toilets last)",
+     "Starting with isolation rooms to save time",
+     "Order does not matter if a strong disinfectant is used"
+    ],
+    "correct_index": 1,
+    "model_answer": "سياسة تنظيف وتطهير البيئة تحدد البدء بالأقل اتساخًا وصولًا إلى الأكثر اتساخًا: المكاتب الإدارية، ثم غرف المرضى العادية، ثم غرف العزل، وأخيرًا دورات المياه، حتى لا ينتقل التلوث إلى المناطق الأنظف.",
+    "model_answer_en": "The environmental cleaning policy sets the order from least to most soiled: administrative offices, then ordinary patient rooms, then isolation rooms, and the toilets last, so contamination does not move into cleaner areas.",
+    "reviewer_note": "",
+    "unit": "u07",
+    "source": "ar-ipc-part2",
+    "source_locator": "سياسة تنظيف وتطهير البيئة IPC 12، ص 29",
+    "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
+    "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf"
+   },
+   {
+    "id": "cv-02",
+    "number": 2,
+    "global_number": 253,
+    "question": "تنظيف الأسطح داخل الغرفة:",
+    "question_en": "Cleaning surfaces inside the room:",
+    "options": [
+     "من الأرضية إلى المصابيح والأرفف",
+     "من أعلى إلى أسفل: المصابيح المعلقة، ثم الأرفف، ثم الطاولات، وأخيرًا الأرضية",
+     "من المنتصف إلى الأطراف",
+     "تُمسح الأسطح العلوية مرة شهريًا فقط"
+    ],
+    "options_en": [
+     "From the floor up to the lights and shelves",
+     "From top to bottom: ceiling lights, then shelves, then tables, and the floor last",
+     "From the middle outwards",
+     "Upper surfaces are wiped only once a month"
+    ],
+    "correct_index": 1,
+    "model_answer": "التنظيف من أعلى إلى أسفل يجعل العوالق الملتصقة تسقط على الأرض فتُنظف في النهاية، بدل أن تُعاد على أسطح نُظفت بالفعل.",
+    "model_answer_en": "Cleaning from top to bottom lets attached particles fall to the floor and be cleaned last, rather than landing again on surfaces already cleaned.",
+    "reviewer_note": "",
+    "unit": "u07",
+    "source": "ar-ipc-part2",
+    "source_locator": "سياسة تنظيف وتطهير البيئة IPC 12، ص 29",
+    "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
+    "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf"
+   },
+   {
+    "id": "cv-03",
+    "number": 3,
+    "global_number": 254,
+    "question": "طريقة تنظيف الحوائط والأرضيات والأسطح:",
+    "question_en": "The method for cleaning walls, floors and surfaces:",
+    "options": [
+     "نفض وكسح جاف لإزالة الأتربة",
+     "المسح والدعك بفوطة أو ممسحة مبللة بالماء والمنظف، ثم الشطف بالماء دون فيضان، ثم التجفيف أو تركها تجف؛ ويُستخدم المكنسة الكهربائية بفلتر عالي الكفاءة إن لزم",
+     "رش المياه بغزارة ثم تركها تجف",
+     "استخدام مكنسة عادية بدون فلتر"
+    ],
+    "options_en": [
+     "Dry sweeping and dusting to remove dirt",
+     "Wiping and scrubbing with a cloth or mop wetted with water and detergent, then rinsing without flooding, then drying or leaving to dry; a vacuum cleaner with a high-efficiency filter may be used if needed",
+     "Flooding the area with water and leaving it to dry",
+     "Using an ordinary vacuum without a filter"
+    ],
+    "correct_index": 1,
+    "model_answer": "النفض والكنس الجاف ينشران الأتربة والميكروبات في الهواء؛ السياسة تشترط المسح الرطب ثم الشطف ثم التجفيف، وإذا استُخدمت مكنسة كهربائية فيجب أن تكون مزودة بفلتر عالي الكفاءة.",
+    "model_answer_en": "Dry dusting and sweeping disperse dirt and microorganisms into the air; the policy requires wet wiping, rinsing and drying, and any vacuum used must have a high-efficiency filter.",
+    "reviewer_note": "",
+    "unit": "u07",
+    "source": "ar-ipc-part2",
+    "source_locator": "سياسة تنظيف وتطهير البيئة IPC 12، ص 29",
+    "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
+    "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf"
+   },
+   {
+    "id": "cv-04",
+    "number": 4,
+    "global_number": 255,
+    "question": "فوط المسح ومحاليل التنظيف:",
+    "question_en": "Cleaning cloths and solutions:",
+    "options": [
+     "تُستخدم الفوطة نفسها لكل الأسطح حتى تتسخ تمامًا",
+     "تُخصص فوط المسح وتُميَّز بالألوان، وتُستبدل محاليل التنظيف والماء باستمرار وكلما أصبحت متسخة",
+     "يُضاف ماء جديد إلى المحلول المتسخ",
+     "يُستخدم محلول واحد طوال الوردية"
+    ],
+    "options_en": [
+     "The same cloth is used on all surfaces until it is completely dirty",
+     "Cleaning cloths are dedicated and colour-coded, and cleaning solutions and water are replaced continuously and whenever they become dirty",
+     "Fresh water is added to the dirty solution",
+     "One solution is used for the whole shift"
+    ],
+    "correct_index": 1,
+    "model_answer": "الفوطة الواحدة تنقل الميكروبات بين الأسطح، والمحلول المتسخ يصبح هو نفسه مصدر تلوث؛ لذلك تُخصص الفوط وتُميز بالألوان وتُستبدل المحاليل كلما اتسخت.",
+    "model_answer_en": "A single cloth transfers microorganisms between surfaces, and a dirty solution becomes a source of contamination itself; cloths are therefore dedicated and colour-coded and solutions replaced as they soil.",
+    "reviewer_note": "",
+    "unit": "u07",
+    "source": "ar-ipc-part2",
+    "source_locator": "سياسة تنظيف وتطهير البيئة IPC 12، ص 29",
+    "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
+    "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf"
+   },
+   {
+    "id": "cv-05",
+    "number": 5,
+    "global_number": 256,
+    "question": "السجاد في مناطق رعاية المرضى:",
+    "question_en": "Carpets in patient care areas:",
+    "options": [
+     "يُسمح به في غرف الانتظار فقط",
+     "لا يُوضع سجاد أرضيات في أماكن تواجد المرضى",
+     "يُسمح به إذا كان يُنظف شهريًا",
+     "يُسمح به في العيادات الخارجية"
+    ],
+    "options_en": [
+     "Allowed in waiting areas only",
+     "Floor carpets are not placed in areas where patients are present",
+     "Allowed if cleaned monthly",
+     "Allowed in outpatient clinics"
+    ],
+    "correct_index": 1,
+    "model_answer": "السجاد يحتفظ بالأتربة والرطوبة ويصعب تطهيره، ولذلك تمنع السياسة وضعه في أماكن تواجد المرضى.",
+    "model_answer_en": "Carpet retains dirt and moisture and is hard to disinfect, so the policy does not allow it in areas where patients are present.",
+    "reviewer_note": "",
+    "unit": "u07",
+    "source": "ar-ipc-part2",
+    "source_locator": "سياسة تنظيف وتطهير البيئة IPC 12، ص 29",
+    "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
+    "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf"
+   },
+   {
+    "id": "cv-06",
+    "number": 6,
+    "global_number": 257,
+    "question": "أثناء تنظيف مكان مبلل:",
+    "question_en": "While cleaning a wet area:",
+    "options": [
+     "يُترك بدون تنبيه لأن التنظيف سريع",
+     "يُوضع لوحة تنبيه تدل على أن المكان مبلل لمنع انزلاق الموظفين والمرضى",
+     "يُغلق القسم بالكامل",
+     "يُجفف بالمروحة فقط"
+    ],
+    "options_en": [
+     "Left without warning because cleaning is quick",
+     "A warning sign is placed to show the floor is wet, to prevent staff and patients slipping",
+     "The department is closed entirely",
+     "Dried with a fan only"
+    ],
+    "correct_index": 1,
+    "model_answer": "لوحة التنبيه إجراء سلامة أساسي أثناء التنظيف وبعده، لأن الأرضية المبللة خطر انزلاق على المرضى والعاملين.",
+    "model_answer_en": "The warning sign is a basic safety measure during and after cleaning, because a wet floor is a slipping hazard for patients and staff.",
+    "reviewer_note": "",
+    "unit": "u07",
+    "source": "ar-ipc-part2",
+    "source_locator": "سياسة تنظيف وتطهير البيئة IPC 12، ص 29",
+    "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
+    "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf"
+   },
+   {
+    "id": "cv-07",
+    "number": 7,
+    "global_number": 258,
+    "question": "الزهور والنباتات داخل مناطق تقديم الرعاية:",
+    "question_en": "Flowers and plants in patient care areas:",
+    "options": [
+     "مسموح بها لأنها تحسن الحالة النفسية",
+     "لا يُسمح بوجود الزهور المجففة أو النباتات، وبخاصة مع المرضى ضعاف المناعة",
+     "مسموح بها في غرف العزل فقط",
+     "مسموح بها إذا كانت في أوانٍ مغلقة"
+    ],
+    "options_en": [
+     "Allowed because they improve mood",
+     "Dried flowers and plants are not allowed, especially around immunocompromised patients",
+     "Allowed in isolation rooms only",
+     "Allowed if in closed containers"
+    ],
+    "correct_index": 1,
+    "model_answer": "النباتات والزهور المجففة ومياه الأواني مستودع للفطريات والبكتيريا (خاصة السيدوموناس)، وخطرها أكبر على ضعاف المناعة، فتمنعها السياسة في مناطق الرعاية.",
+    "model_answer_en": "Plants, dried flowers and vase water are a reservoir for fungi and bacteria, especially Pseudomonas, and the risk is greater for immunocompromised patients, so the policy excludes them from care areas.",
+    "reviewer_note": "",
+    "unit": "u07",
+    "source": "ar-ipc-part2",
+    "source_locator": "سياسة تنظيف وتطهير البيئة IPC 12، ص 29",
+    "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
+    "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf"
+   },
+   {
+    "id": "cv-08",
+    "number": 8,
+    "global_number": 259,
+    "question": "عربة النظافة وأدواتها:",
+    "question_en": "The cleaning trolley and its equipment:",
+    "options": [
+     "دلو واحد يكفي لكل المهام",
+     "عربة بدلوين أو ثلاثة (منظف، مياه شطف، عصر) وممسحة طويلة الذراع وفوط وفرشاة مرحاض خاصة، وتُخصص أدوات لكل قسم بتمييز لوني أو علامة",
+     "أدوات القسم تُستخدم في الأقسام الأخرى عند الحاجة",
+     "تُستخدم فرشاة واحدة للمرحاض والأسطح"
+    ],
+    "options_en": [
+     "One bucket is enough for all tasks",
+     "A trolley with two or three buckets (detergent, rinse water, wringing), a long-handled mop, cloths and a toilet brush, with equipment dedicated to each department by colour or marking",
+     "Department equipment is used in other departments when needed",
+     "One brush is used for the toilet and for surfaces"
+    ],
+    "correct_index": 1,
+    "model_answer": "تعدد الدلاء يمنع إعادة استخدام مياه متسخة، وتخصيص الأدوات لكل قسم (وتمييز أدوات العزل والحمامات) يمنع نقل الميكروبات بين المناطق.",
+    "model_answer_en": "Multiple buckets prevent reuse of dirty water, and dedicating equipment to each department, with isolation and bathroom equipment marked separately, stops microorganisms moving between areas.",
+    "reviewer_note": "",
+    "unit": "u07",
+    "source": "ar-ipc-part2",
+    "source_locator": "سياسة تنظيف وتطهير البيئة IPC 12 — أدوات النظافة، ص 30",
+    "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
+    "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf"
+   },
+   {
+    "id": "cv-09",
+    "number": 9,
+    "global_number": 260,
+    "question": "عمال النظافة وتوزيعهم على الأقسام:",
+    "question_en": "Cleaning staff and their distribution across departments:",
+    "options": [
+     "عامل واحد لكل المبنى في الوردية الليلية",
+     "يُخصص عمال نظافة لكل قسم أو طابق، وبعدد كافٍ لعبء العمل على مدار الساعة",
+     "يُوزعون حسب توفرهم اليومي",
+     "يعملون تحت إشراف التمريض فقط دون مسؤول محدد"
+    ],
+    "options_en": [
+     "One worker for the whole building on the night shift",
+     "Cleaning staff are assigned to each department or floor, in numbers adequate for the workload around the clock",
+     "They are distributed according to daily availability",
+     "They work under nursing supervision only, with no defined responsibility"
+    ],
+    "correct_index": 1,
+    "model_answer": "السياسة تشترط تخصيص عمال نظافة لكل قسم أو طابق وبعدد كافٍ على مدار الساعة، لأن نقص العمالة يعني تنظيفًا متعجلًا وأسطحًا غير مطهرة.",
+    "model_answer_en": "The policy requires staff assigned to each department or floor in adequate numbers around the clock, because understaffing means rushed cleaning and undisinfected surfaces.",
+    "reviewer_note": "",
+    "unit": "u07",
+    "source": "ar-ipc-part2",
+    "source_locator": "سياسة تنظيف وتطهير البيئة IPC 12 — طاقم النظافة، ص 29",
+    "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
+    "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf"
+   },
+   {
+    "id": "cv-10",
+    "number": 10,
+    "global_number": 261,
+    "question": "قفازات عمال النظافة:",
+    "question_en": "Cleaning staff gloves:",
+    "options": [
+     "قفاز فحص رقيق لكل المهام",
+     "قفازات شديدة التحمل في جميع أعمال النظافة والتعامل مع المخلفات والمنظفات والمواد الكيميائية، وتُعاد بعد تنظيفها وتطهيرها قبل الخلع وتُتلف إذا تمزقت؛ وتُستخدم قفازات نظيفة في أقسام العزل والحمامات والانسكابات",
+     "لا حاجة لقفازات إذا استُخدمت ممسحة طويلة الذراع",
+     "قفازات معقمة إلزامية لكل أعمال النظافة"
+    ],
+    "options_en": [
+     "A thin examination glove for all tasks",
+     "Heavy-duty gloves for all cleaning, waste handling and detergents or chemicals, cleaned and disinfected before removal and discarded if torn; clean gloves are used for isolation rooms, bathrooms and spills",
+     "No gloves are needed if a long-handled mop is used",
+     "Sterile gloves are mandatory for all cleaning"
+    ],
+    "correct_index": 1,
+    "model_answer": "السياسة تفرّق بين القفاز شديد التحمل (لكل أعمال النظافة والمخلفات والكيماويات) والقفاز النظيف (للعزل والحمامات والانسكابات)، وتشترط تنظيف القفاز القابل لإعادة الاستخدام قبل خلعه وتلفه عند التمزق.",
+    "model_answer_en": "The policy distinguishes heavy-duty gloves (for all cleaning, waste and chemicals) from clean gloves (for isolation rooms, bathrooms and spills), and requires reusable gloves to be cleaned before removal and discarded when torn.",
+    "reviewer_note": "",
+    "unit": "u02",
+    "source": "ar-ipc-part2",
+    "source_locator": "سياسة تنظيف وتطهير البيئة IPC 12 — الواقيات الشخصية، ص 30",
+    "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
+    "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf"
+   },
+   {
+    "id": "cv-11",
+    "number": 11,
+    "global_number": 262,
+    "question": "أحذية عمال النظافة:",
+    "question_en": "Cleaning staff footwear:",
+    "options": [
+     "أي حذاء رياضي مغلق",
+     "أحذية مطاطية غير مثقوبة وغير منفذة للسوائل في كل مهام التنظيف وعند جمع ونقل النفايات، وتُنظف وتُطهر بعد كل استخدام",
+     "صندل مفتوح للتهوية",
+     "أحذية تُستخدم خارج المنشأة وداخلها"
+    ],
+    "options_en": [
+     "Any closed sports shoe",
+     "Rubber footwear that is not punctured and is fluid-impervious for all cleaning tasks and when collecting and moving waste, cleaned and disinfected after each use",
+     "Open sandals for ventilation",
+     "Shoes worn both outside and inside the facility"
+    ],
+    "correct_index": 1,
+    "model_answer": "السوائل الملوثة على الأرض تصل إلى القدم عبر الحذاء العادي؛ السياسة تشترط حذاءً مطاطيًا غير منفذ للسوائل يُنظف ويُطهر بعد كل استخدام.",
+    "model_answer_en": "Contaminated liquids on the floor reach the foot through ordinary shoes; the policy requires fluid-impervious rubber footwear cleaned and disinfected after each use.",
+    "reviewer_note": "",
+    "unit": "u02",
+    "source": "ar-ipc-part2",
+    "source_locator": "سياسة تنظيف وتطهير البيئة IPC 12 — الواقيات الشخصية، ص 30",
+    "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
+    "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf"
+   },
+   {
+    "id": "cv-12",
+    "number": 12,
+    "global_number": 263,
+    "question": "إذا لم تكن معدات الوقاية الشخصية متاحة لعمال النظافة:",
+    "question_en": "If personal protective equipment is not available for cleaning staff:",
+    "options": [
+     "يُستكمل العمل بدون أي تعديل",
+     "تُزاد وتيرة نظافة اليدين، ويُحافظ على مسافة متر على الأقل من الحالات المشتبه فيها أو المؤكدة للأمراض التنفسية المعدية المنقولة بالرذاذ",
+     "يُوقف التنظيف تمامًا حتى تتوفر المعدات",
+     "يُستخدم الماء فقط بدل المطهر"
+    ],
+    "options_en": [
+     "Work continues with no change",
+     "Hand hygiene frequency is increased, and a distance of at least one metre is kept from suspected or confirmed cases of infectious respiratory diseases spread by droplets",
+     "Cleaning stops entirely until equipment is available",
+     "Water alone is used instead of disinfectant"
+    ],
+    "correct_index": 1,
+    "model_answer": "السياسة تعالج نقص الموارد بزيادة نظافة اليدين والحفاظ على مسافة متر على الأقل من حالات العدوى التنفسية المنقولة بالرذاذ، بدل ترك العامل بلا حماية أو تعطيل الخدمة.",
+    "model_answer_en": "The policy handles resource shortage by increasing hand hygiene and keeping at least one metre from respiratory droplet cases, rather than leaving the worker unprotected or stopping the service.",
+    "reviewer_note": "",
+    "unit": "u02",
+    "source": "ar-ipc-part2",
+    "source_locator": "سياسة تنظيف وتطهير البيئة IPC 12 — ملاحظات الواقيات، ص 30",
+    "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
+    "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf"
+   }
+  ]
+ },
+ {
+  "id": "ext-lab2",
+  "type": "اختيار من متعدد",
+  "title": "المعمل — أسئلة إضافية",
+  "title_en": "Laboratory — additional questions",
+  "instruction": "اختر الإجابة الصحيحة (واحدة فقط):",
+  "instruction_en": "Choose the single best answer:",
+  "count": 3,
+  "source_ids": [
+   "ar-ipc-part2"
+  ],
+  "items": [
+   {
+    "id": "l2-01",
+    "number": 1,
+    "global_number": 264,
+    "question": "في تصنيف مجموعات الخطر للميكروبات، المجموعة الثانية (Risk group 2) هي:",
+    "question_en": "In the risk group classification of microorganisms, risk group 2 is:",
+    "options": [
+     "كائنات غير محتمل أن تسبب مرضًا للإنسان",
+     "عامل ممرض يمكن أن يسبب مرضًا للإنسان ويصيب العاملين بالمختبر، بخطر فردي متوسط وخطر مجتمعي منخفض، والعلاج الفعال والتدابير الوقائية متاحان",
+     "عامل ممرض يسبب مرضًا خطيرًا وعلاجه غير متوفر",
+     "عامل ممرض ينتشر بسهولة بين الناس بلا علاج أو وقاية"
+    ],
+    "options_en": [
+     "Organisms unlikely to cause human disease",
+     "A pathogen that can cause human disease and infect laboratory workers, with moderate individual risk and low community risk, and with effective treatment and preventive measures available",
+     "A pathogen causing serious disease with no available treatment",
+     "A pathogen spreading easily between people with no treatment or prevention"
+    ],
+    "correct_index": 1,
+    "model_answer": "سياسة المختبر تصنف الميكروبات إلى أربع مجموعات خطر؛ المجموعة الثانية عامل ممرض يصيب العاملين ويسبب مرضًا، لكن خطره المجتمعي منخفض والعلاج والوقاية متاحان.",
+    "model_answer_en": "The laboratory policy classifies microorganisms into four risk groups; group 2 is a pathogen that infects workers and causes disease, but with low community risk and available treatment and prevention.",
+    "reviewer_note": "",
+    "unit": "u14",
+    "source": "ar-ipc-part2",
+    "source_locator": "سياسة المختبر الطبي IPC 15 — جدول تصنيف مجموعات الخطر، ص 43",
+    "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
+    "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf"
+   },
+   {
+    "id": "l2-02",
+    "number": 2,
+    "global_number": 265,
+    "question": "الدخول إلى مناطق العمل في المختبر الطبي:",
+    "question_en": "Entry to work areas in the medical laboratory:",
+    "options": [
+     "مفتوح لكل من يحتاج المرور",
+     "يُوضع على المدخل وعلى أبواب الغرف الداخلية علامة خطر بيولوجي، ولا يُسمح بالدخول إلا للأشخاص المصرح لهم، وتُحفظ الأبواب مغلقة",
+     "يُسمح بالدخول للزوار بمرافقة عامل",
+     "تُترك الأبواب مفتوحة للتهوية"
+    ],
+    "options_en": [
+     "Open to anyone who needs to pass",
+     "A biohazard sign is placed at the entrance and on the internal room doors, only authorised persons are admitted, and doors are kept closed",
+     "Visitors are admitted with a staff escort",
+     "Doors are left open for ventilation"
+    ],
+    "correct_index": 1,
+    "model_answer": "السياسة تشترط علامة الخطر البيولوجي على المدخل والأبواب الداخلية، وتقصر الدخول على المصرح لهم، وتحفظ الأبواب مغلقة لمنع انتشار الميكروبات إلى الممرات.",
+    "model_answer_en": "The policy requires a biohazard sign at the entrance and on internal doors, limits entry to authorised persons, and keeps doors closed to prevent microorganisms spreading into corridors.",
+    "reviewer_note": "",
+    "unit": "u14",
+    "source": "ar-ipc-part2",
+    "source_locator": "سياسة المختبر الطبي IPC 15 — الدخول إلى المختبر، ص 43",
+    "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
+    "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf"
+   },
+   {
+    "id": "l2-03",
+    "number": 3,
+    "global_number": 266,
+    "question": "خزانة الأمان البيولوجي (Biosafety cabinet) في المختبر:",
+    "question_en": "The biosafety cabinet in the laboratory:",
+    "options": [
+     "ثلاجة لتخزين العينات",
+     "جهاز مصمم لسحب الهواء ميكانيكيًا لمنع تناثر الرذاذ المعدي المتطاير الناتج عن بعض الإجراءات المخبرية",
+     "خزانة لتخزين الأدوات النظيفة",
+     "جهاز لتعقيم الأدوات بالبخار"
+    ],
+    "options_en": [
+     "A refrigerator for storing specimens",
+     "A device designed to draw air mechanically to prevent dispersal of infectious aerosols generated by some laboratory procedures",
+     "A cabinet for storing clean instruments",
+     "A device for steam sterilizing instruments"
+    ],
+    "correct_index": 1,
+    "model_answer": "السياسة تعرف خزانة الأمان البيولوجي بأنها جهاز يسحب الهواء ميكانيكيًا لمنع انتشار الرذاذ المعدي المتطاير من إجراءات مثل الزرع والطرد المركزي والتخفيف.",
+    "model_answer_en": "The policy defines the biosafety cabinet as a device that draws air mechanically to prevent infectious aerosols from procedures such as plating, centrifugation and dilution escaping into the room.",
+    "reviewer_note": "",
+    "unit": "u14",
+    "source": "ar-ipc-part2",
+    "source_locator": "سياسة المختبر الطبي IPC 15 — التعريفات، ص 43",
+    "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
+    "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf"
+   }
+  ]
+ },
+ {
+  "id": "ext-bb2",
+  "type": "اختيار من متعدد",
+  "title": "بنك الدم — أسئلة إضافية",
+  "title_en": "Blood bank — additional questions",
+  "instruction": "اختر الإجابة الصحيحة (واحدة فقط):",
+  "instruction_en": "Choose the single best answer:",
+  "count": 8,
+  "source_ids": [
+   "ar-ipc-part2"
+  ],
+  "items": [
+   {
+    "id": "b2-01",
+    "number": 1,
+    "global_number": 267,
+    "question": "معطف المختبر داخل مصرف الدم:",
+    "question_en": "The laboratory coat inside the blood bank:",
+    "options": [
+     "يُلبس مفتوحًا للتهوية",
+     "يُلبس نظيفًا ومغلق الأزرار طوال فترة التواجد، ولا يُخرج به العامل خارج القسم",
+     "يُعلَّق على باب القسم",
+     "يُستخدم في الكافيتريا أثناء الاستراحة"
+    ],
+    "options_en": [
+     "Worn open for ventilation",
+     "Worn clean and buttoned throughout the shift, and not worn outside the department",
+     "Hung on the department door",
+     "Worn in the cafeteria during breaks"
+    ],
+    "correct_index": 1,
+    "model_answer": "المعطف الملوث ينقل الميكروبات خارج القسم؛ السياسة تشترط معطفًا نظيفًا مغلق الأزرار أثناء التواجد وعدم الخروج به.",
+    "model_answer_en": "A contaminated coat carries microorganisms out of the department; the policy requires a clean buttoned coat while on duty and forbids leaving with it.",
+    "reviewer_note": "",
+    "unit": "u15",
+    "source": "ar-ipc-part2",
+    "source_locator": "سياسة مصرف الدم IPC 16 — توصيات عامة، ص 51",
+    "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
+    "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf"
+   },
+   {
+    "id": "b2-02",
+    "number": 2,
+    "global_number": 268,
+    "question": "الأكل والشرب والتدخين داخل مصرف الدم:",
+    "question_en": "Eating, drinking and smoking inside the blood bank:",
+    "options": [
+     "مسموح في غرفة الاستراحة داخل القسم",
+     "ممنوع التدخين وتناول الطعام والشراب داخل القسم، ولا يُسمح بوضع الأطعمة أو المشروبات في الثلاجات",
+     "مسموح إذا كان الطعام مغلقًا",
+     "مسموح في الوردية الليلية فقط"
+    ],
+    "options_en": [
+     "Allowed in the rest room inside the department",
+     "Smoking, eating and drinking are prohibited inside the department, and food or drinks may not be placed in the refrigerators",
+     "Allowed if food is sealed",
+     "Allowed on the night shift only"
+    ],
+    "correct_index": 1,
+    "model_answer": "الأكل والشرب في مناطق العمل يسبب تلوث الأسطح والعينات، ووضع الطعام في الثلاجات خطر مباشر على وحدات الدم؛ ولذلك يمنعهما الدليل صراحة.",
+    "model_answer_en": "Eating and drinking in work areas contaminate surfaces and specimens, and food in refrigerators is a direct hazard to blood units, so the guidance prohibits both explicitly.",
+    "reviewer_note": "",
+    "unit": "u15",
+    "source": "ar-ipc-part2",
+    "source_locator": "سياسة مصرف الدم IPC 16 — توصيات عامة، ص 51",
+    "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
+    "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf"
+   },
+   {
+    "id": "b2-03",
+    "number": 3,
+    "global_number": 269,
+    "question": "كرسي المتبرع في مصرف الدم:",
+    "question_en": "The donor chair in the blood bank:",
+    "options": [
+     "يُمسح بقطنة جافة بين المتبرعين",
+     "يُنظف ويُطهر بمطهر مناسب بين كل متبرع وآخر",
+     "يُطهَّر في نهاية اليوم فقط",
+     "يُغطى بملاءة تُغيَّر أسبوعيًا"
+    ],
+    "options_en": [
+     "Wiped with a dry cotton ball between donors",
+     "Cleaned and disinfected with a suitable disinfectant between one donor and the next",
+     "Disinfected at the end of the day only",
+     "Covered with a sheet changed weekly"
+    ],
+    "correct_index": 1,
+    "model_answer": "الكرسي يلامس جلد المتبرع وملابسه وقد يتلوث بالدم؛ السياسة تشترط تنظيفه وتطهيره بين كل متبرع وآخر.",
+    "model_answer_en": "The chair contacts the donor's skin and clothing and may be contaminated with blood; the policy requires cleaning and disinfection between one donor and the next.",
+    "reviewer_note": "",
+    "unit": "u15",
+    "source": "ar-ipc-part2",
+    "source_locator": "سياسة مصرف الدم IPC 16 — توصيات عامة، ص 51",
+    "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
+    "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf"
+   },
+   {
+    "id": "b2-04",
+    "number": 4,
+    "global_number": 270,
+    "question": "بيانات كيس الدم بعد السحب:",
+    "question_en": "Blood bag labelling after collection:",
+    "options": [
+     "رقم مسلسل فقط",
+     "اسم المتبرع والتاريخ والفصيلة وأي أمراض معدية، مع الحفاظ على عدم تلوث السطح الخارجي للكيس وتعليقه بأمان",
+     "اسم الطبيب فقط",
+     "لا تُكتب بيانات إذا كان المتبرع معروفًا"
+    ],
+    "options_en": [
+     "A serial number only",
+     "The donor's name, the date, the blood group and any infectious disease results, while keeping the outer surface of the bag uncontaminated and hanging it safely",
+     "The doctor's name only",
+     "No data if the donor is known"
+    ],
+    "correct_index": 1,
+    "model_answer": "الوسم هو ما يربط الكيس بمتبرعه ونتائج فحوصه ويحمي المستقبل؛ والسياسة تشترط أيضًا عدم تلوث السطح الخارجي وتعليق الكيس بأمان أثناء التبرع.",
+    "model_answer_en": "Labelling is what ties the bag to its donor and test results and protects the recipient; the policy also requires the outer surface to stay uncontaminated and the bag to hang safely during donation.",
+    "reviewer_note": "",
+    "unit": "u15",
+    "source": "ar-ipc-part2",
+    "source_locator": "سياسة مصرف الدم IPC 16 — إجراءات سحب الدم، ص 51",
+    "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
+    "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf"
+   },
+   {
+    "id": "b2-05",
+    "number": 5,
+    "global_number": 271,
+    "question": "أثناء سحب الدم من المتبرع:",
+    "question_en": "During blood collection from the donor:",
+    "options": [
+     "يُترك الكيس مفتوحًا للتهوية",
+     "يُتبع أسلوب مانع للتلوث مع الحفاظ على النظام المغلق ومنع دخول الهواء، ويُغلق الكيس فور الانتهاء بالمقص الحراري، ولا يُعاد استخدام المقص مع كيس جديد إلا بعد إعادة معالجته بالتعقيم",
+     "يُعاد استخدام المقص الحراري مع كل الأكياس دون تعقيم",
+     "يُملأ الكيس ببطء حتى يصل للهواء"
+    ],
+    "options_en": [
+     "The bag is left open for ventilation",
+     "A contamination-preventive technique is followed, keeping the system closed and preventing air entry, the bag is sealed immediately with the tube sealer, and the sealer is not reused on a new bag without being reprocessed and sterilized",
+     "The tube sealer is reused on every bag without sterilization",
+     "The bag is filled slowly until air enters"
+    ],
+    "correct_index": 1,
+    "model_answer": "النظام المغلق يمنع تلوث الدم بالهواء والميكروبات، والغلق الفوري بالمقص الحراري يحفظ السلامة، والمقص الملوث لا يُستخدم مع كيس جديد قبل إعادة معالجته بالتعقيم.",
+    "model_answer_en": "The closed system prevents air and microorganisms contaminating the blood, immediate sealing with the tube sealer preserves safety, and a contaminated sealer is not used on a new bag before being reprocessed and sterilized.",
+    "reviewer_note": "",
+    "unit": "u15",
+    "source": "ar-ipc-part2",
+    "source_locator": "سياسة مصرف الدم IPC 16 — إجراءات سحب الدم، ص 51",
+    "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
+    "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf"
+   },
+   {
+    "id": "b2-06",
+    "number": 6,
+    "global_number": 272,
+    "question": "بعد الانتهاء من سحب الدم من المتبرع:",
+    "question_en": "After finishing the donation:",
+    "options": [
+     "يُترك موضع السحب مكشوفًا",
+     "يُغطى موضع السحب بضمادة معقمة ثم بشريط طبي لاصق",
+     "يُغسل الموضع بالماء فقط",
+     "يُغطى بقطنة جافة دون ضمادة"
+    ],
+    "options_en": [
+     "The puncture site is left uncovered",
+     "The puncture site is covered with a sterile dressing and then with medical adhesive tape",
+     "The site is washed with water only",
+     "Covered with a dry cotton ball without a dressing"
+    ],
+    "correct_index": 1,
+    "model_answer": "التغطية بضمادة معقمة ثم شريط لاصق تمنع تلوث موضع السحب والنزف وتحمي المتبرع بعد انتهاء الإجراء.",
+    "model_answer_en": "A sterile dressing followed by adhesive tape prevents contamination and bleeding at the puncture site and protects the donor after the procedure.",
+    "reviewer_note": "",
+    "unit": "u15",
+    "source": "ar-ipc-part2",
+    "source_locator": "سياسة مصرف الدم IPC 16 — إجراءات سحب الدم، ص 51",
+    "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
+    "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf"
+   },
+   {
+    "id": "b2-07",
+    "number": 7,
+    "global_number": 273,
+    "question": "العاملون في مصرف الدم والتطعيم:",
+    "question_en": "Blood bank staff and vaccination:",
+    "options": [
+     "يُطعَّمون بعد سنة من العمل",
+     "يُتأكد من تطعيم جميع العاملين ضد فيروس التهاب الكبد B قبل التحاقهم بالعمل وتأكيد الاستجابة المناعية، مع فحص دوري للعاملين",
+     "لا حاجة لتطعيم لأن العمل داخل نظام مغلق",
+     "يُطعَّمون ضد التيتانوس فقط"
+    ],
+    "options_en": [
+     "Vaccinated one year after starting work",
+     "All staff are confirmed vaccinated against hepatitis B before starting work with documented immune response, with periodic staff screening",
+     "No vaccination is needed because work is in a closed system",
+     "Vaccinated against tetanus only"
+    ],
+    "correct_index": 1,
+    "model_answer": "التعامل اليومي مع الدم يجعل العاملين في مصرف الدم الأكثر عرضة لالتهاب الكبد B؛ السياسة تشترط التطعيم قبل الالتحاق وتأكيد الاستجابة والفحص الدوري.",
+    "model_answer_en": "Daily handling of blood makes blood bank staff the most exposed to hepatitis B; the policy requires vaccination before starting, documented response and periodic screening.",
+    "reviewer_note": "",
+    "unit": "u15",
+    "source": "ar-ipc-part2",
+    "source_locator": "سياسة مصرف الدم IPC 16 — توصيات عامة، ص 51",
+    "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
+    "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf"
+   },
+   {
+    "id": "b2-08",
+    "number": 8,
+    "global_number": 274,
+    "question": "أطقم الانسكاب في مصرف الدم:",
+    "question_en": "Spill kits in the blood bank:",
+    "options": [
+     "لا حاجة لها إذا كان العاملون مدربين",
+     "يتوفر طقم انسكاب واحد على الأقل في مكان يسهل الوصول إليه، ويُدرَّب العاملون على التعامل مع الانسكابات الدموية والوخز والإبلاغ عنها",
+     "تكفي المياه والمناديل الورقية",
+     "تُحفظ في مخزن مغلق بعيد عن القسم"
+    ],
+    "options_en": [
+     "Not needed if staff are trained",
+     "At least one spill kit is available in an easily accessible place, and staff are trained to deal with blood spills and needlestick injuries and to report them",
+     "Water and paper towels are enough",
+     "Kept in a closed store away from the department"
+    ],
+    "correct_index": 1,
+    "model_answer": "الانسكاب الدموي يحدث فجأة ويحتاج تدخلًا فوريًا؛ السياسة تشترط طقم انسكاب متاحًا دائمًا وتدريب العاملين على التعامل معه والإبلاغ عن الإصابات.",
+    "model_answer_en": "A blood spill happens suddenly and needs an immediate response; the policy requires a spill kit always available and staff trained to use it and to report injuries.",
+    "reviewer_note": "",
+    "unit": "u15",
+    "source": "ar-ipc-part2",
+    "source_locator": "سياسة مصرف الدم IPC 16 — توصيات عامة، ص 51",
+    "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
+    "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf"
+   }
+  ]
  }
 ]
