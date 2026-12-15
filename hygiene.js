@@ -18,8 +18,8 @@ window.IPCHygiene = (function () {
   var DEPTS = ['العناية', 'الحضانة', 'العمليات', 'كشك النسا', 'الداخلي', 'الرعاية الوسطية', 'الكلى', 'الاستقبال', 'العيادات', 'التعقيم'];
   var ROWS = 16;
 
-  var data = { header: { gov: '', hosp: '' }, pages: [] };
-  var state = { view: 'form1', page: null };
+  var data = { header: { gov: '', hosp: '' }, pages: [], demoPages: [] };
+  var state = { view: 'form1', page: null, showDemo: false, confirm: null };
 
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
@@ -39,9 +39,19 @@ window.IPCHygiene = (function () {
   function load() {
     var d = null;
     try { d = IPCStore.getBlob ? IPCStore.getBlob('hygiene') : null; } catch (e) {}
-    data = d && typeof d === 'object' ? d : { header: {}, pages: [] };
+    data = d && typeof d === 'object' ? d : { header: {}, pages: [], demoPages: [] };
     if (!data.header) data.header = {};
     if (!Array.isArray(data.pages)) data.pages = [];
+    if (!Array.isArray(data.demoPages)) data.demoPages = [];
+    /* ترحيل: أي صفحة اتولّدت بالزر التجريبي القديم كانت بتتكتب في نفس السجل.
+       علامتها: مقيّم «تجريبي» وتاريخ 15/10/2026 — بننقلها لمجموعة التجريبي،
+       فالسجل الحقيقي بيفضل نضيف وبيتقدر تتمسح لوحدها. */
+    var keep = [];
+    data.pages.forEach(function (p) {
+      var isOldDemo = p && p.assessor === 'تجريبي' && String(p.date || '') === '2026-10-15';
+      if (isOldDemo) { p.demo = true; data.demoPages.push(p); } else { keep.push(p); }
+    });
+    if (keep.length !== data.pages.length) { data.pages = keep; try { save(); } catch (e) {} }
   }
   function save() { try { if (IPCStore.setBlob) IPCStore.setBlob('hygiene', data); } catch (e) {} }
 
@@ -56,10 +66,15 @@ window.IPCHygiene = (function () {
   }
   function rowOf(p, i) { p.rows = p.rows || []; if (!p.rows[i]) p.rows[i] = { m: '', a: '' }; return p.rows[i]; }
 
+  /* الصفحات اللي بتتحسب دلوقتي: الحقيقية دايمًا، والتجريبية بس لو المشرف فعّل عرضها */
+  function allPages() {
+    return data.pages.concat(state.showDemo ? (data.demoPages || []) : []);
+  }
+
   /* كل صف فيه لحظة = فرصة. الإجراء 'none' = فرصة من غير إجراء. */
   function obs() {
     var out = [];
-    data.pages.forEach(function (p) {
+    allPages().forEach(function (p) {
       (p.rows || []).forEach(function (r) {
         if (!r || !r.m || !p.dept) return;
         out.push({ dept: p.dept, cat: p.cat || 'other', catOther: p.catOther || '', moment: r.m, done: !!(r.a && r.a !== 'none'), action: r.a || '', date: p.date, page: p.id });
@@ -218,12 +233,50 @@ window.IPCHygiene = (function () {
         '<button class="rn-x" type="button" data-hy-openpage="' + p.id + '">فتح</button></div>';
     });
     html += '</div>';
-    /* زر البيانات التجريبية لمشرف الجهاز بس — أي حد تاني مش بيشوفه خالص */
+    /* مجموعة البيانات التجريبية: منفصلة تمامًا عن الصفحات الحقيقية، ولمشرف الجهاز بس */
     var isDevAdmin = false;
     try { isDevAdmin = !!(window.IPCAdmin && window.IPCAdmin.isAdmin && window.IPCAdmin.isAdmin()); } catch (e) { isDevAdmin = false; }
-    html += '<div class="rn-two">' +
-      (isDevAdmin ? '<button class="btn" type="button" data-hy-demo="1">بيانات تجريبية (202) — للمشرف</button>' : '') +
-      '<button class="btn" type="button" data-hy-clear="1">مسح الكل</button></div>';
+    if (isDevAdmin) {
+      var dn = (data.demoPages || []).length;
+      var dObs = 0;
+      (data.demoPages || []).forEach(function (p) { dObs += (p.rows || []).filter(function (r) { return r && r.m; }).length; });
+      html += '<div class="card rn-block" style="border-color:#e6d3ae;background:#fffdf7">' +
+        '<div class="rn-bh">بيانات تجريبية (للمشرف) — منفصلة عن سجلك</div>' +
+        '<div class="rn-hint" style="margin-bottom:8px">' + (dn ? (dObs + ' فرصة في ' + dn + ' صفحة تجريبية، مش محسوبة في أرقامك الحقيقية.') : 'مفيش بيانات تجريبية محفوظة دلوقتي.') + '</div>' +
+        '<div class="rn-hint" style="margin-bottom:8px">الشهر: ' +
+        '<select id="hy-demo-m" class="rn-in" style="width:auto;display:inline-block">' +
+        MONTHS.map(function (m, i) { return '<option value="' + (i + 1) + '"' + ((data.demoMeta && Number(data.demoMeta.month.slice(5, 7)) === i + 1) || (!data.demoMeta && i === 9) ? ' selected' : '') + '>' + m + '</option>'; }).join('') +
+        '</select> ' +
+        '<select id="hy-demo-y" class="rn-in" style="width:auto;display:inline-block">' +
+        [2025, 2026, 2027].map(function (y) { return '<option value="' + y + '"' + ((data.demoMeta ? Number(data.demoMeta.month.slice(0, 4)) === y : y === 2026) ? ' selected' : '') + '>' + y + '</option>'; }).join('') +
+        '</select><br>النتيجة الإجمالية: <input id="hy-demo-pct" class="rn-in" type="number" step="0.01" min="0" max="100" style="width:86px;display:inline-block" value="' + (data.demoMeta ? data.demoMeta.want : 43.07) + '"> ٪' +
+        '<br>إجمالي عدد الفرص: <input id="hy-demo-total" class="rn-in" type="number" step="1" min="1" style="width:86px;display:inline-block" value="' + (data.demoMeta ? data.demoMeta.total : 202) + '"></div>' +
+        '<details style="margin-bottom:8px"><summary style="font-size:11.5px;font-weight:800;color:var(--teal-d)">ترتيب اللحظات والفئات (الأحسن = 1)</summary>' +
+        MOMENTS.map(function (m, i) {
+          return '<div class="rn-hint" style="margin:6px 0 0">' + esc(m[1]) +
+            ' <select id="hy-mo-' + m[0] + '" class="rn-in" style="width:auto;display:inline-block">' +
+            [1, 2, 3, 4, 5].map(function (n) { return '<option value="' + n + '"' + ((data.demoMeta && data.demoMeta.momRates ? (data.demoMeta.momRates[i] && data.demoMeta.momRates[i].k === m[0] ? i + 1 : '') : (i + 1)) === n ? ' selected' : '') + '>' + n + '</option>'; }).join('') +
+            '</select></div>';
+        }).join('') +
+        CATS.map(function (c, i) {
+          return '<div class="rn-hint" style="margin:6px 0 0">' + esc(c[1]) +
+            ' <select id="hy-co-' + c[0] + '" class="rn-in" style="width:auto;display:inline-block">' +
+            [1, 2, 3, 4].map(function (n) { return '<option value="' + n + '"' + (i + 1 === n ? ' selected' : '') + '>' + n + '</option>'; }).join('') +
+            '</select></div>';
+        }).join('') +
+        '</details>' +
+        (data.demoMeta ? '<div class="rn-hint" style="margin-bottom:8px">آخر توليد: ' + esc(data.demoMeta.month) + ' — ' + data.demoMeta.done + ' ÷ ' + data.demoMeta.total + ' = <b>' + data.demoMeta.achieved + '٪</b>' +
+          (Math.abs(data.demoMeta.achieved - data.demoMeta.want) > 0.005 ? ' (أقرب رقم ممكن بالإجمالي ده؛ اللي كتبته ' + data.demoMeta.want + '٪)' : ' — مطابقة للنتيجة اللي كتبتها') +
+          '<br>اللحظات: ' + (data.demoMeta.momRates || []).map(function (x) { return x.r + '٪'; }).join(' · ') + (data.demoMeta.momOrderOK ? ' ✓' : ' ⚠ الترتيب ما اتحققش') +
+          '<br>الفئات: ' + (data.demoMeta.catRates || []).map(function (x) { return x.r + '٪'; }).join(' · ') + (data.demoMeta.catOrderOK ? ' ✓' : ' ⚠ الترتيب ما اتحققش') +
+          '</div>' : '') +
+        '<div class="rn-two">' +
+        '<button class="btn" type="button" data-hy-demo="1">' + (dn ? 'ولّد من جديد' : 'ولّد البيانات التجريبية') + '</button>' +
+        (dn ? '<button class="btn" type="button" data-hy-cleardemo="1">امسح التجريبي</button>' : '') +
+        (dn ? '<button class="btn" type="button" data-hy-showdemo="1">' + (state.showDemo ? 'إخفاء التجريبي' : 'اعرض التجريبي') + '</button>' : '') +
+        '</div></div>';
+    }
+    html += '<div class="rn-two"><button class="btn" type="button" data-hy-clear="1">مسح كل الصفحات الحقيقية</button></div>';
     return html;
   }
 
@@ -364,6 +417,17 @@ window.IPCHygiene = (function () {
     return html + '<div class="card rn-block" style="padding:10px">' + t + '</div>';
   }
 
+  function askConfirm(msg, fn) { state.confirm = { msg: msg, fn: fn }; render(); }
+
+  function confirmHTML() {
+    var c = state.confirm;
+    if (!c) return '';
+    return '<div class="hy-cf"><div class="hy-cfb">' +
+      '<div class="hy-cfm">' + esc(c.msg) + '</div>' +
+      '<div class="hy-cfa"><button class="hy-cfy" type="button" data-hy-cfyes="1">متأكد</button>' +
+      '<button class="hy-cfn" type="button" data-hy-cfno="1">إلغاء</button></div></div></div>';
+  }
+
   function render() {
     var root = $('hyRoot');
     if (!root) return;
@@ -372,57 +436,204 @@ window.IPCHygiene = (function () {
     else if (state.view === 'f3') body = form3();
     else if (state.page) body = pageForm();
     else body = pageList();
-    root.innerHTML = tabs() + body;
+    var banner = state.showDemo
+      ? '<div class="rn-hint" style="background:#fff3d6;border:1px solid #e6d3ae;color:#7a4d05;font-weight:700">بتشوف البيانات التجريبية مع بياناتك — الأرقام دي مش حقيقية. اقفل العرض من كارت «بيانات تجريبية» في استمارة 1.</div>'
+      : '';
+    root.innerHTML = tabs() + banner + body + confirmHTML();
   }
 
   /* بيانات تجريبية: بتعيد إنتاج أرقام ملف أحمد بالحرف (202/87 = 43.07%) */
-  function demo() {
-    var F2 = {
-      'العناية': [[7, 3], [11, 5], [5, 2], [0, 0]],
-      'الحضانة': [[8, 5], [15, 10], [4, 2], [0, 0]],
-      'العمليات': [[6, 5], [8, 6], [6, 3], [0, 0]],
-      'كشك النسا': [[4, 1], [6, 2], [3, 1], [0, 0]],
-      'الداخلي': [[8, 2], [11, 4], [5, 2], [0, 0]],
-      'الرعاية الوسطية': [[4, 1], [6, 2], [4, 1], [0, 0]],
-      'الكلى': [[6, 2], [10, 5], [4, 2], [0, 0]],
-      'الاستقبال': [[9, 2], [12, 4], [5, 1], [0, 0]],
-      'العيادات': [[7, 1], [9, 3], [6, 2], [5, 2]],
-      'التعقيم': [[0, 0], [5, 4], [3, 2], [0, 0]]
-    };
-    var F3 = {
-      'العناية': [[6, 2], [4, 3], [6, 3], [4, 2], [3, 0]],
-      'الحضانة': [[6, 4], [4, 3], [6, 5], [6, 3], [5, 2]],
-      'العمليات': [[4, 2], [5, 4], [4, 3], [3, 2], [4, 3]],
-      'كشك النسا': [[3, 1], [3, 1], [3, 1], [2, 1], [2, 0]],
-      'الداخلي': [[4, 1], [5, 2], [5, 3], [5, 1], [5, 1]],
-      'الرعاية الوسطية': [[3, 1], [4, 1], [3, 1], [2, 1], [2, 0]],
-      'الكلى': [[4, 1], [5, 3], [5, 3], [3, 1], [3, 1]],
-      'الاستقبال': [[6, 1], [6, 2], [5, 2], [6, 1], [3, 1]],
-      'العيادات': [[5, 1], [5, 2], [7, 3], [4, 1], [6, 1]],
-      'التعقيم': [[0, 0], [4, 3], [2, 2], [0, 0], [2, 1]]
-    };
-    data.pages = [];
-    data.header = { gov: 'مطروح', hosp: 'الحمام المركزي', month: 'اكتوبر', year: '2026' };
-    Object.keys(F2).forEach(function (d) {
-      var cats = [], moms = [];
-      CATS.forEach(function (c, ci) { var p = F2[d][ci]; for (var i = 0; i < p[0]; i++) cats.push({ cat: c[0], done: i < p[1] }); });
-      MOMENTS.forEach(function (m, mi) { var p = F3[d][mi]; for (var i = 0; i < p[0]; i++) moms.push({ m: m[0], done: i < p[1] }); });
-      var cd = cats.filter(function (x) { return x.done; }), cn = cats.filter(function (x) { return !x.done; });
-      var md = moms.filter(function (x) { return x.done; }), mn = moms.filter(function (x) { return !x.done; });
-      var seq = cd.map(function (x, i) { return { cat: x.cat, done: 1, m: (md[i] || mn[0] || {}).m || 'm1' }; })
-        .concat(cn.map(function (x, i) { return { cat: x.cat, done: 0, m: (mn[i] || md[0] || {}).m || 'm1' }; }));
-      CATS.forEach(function (c) {
-        var rows = seq.filter(function (s) { return s.cat === c[0]; });
-        if (!rows.length) return;
-        var p = newPage();
-        p.dept = d; p.cat = c[0]; p.catOther = c[0] === 'other' ? 'فني إشاعة' : '';
-        p.assessor = 'تجريبي'; p.gov = 'مطروح'; p.hosp = 'الحمام المركزي'; p.date = '2026-10-15';
-        p.rows = rows.map(function (s, i) { return { m: s.m, a: s.done ? (i % 2 ? 'soap' : 'rub') : 'none' }; });
-        data.pages.push(p);
+  /* توزيع صحيح بالباقي الأكبر: مجموع المخرجات = total بالظبط */
+  function largestRemainder(weights, total) {
+    var keys = Array.isArray(weights) ? weights.map(function (_, i) { return i; }) : Object.keys(weights);
+    var out = {}, sum = 0, used = 0;
+    keys.forEach(function (k) { var v = Number(weights[k]) || 0; out[k] = v; sum += v; });
+    if (!sum || !total) { keys.forEach(function (k) { out[k] = 0; }); return out; }
+    keys.forEach(function (k) { out[k] = Math.floor(total * out[k] / sum); used += out[k]; });
+    var rem = total - used;
+    keys.slice().sort(function (a, b) {
+      var fa = (total * weights[a] / sum) - Math.floor(total * weights[a] / sum);
+      var fb = (total * weights[b] / sum) - Math.floor(total * weights[b] / sum);
+      return fb - fa;
+    }).forEach(function (k) { if (rem > 0) { out[k]++; rem--; } });
+    return out;
+  }
+
+  /* توزيع عدد على مفاتيح بترتيب معروف (الأحسن الأول): أعلى نسبة للأحسن، وأقل نسبة للأخير،
+     والمجموع بيطلع = total بالظبط. بنجرّب أوسع فرق ممكن بين المراتب عشان الترتيب يبان. */
+  function allocByRank(totals, total, order, gap) {
+    var keys = order.filter(function (k) { return (totals[k] || 0) > 0; });
+    var T = 0; keys.forEach(function (k) { T += totals[k]; });
+    var out = {};
+    if (!T) return out;
+    var ksum = 0;
+    keys.forEach(function (k, idx) { ksum += gap * idx * totals[k]; });
+    var a = (total + ksum) / T;
+    var exact = {}, used = 0;
+    keys.forEach(function (k, idx) {
+      var r = Math.max(0, Math.min(1, a - gap * idx));
+      exact[k] = r * totals[k];
+      out[k] = Math.floor(exact[k]);
+      used += out[k];
+    });
+    var rem = total - used;
+    keys.slice().sort(function (x, y) { return (exact[y] - Math.floor(exact[y])) - (exact[x] - Math.floor(exact[x])); })
+      .forEach(function (k) { if (rem > 0 && out[k] < totals[k]) { out[k]++; rem--; } });
+    var guard = 0;
+    while (rem > 0 && guard++ < 500) {
+      var moved = false;
+      keys.forEach(function (k) { if (rem > 0 && out[k] < totals[k]) { out[k]++; rem--; moved = true; } });
+      if (!moved) break;
+    }
+    return out;
+  }
+
+  function ratesOf(alloc, totals, order) {
+    return order.map(function (k) {
+      var o = totals[k] || 0;
+      return { k: k, o: o, d: alloc[k] || 0, r: o ? Math.round((alloc[k] || 0) * 10000 / o) / 100 : null };
+    });
+  }
+
+  function orderedOK(rates) {
+    var prev = null, ok = true;
+    rates.forEach(function (x) { if (x.r == null) return; if (prev != null && x.r > prev + 0.0001) ok = false; prev = x.r; });
+    return ok;
+  }
+
+  /* توليد السيناريو من وصفه: الشهر + النتيجة الإجمالية + إجمالي عدد الفرص
+     + ترتيب اللحظات الخمس وترتيب الفئات (الأحسن الأول).
+     التطبيق بيوزّع الإجمالي على اللحظات والفئات بحسب الترتيب (الأحسن أعلى)،
+     وبيوصل للنتيجة اللي كتبها. ولو حصل تعارض بيرجّع تقرير باللي اتحقق فعلًا. */
+  function demo(spec) {
+    var order = (spec.momOrder || []).filter(function (k) { return k; });
+    MOMENTS.forEach(function (m) { if (order.indexOf(m[0]) < 0) order.push(m[0]); });
+    var catOrder = (spec.catOrder || []).filter(function (k) { return k; });
+    CATS.forEach(function (c) { if (catOrder.indexOf(c[0]) < 0) catOrder.push(c[0]); });
+
+    var T = Math.max(1, Math.round(Number(spec.total) || 0));
+    var want = Math.max(0, Math.min(100, Number(spec.pct) || 0));
+    var done = Math.round(T * want / 100);
+
+    /* 1) توزيع الإجمالي على اللحظات بحسب الترتيب: الأحسن أعلى عدد */
+    var momW = {};
+    order.forEach(function (k, idx) { momW[k] = order.length - idx; });
+    var oppM = largestRemainder(momW, T);
+
+    /* 2) توزيع فرص كل لحظة على الفئات بحسب ترتيب الفئات */
+    var catW = {};
+    catOrder.forEach(function (k, idx) { catW[k] = catOrder.length - idx; });
+    var opp = {};
+    MOMENTS.forEach(function (m) { opp[m[0]] = largestRemainder(catW, oppM[m[0]] || 0); });
+
+    /* 3) توزيع المعمول: اللحظات بنسب تنازلية بحسب ترتيبها، وبعدين الفئات جوه كل لحظة */
+    var momTot = {};
+    MOMENTS.forEach(function (m) { momTot[m[0]] = (oppM[m[0]] || 0); });
+    var gap = 0.18, momDone = null;
+    [0.24, 0.20, 0.18, 0.15, 0.12, 0.10, 0.08, 0.06, 0.04, 0.02].some(function (g) {
+      var a = allocByRank(momTot, done, order, g);
+      if (orderedOK(ratesOf(a, momTot, order))) { gap = g; momDone = a; return true; }
+      return false;
+    });
+    if (!momDone) { gap = 0.02; momDone = allocByRank(momTot, done, order, gap); }
+
+    /* 4) صفحات: (قسم × فئة)، والصفوف بتحمل اللحظات */
+    var DEPT_W = { 'العناية': 23, 'الحضانة': 27, 'العمليات': 20, 'كشك النسا': 13, 'الداخلي': 24, 'الرعاية الوسطية': 14, 'الكلى': 20, 'الاستقبال': 26, 'العيادات': 27, 'التعقيم': 8 };
+    var buckets = {}; /* key = dept|cat -> {dept,cat,rows:[]} */
+    var catTot = {}, catDone = {};
+    CATS.forEach(function (c) { catTot[c[0]] = 0; catDone[c[0]] = 0; });
+
+    MOMENTS.forEach(function (m) {
+      var cTotals = opp[m[0]] || {};
+      var cDone = allocByRank(cTotals, momDone[m[0]] || 0, catOrder, gap);
+      catOrder.forEach(function (ck) {
+        var o = cTotals[ck] || 0;
+        if (!o) return;
+        var dd = Math.min(o, cDone[ck] || 0);
+        catTot[ck] += o; catDone[ck] += dd;
+        var perDeptO = largestRemainder(DEPT_W, o);
+        var perDeptD = largestRemainder(perDeptO, dd);
+        DEPTS.forEach(function (d) {
+          var od = perDeptO[d] || 0;
+          if (!od) return;
+          var key = d + '|' + ck;
+          if (!buckets[key]) buckets[key] = { dept: d, cat: ck, rows: [] };
+          var dn = Math.min(od, perDeptD[d] || 0);
+          for (var i = 0; i < od; i++) buckets[key].rows.push({ m: m[0], a: i < dn ? (i % 2 ? 'soap' : 'rub') : 'none' });
+        });
       });
     });
+
+    data.demoPages = [];
+    Object.keys(buckets).forEach(function (key) {
+      var bk = buckets[key];
+      var pg = newPage();
+      pg.dept = bk.dept; pg.cat = bk.cat; pg.catOther = bk.cat === 'other' ? 'فني إشاعة' : '';
+      pg.assessor = 'فريق مكافحة العدوى'; pg.gov = 'مطروح'; pg.hosp = 'الحمام المركزي';
+      pg.date = spec.month + '-15'; pg.demo = true; pg.rows = bk.rows;
+      data.demoPages.push(pg);
+    });
+
+    /* تصحيح أخير: خلي المعمول بالظبط = النتيجة (التقريب بين الأقسام والفئات بيزود أو ينقص واحد).
+       الزيادة بتتحط في أعلى لحظة في الترتيب، والنقص بيتشال من أقل لحظة — عشان الترتيب يفضل سليم. */
+    var refs = [];
+    data.demoPages.forEach(function (pg) {
+      (pg.rows || []).forEach(function (r, i) { refs.push({ pg: pg, i: i, m: r.m }); });
+    });
+    function countDone() {
+      var n = 0;
+      data.demoPages.forEach(function (pg) { (pg.rows || []).forEach(function (r) { if (r && r.a && r.a !== 'none') n++; }); });
+      return n;
+    }
+    var rankOf = {};
+    order.forEach(function (k, idx) { rankOf[k] = idx; });
+    var guard2 = 0;
+    while (countDone() !== done && guard2++ < 4000) {
+      var need = done - countDone();
+      var pick = null;
+      if (need > 0) {
+        refs.slice().sort(function (a, b) { return (rankOf[a.m] || 0) - (rankOf[b.m] || 0); }).some(function (x) {
+          if (x.pg.rows[x.i].a === 'none' || !x.pg.rows[x.i].a) { pick = x; return true; }
+          return false;
+        });
+        if (pick) pick.pg.rows[pick.i].a = (pick.i % 2 ? 'soap' : 'rub');
+      } else {
+        refs.slice().sort(function (a, b) { return (rankOf[b.m] || 0) - (rankOf[a.m] || 0); }).some(function (x) {
+          if (x.pg.rows[x.i].a && x.pg.rows[x.i].a !== 'none') { pick = x; return true; }
+          return false;
+        });
+        if (pick) pick.pg.rows[pick.i].a = 'none';
+      }
+      if (!pick) break;
+    }
+
+    /* الأرقام النهائية من الصفحات نفسها */
+    var mTot = {}, mDone = {}, cTot = {}, cDone = {};
+    data.demoPages.forEach(function (pg) {
+      (pg.rows || []).forEach(function (r) {
+        if (!r || !r.m) return;
+        mTot[r.m] = (mTot[r.m] || 0) + 1; cTot[pg.cat] = (cTot[pg.cat] || 0) + 1;
+        if (r.a && r.a !== 'none') { mDone[r.m] = (mDone[r.m] || 0) + 1; cDone[pg.cat] = (cDone[pg.cat] || 0) + 1; }
+      });
+    });
+    var realDone = countDone();
+
+    var yy = String(spec.month).slice(0, 4), mi = Number(String(spec.month).slice(5, 7)) || 1;
+    data.header = { gov: 'مطروح', hosp: 'الحمام المركزي', month: MONTHS[mi - 1] || '', year: yy };
+    var momRates = ratesOf(mDone, mTot, order);
+    var catRates = ratesOf(cDone, cTot, catOrder);
+    data.demoMeta = {
+      month: spec.month, want: want, done: realDone, total: T,
+      achieved: Math.round(realDone * 10000 / T) / 100, by: 'فريق مكافحة العدوى',
+      momRates: momRates, catRates: catRates,
+      momOrderOK: orderedOK(momRates), catOrderOK: orderedOK(catRates)
+    };
     save();
+    return data.demoMeta;
   }
+
+
+
 
   function bind() {
     var root = $('hyRoot');
@@ -430,14 +641,14 @@ window.IPCHygiene = (function () {
     root._bound = true;
 
     root.addEventListener('click', function (e) {
-      var t = e.target.closest('[data-hy-view],[data-hy-newpage],[data-hy-openpage],[data-hy-ra],[data-hy-morerows],[data-hy-savepage],[data-hy-demo],[data-hy-clear],[data-hy-xl]');
+      var t = e.target.closest('[data-hy-view],[data-hy-newpage],[data-hy-openpage],[data-hy-ra],[data-hy-morerows],[data-hy-savepage],[data-hy-demo],[data-hy-cleardemo],[data-hy-showdemo],[data-hy-clear],[data-hy-cfyes],[data-hy-cfno],[data-hy-xl]');
       if (!t) return;
       if (t.hasAttribute('data-hy-xl')) { exportXlsx(); return; }
       if (t.hasAttribute('data-hy-view')) { state.view = t.getAttribute('data-hy-view'); state.page = null; render(); window.scrollTo(0, 0); return; }
       if (t.hasAttribute('data-hy-newpage')) { state.page = newPage(); state.view = 'form1'; render(); window.scrollTo(0, 0); return; }
       if (t.hasAttribute('data-hy-openpage')) {
         var id = t.getAttribute('data-hy-openpage');
-        data.pages.forEach(function (p) { if (p.id === id) state.page = p; });
+        data.pages.concat(data.demoPages || []).forEach(function (p) { if (p.id === id) state.page = p; });
         state.view = 'form1'; render(); window.scrollTo(0, 0); return;
       }
       if (t.hasAttribute('data-hy-ra')) {
@@ -461,21 +672,71 @@ window.IPCHygiene = (function () {
         if (!p3.cat) { toast('اختار الفئة المهنية'); return; }
         if (!filled) { toast('سجّل فرصة واحدة على الأقل'); return; }
         var found = -1;
-        data.pages.forEach(function (x, i) { if (x.id === p3.id) found = i; });
-        if (found >= 0) data.pages[found] = p3; else data.pages.push(p3);
+        var bucket = p3.demo ? (data.demoPages || (data.demoPages = [])) : data.pages;
+        bucket.forEach(function (x, i) { if (x.id === p3.id) found = i; });
+        if (found >= 0) bucket[found] = p3; else bucket.push(p3);
         data.header = { gov: p3.gov || data.header.gov, hosp: p3.hosp || data.header.hosp };
         save(); state.page = null; state.view = 'form1'; render(); toast('الصفحة اتحفظت');
         return;
       }
+      if (t.hasAttribute('data-hy-cfyes')) {
+        var f = state.confirm && state.confirm.fn;
+        state.confirm = null;
+        if (f) f(); else render();
+        return;
+      }
+      if (t.hasAttribute('data-hy-cfno')) { state.confirm = null; render(); return; }
       if (t.hasAttribute('data-hy-demo')) {
         var okDev = false;
         try { okDev = !!(window.IPCAdmin && window.IPCAdmin.isAdmin && window.IPCAdmin.isAdmin()); } catch (e) { okDev = false; }
         if (!okDev) { toast('الزر ده للمشرف بس'); return; }
-        if (!window.confirm('هيتولّد 202 فرصة تجريبية جوه نفس سجلك الحقيقي. تكمّل؟')) return;
-        demo(); state.page = null; state.view = 'form1'; render(); toast('اتولّد رصد تجريبي 202 فرصة');
+        var mEl = document.getElementById('hy-demo-m'), yEl = document.getElementById('hy-demo-y');
+        var pEl = document.getElementById('hy-demo-pct'), tEl = document.getElementById('hy-demo-total');
+        var mm = (yEl ? yEl.value : '2026') + '-' + ('0' + (mEl ? mEl.value : '10')).slice(-2);
+        var pct = pEl ? Number(pEl.value) : 43.07;
+        var tot = tEl ? Number(tEl.value) : 202;
+        if (!(pct >= 0 && pct <= 100)) { toast('اكتب نتيجة من 0 لـ100'); return; }
+        if (!(tot > 0)) { toast('اكتب عدد فرص أكبر من صفر'); return; }
+        function rankOf(prefix, ids) {
+          var arr = ids.map(function (id, i) {
+            var el = document.getElementById(prefix + id);
+            return { id: id, r: el ? Number(el.value) : i + 1, i: i };
+          });
+          arr.sort(function (a, b) { return (a.r - b.r) || (a.i - b.i); });
+          return arr.map(function (x) { return x.id; });
+        }
+        var momOrder = rankOf('hy-mo-', MOMENTS.map(function (x) { return x[0]; }));
+        var catOrder = rankOf('hy-co-', CATS.map(function (x) { return x[0]; }));
+        var spec = { month: mm, pct: pct, total: tot, momOrder: momOrder, catOrder: catOrder };
+        var doneSel = Math.round(tot * pct / 100);
+        var achSel = Math.round(doneSel * 10000 / tot) / 100;
+        var oldDemo = (data.demoPages || []).length;
+        askConfirm('هيتولّد سيناريو تجريبي لشهر ' + mm + ': ' + tot + ' فرصة، والنتيجة ' + pct + '٪ (' + doneSel + ' من ' + tot + ' = ' + achSel + '٪).' +
+          (oldDemo ? ' والبيانات التجريبية القديمة (' + oldDemo + ' صفحة) هتتبدل.' : '') +
+          ' صفحاتك الحقيقية (' + data.pages.length + ' صفحة) مش هتتلمس.', function () {
+          demo(spec); state.page = null; state.view = 'form1'; state.showDemo = true; render();
+          toast('اتولّد السيناريو — ' + achSel + '٪');
+        });
         return;
       }
-      if (t.hasAttribute('data-hy-clear')) { data.pages = []; save(); state.page = null; render(); toast('اتمسح الكل'); return; }
+      if (t.hasAttribute('data-hy-cleardemo')) {
+        var okDev2 = false;
+        try { okDev2 = !!(window.IPCAdmin && window.IPCAdmin.isAdmin && window.IPCAdmin.isAdmin()); } catch (e) { okDev2 = false; }
+        if (!okDev2) { toast('الزر ده للمشرف بس'); return; }
+        var dn2 = (data.demoPages || []).length;
+        askConfirm('هتمسح البيانات التجريبية (' + dn2 + ' صفحة). صفحاتك الحقيقية (' + data.pages.length + ' صفحة) مش هتتأثر.', function () {
+          data.demoPages = []; state.showDemo = false; save(); render(); toast('اتمسحت البيانات التجريبية');
+        });
+        return;
+      }
+      if (t.hasAttribute('data-hy-showdemo')) { state.showDemo = !state.showDemo; render(); return; }
+      if (t.hasAttribute('data-hy-clear')) {
+        var realN = data.pages.length;
+        askConfirm('هتمسح كل صفحاتك الحقيقية (' + realN + ' صفحة) نهائيًا، ومش هينفع ترجعها. البيانات التجريبية مش هتتأثر.', function () {
+          data.pages = []; save(); state.page = null; state.confirm = null; render(); toast('اتمسحت الصفحات الحقيقية');
+        });
+        return;
+      }
     });
 
     root.addEventListener('change', function (e) {
@@ -536,6 +797,12 @@ window.IPCHygiene = (function () {
       '.hy-ab.on.soap{background:#e8f1fa;border-color:#9dc0de;color:#14456b}',
       '.hy-ab.on.none{background:#fdeceb;border-color:#e3a9a4;color:#9b1c1c}',
       '.hy-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:4px}',
+      '.hy-cf{position:fixed;inset:0;z-index:90;background:#0b1a1f99;display:grid;place-items:center;padding:18px}',
+      '.hy-cfb{background:#fff;border-radius:16px;padding:16px;max-width:420px;width:100%;box-shadow:0 18px 40px -20px #0009}',
+      '.hy-cfm{font-size:13px;line-height:1.9;color:var(--ink);margin-bottom:12px}',
+      '.hy-cfa{display:grid;grid-template-columns:1fr 1fr;gap:8px}',
+      '.hy-cfy{min-height:48px;border:0;border-radius:12px;background:var(--red);color:#fff;font-weight:800;font-family:inherit;font-size:12.5px}',
+      '.hy-cfn{min-height:48px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);font-weight:800;font-family:inherit;font-size:12.5px}',
       '.hy-tbl{border-collapse:collapse;font-size:11px}',
       '.hy-tbl th,.hy-tbl td{border:1px solid #e2e6e9;padding:5px 7px;white-space:nowrap;text-align:center}',
       '.hy-tbl thead th{background:#eef3f6;font-weight:800;color:var(--teal-d);font-size:10.5px}',
