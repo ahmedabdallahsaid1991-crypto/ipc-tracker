@@ -8,7 +8,7 @@
   var CATS = [{ id: 'nur', t: 'تمريض' }, { id: 'doc', t: 'طبيب' }, { id: 'wkr', t: 'عامل' }, { id: 'tech', t: 'فني' }];
   var LEVELS = { 1: 'سهل', 2: 'متوسط', 3: 'صعب' };
   /* الأقسام اللي بتتسحب منها أسئلة كل قسم: العام دايمًا + بنك القسم لو موجود */
-  var GEN = ['definitions', 'truefalse', 'mcq', 'gen-sp', 'gen-surv', 'gen-bun', 'sec-iso', 'ext-inj', 'ext-linen', 'ext-env', 'ext-clean2', 'ext-waste'];
+  var GEN = ['truefalse', 'mcq', 'gen-sp', 'gen-surv', 'gen-bun', 'sec-iso', 'ext-inj', 'ext-linen', 'ext-env', 'ext-clean2', 'ext-waste', 'ext-defs', 'ext-reviewed'];
   var DEPT_SEC = {
     'العمليات': ['sec-or'],
     'التعقيم': ['sec-cssd'],
@@ -25,7 +25,8 @@
     'sec-or': [3, 3, 1, 2], 'sec-cssd': [2, 1, 1, 3], 'sec-icu': [3, 3, 1, 2],
     'sec-lab': [1, 1, 0, 3], 'sec-bb': [1, 1, 0, 3], 'sec-iso': [3, 3, 1, 2],
     'ext-linen': [2, 1, 3, 1], 'ext-inj': [3, 3, 0, 1], 'ext-env': [2, 1, 3, 1],
-    'ext-waste': [2, 1, 3, 1], 'ext-clean2': [2, 1, 3, 1], 'ext-lab2': [1, 1, 0, 3], 'ext-bb2': [1, 1, 0, 3]
+    'ext-waste': [2, 1, 3, 1], 'ext-clean2': [2, 1, 3, 1], 'ext-lab2': [1, 1, 0, 3], 'ext-bb2': [1, 1, 0, 3],
+    'ext-defs': [3, 3, 1, 2], 'ext-reviewed': [3, 3, 2, 2]
   };
   var SCEN = ['أثناء', 'عند', 'إذا', 'مريض', 'حالة', 'انسكاب', 'حدث', 'أصيب', 'قبل إدخال'];
 
