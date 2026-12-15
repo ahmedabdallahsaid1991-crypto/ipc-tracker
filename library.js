@@ -344,7 +344,7 @@ window.IPCLibrary = (function () {
 ];
 
   var GROUPS = ['الكل', 'الدليل القومي', 'العروض', 'السياسات', 'WHO', 'CDC'];
-  var state = { g: 'الكل', q: '' };
+  var state = { src: null, srcLoading: false, g: 'الكل', q: '' };
 
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
@@ -421,6 +421,21 @@ window.IPCLibrary = (function () {
           '<a class="lb-open" href="' + esc(i.u) + '" target="_blank" rel="noopener">فتح</a></div>';
       });
     });
+    h += '<div class="lb-g">المراجع (المصادر)<span>' + (state.src ? state.src.length : 0) + '</span></div>';
+    if (!state.src) {
+      h += '<div class="hint">بيحمّل المراجع…</div>';
+    } else {
+      ['ar', 'en'].forEach(function (lg) {
+        var rows = state.src.filter(function (x) { return (x.lang === 'en') === (lg === 'en'); });
+        if (!rows.length) return;
+        h += '<div class="lb-g">' + (lg === 'ar' ? 'مراجع عربية' : 'English references') + '<span>' + rows.length + '</span></div>';
+        rows.forEach(function (x) {
+          var lb = (lg === 'en' && x.label_en) ? x.label_en : (x.label || '');
+          h += '<div class="lb-row"><div class="lb-r1"><b>' + esc(lb) + '</b><small>' + esc(x.url ? 'مرجع إلكتروني' : 'مرجع مطبوع') + '</small></div>' +
+            (x.url ? '<a class="lb-open" href="' + esc(x.url) + '" target="_blank" rel="noopener">فتح</a>' : '') + '</div>';
+        });
+      });
+    }
     h += '<div class="lb-note">الدليل القومي (13 ميجا + 7.65 ميجا) والعروض بتفتح من درايف بتاع أحمد مش من التطبيق، عشان الريبو عام وحدود GitHub Pages. المراجع اللي مكتوب عليها عدد صفحات هي اللي اتفحصت فعلًا.</div>';
     root.innerHTML = h;
   }
@@ -438,5 +453,17 @@ window.IPCLibrary = (function () {
     });
   }
 
-  return { open: function () { injectCSS(); bind(); render(); } };
+  function loadSources() {
+    if (state.srcLoading) return;
+    state.srcLoading = true;
+    fetch('./sources.json', { cache: 'default' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) {
+        var arr = (j && j.sources) || [];
+        state.src = arr.filter(function (x) { return x && (x.label || x.label_en); });
+        render();
+      })
+      .catch(function () { state.src = []; render(); });
+  }
+  return { open: function () { injectCSS(); bind(); if (!state.src) loadSources(); render(); } };
 })();

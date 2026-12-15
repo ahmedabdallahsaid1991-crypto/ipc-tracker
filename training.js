@@ -259,7 +259,7 @@ window.IPCTraining = (function () {
     var v = state.view;
     function b(k, t) { return '<button class="chip-btn' + (v === k ? ' on' : '') + '" type="button" data-tr-nav="' + k + '">' + t + '</button>'; }
     var tgl = '<button class="chip-btn" type="button" data-tr-lang="1" style="margin-inline-start:auto;font-weight:700">' + (lang() === 'en' ? 'عربي' : 'EN') + '</button>';
-    return '<div class="chips" style="margin-bottom:10px">' + b('units', 'الوحدات') + b('bank', 'بنك الأسئلة') + b('keys', 'الإجابات') + b('dept', 'أسئلة الأقسام') + b('sources', 'المراجع') + b('register', 'السجل') + tgl + '</div>';
+    return '<div class="chips" style="margin-bottom:10px">' + b('units', 'الوحدات') + b('bank', 'بنك الأسئلة') + b('keys', 'الإجابات') + b('dept', 'أسئلة الأقسام') + b('register', 'السجل') + tgl + '</div>';
   }
 
   function whoCard() {
