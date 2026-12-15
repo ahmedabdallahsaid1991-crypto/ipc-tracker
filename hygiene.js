@@ -218,7 +218,11 @@ window.IPCHygiene = (function () {
         '<button class="rn-x" type="button" data-hy-openpage="' + p.id + '">فتح</button></div>';
     });
     html += '</div>';
-    html += '<div class="rn-two"><button class="btn" type="button" data-hy-demo="1">بيانات تجريبية (202)</button>' +
+    /* زر البيانات التجريبية لمشرف الجهاز بس — أي حد تاني مش بيشوفه خالص */
+    var isDevAdmin = false;
+    try { isDevAdmin = !!(window.IPCAdmin && window.IPCAdmin.isAdmin && window.IPCAdmin.isAdmin()); } catch (e) { isDevAdmin = false; }
+    html += '<div class="rn-two">' +
+      (isDevAdmin ? '<button class="btn" type="button" data-hy-demo="1">بيانات تجريبية (202) — للمشرف</button>' : '') +
       '<button class="btn" type="button" data-hy-clear="1">مسح الكل</button></div>';
     return html;
   }
@@ -463,7 +467,14 @@ window.IPCHygiene = (function () {
         save(); state.page = null; state.view = 'form1'; render(); toast('الصفحة اتحفظت');
         return;
       }
-      if (t.hasAttribute('data-hy-demo')) { demo(); state.page = null; state.view = 'form1'; render(); toast('اتولّد رصد تجريبي 202 فرصة'); return; }
+      if (t.hasAttribute('data-hy-demo')) {
+        var okDev = false;
+        try { okDev = !!(window.IPCAdmin && window.IPCAdmin.isAdmin && window.IPCAdmin.isAdmin()); } catch (e) { okDev = false; }
+        if (!okDev) { toast('الزر ده للمشرف بس'); return; }
+        if (!window.confirm('هيتولّد 202 فرصة تجريبية جوه نفس سجلك الحقيقي. تكمّل؟')) return;
+        demo(); state.page = null; state.view = 'form1'; render(); toast('اتولّد رصد تجريبي 202 فرصة');
+        return;
+      }
       if (t.hasAttribute('data-hy-clear')) { data.pages = []; save(); state.page = null; render(); toast('اتمسح الكل'); return; }
     });
 

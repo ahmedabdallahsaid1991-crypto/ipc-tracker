@@ -43,7 +43,7 @@ window.IPCJobs = (function () {
       if (shared) { c.work_relations = shared; c._wrShared = true; }
       if (o) {
         for (var k2 in o) c[k2] = o[k2];
-        if (o.work_relations) { c._wrDevice = true; c._wrBoth = !!shared; }
+        if (o && 'work_relations' in o) { c._wrDevice = true; c._wrBoth = !!shared; }
       }
       out.push(c);
     });
@@ -210,6 +210,18 @@ window.IPCJobs = (function () {
   }
   function readVal(id) { var el = $(id); return el ? String(el.value || '').trim() : ''; }
 
+  /* الصف الأساسي + النص المشترك، من غير تعديلات الجهاز — بنقارن بيه عشان
+     الحفظ ما يكتبش نسخة كاملة من الصف، ويكتب الحقول اللي اتغيّرت بس. */
+  function refFor(id) {
+    var b = null;
+    (base || []).forEach(function (j, i) { if ((j.id || ('b' + i)) === id) b = j; });
+    if (!b) return null;
+    var c = {};
+    for (var k in b) c[k] = b[k];
+    if (remote && remote[id]) c.work_relations = remote[id];
+    return c;
+  }
+
   function saveEditor(btnId) {
     var id = btnId || state.editId;
     var obj = {
@@ -222,7 +234,16 @@ window.IPCJobs = (function () {
     var inBase = false;
     (base || []).forEach(function (j, i) { if ((j.id || ('b' + i)) === id) inBase = true; });
     if (inBase) {
-      edits.overrides[id] = obj;
+      var ref = refFor(id) || {};
+      var prev = edits.overrides[id] || {};
+      var next = {};
+      Object.keys(prev).forEach(function (k) { if (!(k in obj)) next[k] = prev[k]; });
+      Object.keys(obj).forEach(function (k) {
+        var same = JSON.stringify(obj[k]) === JSON.stringify(ref[k]);
+        if (same) delete next[k]; else next[k] = obj[k];
+      });
+      if (Object.keys(next).length) edits.overrides[id] = next;
+      else delete edits.overrides[id];
     } else {
       var found = false;
       for (var k = 0; k < edits.added.length; k++) {
