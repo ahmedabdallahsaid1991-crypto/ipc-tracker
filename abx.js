@@ -114,6 +114,58 @@ window.IPCAntibiotic = (function () {
     return h;
   }
 
+  /* ---------- الأسماء التجارية: ربط مؤكد فقط، مفيش تخمين ---------- */
+  function brands() { return (data.brands || []); }
+  function findBrand(q) {
+    var nq = String(q || '').trim().toLowerCase();
+    if (!nq) return [];
+    return brands().filter(function (b) {
+      return String(b.brand || '').toLowerCase().indexOf(nq) >= 0 || String(b.generic || '').toLowerCase().indexOf(nq) >= 0;
+    });
+  }
+  function brandsOfGeneric(g) {
+    return brands().filter(function (b) { return b.generic === g; });
+  }
+  function brandCard(b) {
+    var d = drugList().filter(function (x) { return x.name === b.generic; })[0] || null;
+    return '<div class="card" style="padding:10px;margin-top:8px;background:#fbfcfc">' +
+      '<div style="display:flex;justify-content:space-between;gap:8px;align-items:center">' +
+      '<div><b style="font-size:13px">' + esc(b.brand) + '</b> <span class="small muted">← ' + esc(b.generic) + '</span>' +
+      '<div style="margin-top:5px;display:flex;gap:6px;flex-wrap:wrap">' +
+      (d ? '<span style="font-size:10.5px;padding:2px 7px;border-radius:999px;background:#e6f2f0;color:#0f6b60">' + esc(d.tier) + '</span>' : '<span style="font-size:10.5px;padding:2px 7px;border-radius:999px;background:#f6f7f8;color:#8a979d">مش في القائمة</span>') +
+      awareBadge(b.generic) +
+      '</div></div>' +
+      '<button class="btn small" type="button" data-abx-unlink="' + esc(b.brand) + '">فك الربط</button></div>' +
+      '<div class="small muted" style="margin-top:6px">المصدر: ' + esc(b.src || 'غير مذكور') + '</div></div>';
+  }
+
+  function brandsView() {
+    var q = state.brandQ || '';
+    var hits = findBrand(q);
+    var all = brands();
+    var h = '<div class="card" style="padding:12px 13px"><b>الأسماء التجارية</b>' +
+      '<div class="rn-hint">اكتب اسم تجاري أو اسم عام. التطبيق يقترح الاسم العام والمجموعة، ومش بيربط حاجة من نفسه — الربط بيتم بتأكيدك مرة واحدة ويفضل محفوظ.</div>' +
+      '<div class="abx-f" style="margin-top:10px"><label>بحث</label><input type="text" data-abx-brandq value="' + esc(q) + '" placeholder="اسم تجاري أو عام…"></div>';
+    if (q) {
+      h += '<div class="rn-hint">' + (hits.length ? hits.length + ' نتيجة' : 'مفيش ربط محفوظ بالاسم ده. لو عارفه، اربطه تحت مرة واحدة.') + '</div>';
+      hits.forEach(function (b) { h += brandCard(b); });
+    }
+    h += '</div>';
+
+    h += '<div class="card" style="padding:12px 13px"><b>ربط جديد</b>' +
+      '<div class="rn-hint">الربط بيتحفظ مع مصدره. أي اسم مش متأكد منه يفضل غير مربوط.</div>' +
+      '<div class="abx-f" style="margin-top:10px"><label>الاسم التجاري</label><input type="text" data-abx-newbrand placeholder="مثال: اسم تجاري كما هو مكتوب"></div>' +
+      '<div class="abx-f"><label>الاسم العام</label><select data-abx-newgeneric>' + drugOptions('') + '</select></div>' +
+      '<div class="abx-f"><label>المصدر</label><input type="text" data-abx-newsrc placeholder="من فين الربط ده؟ (علبة الدواء / دستور الأدوية / قائمة المستشفى)"></div>' +
+      '<button class="btn btn-primary" type="button" data-abx-linkbrand="1" style="width:100%">اربط</button></div>';
+
+    h += '<div class="card" style="padding:12px 13px"><b>كل الروابط (' + all.length + ')</b>';
+    if (!all.length) h += '<div class="rn-hint" style="margin-top:8px">مفيش ولا ربط محفوظ لسه.</div>';
+    all.forEach(function (b) { h += brandCard(b); });
+    h += '</div>';
+    return h;
+  }
+
   function drugsView() {
     var tiers = (drugDef && drugDef.tiers) || [];
     var hidden = (data.list && data.list.hidden) || [];
@@ -244,7 +296,7 @@ window.IPCAntibiotic = (function () {
         return '<button type="button" data-abx-var="' + k + '" class="' + (v === k ? 'on' : '') + '">' + VARIANTS[k].t + '</button>';
       }).join('') + '</div>' +
       '<div class="abx-yn" style="margin-top:8px">' +
-      [['list', 'التقييمات'], ['disp', 'صرف المضادات'], ['drugs', 'قائمة المضادات']].map(function (x) {
+      [['list', 'التقييمات'], ['disp', 'صرف المضادات'], ['drugs', 'قائمة المضادات'], ['brands', 'الأسماء التجارية']].map(function (x) {
         return '<button type="button" data-abx-view="' + x[0] + '" class="' + (state.view === x[0] ? 'on' : '') + '">' + x[1] + '</button>';
       }).join('') + '</div></div>';
     return h;
@@ -359,6 +411,7 @@ window.IPCAntibiotic = (function () {
     var body;
     if (state.view === 'form') body = formCard(curRec());
     else if (state.view === 'drugs') body = drugsView();
+    else if (state.view === 'brands') body = brandsView();
     else if (state.view === 'disp') body = dispView();
     else body = listCard();
     root.innerHTML = headerCard() + body;
@@ -386,7 +439,7 @@ window.IPCAntibiotic = (function () {
     if (!root || root._bound) return;
     root._bound = true;
     root.addEventListener('click', function (e) {
-      var t = e.target.closest('[data-abx-var],[data-abx-view],[data-abx-new],[data-abx-back],[data-abx-addrow],[data-abx-save],[data-abx-edit],[data-abx-rm],[data-abx-delrow],[data-abx-yn],[data-abx-del],[data-abx-undel],[data-abx-delnew],[data-abx-adddrug]');
+      var t = e.target.closest('[data-abx-var],[data-abx-view],[data-abx-new],[data-abx-back],[data-abx-addrow],[data-abx-save],[data-abx-edit],[data-abx-rm],[data-abx-delrow],[data-abx-yn],[data-abx-del],[data-abx-undel],[data-abx-delnew],[data-abx-adddrug],[data-abx-linkbrand],[data-abx-unlink]');
       if (!t) return;
       if (t.hasAttribute('data-abx-view')) {
         state.view = t.getAttribute('data-abx-view'); state.err = '';
@@ -409,6 +462,21 @@ window.IPCAntibiotic = (function () {
         var dn = t.getAttribute('data-abx-delnew');
         data.list = data.list || { items: [], hidden: [] };
         data.list.items = (data.list.items || []).filter(function (x) { return x.name !== dn; });
+        save(); render(); return;
+      }
+      if (t.hasAttribute('data-abx-linkbrand')) {
+        var bn = String((document.querySelector('[data-abx-newbrand]') || {}).value || '').trim();
+        var gg = String((document.querySelector('[data-abx-newgeneric]') || {}).value || '').trim();
+        var sc = String((document.querySelector('[data-abx-newsrc]') || {}).value || '').trim();
+        if (!bn || !gg) { toast('اكتب الاسم التجاري واختار الاسم العام'); return; }
+        data.brands = data.brands || [];
+        data.brands = data.brands.filter(function (x) { return x.brand !== bn; });
+        data.brands.push({ brand: bn, generic: gg, src: sc || 'غير مذكور', at: new Date().toISOString().slice(0, 10) });
+        save(); render(); toast('اتربط'); return;
+      }
+      if (t.hasAttribute('data-abx-unlink')) {
+        var ub = t.getAttribute('data-abx-unlink');
+        data.brands = (data.brands || []).filter(function (x) { return x.brand !== ub; });
         save(); render(); return;
       }
       if (t.hasAttribute('data-abx-adddrug')) {
@@ -453,6 +521,10 @@ window.IPCAntibiotic = (function () {
         var p = el.getAttribute('data-abx-row').split('|');
         curRec().rows[Number(p[0])][p[1]] = el.value; return;
       }
+    });
+    root.addEventListener('input', function (e) {
+      var el = e.target;
+      if (el.hasAttribute && el.hasAttribute('data-abx-brandq')) { state.brandQ = el.value; render(); var i2 = document.querySelector('[data-abx-brandq]'); if (i2) { i2.focus(); try { i2.setSelectionRange(i2.value.length, i2.value.length); } catch (x) {} } return; }
     });
     root.addEventListener('change', function (e) {
       var el = e.target;
