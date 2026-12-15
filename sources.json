@@ -211,6 +211,48 @@
    "label": "CDC — Guideline for Prevention of Catheter-Associated Urinary Tract Infections (2009)",
    "label_en": "CDC — Guideline for Prevention of Catheter-Associated Urinary Tract Infections (2009)",
    "url": "https://www.cdc.gov/infection-control/hcp/cauti/"
+  },
+  {
+   "id": "en-cdc-endo",
+   "lang": "en",
+   "label": "CDC/HICPAC — Essential Elements of a Reprocessing Program for Flexible Endoscopes",
+   "label_en": "CDC/HICPAC — Essential Elements of a Reprocessing Program for Flexible Endoscopes",
+   "url": "https://www.cdc.gov/hicpac/media/pdfs/essential-elements-508.pdf"
+  },
+  {
+   "id": "en-cdc-dialysis-core",
+   "lang": "en",
+   "label": "CDC — Core Interventions for Dialysis Bloodstream Infection Prevention",
+   "label_en": "CDC — Core Interventions for Dialysis Bloodstream Infection (BSI) Prevention",
+   "url": "https://www.cdc.gov/dialysis-safety/hcp/clinical-safety/index.html"
+  },
+  {
+   "id": "en-cdc-dialysis-ic",
+   "lang": "en",
+   "label": "CDC — Infection Control Guidelines for Hemodialysis (Dialysis Safety)",
+   "label_en": "CDC — Infection Control Guidelines for Hemodialysis",
+   "url": "https://www.cdc.gov/dialysis-safety/hcp/infection-control/hemodialysis.html"
+  },
+  {
+   "id": "en-cdc-breastmilk",
+   "lang": "en",
+   "label": "CDC — Breast Milk Storage and Preparation",
+   "label_en": "CDC — Breast Milk Storage and Preparation",
+   "url": "https://www.cdc.gov/breastfeeding/breast-milk-preparation-and-storage/handling-breastmilk.html"
+  },
+  {
+   "id": "en-cdc-nicu-clabsi",
+   "lang": "en",
+   "label": "CDC — Recommendations for Preventing CLABSI in Neonatal Intensive Care Units",
+   "label_en": "CDC — Recommendations for Prevention of Central Line-Associated Bloodstream Infections in NICUs",
+   "url": "https://www.cdc.gov/infection-control/hcp/nicu-clabsi/recommendations.html"
+  },
+  {
+   "id": "en-cdc-dental",
+   "lang": "en",
+   "label": "CDC — Dental Infection Control: Sterilization and Disinfection Summary",
+   "label_en": "CDC — Summary of Infection Prevention Practices in Dental Settings: Sterilization and Disinfection",
+   "url": "https://www.cdc.gov/dental-infection-control/hcp/summary/sterilization-disinfection.html"
   }
  ]
 }

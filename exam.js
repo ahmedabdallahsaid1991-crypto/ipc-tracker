@@ -84,7 +84,8 @@
               id: it.id, n: it.global_number || it.number || 0,
               q: it.question || it.term || '', options: it.options || [],
               answer: (it.correct_index == null ? null : it.correct_index),
-              model: it.model_answer || '', source: it.source || '', source_label: it.source_label || '', source_url: it.source_url || ''
+              model: it.model_answer || '', rat: it.rationale || '',
+              source: it.source || '', source_label: it.source_label || '', source_url: it.source_url || ''
             };
           })
         };
@@ -166,7 +167,7 @@
         qs: picked.map(function (p, i) {
           return {
             n: i + 1, id: p.it.id, secId: p.sec.id, secTitle: p.sec.title, type: p.sec.type,
-            q: p.it.q, options: p.it.options, answer: p.it.answer, model: p.it.model, lv: p.lv,
+            q: p.it.q, options: p.it.options, answer: p.it.answer, model: p.it.model, rat: p.it.rat, lv: p.lv,
             src: p.it.source_label || '', srcUrl: p.it.source_url || '',
             answerText: p.it.answer != null && p.it.options.length ? (p.it.options[p.it.answer] || '') : p.it.model
           };
@@ -437,7 +438,8 @@
           '<p style="font-size:14px;line-height:1.7">' + esc(q.q) + '</p>';
         h += '<div class="hint" style="color:#a33">إجابتك: ' + (w.blank ? 'ماسبتش إجابة' : (letter(w.your) + ') ' + esc(q.options[w.your] || ''))) + '</div>';
         h += '<div class="hint" style="color:#1f5d68;font-weight:700">الإجابة الصح: ' + (q.options.length ? (letter(q.answer) + ') ') : '') + esc(q.answerText || '') + '</div>';
-        if (q.model) h += '<div style="margin-top:6px;padding:9px 11px;border-radius:10px;background:#f3f6f8;border:1px solid #dde5ea;font-size:12.5px;line-height:1.7;color:#31434f"><b>الشرح:</b> ' + esc(q.model) + '</div>';
+        var expl = q.rat || q.model;
+        if (expl) h += '<div style="margin-top:6px;padding:9px 11px;border-radius:10px;background:#f3f6f8;border:1px solid #dde5ea;font-size:12.5px;line-height:1.7;color:#31434f"><b>الشرح:</b> ' + esc(expl) + '</div>';
         else h += '<div class="hint" style="margin-top:6px">مفيش شرح متخزن للسؤال ده في البنك.</div>';
         if (q.src) h += '<div class="hint" style="margin-top:6px">المصدر: ' + (q.srcUrl ? '<a href="' + esc(q.srcUrl) + '" target="_blank" rel="noopener">' + esc(q.src) + '</a>' : esc(q.src)) + '</div>';
         h += '</div>';
