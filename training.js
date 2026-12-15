@@ -153,6 +153,9 @@ window.IPCTraining = (function () {
       .then(function (j) {
         var arr = Array.isArray(j) ? j : (j && Array.isArray(j.sections) ? j.sections : []);
         bank.sections = arr.map(normSection);
+        /* رقم العرض: 1..N على ترتيب البنك، ومفتاح الإجابة المخزن يفضل it.n (global_number) */
+        var dn = 0;
+        bank.sections.forEach(function (s) { s.items.forEach(function (it) { it.dn = ++dn; }); });
         applyKeys();
       })
       .catch(function () {});
@@ -314,7 +317,7 @@ window.IPCTraining = (function () {
       html += '<div class="card tr-block"><div class="tr-bh">' + esc(s.title) + ' (' + s.items.length + ')</div>';
       s.items.forEach(function (it) {
         var badge = it.approved ? '<span class="tr-ok">✓ معتمد</span>' : '<span class="tr-pend">مقترح</span>';
-        html += '<div class="tr-q"><div class="tr-qh"><span class="tr-gn">' + it.n + '</span>' + badge + '</div>' +
+        html += '<div class="tr-q"><div class="tr-qh"><span class="tr-gn">' + (it.dn || it.n) + '</span>' + badge + '</div>' +
           '<p>' + esc(it.q) + (it.term_en ? ' <small class="tr-en">' + esc(it.term_en) + '</small>' : '') + '</p>';
         if (it.options && it.options.length) {
           html += '<div class="tr-opts">' + it.options.map(function (o, oi) {
@@ -442,7 +445,7 @@ window.IPCTraining = (function () {
   function questionsHTML(items, answers, setId) {
     return '<div class="tr-qs">' + items.map(function (it) {
       var given = answers[it.n];
-      var head = '<div class="tr-qh"><span class="tr-gn">' + it.n + '</span>' +
+      var head = '<div class="tr-qh"><span class="tr-gn">' + (it.dn || it.n) + '</span>' +
         (it.flag ? '<span class="tr-flag">⚑ محتاج مراجعة</span>' : '') + '</div>';
       var title = '<p' + dirA() + '>' + esc(L(it.q, it.q_en)) + (lang() === 'ar' && it.term_en ? ' <small class="tr-en">' + esc(it.term_en) + '</small>' : '') + '</p>';
 

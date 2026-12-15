@@ -79,6 +79,8 @@
           })
         };
       });
+      var dn = 0;
+      bank.forEach(function (s) { s.items.forEach(function (it) { it.dn = ++dn; }); });
       structure = res[1] || {};
       loading = null;
     }).catch(function (e) { loadErr = String(e && e.message || e); loading = null; });
@@ -252,7 +254,7 @@
             '<button class="chip-btn' + (lv === 1 ? ' on' : '') + '" type="button" data-ex-diff="' + esc(it.id) + '|1" style="min-height:38px;padding:4px 10px">سهل</button>' +
             '<button class="chip-btn' + (lv === 2 ? ' on' : '') + '" type="button" data-ex-diff="' + esc(it.id) + '|2" style="min-height:38px;padding:4px 10px">متوسط</button>' +
             '<button class="chip-btn' + (lv === 3 ? ' on' : '') + '" type="button" data-ex-diff="' + esc(it.id) + '|3" style="min-height:38px;padding:4px 10px">صعب</button>' +
-            '<span style="font-size:11px;color:#5b6f78;flex:1">' + esc(String(it.n)) + '. ' + esc(it.q.slice(0, 42)) + '</span></div>';
+            '<span style="font-size:11px;color:#5b6f78;flex:1">' + esc(String(it.dn || it.n)) + '. ' + esc(it.q.slice(0, 42)) + '</span></div>';
         });
         h += '</div>';
       });
