@@ -417,7 +417,7 @@ window.IPCSugg = (function () {
       if (t.hasAttribute('data-sg-seed')) {
         toast('بيرفع…');
         var self = window.IPCSugg;
-        if (self && self.seedFromCloud) self.seedFromCloud().then(function (n) { toast('اترفع ' + n + ' اقتراح للسيرفر'); }).catch(function (e) { toast('الرفع فشل: ' + ((e && e.message) || '')); });
+        if (self && self.seedFromCloud) self.seedFromCloud().then(function (n) { toast('اترفع ' + n + ' اقتراح للسيرفر'); }).catch(function (e) { toast('الرفع فشل: ' + ((e && (e.code ? e.code + ' — ' : '')) || '') + ((e && e.message) || 'مش معروف')); });
         return;
       }
       if (t.hasAttribute('data-sg-f')) {
@@ -492,6 +492,7 @@ window.IPCSugg = (function () {
       if (!admin()) { toast('الرفع للمشرف بس'); return Promise.resolve(0); }
       return fetch('./suggestions.json', { cache: 'default' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
         var arr = (j && j.suggestions) || [];
+        if (!arr.length) throw new Error('ملف suggestions.json مجابش ولا صف — يمكن نسخة قديمة متخزنة في الكاش');
         var rows = arr.map(function (x, i) {
           var o = JSON.parse(JSON.stringify(x));
           o.id = String(o.id || (((o.policy_code || 'sg') + '-' + h32(String(o.title || i))).replace(/\s+/g, '')));

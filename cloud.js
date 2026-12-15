@@ -320,7 +320,10 @@ import {
       return chain.then(function () {
         var batch = writeBatch(db);
         part.forEach(function (r) { batch.set(doc(db, coll, String(r.id)), r); });
-        return batch.commit().then(function () { sent += part.length; if (onProgress) onProgress(sent, list.length); });
+        return batch.commit().catch(function (e) {
+          var code = (e && (e.code || e.name)) || '';
+          throw new Error('القواعد رفضت الكتابة في «' + coll + '»' + (code ? ' (' + code + ')' : '') + (e && e.message ? ' — ' + e.message : ''));
+        }).then(function () { sent += part.length; if (onProgress) onProgress(sent, list.length); });
       });
     }, Promise.resolve()).then(function () { return sent; });
   }
