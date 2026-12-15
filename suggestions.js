@@ -28,7 +28,9 @@ window.IPCSugg = (function () {
   function ensureLoaded(cb) {
     if (loaded) { if (cb) cb(); return; }
     if (loading) { if (cb) loading.then(cb); return; }
-    loading = (window.__IPC_SUGG ? Promise.resolve(window.__IPC_SUGG) : fetch('./suggestions.json', { cache: 'default' }))
+    loading = (window.__IPC_SUGG
+        ? Promise.resolve({ ok: true, json: function () { return window.__IPC_SUGG; } })
+        : fetch('./suggestions.json', { cache: 'default' }))
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (j) {
         var arr = j ? (Array.isArray(j) ? j : (Array.isArray(j.items) ? j.items : (Array.isArray(j.suggestions) ? j.suggestions : []))) : [];
@@ -482,6 +484,7 @@ window.IPCSugg = (function () {
           var m = (r && r.meta) || {};
           window.__IPC_SUGG = { suggestions: items, note: m.note || '', counts: m.counts || null, policy_status: m.policy_status || [], generated: m.generated || '', excerpt_stats: m.excerpt_stats || null };
           loaded = false;
+          loading = null; /* محاولة قديمة (ملف مش موجود) متفضلش هي المصدر */
           ensureLoaded(render);
         }).catch(function () { ensureLoaded(render); });
         return;
