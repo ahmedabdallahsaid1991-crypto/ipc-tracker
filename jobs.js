@@ -5,6 +5,9 @@ window.IPCJobs = (function () {
 
   var base = null, loadErr = '';
   var edits = { overrides: {}, added: [], removed: [] };
+  /* النص المشترك لعلاقات العمل: بيتقرا من السحابة لعضو مفعّل بس، وبيعيش في الذاكرة
+     طول الجلسة — مش بيتخزن على الجهاز، عشان بعد الخروج محدش يشوفه. */
+  var remote = null, remoteTried = false;
   var state = { openId: null, editId: null, q: '' };
 
   function $(id) { return document.getElementById(id); }
@@ -36,7 +39,12 @@ window.IPCJobs = (function () {
       var c = {};
       for (var k in j) c[k] = j[k];
       c.id = id;
-      if (o) for (var k2 in o) c[k2] = o[k2];
+      var shared = (remote && remote[id]) || '';
+      if (shared) { c.work_relations = shared; c._wrShared = true; }
+      if (o) {
+        for (var k2 in o) c[k2] = o[k2];
+        if (o.work_relations) { c._wrDevice = true; c._wrBoth = !!shared; }
+      }
       out.push(c);
     });
     edits.added.forEach(function (j) { if (edits.removed.indexOf(j.id) < 0) out.push(j); });
@@ -68,7 +76,8 @@ window.IPCJobs = (function () {
           metaRow('موقع الوظيفة', j.location) +
           metaRow('يتبع ويرفع تقاريره إلى', j.reports_to) +
           metaRow('يتبع له', j.supervises) +
-          metaRow('علاقات العمل', j.work_relations) + '</div>';
+          metaRow('علاقات العمل', j.work_relations) + '</div>' +
+          (j._wrBoth ? '<div class="jb-empty" style="margin:-4px 0 10px">النص اللي فوق محرّر على الجهاز ده، وبيغلب النص المشترك مع أعضاء المستشفى.</div>' : '');
         html += '<div class="jb-sec"><b>ملخص الوظيفة</b>' + (empty(j.summary) ? '<div class="jb-empty">' + NOT_WRITTEN + '</div>' : '<p>' + esc(j.summary) + '</p>') + '</div>';
         html += '<div class="jb-sec"><b>المهام و المسئوليات' + (nd ? ' (' + nd + ')' : '') + '</b>' +
           (nd ? '<ol class="jb-list">' + j.duties.map(function (d) { return '<li>' + esc(d) + '</li>'; }).join('') + '</ol>' : '<div class="jb-empty">' + NOT_WRITTEN + '</div>') + '</div>';
@@ -125,6 +134,55 @@ window.IPCJobs = (function () {
     return html;
   }
 
+  function loadRemote() {
+    if (remoteTried) return;
+    remoteTried = true;
+    try {
+      if (!window.IPCCloud || !window.IPCCloud.loadJdwr) return;
+      window.IPCCloud.loadJdwr().then(function (v) {
+        if (v && typeof v === 'object') { remote = v; render(); }
+      }).catch(function () {});
+    } catch (e) {}
+  }
+
+  function canSeed() {
+    try {
+      var m = window.IPCCloud && window.IPCCloud.member && window.IPCCloud.member();
+      return !!(m && m.status === 'active' && m.role === 'admin' && m.facilityId === 'el-hamam-markazi');
+    } catch (e) { return false; }
+  }
+
+  function seedBlock() {
+    if (!canSeed()) return '';
+    return '<div class="card jb-block"><div class="jb-bh">علاقات العمل المشتركة (للمشرف)</div>' +
+      '<div class="jb-empty" style="margin-bottom:8px">بيانات «علاقات العمل» بتتقرا من السحابة لأعضاء المستشفى المعتمدين بس. الاستيراد هنا بيكتبها مرة واحدة، ومش بيتحفظ أي نص في ملفات التطبيق.</div>' +
+      '<input id="jb-seed-file" type="file" accept=".json,application/json" style="font-size:12px;margin-bottom:8px">' +
+      '<textarea id="jb-seed-text" class="jb-ta" rows="3" placeholder="أو الصق هنا محتوى الملف"></textarea>' +
+      '<button class="btn btn-primary" type="button" data-jb-seed="1" style="width:100%;margin-top:8px">استيراد وكتابة القيم</button></div>';
+  }
+
+  function doSeed(txt) {
+    var data = null;
+    try { data = JSON.parse(txt); } catch (e) { toast('الملف مش JSON صالح'); return; }
+    var vals = (data && data.values) ? data.values : data;
+    if (!vals || typeof vals !== 'object') { toast('مفيش قيم في الملف'); return; }
+    var clean = {}, n = 0;
+    Object.keys(vals).forEach(function (k) {
+      if (!/^b\d+$/.test(k)) return;
+      var v = vals[k];
+      if (typeof v !== 'string' || !v) return;
+      clean[k] = v; n++;
+    });
+    if (!n) { toast('مفيش قيم صالحة'); return; }
+    if (!window.confirm('هيتكتب ' + n + ' قيمة علاقات عمل لأعضاء المستشفى المعتمدين. تكمّل؟')) return;
+    window.IPCCloud.saveJdwr(clean).then(function () {
+      remote = Object.assign({}, remote || {}, clean);
+      render(); toast('اتكتبت ' + n + ' قيمة');
+    }).catch(function (e) {
+      toast('مقدرتش أكتب: ' + String((e && e.message) || e).slice(0, 40));
+    });
+  }
+
   function render() {
     var root = $('jbRoot');
     if (!root) return;
@@ -137,6 +195,7 @@ window.IPCJobs = (function () {
     }) : all;
     var html = '';
     if (state.editId || state.editId === '') html += editorHTML();
+    if (!state.editId) html += seedBlock();
     html += '<div class="card jb-block"><div class="fld" style="margin-bottom:0"><label>ابحث في الوظائف (' + all.length + ')</label>' +
       '<input id="jb-q" type="search" value="' + esc(state.q) + '" placeholder="اسم الوظيفة أو كلمة في المهام" autocomplete="off"></div></div>';
     html += '<div class="jb-list-wrap">' + (items.length ? listHTML(items) : '<div class="card jb-block"><div class="hint">مفيش وظيفة بالاسم ده.</div></div>') + '</div>';
@@ -188,8 +247,21 @@ window.IPCJobs = (function () {
     if (!root || root._bound) return;
     root._bound = true;
     root.addEventListener('click', function (e) {
-      var el = e.target.closest('[data-jb-open],[data-jb-edit],[data-jb-del],[data-jb-new],[data-jb-save],[data-jb-cancel]');
+      var el = e.target.closest('[data-jb-open],[data-jb-edit],[data-jb-del],[data-jb-new],[data-jb-save],[data-jb-cancel],[data-jb-seed]');
       if (!el) return;
+      if (el.hasAttribute('data-jb-seed')) {
+        var ta = $('jb-seed-text'), fi = $('jb-seed-file');
+        if (fi && fi.files && fi.files[0]) {
+          var fr = new FileReader();
+          fr.onload = function () { doSeed(String(fr.result || '')); };
+          fr.readAsText(fi.files[0]);
+        } else if (ta && ta.value.trim()) {
+          doSeed(ta.value);
+        } else {
+          toast('اختار ملف أو الصق المحتوى');
+        }
+        return;
+      }
       if (el.hasAttribute('data-jb-open')) {
         var id = el.getAttribute('data-jb-open');
         state.openId = state.openId === id ? null : id;
@@ -260,6 +332,7 @@ window.IPCJobs = (function () {
       injectCSS(); load(); bind();
       if (!base) { render(); loadBase().then(render); }
       else render();
+      loadRemote();
     }
   };
 })();

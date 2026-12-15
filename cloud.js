@@ -397,6 +397,25 @@ import {
       });
     });
   }
+  /* علاقات العمل في «التوصيف الوظيفي»: نص داخلي للمستشفى.
+     بيتخزن في مستند جوه بوابة النصوص الموجودة أصلاً (suggmeta): قراءة لعضو مفعّل
+     في الحمام المركزي بس، وكتابة للمشرف بس — نفس بوابة السياسات والاقتراحات والمضادات.
+     مفيش نسخة منه في أي ملف علني، ومش بيتخزن على الجهاز بعد الخروج من الحساب. */
+  function loadJdwr() {
+    if (!db || !user) return Promise.resolve(null);
+    return getDoc(doc(db, 'suggmeta', 'jdwr'))
+      .then(function (s) { return s.exists() ? (s.data().values || {}) : {}; })
+      .catch(function () { return null; });
+  }
+  function saveJdwr(values) {
+    if (!db || !user) return Promise.reject(new Error('لازم تسجيل دخول'));
+    return setDoc(doc(db, 'suggmeta', 'jdwr'), {
+      values: values, updatedAt: serverTimestamp(), by: (user && user.email) || ''
+    }, { merge: true }).then(function () { return true; });
+  }
+  api.loadJdwr = loadJdwr;
+  api.saveJdwr = saveJdwr;
+
   api.mergeSuggestions = mergeSuggestions;
   api.seedSuggestions = seedSuggestions;
 
