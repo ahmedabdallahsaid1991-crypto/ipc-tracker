@@ -455,6 +455,7 @@ body.editing .edit-banner{display:flex}
       <button type="button" data-screen="hheval">تقييم نظافة الأيدي (متعددة الوسائل)</button>
       <button type="button" data-screen="isoassess">تقييم عزل التلامس (متعددة الوسائل)</button>
       <button type="button" data-screen="isopat">تقييم عزل التلامس — مريض</button>
+      <button type="button" data-screen="bpat">تقييم الحزم — سجل لكل مريض</button>
       <button type="button" data-screen="si">الحقن الآمن</button>
       <button type="button" data-screen="at">الأساليب</button>
       <button type="button" data-screen="bd">الحزم</button>
@@ -590,6 +591,7 @@ body.editing .edit-banner{display:flex}
 <section class="screen" id="scr-hheval"><div id="hhRoot"></div></section>
 <section class="screen" id="scr-isoassess"><div id="iaRoot"></div></section>
 <section class="screen" id="scr-isopat"><div id="ipRoot"></div></section>
+<section class="screen" id="scr-bpat"><div id="bpRoot"></div></section>
 <section class="screen" id="scr-pack"><div id="pkRoot"></div></section>
 <section class="screen" id="scr-sero"><div id="srRoot"></div></section>
   <section class="screen" id="scr-staff"><div id="regRoot"></div></section>
@@ -672,38 +674,39 @@ body.editing .edit-banner{display:flex}
 <div class="upd" id="upd"><span>فيه نسخة جديدة من التطبيق</span><button type="button" id="updBtn">تحديث</button></div>
 
 <script>
-window.__IPC_BUILD_ID = '202612151215';
-window.__IPC_VERSION = "3.17.8";
+window.__IPC_BUILD_ID = '202612151230';
+window.__IPC_VERSION = "3.17.9";
 </script>
-<script src="./store.js?v=202612151215"></script>
-<script src="./training.js?v=202612151215"></script>
-<script src="./structure.js?v=202612151215"></script>
-<script src="./orientation.js?v=202612151215"></script>
-<script src="./surveillance.js?v=202612151215"></script>
-<script src="./jobs.js?v=202612151215"></script>
-<script src="./plans.js?v=202612151215"></script>
-<script src="./library.js?v=202612151215"></script>
-<script src="./actions.js?v=202612151215"></script>
-<script src="./status.js?v=202612151215"></script>
-<script src="./policies.js?v=202612151215"></script>
-<script src="./suggestions.js?v=202612151215"></script>
-<script src="./abx.js?v=202612151215"></script>
-<script src="./delete.js?v=202612151215"></script>
-<script src="./xlsx.js?v=202612151215"></script>
-<script src="./xlsxw.js?v=202612151215"></script>
-<script src="./register.js?v=202612151215"></script>
+<script src="./store.js?v=202612151230"></script>
+<script src="./training.js?v=202612151230"></script>
+<script src="./structure.js?v=202612151230"></script>
+<script src="./orientation.js?v=202612151230"></script>
+<script src="./surveillance.js?v=202612151230"></script>
+<script src="./jobs.js?v=202612151230"></script>
+<script src="./plans.js?v=202612151230"></script>
+<script src="./library.js?v=202612151230"></script>
+<script src="./actions.js?v=202612151230"></script>
+<script src="./status.js?v=202612151230"></script>
+<script src="./policies.js?v=202612151230"></script>
+<script src="./suggestions.js?v=202612151230"></script>
+<script src="./abx.js?v=202612151230"></script>
+<script src="./delete.js?v=202612151230"></script>
+<script src="./xlsx.js?v=202612151230"></script>
+<script src="./xlsxw.js?v=202612151230"></script>
+<script src="./register.js?v=202612151230"></script>
 <script src="./legacy.js?v=202612132230"></script>
-<script src="./handeval.js?v=202612151215"></script>
-<script src="./isoassess.js?v=202612151215"></script>
-<script src="./isopat.js?v=202612151215"></script>
-<script src="./rounds.js?v=202612151215"></script>
-<script src="./hygiene.js?v=202612151215"></script>
-<script src="./care.js?v=202612151215"></script>
-<script src="./iso.js?v=202612151215"></script>
-<script src="./admin.js?v=202612151215"></script>
-<script src="./monthly.js?v=202612151215"></script>
-<script src="./packrates.js?v=202612151215"></script>
-<script src="./serology.js?v=202612151215"></script>
+<script src="./handeval.js?v=202612151230"></script>
+<script src="./isoassess.js?v=202612151230"></script>
+<script src="./isopat.js?v=202612151230"></script>
+<script src="./bundlepat.js?v=202612151230"></script>
+<script src="./rounds.js?v=202612151230"></script>
+<script src="./hygiene.js?v=202612151230"></script>
+<script src="./care.js?v=202612151230"></script>
+<script src="./iso.js?v=202612151230"></script>
+<script src="./admin.js?v=202612151230"></script>
+<script src="./monthly.js?v=202612151230"></script>
+<script src="./packrates.js?v=202612151230"></script>
+<script src="./serology.js?v=202612151230"></script>
 <script>
 (function () {
   'use strict';
@@ -1226,10 +1229,10 @@ window.__IPC_VERSION = "3.17.8";
   }
 
   /* ================= تنقل ================= */
-  var SCREENS = { actions: 'scr-actions', status: 'scr-status', hh: 'scr-hh', si: 'scr-si', at: 'scr-at', bd: 'scr-bd', training: 'scr-training', structure: 'scr-structure', orientation: 'scr-orientation', surveillance: 'scr-surveillance', jobs: 'scr-jobs', plans: 'scr-plans', lib: 'scr-lib', rounds: 'scr-rounds', pack: 'scr-pack', sero: 'scr-sero', records: 'scr-records', staff: 'scr-staff', summary: 'scr-summary', admin: 'scr-admin', facility: 'scr-facility', pol: 'scr-pol', sugg: 'scr-sugg', hheval: 'scr-hheval', isoassess: 'scr-isoassess', isopat: 'scr-isopat', abx: 'scr-abx' };
+  var SCREENS = { actions: 'scr-actions', status: 'scr-status', hh: 'scr-hh', si: 'scr-si', at: 'scr-at', bd: 'scr-bd', training: 'scr-training', structure: 'scr-structure', orientation: 'scr-orientation', surveillance: 'scr-surveillance', jobs: 'scr-jobs', plans: 'scr-plans', lib: 'scr-lib', rounds: 'scr-rounds', pack: 'scr-pack', sero: 'scr-sero', records: 'scr-records', staff: 'scr-staff', summary: 'scr-summary', admin: 'scr-admin', facility: 'scr-facility', pol: 'scr-pol', sugg: 'scr-sugg', hheval: 'scr-hheval', isoassess: 'scr-isoassess', isopat: 'scr-isopat', bpat: 'scr-bpat', abx: 'scr-abx' };
 
   var GROUPS = [
-    { id: 'field', t: 'المسح الميداني', screens: ['hh', 'hheval', 'isoassess', 'isopat', 'si', 'at', 'bd', 'pack'] },
+    { id: 'field', t: 'المسح الميداني', screens: ['hh', 'hheval', 'isoassess', 'isopat', 'bpat', 'si', 'at', 'bd', 'pack'] },
     { id: 'surv', t: 'الترصد والمرورات', screens: ['surveillance', 'rounds', 'sero'] },
     { id: 'pols', t: 'السياسات', screens: ['pol'] },
     { id: 'sugg', t: 'الاقتراحات', screens: ['sugg'] },
@@ -1295,6 +1298,7 @@ window.__IPC_VERSION = "3.17.8";
     if (s === 'hheval' && window.IPCHandEval) { try { IPCHandEval.open(); } catch (e) {} }
     if (s === 'isoassess' && window.IPCIsolAssess) { try { IPCIsolAssess.open(); } catch (e) {} }
     if (s === 'isopat' && window.IPCIsolPat) { try { IPCIsolPat.open(); } catch (e) {} }
+    if (s === 'bpat' && window.IPCBundlePat) { try { IPCBundlePat.open(); } catch (e) {} }
     if (s === 'pack' && window.IPCPack) { try { IPCPack.open(); } catch (e) {} }
     if (s === 'sero' && window.IPCSerology) { try { IPCSerology.open(); } catch (e) {} }
     if (s === 'surveillance' && window.IPCSurv) { try { IPCSurv.open(); } catch (e) {} }
@@ -2014,9 +2018,9 @@ window.__IPC_VERSION = "3.17.8";
   go('hh');
 })();
 </script>
-<script src="./firebase-config.js?v=202612151215"></script>
-<script type="module" src="./auth.js?v=202612151215"></script>
-<script type="module" src="./cloud.js?v=202612151215"></script>
+<script src="./firebase-config.js?v=202612151230"></script>
+<script type="module" src="./auth.js?v=202612151230"></script>
+<script type="module" src="./cloud.js?v=202612151230"></script>
 <script>
 (function () {
   var gate = document.getElementById('authGate');
