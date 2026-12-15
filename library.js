@@ -22,22 +22,6 @@ window.IPCLibrary = (function () {
     "u": "https://drive.google.com/file/d/1QU5L9K_V4iFt9JlCsXuiCWZDq20vVei1/view"
   },
   {
-    "g": "السياسات",
-    "n": "icra.pdf",
-    "t": "PDF",
-    "s": "0.55 ميجا",
-    "p": null,
-    "u": "https://drive.google.com/file/d/1GdX43-EGH1yJcw_lYRRT5B0pqj96pVp6/view"
-  },
-  {
-    "g": "السياسات",
-    "n": "ICRA-1.pdf",
-    "t": "PDF",
-    "s": "0.69 ميجا",
-    "p": null,
-    "u": "https://drive.google.com/file/d/1aSzq99fsknJpKJyrnfgxJDxej33DOuIA/view"
-  },
-  {
     "g": "العروض",
     "n": "اساليب العمل",
     "t": "PPSX",
