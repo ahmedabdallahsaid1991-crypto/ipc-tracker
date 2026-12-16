@@ -2330,10 +2330,10 @@
     "model_answer_en": "Shaking linen disperses microorganisms into the air and onto surfaces; linen is bagged at the point of use, never sorted in patient rooms, and goes into a bag reserved for contaminated textiles.",
     "reviewer_note": "",
     "unit": "u08",
-    "source": "ar-ipc-part2",
-    "source_locator": "",
-    "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
-    "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf",
+    "source": "ar-ipc-part1",
+    "source_locator": "الجزء الأول ص 181–182 — التعامل مع البياضات الملوثة: الرفع بحرص لتجنب توليد الرذاذ، والتعبئة عند مكان الاستخدام في أكياس قوية غير منفذة للسوائل، وعدم تركها على الكراسي",
+    "source_label": "الدليل القومي المصري لمكافحة العدوى (2020) — الجزء الأول",
+    "source_url": "",
     "sp": "tex"
    },
    {
@@ -2850,10 +2850,10 @@
     "model_answer_en": "Clean linen must stay clean until the moment of use; closed storage, separation from soiled items and keeping it off the floor are the basic conditions.",
     "reviewer_note": "",
     "unit": "u08",
-    "source": "ar-ipc-part2",
-    "source_locator": "",
-    "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
-    "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf",
+    "source": "ar-ipc-part1",
+    "source_locator": "الجزء الأول ص 183–184 — مرحلة التخزين: تخزين المنسوجات النظيفة بعيدًا عن الملوثة، والفصل المادي بين المناطق النظيفة والملوثة",
+    "source_label": "الدليل القومي المصري لمكافحة العدوى (2020) — الجزء الأول",
+    "source_url": "",
     "sp": "tex"
    },
    {
@@ -2879,10 +2879,10 @@
     "model_answer_en": "Rinsing and sorting inside departments spread microorganisms and expose staff; sealed bagging, closed transport and processing in the laundry under a dedicated protocol is the correct route.",
     "reviewer_note": "",
     "unit": "u08",
-    "source": "ar-ipc-part2",
-    "source_locator": "",
-    "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
-    "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf",
+    "source": "ar-ipc-part1",
+    "source_locator": "الجزء الأول ص 181 — يُمنع شطف البياضات الملوثة داخل منطقة رعاية المريض قبل إرسالها للمغسلة المركزية، والتلوث الشديد يوضع في أكياس مقاومة للتسريب",
+    "source_label": "الدليل القومي المصري لمكافحة العدوى (2020) — الجزء الأول",
+    "source_url": "",
     "sp": "tex"
    },
    {
@@ -6170,10 +6170,10 @@
     "model_answer_en": "Visitors are a potential transmission link; simple guidance on hand hygiene and not touching sensitive surfaces reduces risk without denying the visits patients need.",
     "reviewer_note": "",
     "unit": "u13",
-    "source": "ar-ipc-part2",
+    "source": "unverified",
     "source_locator": "",
-    "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
-    "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf"
+    "source_label": "مصدر غير متحقق",
+    "source_url": ""
    },
    {
     "id": "ic-13",
@@ -6555,10 +6555,10 @@
     "model_answer_en": "Skin flora contamination is the leading cause of false-positive cultures; antisepsis, drying, adequate volume and sampling before antibiotics improve accuracy.",
     "reviewer_note": "",
     "unit": "u14",
-    "source": "ar-ipc-part2",
+    "source": "unverified",
     "source_locator": "",
-    "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
-    "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf"
+    "source_label": "مصدر غير متحقق",
+    "source_url": ""
    },
    {
     "id": "lb-10",
@@ -6798,10 +6798,10 @@
     "model_answer_en": "Identity errors are the leading cause of catastrophic transfusion incidents; double checking at the bedside against the wristband, the unit label and the paperwork is the governing step.",
     "reviewer_note": "",
     "unit": "u15",
-    "source": "ar-ipc-part2",
+    "source": "unverified",
     "source_locator": "",
-    "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
-    "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf"
+    "source_label": "مصدر غير متحقق",
+    "source_url": ""
    },
    {
     "id": "bb-06",
@@ -6854,10 +6854,10 @@
     "model_answer_en": "Calcium in Ringer's and glucose cause clotting or red cell lysis, and drugs are given through a separate line; the only compatible diluent is 0.9% sodium chloride.",
     "reviewer_note": "",
     "unit": "u15",
-    "source": "ar-ipc-part2",
+    "source": "unverified",
     "source_locator": "",
-    "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
-    "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf"
+    "source_label": "مصدر غير متحقق",
+    "source_url": ""
    },
    {
     "id": "bb-08",
@@ -6882,10 +6882,10 @@
     "model_answer_en": "The standard filter traps small clots and debris without holding back cells, and is changed with each unit or every two units per the manufacturer.",
     "reviewer_note": "",
     "unit": "u15",
-    "source": "ar-ipc-part2",
+    "source": "unverified",
     "source_locator": "",
-    "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
-    "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf"
+    "source_label": "مصدر غير متحقق",
+    "source_url": ""
    },
    {
     "id": "bb-09",
@@ -7295,10 +7295,10 @@
     "model_answer_en": "The sign tells everyone entering, including visitors and cleaners who do not know the case, what must be worn, and is the practical way to stop unprotected entry.",
     "reviewer_note": "",
     "unit": "u16",
-    "source": "ar-ipc-part2",
+    "source": "unverified",
     "source_locator": "",
-    "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
-    "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf"
+    "source_label": "مصدر غير متحقق",
+    "source_url": ""
    },
    {
     "id": "is-09",
