@@ -598,18 +598,28 @@ window.IPCTraining = (function () {
       '<button class="btn" type="button" data-tr-bxls="1">تصدير Excel</button>' +
       '</div></div>';
   }
+  function qState(it) { return it.approved ? '✓ معتمد' : (it.noguide ? 'مش في الدليل القومي' : 'مقترح'); }
   function qStatus(it) {
-    return '<span class="tr-' + (it.approved ? 'ok' : 'pend') + '">' + (it.approved ? '✓ معتمد' : 'مقترح') + '</span>' +
+    return '<span class="tr-' + (it.approved ? 'ok' : 'pend') + '">' + qState(it) + '</span>' +
       (it.flag ? '<span class="tr-flag">⚑ محتاج مراجعة</span>' : '');
+  }
+  function bqCount() {
+    var n = bankFiltered().length, tot = allItems().length;
+    return n === tot ? '' : (' · ظاهر دلوقتي: ' + n);
   }
   function bankView() {
     var t = cur();
     if (!bank.sections.length) return '<div class="empty">بنك الأسئلة لسه ما وصلش.</div>';
-    var f = bq(), rows = bankFiltered(), html = bankNote();
     var bp = bankProgress(t);
-    html += '<div class="card tr-head"><b>بنك الأسئلة</b><small>' + allItems().length + ' سؤال في ' + bank.sections.length + ' أقسام' + (t ? ' · ' + esc(t.name) + ': ' + bp.answered + ' من ' + bp.total : '') + (rows.length !== allItems().length ? ' · ظاهر دلوقتي: ' + rows.length : '') + '</small></div>';
+    var html = bankNote();
+    html += '<div class="card tr-head"><b>بنك الأسئلة</b><small>' + allItems().length + ' سؤال في ' + bank.sections.length + ' أقسام' + (t ? ' · ' + esc(t.name) + ': ' + bp.answered + ' من ' + bp.total : '') + '<span id="bqCount">' + esc(bqCount()) + '</span></small></div>';
     html += bankFilterBar();
-    if (!rows.length) { html += '<div class="empty">مفيش أسئلة مطابقة للفلتر ده.</div>'; return html; }
+    html += '<div id="bqList">' + bankList() + '</div>';
+    return html;
+  }
+  function bankList() {
+    var f = bq(), rows = bankFiltered(), html = '';
+    if (!rows.length) return '<div class="empty">مفيش أسئلة مطابقة للفلتر ده.</div>';
     if (f.group === 'unit') {
       var groups = {};
       rows.forEach(function (r) { var k = r.it.unit || '_'; (groups[k] = groups[k] || []).push(r); });
@@ -648,7 +658,7 @@ window.IPCTraining = (function () {
       var it = r.it;
       return [i + 1, r.sec.title, unitNameOf(it.unit), it.q, qType(it),
         ((it.options && it.options.length) ? (it.answer != null && it.options[it.answer] ? it.options[it.answer] : '') : (it.model || '')),
-        (it.approved ? 'معتمد' : 'مقترح') + (it.flag ? ' · ⚑ محتاج مراجعة' : '')];
+        qState(it) + (it.flag ? ' · ⚑ محتاج مراجعة' : '')];
     });
   }
   function bankPrint() {
@@ -698,7 +708,7 @@ window.IPCTraining = (function () {
     return '<div class="tr-qs">' + items.map(function (it) {
       var given = answers[it.n];
       var head = '<div class="tr-qh"><span class="tr-gn">' + (it.dn || it.n) + '</span>' +
-        '<span class="tr-' + (it.approved ? 'ok' : 'pend') + '">' + (it.approved ? '✓ معتمد' : 'مقترح') + '</span>' +
+        '<span class="tr-' + (it.approved ? 'ok' : 'pend') + '">' + qState(it) + '</span>' +
         (it.flag ? '<span class="tr-flag">⚑ محتاج مراجعة</span>' : '') + '</div>';
       var title = '<p' + dirA() + '>' + esc(L(it.q, it.q_en)) + (lang() === 'ar' && it.term_en ? ' <small class="tr-en">' + esc(it.term_en) + '</small>' : '') + '</p>';
 
@@ -1229,6 +1239,15 @@ window.IPCTraining = (function () {
       }
     });
     root.addEventListener('input', function (e) {
+      var tgt = e.target;
+      if (tgt.hasAttribute && tgt.hasAttribute('data-tr-bq')) {
+        bq().q = tgt.value;
+        var box = document.getElementById('bqList');
+        if (box) box.innerHTML = bankList();
+        var cnt = document.getElementById('bqCount');
+        if (cnt) cnt.textContent = bqCount();
+        return;
+      }
       var km = e.target.getAttribute && e.target.getAttribute('data-key-model');
       if (!km) return;
       data.keys[km] = data.keys[km] || {};
@@ -1253,9 +1272,11 @@ window.IPCTraining = (function () {
         return;
       }
       if (el.hasAttribute && el.hasAttribute('data-tr-bq')) {
-        bq().q = el.value; render();
-        var nb = document.querySelector('[data-tr-bq]');
-        if (nb) { nb.focus(); try { nb.setSelectionRange(nb.value.length, nb.value.length); } catch (e) {} }
+        bq().q = el.value;
+        var box = document.getElementById('bqList');
+        if (box) box.innerHTML = bankList();
+        var cnt = document.getElementById('bqCount');
+        if (cnt) cnt.textContent = bqCount();
         return;
       }
       if (el.id && el.id.indexOf('file-') === 0) {
