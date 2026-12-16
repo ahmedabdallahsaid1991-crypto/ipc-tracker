@@ -67,7 +67,7 @@ window.IPCTraining = (function () {
 
   var state = { view: 'units', unitId: null, traineeId: null,
     bq: { q: '', sec: '', unit: '', flag: false, ng: false, ans: '', group: 'section', open: {} },
-    kq: { q: '', sec: '', ng: false, open: {} } };
+    kq: { q: '', secs: [], ng: false, open: {} } };
   window.IPCTrainingView = { get: function () { return state.view; } };
   window.IPCTrainingNav = function () { try { return nav(); } catch (e) { return ''; } };
   var bank = { sections: [] };
@@ -386,7 +386,7 @@ window.IPCTraining = (function () {
     var v = state.view;
     function b(k, t) { return '<button class="chip-btn' + (v === k ? ' on' : '') + '" type="button" data-tr-nav="' + k + '">' + t + '</button>'; }
     var tgl = '<button class="chip-btn" type="button" data-tr-lang="1" style="margin-inline-start:auto;font-weight:700">' + (lang() === 'en' ? 'عربي' : 'EN') + '</button>';
-    return '<div class="chips" style="margin-bottom:10px">' + b('units', 'الوحدات') + b('bank', 'بنك الأسئلة') + b('keys', 'الإجابات') + b('dept', 'أسئلة الأقسام') + b('exams', 'الامتحانات') + b('dash', 'لوحتي') + b('ask', 'اسألني') + b('register', 'السجل') + b('prog', 'البرنامج التأهيلي') + tgl + '</div>';
+    return '<div class="chips" style="margin-bottom:10px">' + b('units', 'الوحدات') + b('bank', 'بنك الأسئلة') + b('keys', 'مراجعة') + b('exams', 'الامتحانات') + b('dash', 'لوحتي') + b('ask', 'اسألني') + b('register', 'السجل') + b('prog', 'البرنامج التأهيلي') + tgl + '</div>';
   }
 
   function whoCard() {
@@ -412,7 +412,7 @@ window.IPCTraining = (function () {
   function keysFiltered() {
     var f = kq(), out = [];
     bank.sections.forEach(function (s) {
-      if (f.sec && s.id !== f.sec) return;
+      if (f.secs && f.secs.length && f.secs.indexOf(s.id) < 0) return;
       var list = s.items.filter(function (it) {
         if (f.ng && !it.noguide) return false;
         if (f.q) {
@@ -427,12 +427,15 @@ window.IPCTraining = (function () {
   }
   function keysBar() {
     var f = kq();
-    var secOpts = bank.sections.map(function (s) {
-      return '<option value="' + esc(s.id) + '"' + (f.sec === s.id ? ' selected' : '') + '>' + esc(s.title) + ' (' + s.items.length + ')</option>';
+    var sel = f.secs || [];
+    var secChips = bank.sections.map(function (s) {
+      var on = sel.indexOf(s.id) >= 0;
+      return '<button class="chip-btn' + (on ? ' on' : '') + '" type="button" data-ksec="' + esc(s.id) + '">' + esc(s.title) + ' (' + s.items.length + ')</button>';
     }).join('');
     return '<div class="card tr-block" style="padding:10px">' +
       '<input type="search" data-kq="1" value="' + esc(f.q) + '" placeholder="دوّر في نص السؤال…" style="width:100%;padding:11px 12px;border:1px solid #cfd8dc;border-radius:10px;font:inherit;font-size:13px;background:#fff">' +
-      '<label style="display:block;margin-top:8px;font-size:10.5px;color:#6b7b84">القسم<select data-ksec="1" style="width:100%;margin-top:3px;padding:9px 6px;border:1px solid #cfd8dc;border-radius:9px;font:inherit;font-size:12px;background:#fff"><option value="">كل الأقسام</option>' + secOpts + '</select></label>' +
+      '<div class="hint" style="margin-top:9px">نطاق المراجعة: ' + (sel.length ? ('مختار ' + sel.length + ' قسم') : 'كل الأسئلة') + '</div>' +
+      '<div class="chips" style="margin-top:6px"><button class="chip-btn' + (sel.length ? '' : ' on') + '" type="button" data-ksec="__all">كل الأسئلة</button>' + secChips + '</div>' +
       '<div class="chips" style="margin-top:9px"><button class="chip-btn' + (f.ng ? ' on' : '') + '" type="button" data-kng="1">مش في الدليل بس</button></div>' +
       '</div>';
   }
@@ -656,11 +659,9 @@ window.IPCTraining = (function () {
     return n === tot ? '' : (' · ظاهر دلوقتي: ' + n);
   }
   function bankView() {
-    var t = cur();
     if (!bank.sections.length) return '<div class="empty">بنك الأسئلة لسه ما وصلش.</div>';
-    var bp = bankProgress(t);
     var html = bankNote();
-    html += '<div class="card tr-head"><b>بنك الأسئلة</b><small>' + allItems().length + ' سؤال في ' + bank.sections.length + ' أقسام' + (t ? ' · ' + esc(t.name) + ': ' + bp.answered + ' من ' + bp.total : '') + '<span id="bqCount">' + esc(bqCount()) + '</span></small></div>';
+    html += '<div class="card tr-head"><b>بنك الأسئلة</b><small>' + allItems().length + ' سؤال في ' + bank.sections.length + ' أقسام — للمذاكرة، مفيش تسجيل إجابات' + '<span id="bqCount">' + esc(bqCount()) + '</span></small></div>';
     html += bankFilterBar();
     html += '<div id="bqList">' + bankList() + '</div>';
     return html;
@@ -677,7 +678,7 @@ window.IPCTraining = (function () {
         if (open) {
           g.forEach(function (r) {
             html += '<div class="hint" style="margin-top:6px">' + esc(r.sec.title) + '</div>';
-            html += questionsHTML([r.it], bankAnswers(), 'bank');
+            html += questionsHTML([r.it], {}, 'bank', true);
           });
         }
         html += '</div>';
@@ -692,7 +693,7 @@ window.IPCTraining = (function () {
         html += '<div class="card tr-block"><button type="button" data-tr-btoggle="' + esc(key) + '" style="width:100%;background:transparent;border:0;text-align:right;font:inherit;padding:0;min-height:44px"><span class="tr-bh" style="display:block">' + (open ? '▾ ' : '▸ ') + esc(L(s.title, s.title_en)) + ' (' + list.length + ')' + (ansd ? ' · ' + ansd + ' اتجاوب' : '') + '</span></button>';
         if (open) {
           if (s.instruction || s.instruction_en) html += '<div class="hint" style="margin:6px 0 8px"' + dirA() + '>' + esc(L(s.instruction, s.instruction_en)) + '</div>';
-          html += questionsHTML(list, bankAnswers(), 'bank');
+          html += questionsHTML(list, {}, 'bank', true);
         }
         html += '</div>';
       });
@@ -752,7 +753,7 @@ window.IPCTraining = (function () {
   }
 
   /* ===== الأسئلة ===== */
-  function questionsHTML(items, answers, setId) {
+  function questionsHTML(items, answers, setId, study) {
     return '<div class="tr-qs">' + items.map(function (it) {
       var given = answers[it.n];
       var head = '<div class="tr-qh"><span class="tr-gn">' + (it.dn || it.n) + '</span>' +
@@ -765,19 +766,22 @@ window.IPCTraining = (function () {
         var opts = optOrder(it).map(function (oi) {
           var o = olist[oi];
           var cls = '';
-          if (given != null) {
+          if (study) { if (it.answer != null && oi === it.answer) cls = ' correct'; }
+          else if (given != null) {
             if (it.answer != null && oi === it.answer) cls = ' correct';
             else if (oi === given) cls = ' wrong';
           }
-          return '<button class="tr-opt' + cls + '" type="button" data-tr-ans="' + setId + '|' + it.n + '|' + oi + '"' + (given != null ? ' disabled' : '') + '>' + esc(o) + '</button>';
+          return '<button class="tr-opt' + cls + '" type="button"' + (study ? ' disabled' : (' data-tr-ans="' + setId + '|' + it.n + '|' + oi + '"')) + ((given != null || study) ? ' disabled' : '') + '>' + esc(o) + '</button>';
         }).join('');
         return '<div class="tr-q' + (it.noguide ? ' tr-ng' : '') + '">' + head + title + '<div class="tr-opts"' + dirA() + '>' + opts + '</div>' + srcLine(it) +
           (it.flag ? '<div class="tr-flagnote">' + esc(it.flag) + '</div>' : '') + '</div>';
       }
 
-      var revealed = state.revealed && state.revealed[setId + '|' + it.n];
+      var revealed = study || (state.revealed && state.revealed[setId + '|' + it.n]);
       var body;
-      if (given != null) {
+      if (study) {
+        body = '<div class="tr-model"' + dirA() + '>' + esc(L(it.model, it.model_en)) + '</div>';
+      } else if (given != null) {
         body = '<div class="tr-model"' + dirA() + '>' + esc(L(it.model, it.model_en)) + '</div><div class="tr-self">' + (given === 1 ? '✓ عرفتها' : '✗ مش متأكد') + '</div>';
       } else if (revealed) {
         body = '<div class="tr-model"' + dirA() + '>' + esc(L(it.model, it.model_en)) + '</div>' +
@@ -856,6 +860,10 @@ window.IPCTraining = (function () {
         (examSummary(x) ? '<span class="tr-ov" style="font-size:10px">' + esc(examSummary(x)) + '</span>' : '') +
         (cloudSummary(x) ? '<span class="tr-ov" style="font-size:10px;color:#0f5f66">' + esc(cloudSummary(x)) + '</span>' : '') +
         '<span class="tr-done ' + (done ? 'ok' : '') + '">' + (done ? 'أتم' : 'ناقص') + '</span>' +
+        (deptUnit(x.dept) ? (function () {
+          var dp = deptProgress(x);
+          return '<button class="tr-deptmark' + (dp.done ? ' ok' : '') + '" type="button" data-tr-deptdone="' + x.id + '"' + (dp.done ? ' disabled' : '') + '>' + (dp.done ? '✓ تدريب ' + esc(x.dept) + ' تم' : 'علّم تدريب ' + esc(x.dept)) + '</button>';
+        })() : '') +
         '<button class="tr-x" type="button" data-tr-del="' + x.id + '" aria-label="امسح">✕</button></div>';
       if (t && t.id === x.id) html += traineeDetail(x);
     });
@@ -1068,9 +1076,9 @@ window.IPCTraining = (function () {
     if (!root) return;
     var html = (state.view === 'exams') ? '' : nav();
     if (state.view === 'unit') html += whoCard() + unitView();
-    else if (state.view === 'bank') html += whoCard() + bankView();
+    else if (state.view === 'bank') html += bankView();
     else if (state.view === 'keys') html += keysView();
-    else if (state.view === 'dept') html += whoCard() + deptView();
+    else if (state.view === 'dept') html += bankView();
     else if (state.view === 'exams') html += (window.IPCExam ? IPCExam.html() : '<div class="empty">مولد الامتحانات لسه بيحمّل…</div>');
     else if (state.view === 'ask') html += (window.IPCAsk ? IPCAsk.html() : '<div class="empty">شاشة «اسألني» لسه بيحمّل…</div>');
     else if (state.view === 'dash') html += (window.IPCDash ? IPCDash.html() : '<div class="empty">لوحة المتدرب لسه بتتحمّل…</div>');
@@ -1088,7 +1096,7 @@ window.IPCTraining = (function () {
     root._bound = true;
 
     root.addEventListener('click', function (e) {
-      var el = e.target.closest('[data-tr-nav],[data-tr-unit],[data-tr-pick],[data-tr-del],[data-tr-add],[data-tr-ans],[data-tr-reveal],[data-tr-link],[data-tr-done],[data-tr-deptdone],[data-tr-setyt],[data-tr-clear],[data-tr-up],[data-tr-open],[data-key-set],[data-key-approve],[data-key-unit],[data-key-unitall],[data-tr-lang],[data-tr-match],[data-tr-bflag],[data-tr-bng],[data-tr-bans],[data-tr-bgroup],[data-tr-btoggle],[data-tr-bprint],[data-tr-bxls],[data-kng],[data-ktoggle]');
+      var el = e.target.closest('[data-tr-nav],[data-tr-unit],[data-tr-pick],[data-tr-del],[data-tr-add],[data-tr-ans],[data-tr-reveal],[data-tr-link],[data-tr-done],[data-tr-deptdone],[data-tr-setyt],[data-tr-clear],[data-tr-up],[data-tr-open],[data-key-set],[data-key-approve],[data-key-unit],[data-key-unitall],[data-tr-lang],[data-tr-match],[data-tr-bflag],[data-tr-bng],[data-tr-bans],[data-tr-bgroup],[data-tr-btoggle],[data-tr-bprint],[data-tr-bxls],[data-kng],[data-ktoggle],[data-ksec]');
       if (!el) return;
       var t = cur();
       var f0 = bq();
@@ -1118,6 +1126,13 @@ window.IPCTraining = (function () {
         save(); render(); return;
       }
       if (el.hasAttribute('data-kng')) { kq().ng = !kq().ng; render(); return; }
+      if (el.hasAttribute('data-ksec')) {
+        var sid = el.getAttribute('data-ksec');
+        var st = kq(); st.secs = st.secs || [];
+        if (sid === '__all') st.secs = [];
+        else { var ix = st.secs.indexOf(sid); if (ix >= 0) st.secs.splice(ix, 1); else st.secs.push(sid); }
+        render(); return;
+      }
       if (el.hasAttribute('data-ktoggle')) { var kk = el.getAttribute('data-ktoggle'); kq().open[kk] = !kq().open[kk]; render(); return; }
       if (el.hasAttribute('data-key-unitall')) {
         var cnt = 0;
@@ -1252,12 +1267,13 @@ window.IPCTraining = (function () {
       }
 
       if (el.hasAttribute('data-tr-deptdone')) {
-        if (!t) return;
-        t.marks = t.marks || {};
-        t.marks['dept:' + t.dept] = t.marks['dept:' + t.dept] || { answers: {} };
-        t.marks['dept:' + t.dept].done = true;
-        t.marks['dept:' + t.dept].doneAt = Date.now();
-        save(); render(); toast('تدريب القسم اتسجل ✓');
+        var dT = traineeOf(el.getAttribute('data-tr-deptdone'));
+        if (!dT || !dT.dept) { toast('المتدرب مالوش قسم مسجل'); return; }
+        dT.marks = dT.marks || {};
+        dT.marks['dept:' + dT.dept] = dT.marks['dept:' + dT.dept] || { answers: {} };
+        dT.marks['dept:' + dT.dept].done = true;
+        dT.marks['dept:' + dT.dept].doneAt = Date.now();
+        save(); render(); toast('تدريب ' + dT.dept + ' اتسجل ✓');
         return;
       }
 
@@ -1320,7 +1336,7 @@ window.IPCTraining = (function () {
 
     root.addEventListener('change', function (e) {
       var el = e.target;
-      if (el.hasAttribute && el.hasAttribute('data-ksec')) { kq().sec = el.value; render(); return; }
+
       if (el.hasAttribute && el.hasAttribute('data-tr-bsec')) { bq().sec = el.value; render(); return; }
       if (el.hasAttribute && el.hasAttribute('data-tr-bunit')) { bq().unit = el.value; render(); return; }
       if (el.hasAttribute && el.hasAttribute('data-key-unitset')) {
