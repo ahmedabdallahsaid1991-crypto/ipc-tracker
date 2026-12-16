@@ -488,6 +488,7 @@ body.gs-lock{overflow:hidden}
       <button type="button" data-screen="summary">الملخص</button>
       <button type="button" data-screen="status">حالة المنشأة</button>
       <button type="button" data-screen="admin">لوحة المشرف</button>
+      <button type="button" data-screen="gov" id="nav-gov" style="display:none">مستشفيات المحافظة</button>
       <button type="button" data-screen="facility">بيانات المنشأة</button>
       <button type="button" data-screen="abx">المضادات</button>
       <button type="button" data-screen="pol">السياسات</button>
@@ -665,6 +666,8 @@ body.gs-lock{overflow:hidden}
 
   <section class="screen" id="scr-actions"><div id="acRoot"></div></section>
 
+  <section class="screen" id="scr-gov"><div id="govRoot"></div></section>
+
   <section class="screen" id="scr-status"><div id="fsRoot"></div></section>
 
   <section class="screen" id="scr-summary">
@@ -745,52 +748,53 @@ body.gs-lock{overflow:hidden}
 <div class="upd" id="upd"><span>فيه نسخة جديدة من التطبيق</span><button type="button" id="updBtn">تحديث</button></div>
 
 <script>
-window.__IPC_BUILD_ID = '202612161500';
-window.__IPC_VERSION = "3.18.90";
+window.__IPC_BUILD_ID = '202612161510';
+window.__IPC_VERSION = "3.18.91";
 /* مصدر بنوك الأسئلة: false = الملفات (الوضع الحالي)، true = السيرفر (بيتحول في نفس الكوميت اللي بيشيل الملفين) */
 window.IPC_BANK_SERVER = true;
 </script>
-<script src="./store.js?v=202612161500"></script>
-<script src="./qa.js?v=202612161500"></script>
-<script src="./open.js?v=202612161500"></script>
-<script src="./additions.js?v=202612161500"></script>
-<script src="./dash.js?v=202612161500"></script>
-<script src="./training.js?v=202612161500"></script>
-<script src="./exam.js?v=202612161500"></script>
-<script src="./structure.js?v=202612161500"></script>
-<script src="./orientation.js?v=202612161500"></script>
-<script src="./surveillance.js?v=202612161500"></script>
-<script src="./jobs.js?v=202612161500"></script>
-<script src="./plans.js?v=202612161500"></script>
-<script src="./library.js?v=202612161500"></script>
-<script src="./actions.js?v=202612161500"></script>
-<script src="./status.js?v=202612161500"></script>
-<script src="./policies.js?v=202612161500"></script>
-<script src="./suggestions.js?v=202612161500"></script>
-<script src="./abx.js?v=202612161500"></script>
-<script src="./delete.js?v=202612161500"></script>
-<script src="./xlsx.js?v=202612161500"></script>
-<script src="./xlsxw.js?v=202612161500"></script>
-<script src="./register.js?v=202612161500"></script>
+<script src="./store.js?v=202612161510"></script>
+<script src="./qa.js?v=202612161510"></script>
+<script src="./open.js?v=202612161510"></script>
+<script src="./additions.js?v=202612161510"></script>
+<script src="./dash.js?v=202612161510"></script>
+<script src="./training.js?v=202612161510"></script>
+<script src="./exam.js?v=202612161510"></script>
+<script src="./structure.js?v=202612161510"></script>
+<script src="./orientation.js?v=202612161510"></script>
+<script src="./surveillance.js?v=202612161510"></script>
+<script src="./jobs.js?v=202612161510"></script>
+<script src="./plans.js?v=202612161510"></script>
+<script src="./library.js?v=202612161510"></script>
+<script src="./actions.js?v=202612161510"></script>
+<script src="./gov.js?v=202612161510"></script>
+<script src="./status.js?v=202612161510"></script>
+<script src="./policies.js?v=202612161510"></script>
+<script src="./suggestions.js?v=202612161510"></script>
+<script src="./abx.js?v=202612161510"></script>
+<script src="./delete.js?v=202612161510"></script>
+<script src="./xlsx.js?v=202612161510"></script>
+<script src="./xlsxw.js?v=202612161510"></script>
+<script src="./register.js?v=202612161510"></script>
 <script src="./legacy.js?v=202612132230"></script>
-<script src="./handeval.js?v=202612161500"></script>
-<script src="./isoassess.js?v=202612161500"></script>
-<script src="./isopat.js?v=202612161500"></script>
-<script src="./bundlepat.js?v=202612161500"></script>
-<script src="./rounds.js?v=202612161500"></script>
-<script src="./hygiene.js?v=202612161500"></script>
-<script src="./care.js?v=202612161500"></script>
-<script src="./iso.js?v=202612161500"></script>
-<script src="./admin.js?v=202612161500"></script>
-<script src="./monthly.js?v=202612161500"></script>
-<script src="./packrates.js?v=202612161500"></script>
-<script src="./packfrombundle.js?v=202612161500"></script>
-<script src="./serology.js?v=202612161500"></script>
-<script src="./globalsearch.js?v=202612161500"></script>
-<script src="./headteam-icms.js?v=202612161500"></script>
-<script src="./headteam-data.js?v=202612161500"></script>
-<script src="./headteam.js?v=202612161500"></script>
-<script src="./exportall.js?v=202612161500"></script>
+<script src="./handeval.js?v=202612161510"></script>
+<script src="./isoassess.js?v=202612161510"></script>
+<script src="./isopat.js?v=202612161510"></script>
+<script src="./bundlepat.js?v=202612161510"></script>
+<script src="./rounds.js?v=202612161510"></script>
+<script src="./hygiene.js?v=202612161510"></script>
+<script src="./care.js?v=202612161510"></script>
+<script src="./iso.js?v=202612161510"></script>
+<script src="./admin.js?v=202612161510"></script>
+<script src="./monthly.js?v=202612161510"></script>
+<script src="./packrates.js?v=202612161510"></script>
+<script src="./packfrombundle.js?v=202612161510"></script>
+<script src="./serology.js?v=202612161510"></script>
+<script src="./globalsearch.js?v=202612161510"></script>
+<script src="./headteam-icms.js?v=202612161510"></script>
+<script src="./headteam-data.js?v=202612161510"></script>
+<script src="./headteam.js?v=202612161510"></script>
+<script src="./exportall.js?v=202612161510"></script>
 <script>
 (function () {
   'use strict';
@@ -1313,7 +1317,7 @@ window.IPC_BANK_SERVER = true;
   }
 
   /* ================= تنقل ================= */
-  var SCREENS = { myexam: 'scr-myexam', openrev: 'scr-openrev', actions: 'scr-actions', status: 'scr-status', hh: 'scr-hh', si: 'scr-si', at: 'scr-at', bd: 'scr-bd', training: 'scr-training', headteam: 'scr-headteam', structure: 'scr-structure', orientation: 'scr-orientation', surveillance: 'scr-surveillance', jobs: 'scr-jobs', plans: 'scr-plans', lib: 'scr-lib', rounds: 'scr-rounds', pack: 'scr-pack', sero: 'scr-sero', records: 'scr-records', staff: 'scr-staff', summary: 'scr-summary', admin: 'scr-admin', facility: 'scr-facility', pol: 'scr-pol', sugg: 'scr-sugg', hheval: 'scr-hheval', isoassess: 'scr-isoassess', isopat: 'scr-isopat', bpat: 'scr-bpat', abx: 'scr-abx' };
+  var SCREENS = { gov: 'scr-gov', myexam: 'scr-myexam', openrev: 'scr-openrev', actions: 'scr-actions', status: 'scr-status', hh: 'scr-hh', si: 'scr-si', at: 'scr-at', bd: 'scr-bd', training: 'scr-training', headteam: 'scr-headteam', structure: 'scr-structure', orientation: 'scr-orientation', surveillance: 'scr-surveillance', jobs: 'scr-jobs', plans: 'scr-plans', lib: 'scr-lib', rounds: 'scr-rounds', pack: 'scr-pack', sero: 'scr-sero', records: 'scr-records', staff: 'scr-staff', summary: 'scr-summary', admin: 'scr-admin', facility: 'scr-facility', pol: 'scr-pol', sugg: 'scr-sugg', hheval: 'scr-hheval', isoassess: 'scr-isoassess', isopat: 'scr-isopat', bpat: 'scr-bpat', abx: 'scr-abx' };
 
   var GROUPS = [
     { id: 'field', t: 'المسح الميداني', screens: ['hh', 'hheval', 'isoassess', 'isopat', 'bpat', 'si', 'at', 'bd', 'pack'] },
@@ -1324,7 +1328,7 @@ window.IPC_BANK_SERVER = true;
     { id: 'abx', t: 'المضادات', screens: ['abx'] },
     { id: 'rec', t: 'المتابعة والنتائج', screens: ['actions', 'records', 'summary', 'status'] },
     { id: 'org', t: 'الهيكل والتوصيف', screens: ['structure', 'jobs', 'orientation'] },
-    { id: 'admin', t: 'الإدارة', screens: ['admin', 'facility'] }
+    { id: 'admin', t: 'الإدارة', screens: ['admin', 'facility', 'gov'] }
   ];
   var activeGroup = 'field';
   function groupOf(s) {
@@ -1400,6 +1404,7 @@ window.IPC_BANK_SERVER = true;
     if (s === 'records') renderRecords();
     if (s === 'actions' && window.IPCActions) { try { IPCActions.open(); } catch (e) {} }
     if (s === 'status' && window.IPCStatus) { try { IPCStatus.open(); } catch (e) {} }
+    if (s === 'gov' && window.IPCGov) { try { IPCGov.open(); } catch (e) {} }
     if (s === 'staff' && window.IPCRegister) { try { IPCRegister.open(); } catch (e) {} }
     if (s === 'summary') renderSummary();
     window.scrollTo(0, 0);
@@ -2105,9 +2110,9 @@ window.IPC_BANK_SERVER = true;
   go('hh');
 })();
 </script>
-<script src="./firebase-config.js?v=202612161500"></script>
-<script type="module" src="./auth.js?v=202612161500"></script>
-<script type="module" src="./cloud.js?v=202612161500"></script>
+<script src="./firebase-config.js?v=202612161510"></script>
+<script type="module" src="./auth.js?v=202612161510"></script>
+<script type="module" src="./cloud.js?v=202612161510"></script>
 <script>
 (function () {
   var gate = document.getElementById('authGate');

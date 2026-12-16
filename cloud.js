@@ -125,7 +125,7 @@ import {
       var m = matchFacility(nm, gv, list);
       if (m.exact) return m.exact;
       var id = facilityIdFor(nm, gv);
-      return setDoc(doc(db, 'facilities', id), { name: nm, gov: gv, key: facilityKey(nm, gv), createdAt: serverTimestamp() }, { merge: true })
+      return setDoc(doc(db, 'facilities', id), { name: nm, gov: gv, govId: govKey(gv), key: facilityKey(nm, gv), createdAt: serverTimestamp() }, { merge: true })
         .then(function () { return { id: id, name: nm, gov: gv }; });
     });
   }
@@ -141,6 +141,9 @@ import {
   }
 
   function saveFacility(id, data) {
+    try {
+      if (data && typeof data === 'object' && data.gov) data = Object.assign({}, data, { govId: govKey(data.gov) });
+    } catch (e) {}
     if (!db) return Promise.reject(new Error('مفيش اتصال'));
     return setDoc(doc(db, 'facilities', String(id)), data || {}, { merge: true });
   }
@@ -404,6 +407,22 @@ import {
   api.saveAbx = saveAbx;
   api.loadAbx = loadAbx;
   api.canReadTexts = canReadTexts;
+  /* لوحة المحافظة: كل مستندات المحافظة اللي govId بتاعها مطابق لحساب المديرية */
+  function loadGovDashboard() {
+    if (!db || !user) return Promise.reject(new Error('مفيش اتصال'));
+    if (!isGov()) return Promise.reject(new Error('الشاشة دي لمسؤول المديرية بس'));
+    var gid = String(myGovId() || '');
+    if (!gid) return Promise.reject(new Error('حسابك مالوش govId — لازم يتحدد من لوحة المشرف'));
+    var cols = ['facilities', 'staff', 'rounds', 'training', 'attempts'];
+    return Promise.all(cols.map(function (name) {
+      return getDocs(query(collection(db, name), where('govId', '==', gid)))
+        .then(function (s) { return s.docs.map(function (d) { var x = d.data() || {}; x.id = d.id; return x; }); })
+        .catch(function () { return []; });
+    })).then(function (r) {
+      return { govId: gid, facilities: r[0], staff: r[1], rounds: r[2], training: r[3], attempts: r[4] };
+    });
+  }
+  api.loadGovDashboard = loadGovDashboard;
   api.isGov = isGov;
   api.govKey = govKey;
   api.myGovId = myGovId;
