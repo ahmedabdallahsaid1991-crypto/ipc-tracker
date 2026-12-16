@@ -7,20 +7,20 @@ window.IPCTraining = (function () {
     { id: 'u00', n: 0, t: 'مقدمة', p: 2 },
     { id: 'u01', n: 1, t: 'نظافة وتطهير اليدين', p: 7 },
     { id: 'u02', n: 2, t: 'أدوات الوقاية الشخصية', p: 14 },
-    { id: 'u03', n: 3, t: 'الاحتياطات الصحية التنفسية وآداب السعال', p: 21 },
+    { id: 'u03', n: 3, t: 'الاحتياطات الصحية التنفسية وآداب السعال', p: 21, d: 'الاحتياطات القياسية للجهاز التنفسي — لكل المرضى' },
     { id: 'u04', n: 4, t: 'تطبيقات أساليب العمل', p: 23 },
     { id: 'u05', n: 5, t: 'الحقن الآمن', p: 33 },
-    { id: 'u06', n: 6, t: 'إعادة معالجة الآلات والمعدات الطبية', p: 41 },
+    { id: 'u06', n: 6, t: 'إعادة معالجة الآلات والمعدات الطبية', p: 41, d: 'خطوات إعادة المعالجة في الأقسام' },
     { id: 'u07', n: 7, t: 'تنظيف وتطهير البيئة', p: 56 },
     { id: 'u08', n: 8, t: 'إعادة معالجة المنسوجات', p: 62 },
     { id: 'u09', n: 9, t: 'إدارة مخلفات الرعاية الصحية', p: 68 },
     { id: 'u10', n: 10, t: 'ترصد العدوى المكتسبة من المنشآت الصحية', p: 71 },
     { id: 'u11', n: 11, t: 'جناح العمليات', p: 82 },
-    { id: 'u12', n: 12, t: 'المبسترين', p: 85 },
+    { id: 'u12', n: 12, t: 'المبسترين', p: 85, d: 'وحدة التعقيم المركزية CSSD — مسار الأدوات والمنسوجات' },
     { id: 'u13', n: 13, t: 'العناية المركزة', p: 91 },
     { id: 'u14', n: 14, t: 'إجراءات الأمان بالمعمل', p: 93 },
     { id: 'u15', n: 15, t: 'بنك الدم', p: 97 },
-    { id: 'u16', n: 16, t: 'احتياطات العزل', p: 100 },
+    { id: 'u16', n: 16, t: 'احتياطات العزل', p: 100, d: 'العزل القائم على طريقة الانتقال — للمريض المصاب' },
     { id: 'u17', n: 17, t: 'الغسيل الكلوي', p: null },
     { id: 'u18', n: 18, t: 'الحضانات', p: null },
     { id: 'u19', n: 19, t: 'طب الأسنان', p: null },
@@ -454,7 +454,7 @@ window.IPCTraining = (function () {
       else status = 'فاضية';
       html += '<button class="tr-row" type="button" data-tr-unit="' + u.id + '">' +
         '<span class="tr-num">' + u.n + '</span>' +
-        '<span class="tr-t">' + esc(u.t) + '<small>' + pageTxt(u) + (qn ? ' · ' + qn + ' سؤال' : '') + (qp ? ' · ' + qp + ' مقترح' : '') + '</small></span>' +
+        '<span class="tr-t">' + esc(u.t) + '<small>' + pageTxt(u) + (qn ? ' · ' + qn + ' سؤال' : '') + (qp ? ' · ' + qp + ' مقترح' : '') + '</small>' + (u.d ? '<small style="color:#6b7b84">' + esc(u.d) + '</small>' : '') + '</span>' +
         '<span class="tr-s ' + cls + '">' + esc(status) + '</span></button>';
     });
     html += '</div>';
@@ -501,7 +501,7 @@ window.IPCTraining = (function () {
     if (!u) return unitsView();
     var c = contentOf(u.id), items = itemsForUnit(u.id), p = unitProgress(t, u.id);
     var html = '<button class="back" type="button" data-tr-nav="units" style="padding:6px 0">→ كل الوحدات</button>';
-    html += '<div class="card tr-head"><b>' + u.n + '. ' + esc(u.t) + '</b><small>' + (u.p ? ('صفحة ' + u.p + ' من البرنامج') : 'وحدة إضافية — مش في البرنامج الورقي') + (t ? ' · ' + esc(t.name) : '') + '</small></div>';
+    html += '<div class="card tr-head"><b>' + u.n + '. ' + esc(u.t) + '</b>' + (u.d ? '<div style="font-size:11.5px;color:#4a5b64;margin:2px 0 4px">' + esc(u.d) + '</div>' : '') + '<small>' + (u.p ? ('صفحة ' + u.p + ' من البرنامج') : 'وحدة إضافية — مش في البرنامج الورقي') + (t ? ' · ' + esc(t.name) : '') + '</small></div>';
     var shAll = allItems().filter(function (i) { return (i.also || []).indexOf(u.id) >= 0; });
     if (shAll.length) {
       var ownT = unitOf(shAll[0].unit);
