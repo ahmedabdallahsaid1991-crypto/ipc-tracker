@@ -65,7 +65,8 @@ window.IPCTraining = (function () {
     return null;
   }
 
-  var state = { view: 'units', unitId: null, traineeId: null };
+  var state = { view: 'units', unitId: null, traineeId: null,
+    bq: { q: '', sec: '', unit: '', flag: false, ans: '', group: 'section', open: {} } };
   window.IPCTrainingView = { get: function () { return state.view; } };
   window.IPCTrainingNav = function () { try { return nav(); } catch (e) { return ''; } };
   var bank = { sections: [] };
@@ -548,20 +549,148 @@ window.IPCTraining = (function () {
   }
 
   /* ===== بنك الأسئلة ===== */
+  function bq() { return state.bq || (state.bq = { q: '', sec: '', unit: '', flag: false, ans: '', group: 'section', open: {} }); }
+  function bankAnswers() { var t = cur(); return (t && t.marks && t.marks['bank'] && t.marks['bank'].answers) || {}; }
+  function qType(it) { return (it.options && it.options.length) ? 'اختيار من متعدد' : 'سؤال مفتوح'; }
+  function unitNameOf(id) { var u = unitOf(id); return u ? (u.n + '. ' + u.t) : (id || 'بدون وحدة'); }
+  function matchQ(it, f) {
+    if (f.q) {
+      var hay = [it.q, it.q_en, it.term_en, it.model, it.model_en].join(' ').toLowerCase();
+      if (hay.indexOf(f.q.toLowerCase()) < 0) return false;
+    }
+    if (f.unit) { var us = [it.unit].concat(it.also || []); if (us.indexOf(f.unit) < 0) return false; }
+    if (f.flag && !it.flag) return false;
+    if (f.ans === 'yes' && bankAnswers()[it.n] == null) return false;
+    if (f.ans === 'no' && bankAnswers()[it.n] != null) return false;
+    return true;
+  }
+  function bankFiltered() {
+    var f = bq(), out = [];
+    bank.sections.forEach(function (s) {
+      if (f.sec && s.id !== f.sec) return;
+      s.items.forEach(function (it) { if (matchQ(it, f)) out.push({ it: it, sec: s }); });
+    });
+    return out;
+  }
+  function bankFilterBar() {
+    var f = bq();
+    var unitOpts = UNITS.map(function (u) {
+      var n = allItems().filter(function (it) { return it.unit === u.id || (it.also || []).indexOf(u.id) >= 0; }).length;
+      return '<option value="' + u.id + '"' + (f.unit === u.id ? ' selected' : '') + '>' + u.n + '. ' + esc(u.t) + ' (' + n + ')</option>';
+    }).join('');
+    var secOpts = bank.sections.map(function (s) {
+      return '<option value="' + esc(s.id) + '"' + (f.sec === s.id ? ' selected' : '') + '>' + esc(s.title) + ' (' + s.items.length + ')</option>';
+    }).join('');
+    return '<div class="card tr-block" style="padding:10px">' +
+      '<input type="search" data-tr-bq="1" value="' + esc(f.q) + '" placeholder="دوّر في نص السؤال…" style="width:100%;padding:11px 12px;border:1px solid #cfd8dc;border-radius:10px;font:inherit;font-size:13px;background:#fff">' +
+      '<div class="tr-two" style="margin-top:8px">' +
+      '<label style="font-size:10.5px;color:#6b7b84;flex:1">القسم<select data-tr-bsec="1" style="width:100%;margin-top:3px;padding:9px 6px;border:1px solid #cfd8dc;border-radius:9px;font:inherit;font-size:12px;background:#fff"><option value="">كل الأقسام</option>' + secOpts + '</select></label>' +
+      '<label style="font-size:10.5px;color:#6b7b84;flex:1">الوحدة<select data-tr-bunit="1" style="width:100%;margin-top:3px;padding:9px 6px;border:1px solid #cfd8dc;border-radius:9px;font:inherit;font-size:12px;background:#fff"><option value="">كل الوحدات</option>' + unitOpts + '</select></label>' +
+      '</div>' +
+      '<div class="chips" style="margin-top:9px">' +
+      '<button class="chip-btn' + (f.flag ? ' on' : '') + '" type="button" data-tr-bflag="1">⚑ المعلَّم بس</button>' +
+      '<button class="chip-btn' + (f.ans === 'yes' ? ' on' : '') + '" type="button" data-tr-bans="yes">اتجاوب</button>' +
+      '<button class="chip-btn' + (f.ans === 'no' ? ' on' : '') + '" type="button" data-tr-bans="no">لسه</button>' +
+      '<button class="chip-btn' + (f.group === 'unit' ? ' on' : '') + '" type="button" data-tr-bgroup="1">' + (f.group === 'unit' ? 'عرض بالوحدة' : 'عرض بالقسم') + '</button>' +
+      '</div>' +
+      '<div class="tr-two" style="margin-top:9px">' +
+      '<button class="btn" type="button" data-tr-bprint="1">طباعة A4</button>' +
+      '<button class="btn" type="button" data-tr-bxls="1">تصدير Excel</button>' +
+      '</div></div>';
+  }
+  function qStatus(it) {
+    return '<span class="tr-' + (it.approved ? 'ok' : 'pend') + '">' + (it.approved ? '✓ معتمد' : 'مقترح') + '</span>' +
+      (it.flag ? '<span class="tr-flag">⚑ محتاج مراجعة</span>' : '');
+  }
   function bankView() {
     var t = cur();
     if (!bank.sections.length) return '<div class="empty">بنك الأسئلة لسه ما وصلش.</div>';
-    var html = bankNote();
+    var f = bq(), rows = bankFiltered(), html = bankNote();
     var bp = bankProgress(t);
-    html += '<div class="card tr-head"><b>بنك الأسئلة</b><small>' + allItems().length + ' سؤال في ' + bank.sections.length + ' أقسام' + (t ? ' · ' + esc(t.name) + ': ' + bp.answered + ' من ' + bp.total : '') + '</small></div>';
-    bank.sections.forEach(function (s) {
-      var p = progressOf(t, 'bank', s.items);
-      html += '<div class="card tr-block"><div class="tr-bh">' + esc(L(s.title, s.title_en)) + ' (' + s.items.length + ')' + (p.answered ? ' · ' + p.answered + ' اتجاوب' : '') + '</div>';
-      if (s.instruction || s.instruction_en) html += '<div class="hint" style="margin-bottom:8px"' + dirA() + '>' + esc(L(s.instruction, s.instruction_en)) + '</div>';
-      html += questionsHTML(s.items, (t && t.marks && t.marks['bank'] && t.marks['bank'].answers) || {}, 'bank');
-      html += '</div>';
-    });
+    html += '<div class="card tr-head"><b>بنك الأسئلة</b><small>' + allItems().length + ' سؤال في ' + bank.sections.length + ' أقسام' + (t ? ' · ' + esc(t.name) + ': ' + bp.answered + ' من ' + bp.total : '') + (rows.length !== allItems().length ? ' · ظاهر دلوقتي: ' + rows.length : '') + '</small></div>';
+    html += bankFilterBar();
+    if (!rows.length) { html += '<div class="empty">مفيش أسئلة مطابقة للفلتر ده.</div>'; return html; }
+    if (f.group === 'unit') {
+      var groups = {};
+      rows.forEach(function (r) { var k = r.it.unit || '_'; (groups[k] = groups[k] || []).push(r); });
+      Object.keys(groups).sort(function (a, b) { return (unitOf(a) ? unitOf(a).n : 99) - (unitOf(b) ? unitOf(b).n : 99); }).forEach(function (k) {
+        var g = groups[k], key = 'u:' + k, open = !!f.open[key];
+        html += '<div class="card tr-block"><button type="button" data-tr-btoggle="' + esc(key) + '" style="width:100%;background:transparent;border:0;text-align:right;font:inherit;padding:0;min-height:44px"><span class="tr-bh" style="display:block">' + (open ? '▾ ' : '▸ ') + esc(unitNameOf(k)) + ' (' + g.length + ')</span></button>';
+        if (open) {
+          g.forEach(function (r) {
+            html += '<div class="hint" style="margin-top:6px">' + esc(r.sec.title) + '</div>';
+            html += questionsHTML([r.it], bankAnswers(), 'bank');
+          });
+        }
+        html += '</div>';
+      });
+    } else {
+      var bySec = {};
+      rows.forEach(function (r) { (bySec[r.sec.id] = bySec[r.sec.id] || []).push(r.it); });
+      bank.sections.forEach(function (s) {
+        var list = bySec[s.id]; if (!list || !list.length) return;
+        var key = 's:' + s.id, open = !!f.open[key];
+        var ansd = list.filter(function (it) { return bankAnswers()[it.n] != null; }).length;
+        html += '<div class="card tr-block"><button type="button" data-tr-btoggle="' + esc(key) + '" style="width:100%;background:transparent;border:0;text-align:right;font:inherit;padding:0;min-height:44px"><span class="tr-bh" style="display:block">' + (open ? '▾ ' : '▸ ') + esc(L(s.title, s.title_en)) + ' (' + list.length + ')' + (ansd ? ' · ' + ansd + ' اتجاوب' : '') + '</span></button>';
+        if (open) {
+          if (s.instruction || s.instruction_en) html += '<div class="hint" style="margin:6px 0 8px"' + dirA() + '>' + esc(L(s.instruction, s.instruction_en)) + '</div>';
+          html += questionsHTML(list, bankAnswers(), 'bank');
+        }
+        html += '</div>';
+      });
+    }
     return html;
+  }
+
+  /* ===== طباعة وتصدير البنك ===== */
+  function bankRowsForExport() {
+    return bankFiltered().map(function (r, i) {
+      var it = r.it;
+      return [i + 1, r.sec.title, unitNameOf(it.unit), it.q, qType(it),
+        ((it.options && it.options.length) ? (it.answer != null && it.options[it.answer] ? it.options[it.answer] : '') : (it.model || '')),
+        (it.approved ? 'معتمد' : 'مقترح') + (it.flag ? ' · ⚑ محتاج مراجعة' : '')];
+    });
+  }
+  function bankPrint() {
+    var rows = bankRowsForExport(), f = bq();
+    var lbl = [];
+    if (f.q) lbl.push('بحث: ' + f.q);
+    if (f.sec) { var sx = null; bank.sections.forEach(function (s) { if (s.id === f.sec) sx = s; }); if (sx) lbl.push('القسم: ' + sx.title); }
+    if (f.unit) lbl.push('الوحدة: ' + unitNameOf(f.unit));
+    if (f.flag) lbl.push('المعلَّم ⚑ بس');
+    if (f.ans === 'yes') lbl.push('اتجاوب');
+    if (f.ans === 'no') lbl.push('لسه');
+    var css = '@page{size:A4 portrait;margin:12mm}' +
+      'body{font-family:"Segoe UI",Tahoma,Arial,sans-serif;direction:rtl;color:#111;margin:0}' +
+      'h1{font-size:14px;text-align:center;margin:0 0 4px}' +
+      '.sub{font-size:10px;text-align:center;color:#444;margin-bottom:10px}' +
+      'table{width:100%;border-collapse:collapse;font-size:9.5px}' +
+      'th,td{border:1px solid #444;padding:3px 4px;vertical-align:top;text-align:right}' +
+      'th{background:#eee;font-size:9px;text-align:center}' +
+      'td.c{text-align:center;width:26px}td.s{width:70px;font-size:8.5px}td.t{width:52px;font-size:8.5px}';
+    var body = rows.map(function (r) {
+      return '<tr><td class="c">' + r[0] + '</td><td class="s">' + esc(r[1]) + '</td><td class="s">' + esc(r[2]) + '</td><td>' + esc(r[3]) + '</td><td class="t">' + esc(r[4]) + '</td><td>' + esc(r[5]) + '</td><td class="s">' + esc(r[6]) + '</td></tr>';
+    }).join('');
+    var doc = '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>بنك الأسئلة</title><style>' + css + '</style></head><body>' +
+      '<h1>بنك أسئلة مكافحة العدوى</h1><div class="sub">' + (lbl.length ? esc(lbl.join(' · ')) : 'كل الأسئلة') + ' — ' + rows.length + ' سؤال</div>' +
+      '<table><thead><tr><th>رقم</th><th>القسم</th><th>الوحدة</th><th>السؤال</th><th>النوع</th><th>الإجابة النموذجية</th><th>الحالة</th></tr></thead><tbody>' + body + '</tbody></table></body></html>';
+    var w = window.open('', '_blank');
+    if (!w) { alert('المتصفح منع فتح نافذة الطباعة'); return; }
+    w.document.open(); w.document.write(doc); w.document.close();
+    setTimeout(function () { try { w.focus(); w.print(); } catch (e) {} }, 700);
+  }
+  function bankExport() {
+    var rows = bankRowsForExport();
+    var head = ['رقم', 'القسم', 'الوحدة', 'السؤال', 'النوع', 'الإجابة النموذجية', 'الحالة'];
+    function cell(v) { v = String(v == null ? '' : v).replace(/"/g, '""'); return '"' + v + '"'; }
+    var csv = [head.map(cell).join(',')].concat(rows.map(function (r) { return r.map(cell).join(','); })).join('\r\n');
+    var blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'bank-' + new Date().toISOString().slice(0, 10) + '.csv';
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+    toast('اتصدّر ' + rows.length + ' سؤال — يفتح في Excel');
   }
 
   /* ===== الأسئلة ===== */
@@ -569,6 +698,7 @@ window.IPCTraining = (function () {
     return '<div class="tr-qs">' + items.map(function (it) {
       var given = answers[it.n];
       var head = '<div class="tr-qh"><span class="tr-gn">' + (it.dn || it.n) + '</span>' +
+        '<span class="tr-' + (it.approved ? 'ok' : 'pend') + '">' + (it.approved ? '✓ معتمد' : 'مقترح') + '</span>' +
         (it.flag ? '<span class="tr-flag">⚑ محتاج مراجعة</span>' : '') + '</div>';
       var title = '<p' + dirA() + '>' + esc(L(it.q, it.q_en)) + (lang() === 'ar' && it.term_en ? ' <small class="tr-en">' + esc(it.term_en) + '</small>' : '') + '</p>';
 
@@ -898,9 +1028,17 @@ window.IPCTraining = (function () {
     root._bound = true;
 
     root.addEventListener('click', function (e) {
-      var el = e.target.closest('[data-tr-nav],[data-tr-unit],[data-tr-pick],[data-tr-del],[data-tr-add],[data-tr-ans],[data-tr-reveal],[data-tr-link],[data-tr-done],[data-tr-deptdone],[data-tr-setyt],[data-tr-clear],[data-tr-up],[data-tr-open],[data-key-set],[data-key-approve],[data-key-unit],[data-key-unitall],[data-tr-lang],[data-tr-match]');
+      var el = e.target.closest('[data-tr-nav],[data-tr-unit],[data-tr-pick],[data-tr-del],[data-tr-add],[data-tr-ans],[data-tr-reveal],[data-tr-link],[data-tr-done],[data-tr-deptdone],[data-tr-setyt],[data-tr-clear],[data-tr-up],[data-tr-open],[data-key-set],[data-key-approve],[data-key-unit],[data-key-unitall],[data-tr-lang],[data-tr-match],[data-tr-bflag],[data-tr-bans],[data-tr-bgroup],[data-tr-btoggle],[data-tr-bprint],[data-tr-bxls]');
       if (!el) return;
       var t = cur();
+      var f0 = bq();
+
+      if (el.hasAttribute('data-tr-bflag')) { f0.flag = !f0.flag; render(); return; }
+      if (el.hasAttribute('data-tr-bans')) { var av = el.getAttribute('data-tr-bans'); f0.ans = (f0.ans === av ? '' : av); render(); return; }
+      if (el.hasAttribute('data-tr-bgroup')) { f0.group = (f0.group === 'unit' ? 'section' : 'unit'); render(); return; }
+      if (el.hasAttribute('data-tr-btoggle')) { var bk = el.getAttribute('data-tr-btoggle'); f0.open[bk] = !f0.open[bk]; render(); return; }
+      if (el.hasAttribute('data-tr-bprint')) { bankPrint(); return; }
+      if (el.hasAttribute('data-tr-bxls')) { bankExport(); return; }
 
       if (el.hasAttribute('data-key-set')) {
         var pr = el.getAttribute('data-key-set').split('|');
@@ -1100,6 +1238,8 @@ window.IPCTraining = (function () {
 
     root.addEventListener('change', function (e) {
       var el = e.target;
+      if (el.hasAttribute && el.hasAttribute('data-tr-bsec')) { bq().sec = el.value; render(); return; }
+      if (el.hasAttribute && el.hasAttribute('data-tr-bunit')) { bq().unit = el.value; render(); return; }
       if (el.hasAttribute && el.hasAttribute('data-key-unitset')) {
         var uset = el.getAttribute('data-key-unitset');
         data.keys[uset] = data.keys[uset] || {};
@@ -1110,6 +1250,12 @@ window.IPCTraining = (function () {
       if (el.hasAttribute && el.hasAttribute('data-tr-head')) {
         data.headcount[el.getAttribute('data-tr-head')] = Number(el.value || 0);
         save(); render();
+        return;
+      }
+      if (el.hasAttribute && el.hasAttribute('data-tr-bq')) {
+        bq().q = el.value; render();
+        var nb = document.querySelector('[data-tr-bq]');
+        if (nb) { nb.focus(); try { nb.setSelectionRange(nb.value.length, nb.value.length); } catch (e) {} }
         return;
       }
       if (el.id && el.id.indexOf('file-') === 0) {
