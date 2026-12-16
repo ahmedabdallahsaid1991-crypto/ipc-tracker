@@ -1628,6 +1628,12 @@ window.IPCTraining = (function () {
     openUnit: function (id) { if (!unitOf(id)) return; state.view = 'unit'; state.unitId = id; render(); window.scrollTo(0, 0); },
     openKeys: function () { state.view = 'keys'; render(); window.scrollTo(0, 0); },
     openRegister: function () { state.view = 'register'; render(); window.scrollTo(0, 0); },
+    searchBank: function (text) {
+      state.view = 'bank';
+      var f = bq();
+      f.q = String(text || ''); f.sec = ''; f.unit = ''; f.flag = false; f.ans = ''; f.open = {};
+      render(); window.scrollTo(0, 0);
+    },
     units: UNITS,
     definition: DEF
   };

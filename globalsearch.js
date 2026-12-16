@@ -3,7 +3,10 @@
    - المراجع الرسمية المنشورة: WHO / CDC / GAHAR / وزارات الصحة (sources.json)
    - أسماء المضادات الجنيسة (surv.json) — الاسم بس، من غير أي تصنيف محلي
    - دليل الأسماء التجارية من سجل هيئة الدواء المصرية (brands.json) + المادة الفعالة
-   مستبعد بالكامل: بنك الأسئلة، معايير الحزم، نماذج المرورات، عناوين المكتبة، السياسات،
+   النطاق بعد التوسيع (v3.19.27): كمان تابات التطبيق، وحدات البرنامج، بنك الأسئلة
+   (نص السؤال والقسم — الإجابات مش بتتفهرس)، السياسات الموجودة على الجهاز، أوصاف الوظائف،
+   والهيكل التنظيمي.
+   مستبعد بالكامل: إجابات بنك الأسئلة، معايير الحزم، نماذج المرورات، عناوين المكتبة،
    الاقتراحات، سجلات الصرف والتقييمات، بيانات المرضى، القوى البشرية، وأي رابط خاص.
    الفهرس بيتبني على الجهاز من ملفات التطبيق نفسها — مفيش سيرفر ومفيش فهرس منشور،
    ومفيش أي توسيع لصلاحيات الشاشات اللي المحتوى جاي منها. */
@@ -96,6 +99,78 @@ window.IPCSearch = (function () {
       });
     }));
 
+    /* تابات التطبيق — عشان البحث يوصّل للشاشة نفسها */
+    try {
+      Array.prototype.forEach.call(document.querySelectorAll('#tabs [data-screen]'), function (b) {
+        var lab = String(b.textContent || '').replace(/\s+/g, ' ').trim();
+        if (!lab) return;
+        idx.push({ t: lab, src: 'شاشات التطبيق', meta: 'افتح التاب', nav: { screen: b.getAttribute('data-screen') }, pri: 4 });
+      });
+    } catch (e) {}
+
+    /* وحدات البرنامج التدريبي */
+    try {
+      var us = (window.IPCTraining && IPCTraining.units) || [];
+      us.forEach(function (u) {
+        if (!u || !u.t) return;
+        idx.push({ t: u.n + '. ' + u.t, src: 'الوحدات', meta: u.d || 'وحدة تدريبية', nav: { screen: 'training', unit: u.id }, pri: 2 });
+      });
+    } catch (e) {}
+
+    /* بنك الأسئلة — القسم ونص السؤال بس، من غير الإجابة */
+    jobs.push(getJSON('./questions.json').then(function (j) {
+      var secs = Array.isArray(j) ? j : ((j && j.sections) || []);
+      secs.forEach(function (sec) {
+        if (!sec) return;
+        if (sec.title) idx.push({ t: sec.title, src: 'بنك الأسئلة', meta: 'قسم في البنك', nav: { screen: 'training', bankq: sec.title }, pri: 2 });
+        (sec.items || []).forEach(function (it) {
+          var q = String((it && (it.question || it.q)) || '').replace(/\s+/g, ' ').trim();
+          if (!q) return;
+          var short = q.length > 95 ? q.slice(0, 93) + '…' : q;
+          idx.push({ t: short, src: 'بنك الأسئلة', meta: sec.title || 'سؤال', extra: q, nav: { screen: 'training', bankq: q.slice(0, 40) }, pri: 2 });
+        });
+      });
+    }));
+
+    /* السياسات — العناوين ونصوص النسخة الحالية من اللي محفوظ على الجهاز.
+       اللي مش على الجهاز (مش مسموح للعضو) مش بيتفهرس أصلاً. */
+    try {
+      var pol = (window.IPCStore && IPCStore.getBlob) ? IPCStore.getBlob('policies') : null;
+      ((pol && pol.items) || []).forEach(function (it) {
+        if (!it || !it.title) return;
+        var body = '';
+        try { if (it.versions && it.versions.length) body = String(it.versions[0].body || ''); } catch (e) { body = ''; }
+        idx.push({
+          t: it.title, src: 'السياسات', meta: it.num ? ('سياسة ' + it.num) : 'سياسة',
+          extra: body.slice(0, 4000), nav: { screen: 'pol', policy: it.id }, pri: 1
+        });
+      });
+    } catch (e) {}
+
+    /* أوصاف الوظائف */
+    jobs.push(getJSON('./jobs.json').then(function (j) {
+      (Array.isArray(j) ? j : []).forEach(function (x) {
+        var tt = String((x && x.title) || '').trim();
+        if (!tt) return;
+        idx.push({ t: tt, src: 'الوصف الوظيفي', meta: String(x.location || ''), extra: String(x.summary || ''), nav: { screen: 'jobs' }, pri: 3 });
+      });
+    }));
+
+    /* الهيكل التنظيمي — الوحدات الإدارية */
+    jobs.push(getJSON('./structure.json').then(function (j) {
+      if (!j || !document.querySelector('[data-screen="structure"]')) return;
+      (j.departments || []).forEach(function (d) {
+        var tt = String((d && (d.name || d.title)) || '').trim();
+        if (!tt) return;
+        idx.push({ t: tt, src: 'الهيكل التنظيمي', meta: 'قسم في الهيكل', nav: { screen: 'structure' }, pri: 3 });
+      });
+      (j.nodes || []).forEach(function (n) {
+        var tt = String((n && (n.title || n.name)) || '').trim();
+        if (!tt) return;
+        idx.push({ t: tt, src: 'الهيكل التنظيمي', meta: 'وظيفة في الهيكل', nav: { screen: 'structure' }, pri: 3 });
+      });
+    }));
+
     return Promise.all(jobs).then(function () {
       idx.forEach(function (o) { o.nt = norm(o.t); o.n = norm(o.t + ' ' + (o.meta || '') + ' ' + (o.extra || '')); });
       state.idx = idx;
@@ -131,6 +206,18 @@ window.IPCSearch = (function () {
     close();
     var tab = document.querySelector('[data-screen="' + nav.screen + '"]');
     if (tab) { tab.hidden = false; tab.click(); }
+    if (nav.unit) {
+      setTimeout(function () { if (window.IPCTraining && IPCTraining.openUnit) IPCTraining.openUnit(nav.unit); }, 420);
+      return;
+    }
+    if (nav.bankq) {
+      setTimeout(function () { if (window.IPCTraining && IPCTraining.searchBank) IPCTraining.searchBank(nav.bankq); }, 420);
+      return;
+    }
+    if (nav.policy) {
+      setTimeout(function () { if (window.IPCPolicies && IPCPolicies.openPolicy) IPCPolicies.openPolicy(nav.policy); }, 480);
+      return;
+    }
     if (nav.view) {
       setTimeout(function () {
         var chip = document.querySelector('[data-abx-view="' + nav.view + '"]') ||
@@ -158,9 +245,10 @@ window.IPCSearch = (function () {
     var hits = search(q);
     var h = '';
     if (!q) {
-      h += '<div class="gs-hint">بيدوّر في المراجع الرسمية (WHO / CDC / GAHAR / وزارات الصحة)، ' +
-        'أسماء المضادات، والأسماء التجارية من سجل هيئة الدواء المصرية. ' +
-        'مفيش سياسات ولا اقتراحات ولا بنك أسئلة ولا سجلات صرف ولا بيانات مرضى أو قوى بشرية، ومفيش روابط خاصة. ' +
+      h += '<div class="gs-hint">بيدوّر في: تابات التطبيق، وحدات البرنامج، بنك الأسئلة (نص السؤال والقسم — مش الإجابة)، ' +
+        'السياسات اللي على الجهاز، المراجع الرسمية (WHO / CDC / GAHAR / وزارات الصحة)، أسماء المضادات، ' +
+        'الأسماء التجارية من سجل هيئة الدواء، أوصاف الوظائف، والهيكل التنظيمي. ' +
+        'مفيش إجابات ولا اقتراحات ولا سجلات صرف ولا بيانات مرضى أو قوى بشرية، ومفيش روابط خاصة. ' +
         'الفهرس بيتبني على الجهاز.</div>';
     } else if (q.trim().length < 2) {
       h += '<div class="gs-hint">اكتب حرفين على الأقل.</div>';
