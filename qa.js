@@ -301,7 +301,7 @@ window.IPCAsk = (function () {
   /* ===== واجهة ===== */
   function tabs() {
     function t(k, s) { return '<button class="chip-btn' + (view === k ? ' on' : '') + '" type="button" data-qa-view="' + k + '">' + s + '</button>'; }
-    return '<div class="qa-tabs">' + t('ask', 'اسأل') + t('lib', 'المكتبة') + t('queue', 'الطابور') + '</div>';
+    return '<div class="qa-tabs">' + t('ask', 'اسأل') + t('lib', 'المكتبة') + t('queue', 'أسئلة في الانتظار') + '</div>';
   }
 
   function askView() {
@@ -444,7 +444,7 @@ window.IPCAsk = (function () {
 
   function queueView() {
     var p = pending(), r = resolvedList();
-    var h = '<div class="card tr-head"><b>أسئلتي والطابور</b><small>' + p.length + ' مستني إجابة · ' + r.length + ' اتجاوب' +
+    var h = '<div class="card tr-head"><b>أسئلتي — أسئلة في الانتظار</b><small>' + p.length + ' مستني إجابة · ' + r.length + ' اتجاوب' +
       (cloud.ready ? ' · متصل بالسيرفر' : ' · على الجهاز') + '</small></div>';
     if (p.length) {
       h += '<div class="card tr-block"><div class="tr-bh">مستنية إجابة (' + p.length + ')</div>';
