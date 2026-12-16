@@ -389,7 +389,7 @@ window.IPCTraining = (function () {
     var gv = isGovRole();
     return '<div class="chips" style="margin-bottom:10px">' + b('units', 'الوحدات') + b('bank', 'بنك الأسئلة') +
       (gv ? '' : b('exams', 'الامتحانات')) + b('ask', 'اسأل وافهم مكافحة') +
-      (gv ? '' : b('register', 'السجل')) + (gv ? '' : b('prog', 'البرنامج التأهيلي')) + tgl + '</div>';
+      (gv ? '' : b('register', 'السجل')) + tgl + '</div>';
   }
 
   function whoCard() {
@@ -938,7 +938,7 @@ window.IPCTraining = (function () {
   function regBar() {
     var v = regTab();
     function b(k, t) { return '<button class="chip-btn' + (v === k ? ' on' : '') + '" type="button" data-reg-tab="' + k + '">' + t + '</button>'; }
-    return '<div class="chips" style="margin-bottom:9px">' + b('people', 'المتدربون') + b('board', 'لوحة المدرب') + b('analysis', 'تحليل المستوى') + b('attempts', 'سجل المحاولات') + b('coverage', 'التغطية (نموذج ٤)') + '</div>';
+    return '<div class="chips" style="margin-bottom:9px">' + b('people', 'المتدربون') + b('board', 'لوحة المدرب') + b('analysis', 'تحليل المستوى') + b('attempts', 'سجل المحاولات') + b('coverage', 'التغطية (نموذج ٤)') + b('prep', 'تأهيل رئيس الفريق') + '</div>';
   }
   function rosterRows() {
     var q = normAr(state.regQ || ''), dq = normAr(state.regDept || ''), cq = state.regCat || '';
@@ -1059,6 +1059,66 @@ window.IPCTraining = (function () {
     }
     return html;
   }
+  /* ===== تأهيل رئيس الفريق: أيام البرنامج التأهيلي على سجل المتدرب =====
+     اليوم بيتعلّم «خلص» لما الوحدة المربوطة بيه تخلص (نفس بيانات الوحدة، عدّاد واحد).
+     الأيام اللي مالهاش وحدة مطابقة بتتعلّم يدوي، وبتتحفظ على السيرفر مع الموظف. */
+  var DAY_UNIT = { 7: 'u01', 8: 'u16', 9: 'u02', 10: 'u05', 11: 'u07', 12: 'u12', 16: 'u17', 17: 'u10', 21: 'u14' };
+  function progDays() {
+    try { return (window.HT_DATA && HT_DATA.programme && HT_DATA.programme.days) || []; } catch (e) { return []; }
+  }
+  function dayUnit(d) { return DAY_UNIT[d] || ''; }
+  function dayDone(t, d) {
+    var u = dayUnit(d);
+    if (u) return unitProgress(t, u).done;
+    return !!(t && t.prepManual && t.prepManual[d]);
+  }
+  function prepCount(t) {
+    var ds = progDays(), n = 0;
+    ds.forEach(function (x) { if (dayDone(t, x.d)) n++; });
+    return { done: n, total: ds.length };
+  }
+  function prepSnapshot(t) {
+    var out = {};
+    progDays().forEach(function (x) { if (dayDone(t, x.d)) out['d' + x.d] = true; });
+    return out;
+  }
+  function pushPrep(t) {
+    if (!t || !t.fromStaff || !t.staffId) return Promise.resolve('local');
+    if (!window.IPCCloud || !IPCCloud.saveStaffPrep) return Promise.resolve('local');
+    return IPCCloud.saveStaffPrep(t.staffId, prepSnapshot(t)).then(function () { return 'server'; }).catch(function () { return 'fail'; });
+  }
+  function regPrep() {
+    var t = cur();
+    if (!t) return '<div class="card tr-block"><div class="tr-bh">تأهيل رئيس الفريق</div><div class="hint">اختار متدرب من شريحة «المتدربون» الأول.</div></div>';
+    var ds = progDays();
+    if (!ds.length) return '<div class="card tr-block"><div class="tr-bh">تأهيل رئيس الفريق</div><div class="hint">محتوى البرنامج مش محمّل.</div></div>';
+    var c0 = prepCount(t), linked = 0;
+    ds.forEach(function (x) { if (dayUnit(x.d)) linked++; });
+    var h = '<div class="card tr-block"><div class="tr-bh">' + esc(t.name) + (t.dept ? ' · ' + esc(t.dept) : '') + '</div>';
+    h += '<div class="tr-flagnote">مسودة عمل داخلية — غير مُتحقَّق منها. المحتوى جاي من ملف واحد، محدش راجعه، وراجعه مع لجنة مكافحة العدوى قبل ما تعتمده.</div>';
+    h += '<div class="tr-cov"><div><b>' + c0.done + '</b><small>خلص من ' + c0.total + ' يوم</small></div>' +
+      '<div><b>' + pctTxt(c0.done ? Math.round(c0.done / c0.total * 1000) / 10 : 0) + '</b><small>نسبة التأهيل</small></div>' +
+      '<div><b>' + linked + '</b><small>أيام مربوطة بوحدات</small></div></div>';
+    h += '<div class="hint" style="margin-top:8px">الأيام المربوطة بتتعلّم «خلص» لوحدها لما الوحدة بتخلص — نفس بيانات الوحدة، مش عدّاد تاني. الباقي (' + (ds.length - linked) + ' يوم) بيتعلّم يدوي.</div>';
+    h += '<div class="tr-tbl" style="margin-top:10px">';
+    ds.forEach(function (x) {
+      var u = dayUnit(x.d), dn = dayDone(t, x.d), un = u ? unitOf(u) : null;
+      h += '<div class="pr-row">' +
+        '<div class="pr-day">' + x.d + '</div>' +
+        '<div class="pr-body"><b>' + esc(x.topic || '') + '</b>' +
+          '<small>' + esc(x.task || '') + '</small>' +
+          (un ? '<small class="pr-link"><button class="btn small" type="button" data-prep-unit="' + u + '">وحدة ' + esc(un.n + '. ' + un.t) + '</button></small>'
+              : '<small class="pr-man">مفيش وحدة مطابقة — يدوي</small>') +
+        '</div>' +
+        '<div class="pr-st">' + (un
+          ? '<span class="tr-done ' + (dn ? 'ok' : '') + '">' + (dn ? '✓ خلص' : 'ناقص') + '</span>'
+          : '<button class="btn small' + (dn ? '' : ' btn-primary') + '" type="button" data-prep-day="' + x.d + '">' + (dn ? '✓ خلص' : 'علّمه خلص') + '</button>') +
+        '</div></div>';
+    });
+    h += '</div></div>';
+    return h;
+  }
+
   function registerView() {
     loadCloudAtt();
     loadOddStaff();
@@ -1067,6 +1127,7 @@ window.IPCTraining = (function () {
     if (k === 'analysis') return regBar() + regAnalysis();
     if (k === 'attempts') return regBar() + regAttempts();
     if (k === 'coverage') return regBar() + regCoverage();
+    if (k === 'prep') return regBar() + regPrep();
     return regBar() + regPeople();
   }
 
@@ -1155,6 +1216,14 @@ window.IPCTraining = (function () {
       '.tr-cat small{display:block;font-size:9.5px;color:var(--muted);font-weight:400;margin-top:2px}',
       '.tr-trainee{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid #eef3f6}',
       '.tr-acts{display:flex;gap:6px;width:100%;margin:4px 0 2px}',
+      '.pr-row{display:flex;gap:8px;align-items:flex-start;padding:9px 2px;border-bottom:1px dotted #e6eef2}',
+      '.pr-day{flex:none;width:26px;height:26px;border-radius:8px;background:var(--teal-soft);color:var(--teal-d);font-size:11.5px;font-weight:800;display:flex;align-items:center;justify-content:center}',
+      '.pr-body{flex:1;min-width:0}',
+      '.pr-body b{display:block;font-size:12.5px;line-height:1.5}',
+      '.pr-body small{display:block;font-size:10.5px;color:var(--muted);line-height:1.55;margin-top:2px}',
+      '.pr-link .btn{font-size:10.5px;padding:5px 8px;min-height:34px;margin-top:4px}',
+      '.pr-man{color:#8a5b06}',
+      '.pr-st{flex:none;padding-top:2px}',
       '.tr-acts .btn{flex:1;font-size:11.5px;padding:6px 8px;min-height:40px}',
       '.tr-rmbtn{color:#a3221a;border-color:#f0c9c5}',
       '.tr-confirm{width:100%;background:#fff7e8;border:1px solid #f0d9a8;border-radius:12px;padding:9px;margin:4px 0 6px}',
@@ -1293,7 +1362,7 @@ window.IPCTraining = (function () {
     root._bound = true;
 
     root.addEventListener('click', function (e) {
-      var el = e.target.closest('[data-tr-nav],[data-tr-unit],[data-tr-pick],[data-tr-del],[data-tr-add],[data-tr-ans],[data-tr-reveal],[data-tr-link],[data-tr-done],[data-tr-deptdone],[data-tr-setyt],[data-tr-clear],[data-tr-up],[data-tr-open],[data-key-set],[data-key-approve],[data-key-unit],[data-key-unitall],[data-tr-lang],[data-tr-match],[data-tr-bflag],[data-tr-bng],[data-tr-bans],[data-tr-bgroup],[data-tr-btoggle],[data-tr-bprint],[data-tr-bxls],[data-kng],[data-ktoggle],[data-ksec],[data-bq-mode],[data-reg-tab],[data-reg-cat],[data-tr-unmark],[data-tr-rm],[data-tr-rmall],[data-tr-rmmark],[data-tr-rmno],[data-tr-restore]');
+      var el = e.target.closest('[data-tr-nav],[data-tr-unit],[data-tr-pick],[data-tr-del],[data-tr-add],[data-tr-ans],[data-tr-reveal],[data-tr-link],[data-tr-done],[data-tr-deptdone],[data-tr-setyt],[data-tr-clear],[data-tr-up],[data-tr-open],[data-key-set],[data-key-approve],[data-key-unit],[data-key-unitall],[data-tr-lang],[data-tr-match],[data-tr-bflag],[data-tr-bng],[data-tr-bans],[data-tr-bgroup],[data-tr-btoggle],[data-tr-bprint],[data-tr-bxls],[data-kng],[data-ktoggle],[data-ksec],[data-bq-mode],[data-reg-tab],[data-reg-cat],[data-tr-unmark],[data-tr-rm],[data-tr-rmall],[data-tr-rmmark],[data-tr-rmno],[data-tr-restore],[data-prep-day],[data-prep-unit]');
       if (!el) return;
       var t = cur();
       var f0 = bq();
@@ -1386,6 +1455,22 @@ window.IPCTraining = (function () {
           render();
           toast('اتحفظت على الجهاز ده بس');
         }
+        return;
+      }
+
+      if (el.hasAttribute('data-prep-day')) {
+        var tP = cur(), dd = Number(el.getAttribute('data-prep-day'));
+        if (tP && dd) {
+          tP.prepManual = tP.prepManual || {};
+          tP.prepManual[dd] = !tP.prepManual[dd];
+          save(); render();
+          pushPrep(tP).then(function (r) { toast('اتسجّل' + flagNote(r)); });
+        }
+        return;
+      }
+      if (el.hasAttribute('data-prep-unit')) {
+        var uP = el.getAttribute('data-prep-unit');
+        state.view = 'unit'; state.unitId = uP; render(); window.scrollTo(0, 0);
         return;
       }
 

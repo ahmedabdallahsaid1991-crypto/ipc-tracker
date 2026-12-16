@@ -320,6 +320,18 @@ import {
     }, { merge: true });
   }
 
+  /* تقدّم «تأهيل رئيس الفريق» على السيرفر: خريطة يوم->تم، على مستند الموظف نفسه. */
+  function saveStaffPrep(sid, prep) {
+    if (!db || !sid) return Promise.reject(new Error('مفيش اتصال'));
+    var m = member || {};
+    return setDoc(doc(db, 'staff', String(sid)), {
+      prep: prep || {},
+      prepUpdatedAt: new Date().toISOString(),
+      prepUpdatedBy: String(m.name || m.email || ''),
+      prepUpdatedByStaffId: String(m.staffId || '')
+    }, { merge: true });
+  }
+
   function saveOne(person, facilityId) {
     if (!db || !facilityId) return Promise.reject(new Error('مفيش اتصال'));
     return setDoc(doc(db, 'staff', staffId(person.name)), {
@@ -847,6 +859,7 @@ import {
   api.saveStaffTraining = saveStaffTraining;
   api.pushStaff = pushStaff;
   api.loadStaffAll = loadStaffAll;
+  api.saveStaffPrep = saveStaffPrep;
   api.saveOne = saveOne;
   api.staffId = staffId;
   api.member = function () { return member; };
