@@ -507,6 +507,57 @@ import {
       linkedName: String(staffName || ''), linkedAt: serverTimestamp(), linkedBy: (user && user.email) || ''
     }, { merge: true });
   }
+  /* ===== بنوك الأسئلة: مستند لكل قسم + فهرسين (طبّي / مكافحة عدوى) ===== */
+  function bankDocId(track, secId) { return (track === 'ipc' ? 'ipc-' : 'med-') + String(secId); }
+  function seedBanks(track, sections, onProgress) {
+    if (!db || !user) return Promise.reject(new Error('مفيش اتصال'));
+    var list = (sections || []).filter(function (x) { return x && x.id; });
+    var ids = [];
+    var chain = Promise.resolve();
+    list.forEach(function (sec) {
+      chain = chain.then(function () {
+        var id = bankDocId(track, sec.id);
+        ids.push(sec.id);
+        return setDoc(doc(db, 'banks', id), {
+          track: track, secId: String(sec.id), title: String(sec.title || sec.id || ''),
+          type: String(sec.type || ''), instruction: String(sec.instruction || ''),
+          items: sec.items || [], count: (sec.items || []).length, updatedAt: serverTimestamp()
+        }, { merge: true }).then(function () { if (typeof onProgress === 'function') onProgress(ids.length, list.length); });
+      });
+    });
+    return chain.then(function () {
+      return setDoc(doc(db, 'banks', track === 'ipc' ? '_index_ipc' : '_index_med'), {
+        track: track, sections: ids, total: list.reduce(function (n, x) { return n + ((x.items || []).length); }, 0),
+        updatedAt: serverTimestamp(), by: (user && user.email) || ''
+      }, { merge: true });
+    }).then(function () { return ids.length; });
+  }
+  function loadBankIndex(track) {
+    if (!db || !user) return Promise.resolve(null);
+    return getDoc(doc(db, 'banks', track === 'ipc' ? '_index_ipc' : '_index_med'))
+      .then(function (s) { return s.exists() ? (s.data() || null) : null; })
+      .catch(function () { return null; });
+  }
+  function loadBank(track) {
+    if (!db || !user) return Promise.resolve(null);
+    return loadBankIndex(track).then(function (idx) {
+      if (!idx || !Array.isArray(idx.sections) || !idx.sections.length) return null;
+      return Promise.all(idx.sections.map(function (secId) {
+        return getDoc(doc(db, 'banks', bankDocId(track, secId)))
+          .then(function (s) { return s.exists() ? (s.data() || null) : null; })
+          .catch(function () { return null; });
+      })).then(function (docs) {
+        var secs = docs.filter(Boolean).map(function (d) {
+          return { id: d.secId, title: d.title || d.secId, type: d.type || '', instruction: d.instruction || '', items: d.items || [] };
+        });
+        return secs.length ? { sections: secs, at: Date.now(), total: idx.total || 0 } : null;
+      });
+    }).catch(function () { return null; });
+  }
+  api.seedBanks = seedBanks;
+  api.loadBank = loadBank;
+  api.loadBankIndex = loadBankIndex;
+
   /* ===== مقترحات إضافات السياسات: مستند واحد على السيرفر، قراءة لعضو مفعّل في الحمام، كتابة للمشرف ===== */
   function loadAdditions() {
     if (!db || !user) return Promise.resolve(null);

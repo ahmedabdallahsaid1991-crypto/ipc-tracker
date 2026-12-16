@@ -133,6 +133,14 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    // بنوك الأسئلة: مستند لكل قسم. العضو الكامل بيقرا المسارين، والعضو المفتوح مسار الفريق الطبي بس،
+    // ومفيش أي قراءة مجهولة. الكتابة للمشرف بس.
+    match /banks/{bid} {
+      allow get: if isFull() || (isOpenRole() && (bid == '_index_med' || bid.matches('med-.+')));
+      allow list: if isFull();
+      allow create, update, delete: if canWriteTexts();
+    }
+
     // مقترحات إضافات السياسات: فيها فجوات السياسات — نفس بوابة نصوص السياسات.
     match /additions/{aid} {
       allow get, list: if canReadTexts();

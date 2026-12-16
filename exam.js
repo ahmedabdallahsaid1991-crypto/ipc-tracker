@@ -57,6 +57,24 @@
   function curBank() { return state.track === 'ipc' ? (bankIpc || []) : bank; }
 
   function $(id) { return document.getElementById(id); }
+  /* مصدر البنك: الملفات (الوضع الحالي) أو السيرفر (مستند لكل قسم).
+     التحويل بيحصل في نفس الكوميت اللي بيشيل الملفين من الريبو. */
+  function bankServer() { return window.IPC_BANK_SERVER === true; }
+  function bankFromServer(track) {
+    if (!window.IPCCloud || !window.IPCCloud.loadBank) return Promise.resolve(null);
+    return window.IPCCloud.loadBank(track).catch(function () { return null; });
+  }
+  function bankCache() {
+    try { return (IPCStore.getBlob && IPCStore.getBlob('bankcache')) || null; } catch (e) { return null; }
+  }
+  function bankCacheSet(track, sections) {
+    try {
+      var c = bankCache() || {};
+      c[track] = sections; c.at = Date.now();
+      if (IPCStore.setBlob) IPCStore.setBlob('bankcache', c);
+    } catch (e) {}
+  }
+
   function navBar() { try { return (window.IPCTrainingNav && window.IPCTrainingNav()) || ''; } catch (e) { return ''; } }
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -83,21 +101,38 @@
   function loadData() {
     if (bank && structure) return Promise.resolve();
     if (loading) return loading;
-    loading = Promise.all([
-      fetch('./questions.json', { cache: 'default' }).then(function (r) { return r.json(); }),
-      fetch('./structure.json', { cache: 'default' }).then(function (r) { return r.json(); }).catch(function () { return { hospital: 'مستشفى الحمام', departments: [] }; }),
-      fetch('./bank-extra.json', { cache: 'default' }).then(function (r) { return r.json(); }).catch(function () { return null; })
-    ]).then(function (res) {
-      var raw = res[0];
-      var secs = (Array.isArray(raw) ? raw.slice() : (raw.sections || raw.units || []).slice());
-      var x = res[2];
-      var extra = (x && Array.isArray(x.sections)) ? x.sections : (Array.isArray(x) ? x : []);
-      extra.forEach(function (es) {
-        var found = null;
-        secs.forEach(function (s) { if (s && s.id === es.id) found = s; });
-        if (found) found.items = (found.items || []).concat(es.items || []);
-        else secs.push(es);
+    function filesMed() {
+      return Promise.all([
+        fetch('./questions.json', { cache: 'default' }).then(function (r) { return r.json(); }),
+        fetch('./bank-extra.json', { cache: 'default' }).then(function (r) { return r.json(); }).catch(function () { return null; })
+      ]).then(function (res) {
+        var raw = res[0];
+        var secs = (Array.isArray(raw) ? raw.slice() : (raw.sections || raw.units || []).slice());
+        var x = res[1];
+        var extra = (x && Array.isArray(x.sections)) ? x.sections : (Array.isArray(x) ? x : []);
+        extra.forEach(function (es) {
+          var found = null;
+          secs.forEach(function (s) { if (s && s.id === es.id) found = s; });
+          if (found) found.items = (found.items || []).concat(es.items || []);
+          else secs.push(es);
+        });
+        return secs;
       });
+    }
+    function medSource() {
+      if (!bankServer()) return filesMed().then(function (secs) { bankCacheSet('med', secs); return secs; });
+      return bankFromServer('med').then(function (r) {
+        if (r && r.sections && r.sections.length) { bankCacheSet('med', r.sections); return r.sections; }
+        var c = bankCache();
+        if (c && Array.isArray(c.med) && c.med.length) return c.med;
+        return filesMed().catch(function () { return []; });
+      });
+    }
+    loading = Promise.all([
+      medSource(),
+      fetch('./structure.json', { cache: 'default' }).then(function (r) { return r.json(); }).catch(function () { return { hospital: 'مستشفى الحمام', departments: [] }; })
+    ]).then(function (res) {
+      var secs = res[0] || [];
       bank = secs.map(function (s) {
         return {
           id: s.id, title: s.title || s.id, type: s.type || '',
@@ -137,7 +172,16 @@
       loading = null;
       if (bankIpc === null) {
         bankIpc = [];
-        fetch('./bank-ipc.json', { cache: 'default' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (x) {
+        (function () {
+          if (!bankServer()) return fetch('./bank-ipc.json', { cache: 'default' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
+            .then(function (x) { if (x) bankCacheSet('ipc', (Array.isArray(x) ? x : (x.sections || []))); return x; });
+          return bankFromServer('ipc').then(function (r) {
+            if (r && r.sections && r.sections.length) { bankCacheSet('ipc', r.sections); return { sections: r.sections }; }
+            var c = bankCache();
+            if (c && Array.isArray(c.ipc) && c.ipc.length) return { sections: c.ipc };
+            return fetch('./bank-ipc.json', { cache: 'default' }).then(function (rr) { return rr.ok ? rr.json() : null; }).catch(function () { return null; });
+          });
+        })().then(function (x) {
           if (!x) return;
           var list = (Array.isArray(x) ? x : (x.sections || [])).map(function (s2) {
             return { id: s2.id, title: s2.title || s2.id, type: s2.type || '', items: (s2.items || []).map(function (it) {
@@ -332,6 +376,16 @@
   }
   function catName(id) { var t = ''; CATS.forEach(function (c) { if (c.id === id) t = c.t; }); return t; }
 
+  function bankAdminCard() {
+    var isAdmin = false;
+    try { isAdmin = !!(window.IPCCloud && IPCCloud.isAdmin && IPCCloud.isAdmin()); } catch (e) { isAdmin = false; }
+    if (!isAdmin || bankServer()) return '';
+    return '<div class="card tr-block" style="padding:12px 13px;margin-bottom:10px"><div class="tr-bh">بنوك الأسئلة على السيرفر</div>' +
+      '<div class="hint">المصدر الحالي: الملفات. الرفع بيقسّم البنكين (مستند لكل قسم) على سيرفر المستشفى — مرة واحدة، وبعدها بنشيل الملفين من الموقع في نفس التغيير اللي بيحوّل القراءة للسيرفر. محتاج القواعد المنشورة (بلوك banks) وإلا الرفع هيترفض.</div>' +
+      '<button class="btn" type="button" data-ex-banks="1" style="width:100%;margin-top:8px">ارفع البنكين للسيرفر</button>' +
+      '<div class="hint" id="ex-banks-msg" style="margin-top:6px"></div></div>';
+  }
+
   function formHTML() {
     var cfg = state.cfg;
     if (state.track === 'ipc' && !(bankIpc && bankIpc.length)) {
@@ -438,7 +492,7 @@
       loadData().then(function () { render(); });
       return nav + '<div class="empty">بيحمّل بنك الأسئلة…</div>';
     }
-    return nav + trackTabs() + formHTML();
+    return nav + trackTabs() + bankAdminCard() + formHTML();
   }
   function trackTabs() {
     return '<div class="chips" style="margin-bottom:10px">' + TRACKS.map(function (t) {
@@ -712,9 +766,19 @@
     if (!root || root._exBound) return;
     root._exBound = true;
     root.addEventListener('click', function (e) {
-      var el = e.target.closest('[data-ex-set],[data-ex-sec],[data-ex-track],[data-ex-go],[data-ex-print],[data-ex-printall],[data-ex-panel],[data-ex-cat],[data-ex-diff],[data-ex-reset],[data-ex-run],[data-ex-ans],[data-ex-nav],[data-ex-review],[data-ex-final],[data-ex-jump],[data-ex-close],[data-ex-again],[data-ex-new],[data-ex-back],[data-ex-hist],[data-ex-who],[data-ex-whoq]');
+      var el = e.target.closest('[data-ex-banks],[data-ex-set],[data-ex-sec],[data-ex-track],[data-ex-go],[data-ex-print],[data-ex-printall],[data-ex-panel],[data-ex-cat],[data-ex-diff],[data-ex-reset],[data-ex-run],[data-ex-ans],[data-ex-nav],[data-ex-review],[data-ex-final],[data-ex-jump],[data-ex-close],[data-ex-again],[data-ex-new],[data-ex-back],[data-ex-hist],[data-ex-who],[data-ex-whoq]');
       if (!el) return;
       var cfg = state.cfg;
+      if (el.hasAttribute('data-ex-banks')) {
+        var bmsg = document.getElementById('ex-banks-msg');
+        if (bmsg) bmsg.textContent = 'بيرفع… ما تقفلش الصفحة.';
+        uploadBanks().then(function (r) {
+          if (bmsg) bmsg.textContent = 'اترفع: ' + r.med + ' قسم طبّي (' + r.medItems + ' سؤال) و' + r.ipc + ' قسم مكافحة عدوى (' + r.ipcItems + ' سؤال).';
+        }).catch(function (e) {
+          if (bmsg) bmsg.textContent = 'الرفع فشل: ' + ((e && (e.code || e.message)) || '');
+        });
+        return;
+      }
       if (el.hasAttribute('data-ex-track')) {
         var tr = el.getAttribute('data-ex-track');
         if (tr && tr !== state.track) {
@@ -806,8 +870,26 @@
     });
   }
 
+  /* رفع البنكين للسيرفر — مستند لكل قسم. المشرف بس، ومن نسخة الجهاز المحمّلة. */
+  function uploadBanks() {
+    if (!window.IPCCloud || !window.IPCCloud.seedBanks) return Promise.reject(new Error('مفيش اتصال'));
+    return loadData().then(function () {
+      var med = (bank || []).filter(function (x) { return String(x.id).indexOf('u:') !== 0; }), ipc = bankIpc || [];
+      return window.IPCCloud.seedBanks('med', med, function () {})
+        .then(function () { return window.IPCCloud.seedBanks('ipc', ipc, function () {}); })
+        .then(function () {
+          return { med: med.length, ipc: ipc.length,
+            medItems: med.reduce(function (a, x) { return a + (x.items || []).length; }, 0),
+            ipcItems: ipc.reduce(function (a, x) { return a + (x.items || []).length; }, 0) };
+        });
+    });
+  }
+
   window.IPCExam = {
     html: html, bind: bind, render: render, load: loadData,
+    uploadBanks: uploadBanks,
+    _sections: function () { return { med: bank || [], ipc: bankIpc || [] }; },
+    _serverFlag: bankServer,
     buildPrintHTML: buildPrintHTML,
     _state: state, _data: data,
     /* لأجل الاختبار من بره */
