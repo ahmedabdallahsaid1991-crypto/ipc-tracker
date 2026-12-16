@@ -385,7 +385,9 @@ window.IPCTraining = (function () {
   function nav() {
     var v = state.view;
     function b(k, t) { return '<button class="chip-btn' + (v === k ? ' on' : '') + '" type="button" data-tr-nav="' + k + '">' + t + '</button>'; }
-    var tgl = '<button class="chip-btn" type="button" data-tr-lang="1" style="margin-inline-start:auto;font-weight:700">' + (lang() === 'en' ? 'عربي' : 'EN') + '</button>';
+    /* مفيش زرار EN في شريط التدريب: مفيش محتوى إنجليزي للوحدات.
+       الترجمة موجودة في بنك الأسئلة بس، فمفتاحها هناك. */
+    var tgl = '';
     var gv = isGovRole();
     return '<div class="chips" style="margin-bottom:10px">' + b('units', 'الوحدات') + b('bank', 'بنك الأسئلة') +
       (gv ? '' : b('exams', 'الامتحانات')) + b('ask', 'اسأل وافهم مكافحة') +
@@ -670,6 +672,7 @@ window.IPCTraining = (function () {
     var toggle = '<div class="chips" style="margin-bottom:9px">' +
       '<button class="chip-btn' + (mode === 'study' ? ' on' : '') + '" type="button" data-bq-mode="study">مذاكرة</button>' +
       (adm ? '<button class="chip-btn' + (mode === 'review' ? ' on' : '') + '" type="button" data-bq-mode="review">مراجعة</button>' : '') +
+      '<button class="chip-btn' + (lang() === 'en' ? ' on' : '') + '" type="button" data-tr-lang="1" style="margin-inline-start:auto">' + (lang() === 'en' ? 'عربي' : 'EN') + '</button>' +
       '</div>';
     if (mode === 'review') {
       return toggle + (adm ? keysView() : '<div class="empty">المراجعة للمشرف بس.</div>');
