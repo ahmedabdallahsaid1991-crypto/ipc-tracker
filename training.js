@@ -82,6 +82,12 @@ window.IPCTraining = (function () {
   function pctTxt(v) { return v == null ? '—' : (v % 1 ? v.toFixed(1) : String(v)) + '٪'; }
   function unitOf(id) { for (var i = 0; i < UNITS.length; i++) if (UNITS[i].id === id) return UNITS[i]; return null; }
   function pageTxt(u) { return (u && u.p) ? ('ص ' + u.p) : 'وحدة إضافية'; }
+  /* ترتيب عرض الاختيارات — ثابت لكل سؤال، ومفتاح الإجابة ما بيتغيرش */
+  function optOrder(it) {
+    var n = (it.options || []).length;
+    if (window.IPCShuffle) return window.IPCShuffle.order(it.id, it.options);
+    var o = []; for (var i = 0; i < n; i++) o.push(i); return o;
+  }
   function traineeOf(id) { for (var i = 0; i < data.trainees.length; i++) if (data.trainees[i].id === id) return data.trainees[i]; return null; }
   function cur() { return traineeOf(state.traineeId); }
 
@@ -344,8 +350,8 @@ window.IPCTraining = (function () {
         html += '<div class="tr-q"><div class="tr-qh"><span class="tr-gn">' + (it.dn || it.n) + '</span>' + badge + '</div>' +
           '<p>' + esc(it.q) + (it.term_en ? ' <small class="tr-en">' + esc(it.term_en) + '</small>' : '') + '</p>';
         if (it.options && it.options.length) {
-          html += '<div class="tr-opts">' + it.options.map(function (o, oi) {
-            return '<button class="tr-opt' + (it.answer === oi ? ' correct' : '') + '" type="button" data-key-set="' + esc(it.id) + '|' + oi + '">' + esc(o) + '</button>';
+          html += '<div class="tr-opts">' + optOrder(it).map(function (oi) {
+            return '<button class="tr-opt' + (it.answer === oi ? ' correct' : '') + '" type="button" data-key-set="' + esc(it.id) + '|' + oi + '">' + esc(it.options[oi]) + '</button>';
           }).join('') + '</div>';
         } else {
           html += '<div class="fld"><label>الإجابة النموذجية</label><textarea class="tr-ta" data-key-model="' + esc(it.id) + '" rows="3">' + esc(it.model) + '</textarea></div>';
@@ -480,7 +486,8 @@ window.IPCTraining = (function () {
 
       if (it.options && it.options.length) {
         var olist = (lang() === 'en' && it.options_en && it.options_en.length === it.options.length) ? it.options_en : it.options;
-        var opts = olist.map(function (o, oi) {
+        var opts = optOrder(it).map(function (oi) {
+          var o = olist[oi];
           var cls = '';
           if (given != null) {
             if (it.answer != null && oi === it.answer) cls = ' correct';

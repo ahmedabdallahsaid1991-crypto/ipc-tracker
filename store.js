@@ -201,3 +201,47 @@ window.IPCStore = (function () {
     syncNow: syncNow
   };
 })();
+
+/* ===== ترتيب عرض الاختيارات =====
+   خلط ثابت لكل سؤال (مبني على id السؤال) عشان الإجابة الصح ما تتوقعش من مكانها،
+   ونفس الترتيب بيظهر في التدريب والامتحان الورقي وورقة الإجابة والامتحان الإلكتروني.
+   البيانات المخزنة ومفتاح الإجابة ما بيتغيروش — الترتيب للعرض بس.
+   أي سؤال اختياراته بتشير لمكان اختيار تاني (كل ما سبق، أ و ب، 1 أو 2) بيتعرض زي ما هو. */
+window.IPCShuffle = (function () {
+  'use strict';
+  var POS = /كل ما سبق|كل ما ذكر|كل مما سبق|جميع ما سبق|كل الاجابات|كل الإجابات|لا شيء مم|لا شئ مم|(^|[\s(])(أ|ب|ج|د|هـ)\s*(و|,|،|أو)\s*(أ|ب|ج|د|هـ)|(^|\s)[1-4]\s*(و|أو|,|،)\s*[1-4](\s|$)/;
+  function hash(s) {
+    var h = 2166136261;
+    for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+    return h >>> 0;
+  }
+  function rnd(seed) {
+    var a = seed >>> 0;
+    return function () {
+      a = (a + 0x6D2B79F5) >>> 0;
+      var t = a;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function identity(n) { var o = []; for (var i = 0; i < n; i++) o.push(i); return o; }
+  function refersToPosition(options) {
+    if (!options || options.length < 3) return true;
+    for (var i = 0; i < options.length; i++) if (POS.test(String(options[i] || ''))) return true;
+    return false;
+  }
+  function order(id, options) {
+    var n = options ? options.length : 0;
+    var base = identity(n);
+    if (refersToPosition(options)) return base;
+    var r = rnd(hash(String(id || '')));
+    for (var j = n - 1; j > 0; j--) { var k = Math.floor(r() * (j + 1)); var t = base[j]; base[j] = base[k]; base[k] = t; }
+    var same = true;
+    for (var m = 0; m < n; m++) if (base[m] !== m) { same = false; break; }
+    if (same && n > 1) { var t2 = base[0]; base[0] = base[1]; base[1] = t2; }
+    return base;
+  }
+  function posOf(ord, idx) { var p = (ord || []).indexOf(idx); return p < 0 ? idx : p; }
+  return { order: order, posOf: posOf, refersToPosition: refersToPosition, identity: identity };
+})();

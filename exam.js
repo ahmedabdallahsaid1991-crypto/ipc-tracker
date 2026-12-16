@@ -413,10 +413,10 @@
     h += '<div class="card tr-block"><div class="tr-q" style="border:0;padding:0">' +
       '<div class="tr-qh"><span class="tr-gn">' + (i + 1) + '</span><span class="tr-pend">' + esc(q.type) + '</span></div>' +
       '<p style="font-size:15px;line-height:1.75;margin:6px 0 10px">' + esc(q.q) + '</p>';
-    q.options.forEach(function (o, oi) {
+    ordOf(q).forEach(function (oi, pos) {
       var on = run.ans[i] === oi;
       h += '<button class="btn' + (on ? ' btn-primary' : '') + '" type="button" data-ex-ans="' + oi + '" style="width:100%;margin-top:8px;text-align:right;min-height:52px;line-height:1.5">' +
-        letter(oi) + ') ' + esc(o) + '</button>';
+        letter(pos) + ') ' + esc(q.options[oi]) + '</button>';
     });
     h += '</div><div class="tr-two" style="margin-top:12px;align-items:end">' +
       '<button class="btn" type="button" data-ex-nav="-1"' + (i === 0 ? ' disabled' : '') + '>السابق</button>' +
@@ -486,8 +486,9 @@
         var q = ex.qs[w.i];
         h += '<div class="tr-q"><div class="tr-qh"><span class="tr-gn">' + (w.i + 1) + '</span><span class="tr-pend">' + esc(q.type) + '</span></div>' +
           '<p style="font-size:14px;line-height:1.7">' + esc(q.q) + '</p>';
-        h += '<div class="hint" style="color:#a33">إجابتك: ' + (w.blank ? 'ماسبتش إجابة' : (letter(w.your) + ') ' + esc(q.options[w.your] || ''))) + '</div>';
-        h += '<div class="hint" style="color:#1f5d68;font-weight:700">الإجابة الصح: ' + (q.options.length ? (letter(q.answer) + ') ') : '') + esc(q.answerText || '') + '</div>';
+        var od = ordOf(q);
+        h += '<div class="hint" style="color:#a33">إجابتك: ' + (w.blank ? 'ماسبتش إجابة' : (letter(posOf(od, w.your)) + ') ' + esc(q.options[w.your] || ''))) + '</div>';
+        h += '<div class="hint" style="color:#1f5d68;font-weight:700">الإجابة الصح: ' + (q.options.length ? (letter(posOf(od, q.answer)) + ') ') : '') + esc(q.answerText || '') + '</div>';
         var expl = q.rat || q.model;
         if (expl) h += '<div style="margin-top:6px;padding:9px 11px;border-radius:10px;background:#f3f6f8;border:1px solid #dde5ea;font-size:12.5px;line-height:1.7;color:#31434f"><b>الشرح:</b> ' + esc(expl) + '</div>';
         else h += '<div class="hint" style="margin-top:6px">مفيش شرح متخزن للسؤال ده في البنك.</div>';
@@ -518,6 +519,13 @@
   }
   /* ===== الطباعة ===== */
   function letter(i) { return ['أ', 'ب', 'ج', 'د', 'هـ', 'و'][i] || String(i + 1); }
+  /* ترتيب عرض الاختيارات — ثابت لكل سؤال، ومفتاح الإجابة ما بيتغيرش */
+  function ordOf(q) {
+    var n = (q && q.options) ? q.options.length : 0;
+    if (window.IPCShuffle) return window.IPCShuffle.order(q.id, q.options);
+    var o = []; for (var i = 0; i < n; i++) o.push(i); return o;
+  }
+  function posOf(od, idx) { return window.IPCShuffle ? window.IPCShuffle.posOf(od, idx) : idx; }
   function paperCSS() {
     return '@page{size:A4 portrait;margin:10mm 11mm}' +
       'body{font-family:"Segoe UI",Tahoma,Arial,sans-serif;color:#12303a;margin:0;direction:rtl}' +
@@ -557,8 +565,8 @@
       if (q.type === 'تعريف') h += '<div class="tf">................................................................................................................</div>';
       else if (q.options.length === 2) h += '<div class="tf">( &nbsp; ) صح &nbsp;&nbsp;&nbsp; ( &nbsp; ) غلط</div>';
       else if (q.options.length) {
-        h += '<div class="op">' + q.options.map(function (o, i) {
-          return '<span>' + letter(i) + ') ' + esc(o) + '</span>';
+        h += '<div class="op">' + ordOf(q).map(function (oi, pos) {
+          return '<span>' + letter(pos) + ') ' + esc(q.options[oi]) + '</span>';
         }).join('') + '</div>';
       }
       h += '</div>';
@@ -571,7 +579,7 @@
       '<table><thead><tr><th class="num">م</th><th>الإجابة الصحيحة</th><th style="width:38mm">القسم/النوع</th></tr></thead><tbody>';
     ex.qs.forEach(function (q) {
       var txt = q.answerText || '';
-      if (q.options.length && q.answer != null && q.options.length > 2) txt = letter(q.answer) + ') ' + txt;
+      if (q.options.length && q.answer != null && q.options.length > 2) txt = letter(posOf(ordOf(q), q.answer)) + ') ' + txt;
       h += '<tr><td class="num">' + q.n + '</td><td>' + esc(txt) + '</td><td>' + esc(q.type || '') + '</td></tr>';
     });
     h += '</tbody></table><div class="foot">ورقة إجابة نموذجية — امتحان رقم ' + ex.no + ' — ' + esc(cfg.dept) + ' / ' + esc(catName(cfg.cat)) + '</div></div>';

@@ -253,6 +253,78 @@
    "label": "CDC — Dental Infection Control: Sterilization and Disinfection Summary",
    "label_en": "CDC — Summary of Infection Prevention Practices in Dental Settings: Sterilization and Disinfection",
    "url": "https://www.cdc.gov/dental-infection-control/hcp/summary/sterilization-disinfection.html"
+  },
+  {
+   "id": "en-aana-ipc",
+   "lang": "en",
+   "label": "AANA — Infection Prevention and Control Guidelines for Anesthesia Care (2025)",
+   "url": "https://www.aana.com/practice/professional-practice-manual/infection-prevention-and-control-guidelines-for-anesthesia-care/"
+  },
+  {
+   "id": "en-aorn-st",
+   "lang": "en",
+   "label": "AORN — Sterile Technique in the Operating Room (AORN's published summary of the Guideline for Sterile Technique, 2024)",
+   "url": "https://www.aorn.org/article/aorn-guideline-in-focus--sterile-technique-in-the-or"
+  },
+  {
+   "id": "en-fda-fire",
+   "lang": "en",
+   "label": "FDA — Practical Advice for Preventing Surgical Fires: Safety Strategies from the Front Lines",
+   "url": "https://www.fda.gov/media/83903/download"
+  },
+  {
+   "id": "en-cdc-hd-2001",
+   "lang": "en",
+   "label": "CDC — Recommendations for Preventing Transmission of Infections Among Chronic Hemodialysis Patients (MMWR 2001;50(RR-5))",
+   "url": "https://www.cdc.gov/mmwr/preview/mmwrhtml/rr5005a1.htm"
+  },
+  {
+   "id": "en-cdc-env-rls",
+   "lang": "en",
+   "label": "CDC — Best Practices for Environmental Cleaning in Healthcare Facilities in Resource-Limited Settings",
+   "url": "https://www.cdc.gov/healthcare-associated-infections/hcp/cleaning-global/procedures.html"
+  },
+  {
+   "id": "en-who-lqms",
+   "lang": "en",
+   "label": "WHO — Laboratory Quality Management System Handbook (2011)",
+   "url": "https://www.who.int/publications/i/item/9789241548274"
+  },
+  {
+   "id": "en-who-peripartum",
+   "lang": "en",
+   "label": "WHO — Recommendations for Prevention and Treatment of Maternal Peripartum Infections (2015)",
+   "url": "https://www.who.int/publications/i/item/9789241549363"
+  },
+  {
+   "id": "en-tjc-npsg",
+   "lang": "en",
+   "label": "The Joint Commission — National Patient Safety Goals, Hospital Program (effective January 2026)",
+   "url": "https://digitalassets.jointcommission.org/api/public/content/9ca80055182b4274842a5780a94f2c82"
+  },
+  {
+   "id": "en-who-trs961",
+   "lang": "en",
+   "label": "WHO — Model Guidance for the Storage and Transport of Time- and Temperature-Sensitive Pharmaceutical Products (WHO TRS 961, Annex 9)",
+   "url": "https://cdn.who.int/media/docs/default-source/medicines/norms-and-standards/guidelines/inspections/trs961-annex9-modelguidanceforstoragetransport.pdf"
+  },
+  {
+   "id": "en-cdc-vaccine-storage",
+   "lang": "en",
+   "label": "CDC — Vaccine Storage and Handling Toolkit (July 2026)",
+   "url": "https://www.cdc.gov/vaccines/hcp/downloads/storage-handling-toolkit.pdf"
+  },
+  {
+   "id": "en-his-burns",
+   "lang": "en",
+   "label": "Healthcare Infection Society — Infection Prevention and Control in Burns Services (J Hosp Infect 2025)",
+   "url": "https://www.journalofhospitalinfection.com/article/S0195-6701(25)00181-1/pdf"
+  },
+  {
+   "id": "en-who-bact",
+   "lang": "en",
+   "label": "WHO — Basic Laboratory Procedures in Clinical Bacteriology (2nd edition, 2003)",
+   "url": "https://www.who.int/publications/i/item/9241545453"
   }
  ]
 }

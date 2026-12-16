@@ -352,10 +352,103 @@
     "source": "programme",
     "source_label": "بنك أسئلة البرنامج التدريبي للمستشفى (النسخة الأصلية)",
     "source_url": ""
+   },
+   {
+    "id": "hb-010",
+    "number": 10,
+    "global_number": 730,
+    "question": "ما الإجراء الإداري الأهم عند تكرار فشل دورات التعقيم في القسم؟",
+    "question_en": "What is the most important administrative action when sterilization cycles repeatedly fail in the department?",
+    "options": [
+     "الاكتفاء بتوجيه اللوم للعامل.",
+     "تحليل الأسباب الجذرية ومراجعة الجهاز والإجراءات والتدريب والصيانة وتطبيق إجراءات تصحيحية ومتابعة فعاليتها.",
+     "إخفاء نتائج الفشل.",
+     "تقليل استخدام المؤشرات."
+    ],
+    "options_en": [
+     "Blaming the operator is enough.",
+     "Analyse the root causes, review the equipment, procedures, training and maintenance, apply corrective actions and follow up their effectiveness.",
+     "Conceal the failure results.",
+     "Reduce the use of indicators."
+    ],
+    "correct_index": 1,
+    "model_answer": "تحليل الأسباب الجذرية ومراجعة الجهاز والإجراءات والتدريب والصيانة وتطبيق إجراءات تصحيحية ومتابعة فعاليتها.",
+    "model_answer_en": "Analyse the root causes, review the equipment, procedures, training and maintenance, apply corrective actions and follow up their effectiveness.",
+    "rationale": "ضمن مؤشرات الأداء، يطلب دليل CDC متابعة حالات فشل التعقيم التي أدت إلى استدعاء الأدوات، وتقييم ما إذا كان الأمر يحتاج تدريباً إضافياً للعاملين أو صيانة للجهاز. وبروتوكول إدارة المؤشر الحيوي الإيجابي يحدد خطوات التحقيق: إخراج الجهاز من الخدمة، التحقق من إعدادات الدورة، مراجعة الصيانة وإمداد البخار، ثم الاستمرار في المعالجة حتى زوال المشكلة — وهذا هو مسار تحليل الأسباب الجذرية والإجراء التصحيحي ومتابعة فعاليته.",
+    "rationale_en": "Under performance indicators, the CDC guideline requires monitoring possible sterilization failures that resulted in instrument recall and assessing whether additional staff training or equipment maintenance is required. Its protocol for a positive biological indicator sets out the investigation: take the sterilizer out of service, verify the cycle settings, review maintenance and the steam supply, and keep working the problem until it is resolved, which is the root-cause analysis, corrective action and effectiveness follow-up the answer describes.",
+    "unit": "u10",
+    "source": "en-cdc-ds",
+    "source_locator": "p. 96 — Performance indicators; p. 124 — Table 12",
+    "source_label": "CDC — Guideline for Disinfection and Sterilization in Healthcare Facilities (2008)",
+    "source_url": "https://www.cdc.gov/infection-control/hcp/disinfection-and-sterilization/",
+    "origin": "held batch item n=130 (verified against CDC — Guideline for Disinfection and Sterilization in Healthcare Facilities (2008))"
+   },
+   {
+    "id": "hb-027",
+    "number": 27,
+    "global_number": 747,
+    "question": "ما الإجراء الصحيح عند تخزين الأدوية التي تحتاج إلى تبريد؟",
+    "question_en": "What is the correct practice for storing medicines that need refrigeration?",
+    "options": [
+     "وضعها في ثلاجة الطعام",
+     "تخزينها في ثلاجة مخصصة أو مؤهلة مع مراقبة درجات الحرارة",
+     "وضعها في باب الثلاجة دون مراقبة",
+     "تجميدها جميعاً لزيادة مدة الصلاحية"
+    ],
+    "options_en": [
+     "Put them in the food refrigerator.",
+     "Store them in a dedicated or qualified refrigerator with temperature monitoring.",
+     "Put them in the refrigerator door without monitoring.",
+     "Freeze them all to extend shelf life."
+    ],
+    "correct_index": 1,
+    "model_answer": "تخزينها في ثلاجة مخصصة أو مؤهلة مع مراقبة درجات الحرارة.",
+    "model_answer_en": "Store them in a dedicated or qualified refrigerator with temperature monitoring.",
+    "rationale": "إرشاد منظمة الصحة العالمية النموذجي لتخزين ونقل المستحضرات الحساسة للحرارة: تُخزَّن المستحضرات في غرف وثلاجات مبردة تخضع لتحكم حراري ثابت، ويجب توفير أنظمة مراقبة لدرجة حرارة الهواء في كل ثلاجة، مع فحص السجلات يدوياً مرتين يومياً على الأقل صباحاً ومساءً طوال أيام الأسبوع، وأجهزة مراقبة معايرة ومواقع للاستشعار في أكثر الأماكن تقلباً.",
+    "rationale_en": "The WHO model guidance for storage and transport of time- and temperature-sensitive products requires storage in temperature-controlled rooms and refrigerators under thermostatic control, with air temperature monitoring systems for every refrigerator, records checked manually at least twice a day, morning and evening, seven days a week, calibrated sensors and sensors sited where variability is greatest.",
+    "unit": "u06",
+    "source": "en-who-trs961",
+    "source_locator": "clauses 4.5.1-4.5.2 — temperature control and monitoring in storage",
+    "source_label": "WHO — Model Guidance for the Storage and Transport of Time- and Temperature-Sensitive Pharmaceutical Products (WHO TRS 961, Annex 9)",
+    "source_url": "https://cdn.who.int/media/docs/default-source/medicines/norms-and-standards/guidelines/inspections/trs961-annex9-modelguidanceforstoragetransport.pdf",
+    "origin": "held batch item n=573 (verified against WHO — Model Guidance for the Storage and Transport of Time- and Temperature-Sensitive Pharmaceutical Products (WHO TRS 961, Annex 9))"
+   },
+   {
+    "id": "hb-028",
+    "number": 28,
+    "global_number": 748,
+    "question": "ما التصرف الصحيح عند انقطاع الكهرباء عن ثلاجة الأدوية؟",
+    "question_en": "What is the correct action when the power fails on the medicines refrigerator?",
+    "options": [
+     "فتح الثلاجة باستمرار لتفقد الأدوية",
+     "إبقاء الباب مغلقاً وتوثيق الحالة وتقييم درجات الحرارة قبل استخدام المستحضرات",
+     "نقل الأدوية إلى ثلاجة منزلية دون مراقبة",
+     "استخدام جميع الأدوية فوراً"
+    ],
+    "options_en": [
+     "Open the refrigerator constantly to check the medicines.",
+     "Keep the door closed, document the event, and assess the temperatures before using the products.",
+     "Move the medicines to a domestic refrigerator without monitoring.",
+     "Use all the medicines immediately."
+    ],
+    "correct_index": 1,
+    "model_answer": "إبقاء الباب مغلقاً وتوثيق الحالة وتقييم درجات الحرارة قبل استخدام المستحضرات.",
+    "model_answer_en": "Keep the door closed, document the event, and assess the temperatures before using the products.",
+    "rationale": "في إرشادات CDC للتخزين والتعامل: يجب إبقاء أبواب وحدة التخزين مغلقة (والحرص على وسائل تضمن ذلك)، وعند حدوث انحراف حراري تُعنون المنتجات المعرضة بعبارة «لا تستخدم — انحراف حراري» وتُنقل إلى ظروف التخزين الصحيحة دون التخلص منها، ويبدأ منسق التخزين في توثيق تاريخ ووقت الانحراف ودرجات حرارة الوحدة ومدة خروج الحرارة عن المدى، ولا تُعطى المستحضرات المعرضة إلا بعد التأكد من الشركة المصنعة أو الجهة الصحية المختصة من سلامتها وفاعليتها.",
+    "rationale_en": "The CDC storage and handling guidance requires storage unit doors to remain closed, and on a temperature excursion the exposed products are labelled DO NOT USE - TEMPERATURE EXCURSION and moved to correct storage conditions rather than discarded; staff begin documenting the date and time of the excursion, the unit temperatures and how long temperatures were out of range, and exposed products are not administered unless the manufacturer or health authority confirms safety and effectiveness.",
+    "unit": "u06",
+    "source": "en-cdc-vaccine-storage",
+    "source_locator": "Temperature excursion procedure; Storage unit doors",
+    "source_label": "CDC — Vaccine Storage and Handling Toolkit (July 2026)",
+    "source_url": "https://www.cdc.gov/vaccines/hcp/downloads/storage-handling-toolkit.pdf",
+    "origin": "held batch item n=574 (verified against CDC — Vaccine Storage and Handling Toolkit (July 2026))"
    }
   ],
   "source_ids": [
-   "programme"
+   "programme",
+   "en-cdc-ds",
+   "en-who-trs961",
+   "en-cdc-vaccine-storage"
   ]
  },
  {
@@ -1469,11 +1562,288 @@
     "source": "programme",
     "source_label": "بنك أسئلة البرنامج التدريبي للمستشفى (النسخة الأصلية)",
     "source_url": ""
+   },
+   {
+    "id": "hb-011",
+    "number": 11,
+    "global_number": 731,
+    "question": "ما الإجراء الصحيح لإعادة معالجة شفرة منظار الحنجرة القابلة لإعادة الاستخدام؟",
+    "question_en": "What is the correct reprocessing of a reusable laryngoscope blade?",
+    "options": [
+     "مسحها بالكحول فقط في جميع الحالات.",
+     "تنظيفها ثم إخضاعها للتعقيم أو التطهير عالي المستوى وفق تعليمات الشركة المصنعة وسياسة المنشأة.",
+     "شطفها بالماء فقط.",
+     "وضعها في درج غرفة العمليات دون معالجة."
+    ],
+    "options_en": [
+     "Wipe it with alcohol only in all cases.",
+     "Clean it, then sterilize it or subject it to high-level disinfection according to the manufacturer's instructions and facility policy.",
+     "Rinse it with water only.",
+     "Put it in an operating room drawer without processing."
+    ],
+    "correct_index": 1,
+    "model_answer": "تنظيفها ثم إخضاعها للتعقيم أو التطهير عالي المستوى وفق تعليمات الشركة المصنعة وسياسة المنشأة.",
+    "model_answer_en": "Clean it, then sterilize it or subject it to high-level disinfection according to the manufacturer's instructions and facility policy.",
+    "rationale": "تصنف جمعية AANA شفرات منظار الحنجرة كأدوات شبه حرجة (تلامس أغشية مخاطية أو جلداً غير سليم)، وتشترط التنظيف الجيد قبل التطهير ثم التطهير عالي المستوى بين المرضى، أو التعقيم بالبخار مع التغليف في كيس ورقي، وتغليف كل شفرة على حدة، مع اتباع تعليمات الشركة المصنعة وسياسة المنشأة.",
+    "rationale_en": "AANA classifies laryngoscope blades as semicritical items (contact with mucous membranes or non-intact skin) and requires thorough cleaning before disinfection, high-level disinfection between patient uses, or steam sterilization in a peel pack, with each blade wrapped individually, following manufacturer instructions and facility policy.",
+    "unit": "u11",
+    "source": "en-aana-ipc",
+    "source_locator": "pp. 30-31 — Spaulding classification table, laryngoscope blades",
+    "source_label": "AANA — Infection Prevention and Control Guidelines for Anesthesia Care (2025)",
+    "source_url": "https://www.aana.com/practice/professional-practice-manual/infection-prevention-and-control-guidelines-for-anesthesia-care/",
+    "origin": "held batch item n=160 (verified against AANA — Infection Prevention and Control Guidelines for Anesthesia Care (2025))"
+   },
+   {
+    "id": "hb-012",
+    "number": 12,
+    "global_number": 732,
+    "question": "ما الهدف من تقليل حركة الأفراد داخل غرفة العمليات؟",
+    "question_en": "What is the aim of reducing the movement of people inside the operating room?",
+    "options": [
+     "تقليل استهلاك الكهرباء.",
+     "الحد من الاضطرابات في البيئة الجراحية وتقليل فرص انتقال الملوثات.",
+     "تقليل عدد الأدوات.",
+     "زيادة سرعة التخدير."
+    ],
+    "options_en": [
+     "To reduce electricity consumption.",
+     "To limit disturbance of the surgical environment and reduce the chance of contaminants spreading.",
+     "To reduce the number of instruments.",
+     "To speed up anaesthesia."
+    ],
+    "correct_index": 1,
+    "model_answer": "الحد من الاضطرابات في البيئة الجراحية وتقليل فرص انتقال الملوثات.",
+    "model_answer_en": "To limit disturbance of the surgical environment and reduce the chance of contaminants spreading.",
+    "rationale": "توضح AORN في ملخص إرشاد التقنية المعقمة أن الحد من الحركة وإبقاء الأبواب مغلقة يقلل التلوث المحمول بالهواء الذي قد يفسد التعقيم، وتوصي بإبقاء عدد الأشخاص في الغرفة عند الحد الأدنى (6.1) وتقليل الحركة غير الضرورية حول المجال المعقم (6.3).",
+    "rationale_en": "In its published summary of the Guideline for Sterile Technique, AORN states that limiting movement and keeping doors closed reduces airborne contamination that could compromise sterility, and recommends keeping the number of people in the room to a minimum (6.1) and reducing nonessential movement around the field (6.3).",
+    "unit": "u11",
+    "source": "en-aorn-st",
+    "source_locator": "AORN, Sterile Technique in the Operating Room — movement (6.1, 6.3)",
+    "source_label": "AORN — Sterile Technique in the Operating Room (AORN's published summary of the Guideline for Sterile Technique, 2024)",
+    "source_url": "https://www.aorn.org/article/aorn-guideline-in-focus--sterile-technique-in-the-or",
+    "origin": "held batch item n=175 (verified against AORN — Sterile Technique in the Operating Room (AORN's published summary of the Guideline for Sterile Technique, 2024))"
+   },
+   {
+    "id": "hb-013",
+    "number": 13,
+    "global_number": 733,
+    "question": "ما التصرف الصحيح بعد وضع مطهر جلدي قابل للاشتعال قبل استخدام الكي الكهربائي؟",
+    "question_en": "What is the correct action after applying a flammable skin antiseptic and before using electrosurgery?",
+    "options": [
+     "تشغيل الكي فوراً حتى لو كان الجلد مبللاً.",
+     "ترك المطهر يجف تماماً وفق تعليمات الشركة المصنعة والتأكد من عدم تجمعه تحت المريض أو الأغطية.",
+     "تجفيفه بقطعة قماش غير معقمة.",
+     "إضافة ماء إليه."
+    ],
+    "options_en": [
+     "Start the electrosurgery immediately even if the skin is wet.",
+     "Let the antiseptic dry completely according to the manufacturer's instructions and make sure it has not pooled under the patient or the drapes.",
+     "Dry it with a non-sterile cloth.",
+     "Add water to it."
+    ],
+    "correct_index": 1,
+    "model_answer": "ترك المطهر يجف تماماً وفق تعليمات الشركة المصنعة والتأكد من عدم تجمعه تحت المريض أو الأغطية.",
+    "model_answer_en": "Let the antiseptic dry completely according to the manufacturer's instructions and make sure it has not pooled under the patient or the drapes.",
+    "rationale": "في مادة FDA للوقاية من حرائق غرفة العمليات: المطهرات الكحولية قابلة للاشتعال، ويجب تجنب تجمع المحلول أثناء التحضير وخاصة تحت المريض، وإزالة الأغطية المشبعة بالكحول بعد التحضير، وإعطاء زمن تجفيف كافٍ مع قراءة بطاقة المنتج، والتأكد من جفاف الجلد قبل تغطيته، وعدم بدء الإجراء قبل أن يجف المطهر تماماً.",
+    "rationale_en": "In the FDA surgical fire prevention material: alcohol-based preps are flammable, pooling of the solution must be avoided during prepping, particularly under the patient, alcohol-soaked drapes are removed after prepping, adequate drying time is allowed while reading the product labelling, the skin is made sure to be dry before draping, and the procedure does not begin until the prep agent has completely dried.",
+    "unit": "u11",
+    "source": "en-fda-fire",
+    "source_locator": "FDA, Practical Advice for Preventing Surgical Fires — alcohol-based skin preparation",
+    "source_label": "FDA — Practical Advice for Preventing Surgical Fires: Safety Strategies from the Front Lines",
+    "source_url": "https://www.fda.gov/media/83903/download",
+    "origin": "held batch item n=180 (verified against FDA — Practical Advice for Preventing Surgical Fires: Safety Strategies from the Front Lines)"
+   },
+   {
+    "id": "hb-020",
+    "number": 20,
+    "global_number": 740,
+    "question": "ما التصرف الصحيح بشأن فلاتر الحاضنة؟",
+    "question_en": "What is the correct practice for incubator filters?",
+    "options": [
+     "تغييرها يومياً دون الرجوع إلى تعليمات الشركة.",
+     "تغييرها وفق تعليمات الشركة المصنعة، وعند البلل أو في الظروف التي تستدعي ذلك وفق بروتوكول التنظيف النهائي.",
+     "غسلها بالماء وإعادة استخدامها دائماً.",
+     "عدم تغييرها مطلقاً."
+    ],
+    "options_en": [
+     "Change them daily without reference to the manufacturer's instructions.",
+     "Change them according to the manufacturer's instructions, when wet, or in the circumstances that call for it under the terminal cleaning protocol.",
+     "Wash them with water and always reuse them.",
+     "Never change them."
+    ],
+    "correct_index": 1,
+    "model_answer": "تغييرها وفق تعليمات الشركة المصنعة، وعند البلل أو في الظروف التي تستدعي ذلك وفق بروتوكول التنظيف النهائي.",
+    "model_answer_en": "Change them according to the manufacturer's instructions, when wet, or in the circumstances that call for it under the terminal cleaning protocol.",
+    "rationale": "في جدول برامج التنظيف الموصى بها: «تغيير فلاتر الحاضنات وفق تعليمات الشركة المصنعة، وعند البلل، أو إذا كان المولود تحت احتياطات التلامس (أثناء التنظيف النهائي)»، مع التنظيف والتطهير للمناطق عالية التلامس، وتنظيف السطح الخارجي فقط للحاضنة المشغولة.",
+    "rationale_en": "The recommended cleaning schedule table states: change filters in incubators according to the manufacturer's instructions, when wet, or if the neonate was on contact precautions (during terminal clean), alongside cleaning and disinfecting high-touch surfaces and cleaning only the outside of an occupied incubator.",
+    "unit": "u07",
+    "source": "en-cdc-env-rls",
+    "source_locator": "p. 62 — neonatal unit cleaning schedule",
+    "source_label": "CDC — Best Practices for Environmental Cleaning in Healthcare Facilities in Resource-Limited Settings",
+    "source_url": "https://www.cdc.gov/healthcare-associated-infections/hcp/cleaning-global/procedures.html",
+    "origin": "held batch item n=258 (verified against CDC — Best Practices for Environmental Cleaning in Healthcare Facilities in Resource-Limited Settings)"
+   },
+   {
+    "id": "hb-021",
+    "number": 21,
+    "global_number": 741,
+    "question": "ما الإجراء الصحيح عند التعامل مع عينة دم مأخوذة من حديث الولادة؟",
+    "question_en": "What is the correct practice when handling a blood sample taken from a newborn?",
+    "options": [
+     "وضع العينة دون تعريف.",
+     "تعريف العينة فور جمعها والتحقق من هوية الطفل واتباع إجراءات النقل الآمن.",
+     "ترك العينة مفتوحة على محطة التمريض.",
+     "استخدام نفس أدوات السحب لأكثر من طفل."
+    ],
+    "options_en": [
+     "Place the sample without identifying it.",
+     "Identify the sample as soon as it is collected, verify the baby's identity and follow safe transport procedures.",
+     "Leave the sample open at the nursing station.",
+     "Use the same collection devices for more than one baby."
+    ],
+    "correct_index": 1,
+    "model_answer": "تعريف العينة فور جمعها والتحقق من هوية الطفل واتباع إجراءات النقل الآمن.",
+    "model_answer_en": "Identify the sample as soon as it is collected, verify the baby's identity and follow safe transport procedures.",
+    "rationale": "دليل إدارة الجودة للمعمل: يجب أن تكون كل عينة معنونة بوضوح باسم المريض ورقم تعريف فريد والفحص المطلوب ووقت وتاريخ الجمع وأحرف جامع العينة، وأن تُشرح متطلبات التعريف وقت الجمع في تعليمات الجمع، مع التحقق من أكثر من نوع واحد من هوية المريض. ويضيف دليل جمع الدم طرقاً خاصة لتحديد هوية الأطفال وحديثي الولادة قبل السحب، مع النقل الآمن للعينة.",
+    "rationale_en": "The laboratory quality management system requires each sample to be clearly labelled with the patient's name, a unique identification number, the test requested, the time and date of collection and the collector's initials, with labelling requirements explained in the collection instructions and more than one type of patient identification verified. The WHO phlebotomy guidance adds specific methods for identifying paediatric and neonatal patients before sampling and safe transport of the sample.",
+    "unit": "u14",
+    "source": "en-who-lqms",
+    "source_locator": "pp. 65 and 188 — sample labelling; pre-examination instructions",
+    "source_label": "WHO — Laboratory Quality Management System Handbook (2011)",
+    "source_url": "https://www.who.int/publications/i/item/9789241548274",
+    "origin": "held batch item n=275 (verified against WHO — Laboratory Quality Management System Handbook (2011))"
+   },
+   {
+    "id": "hb-022",
+    "number": 22,
+    "global_number": 742,
+    "question": "ما الإجراء الأساسي عند استقبال عينة دم في المعمل؟",
+    "question_en": "What is the basic step when a blood sample is received in the laboratory?",
+    "options": [
+     "استقبال العينة دون التحقق من بياناتها.",
+     "التأكد من هوية المريض وبيانات العينة وسلامة العبوة قبل التعامل معها.",
+     "فتح العبوة مباشرة.",
+     "وضع العينة بجوار الطعام."
+    ],
+    "options_en": [
+     "Accept the sample without checking its details.",
+     "Confirm the patient's identity, the sample details and the integrity of the container before handling it.",
+     "Open the container straight away.",
+     "Place the sample next to food."
+    ],
+    "correct_index": 1,
+    "model_answer": "التأكد من هوية المريض وبيانات العينة وسلامة العبوة قبل التعامل معها.",
+    "model_answer_en": "Confirm the patient's identity, the sample details and the integrity of the container before handling it.",
+    "rationale": "عند دخول العينة إلى المعمل: التحقق من أن العينة معنونة بصورة صحيحة وكافية الكمية وفي حالة جيدة ومناسبة للفحص المطلوب، وأن طلب الفحص مكتمل ويحتوي كل المعلومات اللازمة، ثم تسجيل بياناتها في السجل. وتشمل قائمة الرفض الأنبوبة المكسورة أو المسربة والعينة غير المعنونة أو غير الكافية.",
+    "rationale_en": "Once a sample enters the laboratory the guidance requires verifying that it is properly labelled, adequate in quantity, in good condition and appropriate for the test requested, and that the request form is complete, then recording the sample information in the register. The rejection list includes broken or leaking tubes and unlabelled or insufficient samples.",
+    "unit": "u14",
+    "source": "en-who-lqms",
+    "source_locator": "pp. 66-67 — sample processing, verification of quality",
+    "source_label": "WHO — Laboratory Quality Management System Handbook (2011)",
+    "source_url": "https://www.who.int/publications/i/item/9789241548274",
+    "origin": "held batch item n=341 (verified against WHO — Laboratory Quality Management System Handbook (2011))"
+   },
+   {
+    "id": "hb-023",
+    "number": 23,
+    "global_number": 743,
+    "question": "ما التصرف الصحيح عند وجود عينة غير مطابقة لشروط القبول المعتمدة؟",
+    "question_en": "What is the correct action when a sample does not meet the approved acceptance criteria?",
+    "options": [
+     "قبولها دائماً لتجنب إعادة السحب.",
+     "تقييمها وفق سياسة المعمل، وتوثيق سبب الرفض أو القبول الاستثنائي وإبلاغ القسم المعني.",
+     "تعديل بياناتها دون الرجوع لمصدرها.",
+     "التخلص منها دون تسجيل."
+    ],
+    "options_en": [
+     "Always accept it to avoid a repeat collection.",
+     "Assess it according to laboratory policy, document the reason for rejection or exceptional acceptance, and inform the department concerned.",
+     "Alter its data without going back to the source.",
+     "Discard it without recording anything."
+    ],
+    "correct_index": 1,
+    "model_answer": "تقييمها وفق سياسة المعمل، وتوثيق سبب الرفض أو القبول الاستثنائي وإبلاغ القسم المعني.",
+    "model_answer_en": "Assess it according to laboratory policy, document the reason for rejection or exceptional acceptance, and inform the department concerned.",
+    "rationale": "يجب على المعمل وضع معايير للرفض والالتزام بها، وتسجيل سبب الرفض في السجل مع كل المعلومات ذات الصلة، وعند رفض العينة يجب إبلاغ الشخص المخوّل فوراً بأن العينة غير صالحة للفحص وطلب عينة أخرى، والاحتفاظ بالعينة المرفوضة لحين قرار نهائي. وفي بعض الظروف، وبعد التشاور مع طالب الفحص، قد يلزم إجراء الفحص على عينة غير مثالية.",
+    "rationale_en": "The laboratory should establish rejection criteria and follow them closely, record the reason for rejection in the logbook with all pertinent information, and when rejecting a sample promptly inform the authorized person that it is unsuitable, request another sample, and retain the rejected sample pending a final decision. In some circumstances, after consultation with the requester, testing a sample that is not optimal may be necessary.",
+    "unit": "u14",
+    "source": "en-who-lqms",
+    "source_locator": "p. 66 — rejection of samples",
+    "source_label": "WHO — Laboratory Quality Management System Handbook (2011)",
+    "source_url": "https://www.who.int/publications/i/item/9789241548274",
+    "origin": "held batch item n=366 (verified against WHO — Laboratory Quality Management System Handbook (2011))"
+   },
+   {
+    "id": "hb-024",
+    "number": 24,
+    "global_number": 744,
+    "question": "ما التصرف الصحيح عند اكتشاف ارتفاع درجة حرارة سيدة بعد الولادة مع ألم رحمي وإفرازات غير طبيعية؟",
+    "question_en": "What is the correct action when a woman is found to have a raised temperature after delivery with uterine pain and abnormal discharge?",
+    "options": [
+     "اعتبار الأمر طبيعياً دون تقييم",
+     "إبلاغ الطبيب وتقييم احتمال وجود عدوى نفاسية",
+     "تأجيل التقييم إلى موعد المتابعة",
+     "الاكتفاء بخافض الحرارة"
+    ],
+    "options_en": [
+     "Consider it normal without assessment.",
+     "Inform the doctor and assess the possibility of puerperal infection.",
+     "Postpone assessment to the follow-up visit.",
+     "Give a antipyretic only."
+    ],
+    "correct_index": 1,
+    "model_answer": "إبلاغ الطبيب وتقييم احتمال وجود عدوى نفاسية.",
+    "model_answer_en": "Inform the doctor and assess the possibility of puerperal infection.",
+    "rationale": "تُعرّف إرشادات منظمة الصحة العالمية عدوى ما حول الولادة بأنها وجود واحد أو أكثر من: ألم حوضي، حمى، إفرازات مهبلية غير طبيعية، رائحة/إفرازات كريهة، أو تأخر ارتداد الرحم. وتذكر الحمى وألم الرحم والإفرازات القيحية أو الكريهة ضمن علامات عدوى الرحم بعد الولادة التي تستوجب التشخيص والعلاج بالمضادات الحيوية.",
+    "rationale_en": "The WHO guidance defines maternal peripartum infection by the presence of one or more of pelvic pain, fever, abnormal vaginal discharge, abnormal smell or foul odour discharge, or delay in uterine involution, and lists fever, uterine tenderness and purulent or foul lochia among the signs of uterine infection after delivery that call for diagnosis and antibiotic treatment.",
+    "unit": "u11",
+    "source": "en-who-peripartum",
+    "source_locator": "pp. 13 and 53 — definition and clinical signs of peripartum infection",
+    "source_label": "WHO — Recommendations for Prevention and Treatment of Maternal Peripartum Infections (2015)",
+    "source_url": "https://www.who.int/publications/i/item/9789241549363",
+    "origin": "held batch item n=415 (verified against WHO — Recommendations for Prevention and Treatment of Maternal Peripartum Infections (2015))"
+   },
+   {
+    "id": "hb-030",
+    "number": 30,
+    "global_number": 750,
+    "question": "ما أهمية أخذ عينات المزارع من الجروح بطريقة صحيحة؟",
+    "question_en": "Why does it matter to take wound culture samples correctly?",
+    "options": [
+     "زيادة عدد التحاليل",
+     "الحصول على عينة ممثلة وتقليل احتمال تلوثها بميكروبات البيئة",
+     "الاستغناء عن التقييم السريري",
+     "استخدام نفس المسحة لأكثر من جرح"
+    ],
+    "options_en": [
+     "To increase the number of tests.",
+     "To obtain a representative sample and reduce the chance of it being contaminated with environmental micro-organisms.",
+     "To do away with clinical assessment.",
+     "To use the same swab for more than one wound."
+    ],
+    "correct_index": 1,
+    "model_answer": "الحصول على عينة ممثلة وتقليل احتمال تلوثها بميكروبات البيئة.",
+    "model_answer_en": "To obtain a representative sample and reduce the chance of it being contaminated with environmental micro-organisms.",
+    "rationale": "دليل منظمة الصحة العالمية للإجراءات المعملية الأساسية في البكتيريولوجي: في كثير من الحالات تكون هناك فرصة واحدة فقط للحصول على العينة، ولذلك فإن الجمع والنقل والتخزين الصحيح لهذه العينات في غاية الأهمية، ويجب تجنب أي تنازلات؛ ويوصي بسحب القيح بالشفط ونقله بصورة معقمة إلى وعاء معقم، وتجنب استخدام المسحات عندما تكون الكمية كبيرة، وجمع الإفرازات بعناية في أنبوبة معقمة.",
+    "rationale_en": "The WHO basic laboratory procedures in clinical bacteriology note that in many instances there is only one opportunity to obtain a specimen, so proper collection, transport and storage are of the greatest importance and compromises should be avoided; pus is aspirated and transferred aseptically to a sterile container, swabs are avoided when a large amount is present, and exudate is collected carefully into a sterile tube.",
+    "unit": "u14",
+    "source": "en-who-bact",
+    "source_locator": "pp. 89-90 — purulent exudates, wounds and abscesses: collection",
+    "source_label": "WHO — Basic Laboratory Procedures in Clinical Bacteriology (2nd edition, 2003)",
+    "source_url": "https://www.who.int/publications/i/item/9241545453",
+    "origin": "held batch item n=697 (verified against WHO — Basic Laboratory Procedures in Clinical Bacteriology (2nd edition, 2003))"
    }
   ],
   "source_ids": [
    "ar-eg-waste",
-   "programme"
+   "programme",
+   "en-aana-ipc",
+   "en-aorn-st",
+   "en-fda-fire",
+   "en-cdc-env-rls",
+   "en-who-lqms",
+   "en-who-peripartum",
+   "en-who-bact"
   ]
  },
  {
@@ -2957,7 +3327,10 @@
    "ar-sa-ica",
    "en-cdc-pneu",
    "en-who-cath",
-   "en-who-ssi"
+   "en-who-ssi",
+   "en-cdc-hd-2001",
+   "ar-ipc-part2",
+   "en-his-burns"
   ],
   "items": [
    {
@@ -3407,6 +3780,216 @@
     "source_locator": "",
     "source_label": "وزارة الصحة السعودية — معايير مكافحة العدوى في المنشآت الصحية (ICA) 2025",
     "source_url": "https://www.moh.gov.sa/Ministry/Rules/Documents/ICA-2024.pdf"
+   },
+   {
+    "id": "hb-014",
+    "number": 14,
+    "global_number": 734,
+    "question": "ما المقصود بالشفط تحت المزمار (Subglottic Secretion Drainage)؟",
+    "question_en": "What is meant by subglottic secretion drainage?",
+    "options": [
+     "شفط إفرازات المعدة.",
+     "إزالة الإفرازات المتجمعة فوق كفة الأنبوبة الرغامية باستخدام أنبوبة مصممة لذلك.",
+     "شفط إفرازات المثانة.",
+     "شفط الدم من الوريد."
+    ],
+    "options_en": [
+     "Suctioning gastric secretions.",
+     "Removing secretions that collect above the cuff of the tracheal tube using a tube designed for that purpose.",
+     "Suctioning bladder secretions.",
+     "Drawing blood from a vein."
+    ],
+    "correct_index": 1,
+    "model_answer": "إزالة الإفرازات المتجمعة فوق كفة الأنبوبة الرغامية باستخدام أنبوبة مصممة لذلك.",
+    "model_answer_en": "Removing secretions that collect above the cuff of the tracheal tube using a tube designed for that purpose.",
+    "rationale": "يوصي دليل CDC باستخدام أنبوبة رغامية بها قناة ظهرية أعلى الكفة تسمح بتصريف الإفرازات المتجمعة في المنطقة تحت المزمارية بالشفط المستمر أو المتقطع، ويشترط قبل نفخ/تفريغ الكفة أو تحريك الأنبوبة التأكد من إزالة الإفرازات من أعلى الكفة.",
+    "rationale_en": "The CDC guideline recommends using an endotracheal tube with a dorsal lumen above the cuff to allow drainage, by continuous or frequent intermittent suctioning, of tracheal secretions that accumulate in the patient's subglottic area, and requires that secretions be cleared from above the tube cuff before deflating the cuff or moving the tube.",
+    "unit": "u13",
+    "source": "en-cdc-pneu",
+    "source_locator": "p. 8 — Prevention of aspiration, recommendation II.B.1.d-e",
+    "source_label": "CDC — Guidelines for Preventing Health-Care-Associated Pneumonia (2003)",
+    "source_url": "https://www.cdc.gov/infection-control/hcp/pneumonia-prevention/",
+    "origin": "held batch item n=197 (verified against CDC — Guidelines for Preventing Health-Care-Associated Pneumonia (2003))"
+   },
+   {
+    "id": "hb-015",
+    "number": 15,
+    "global_number": 735,
+    "question": "ما نوع الوصلة الوعائية الأقل ارتباطاً بخطر عدوى مجرى الدم لدى مرضى الغسيل الدموي؟",
+    "question_en": "Which vascular access type carries the lowest risk of bloodstream infection in haemodialysis patients?",
+    "options": [
+     "القسطرة الوريدية المركزية.",
+     "الوصلة الشريانية الوريدية الطبيعية (AV Fistula).",
+     "القسطرة الوريدية الطرفية.",
+     "لا يوجد اختلاف في خطر العدوى."
+    ],
+    "options_en": [
+     "Central venous catheter.",
+     "Native arteriovenous fistula (AV fistula).",
+     "Peripheral venous catheter.",
+     "There is no difference in infection risk."
+    ],
+    "correct_index": 1,
+    "model_answer": "الوصلة الشريانية الوريدية الطبيعية (AV Fistula).",
+    "model_answer_en": "Native arteriovenous fistula (AV fistula).",
+    "rationale": "توصيات CDC للغسيل الدموي: العامل الأساسي لخطر عدوى الوصلة هو نوع الوصلة، فالقسطرة الأعلى خطراً، ثم الوصلة الصناعية (graft) في المنتصف، والوصلة الشريانية الوريدية الطبيعية (AV fistula) الأدنى خطراً.",
+    "rationale_en": "The CDC haemodialysis recommendations state that the primary risk factor for access infection is access type, with catheters having the highest risk for infection, grafts intermediate, and native arteriovenous (AV) fistulas the lowest.",
+    "unit": "u13",
+    "source": "en-cdc-hd-2001",
+    "source_locator": "p. 21 — Vascular access infections",
+    "source_label": "CDC — Recommendations for Preventing Transmission of Infections Among Chronic Hemodialysis Patients (MMWR 2001;50(RR-5))",
+    "source_url": "https://www.cdc.gov/mmwr/preview/mmwrhtml/rr5005a1.htm",
+    "origin": "held batch item n=221 (verified against CDC — Recommendations for Preventing Transmission of Infections Among Chronic Hemodialysis Patients (MMWR 2001;50(RR-5)))"
+   },
+   {
+    "id": "hb-016",
+    "number": 16,
+    "global_number": 736,
+    "question": "ما التصرف الصحيح عند التعامل مع مريض مصاب بفيروس التهاب الكبد B (HBV) في وحدة الغسيل الكلوي؟",
+    "question_en": "What is the correct practice when caring for a patient infected with hepatitis B virus (HBV) in the dialysis unit?",
+    "options": [
+     "الاكتفاء بارتداء القفازات دون أي احتياطات أخرى.",
+     "تطبيق إجراءات الفصل المخصصة لمرضى HBsAg الإيجابيين وفق إرشادات الغسيل الكلوي.",
+     "استخدام نفس محطة الغسيل لجميع المرضى دون فصل.",
+     "عدم إبلاغ فريق مكافحة العدوى."
+    ],
+    "options_en": [
+     "Wearing gloves is enough with no other precautions.",
+     "Apply the isolation measures designated for HBsAg-positive patients according to the dialysis guidance.",
+     "Use the same dialysis station for all patients without separation.",
+     "Do not inform the infection control team."
+    ],
+    "correct_index": 1,
+    "model_answer": "تطبيق إجراءات الفصل المخصصة لمرضى HBsAg الإيجابيين وفق إرشادات الغسيل الكلوي.",
+    "model_answer_en": "Apply the isolation measures designated for HBsAg-positive patients according to the dialysis guidance.",
+    "rationale": "توصي CDC بعزل مرضى HBsAg الإيجابي: تخصيص غرفة منفصلة للعلاج وتخصيص الأجهزة والمعدات والأدوات والمستحضرات والأدوية التي لن تُستخدم لمرضى معرضين للإصابة، وإذا تعذر وجود غرفة منفصلة يُفصلون في منطقة بعيدة عن حركة النشاط الرئيسية ويُجرى الغسيل على أجهزة مخصصة، مع عدم قيام العاملين الذين يرعونهم برعاية المرضى المعرضين في نفس الوقت.",
+    "rationale_en": "CDC recommends isolating HBsAg-positive patients: designate a separate room for their treatment and dedicate machines, equipment, instruments, supplies and medications that will not be used for HBV-susceptible patients. If a separate room is not possible they should be separated from susceptible patients in an area removed from the mainstream of activity and dialysed on dedicated machines, and staff caring for them should not care for susceptible patients at the same time.",
+    "unit": "u13",
+    "source": "en-cdc-hd-2001",
+    "source_locator": "p. 35 — HBV-infected patients",
+    "source_label": "CDC — Recommendations for Preventing Transmission of Infections Among Chronic Hemodialysis Patients (MMWR 2001;50(RR-5))",
+    "source_url": "https://www.cdc.gov/mmwr/preview/mmwrhtml/rr5005a1.htm",
+    "origin": "held batch item n=238 (verified against CDC — Recommendations for Preventing Transmission of Infections Among Chronic Hemodialysis Patients (MMWR 2001;50(RR-5)))"
+   },
+   {
+    "id": "hb-017",
+    "number": 17,
+    "global_number": 737,
+    "question": "هل يكفي استخدام جهاز غسيل كلوي مشترك مع تطهيره بين المرضى المصابين بفيروس التهاب الكبد B وغير المصابين، بدلاً من تخصيص جهاز للمريض الإيجابي؟",
+    "question_en": "Is it enough to use a shared dialysis machine, disinfected between patients, for HBV-positive and HBV-negative patients instead of dedicating a machine to the positive patient?",
+    "options": [
+     "نعم، في جميع الأحوال.",
+     "لا، توصي إرشادات CDC بتخصيص أجهزة ومستلزمات للمرضى الإيجابيين لفيروس HBV وفق ضوابط الفصل.",
+     "نعم، إذا تم تغيير الفلاتر فقط.",
+     "نعم، إذا ارتدى العاملون قفازات مزدوجة."
+    ],
+    "options_en": [
+     "Yes, in all circumstances.",
+     "No; CDC recommends dedicating machines and supplies to HBV-positive patients under the isolation measures.",
+     "Yes, if only the filters are changed.",
+     "Yes, if staff wear double gloves."
+    ],
+    "correct_index": 1,
+    "model_answer": "لا، توصي إرشادات CDC بتخصيص أجهزة ومستلزمات للمرضى الإيجابيين لفيروس HBV وفق ضوابط الفصل.",
+    "model_answer_en": "No; CDC recommends dedicating machines and supplies to HBV-positive patients under the isolation measures.",
+    "rationale": "التوصية الأساسية هي تخصيص أجهزة ومعدات ومستلزمات وأدوية لمرضى HBsAg الإيجابي لا تُستخدم لغيرهم. ويذكر الدليل أنه إذا احتيج جهاز استُخدم لمريض إيجابي لمريض معرض، فإن المسارات الداخلية للجهاز يمكن تطهيرها بالبروتوكولات التقليدية — أي أن التطهير إجراء احتياطي عند تعذر التخصيص وليس بديلاً عن قاعدة تخصيص الجهاز.",
+    "rationale_en": "The core recommendation is to dedicate machines, equipment, supplies and medications to HBsAg-positive patients that are not used for others. The guideline notes that if a machine used for a positive patient is needed for a susceptible patient, the machine's internal pathways can be disinfected using conventional protocols, which makes disinfection a fallback when dedication is not possible rather than a replacement for dedicating the machine.",
+    "unit": "u13",
+    "source": "en-cdc-hd-2001",
+    "source_locator": "p. 35 — HBV-infected patients",
+    "source_label": "CDC — Recommendations for Preventing Transmission of Infections Among Chronic Hemodialysis Patients (MMWR 2001;50(RR-5))",
+    "source_url": "https://www.cdc.gov/mmwr/preview/mmwrhtml/rr5005a1.htm",
+    "origin": "held batch item n=239 (verified against CDC — Recommendations for Preventing Transmission of Infections Among Chronic Hemodialysis Patients (MMWR 2001;50(RR-5)))"
+   },
+   {
+    "id": "hb-018",
+    "number": 18,
+    "global_number": 738,
+    "question": "ما الإجراء الصحيح بالنسبة للعاملين الذين يقدمون الرعاية لمرضى HBV الإيجابيين؟",
+    "question_en": "What is the correct practice for staff who provide care to HBV-positive patients?",
+    "options": [
+     "يمكنهم رعاية المرضى الإيجابيين والسالبين بالتزامن دون تغيير الممارسات.",
+     "الالتزام بضوابط الفصل وتخصيص العاملين بما يمنع انتقال العدوى إلى المرضى غير المصابين.",
+     "عدم الحاجة إلى نظافة اليدين.",
+     "استخدام نفس القفازات بين المرضى."
+    ],
+    "options_en": [
+     "They may care for positive and negative patients at the same time without changing practice.",
+     "Follow the separation measures and assign staff in a way that prevents transmission to uninfected patients.",
+     "Hand hygiene is not required.",
+     "Use the same gloves between patients."
+    ],
+    "correct_index": 1,
+    "model_answer": "الالتزام بضوابط الفصل وتخصيص العاملين بما يمنع انتقال العدوى إلى المرضى غير المصابين.",
+    "model_answer_en": "Follow the separation measures and assign staff in a way that prevents transmission to uninfected patients.",
+    "rationale": "ينص الدليل: بينما يتلقى مرضى HBsAg الإيجابي جلسة الغسيل، يجب ألا يقوم العاملون الذين يرعونهم برعاية المرضى المعرضين للإصابة، بما في ذلك الفترة التي تُنهى فيها جلسة مريض وتبدأ جلسة آخر. ومن أهم عناصر نجاح العزل عدم رعاية العامل نفسه للمريض الإيجابي والمعرض في نفس الوقت.",
+    "rationale_en": "The guideline states that while HBsAg-positive patients are receiving dialysis, staff caring for them should not care for susceptible patients, including during the period when dialysis is terminated on one patient and initiated on another. Staff not caring for both groups at the same time is among the most important elements of successful isolation.",
+    "unit": "u13",
+    "source": "en-cdc-hd-2001",
+    "source_locator": "pp. 31 and 35 — staff assignment during HBV isolation",
+    "source_label": "CDC — Recommendations for Preventing Transmission of Infections Among Chronic Hemodialysis Patients (MMWR 2001;50(RR-5))",
+    "source_url": "https://www.cdc.gov/mmwr/preview/mmwrhtml/rr5005a1.htm",
+    "origin": "held batch item n=240 (verified against CDC — Recommendations for Preventing Transmission of Infections Among Chronic Hemodialysis Patients (MMWR 2001;50(RR-5)))"
+   },
+   {
+    "id": "hb-019",
+    "number": 19,
+    "global_number": 739,
+    "question": "ما أهمية مراقبة جودة المياه المستخدمة في الغسيل الكلوي؟",
+    "question_en": "Why is it important to monitor the quality of the water used in haemodialysis?",
+    "options": [
+     "تحسين طعم المياه فقط.",
+     "ضمان مطابقتها للمعايير الميكروبية والكيميائية ومنع تعرض المرضى لمياه غير آمنة.",
+     "تقليل استهلاك الكهرباء.",
+     "الاستغناء عن تطهير الأجهزة."
+    ],
+    "options_en": [
+     "Only to improve the taste of the water.",
+     "To make sure it meets the microbial and chemical standards and to prevent patients being exposed to unsafe water.",
+     "To reduce electricity consumption.",
+     "To do away with disinfecting the equipment."
+    ],
+    "correct_index": 1,
+    "model_answer": "ضمان مطابقتها للمعايير الميكروبية والكيميائية ومنع تعرض المرضى لمياه غير آمنة.",
+    "model_answer_en": "To make sure it meets the microbial and chemical standards and to prevent patients being exposed to unsafe water.",
+    "rationale": "في الدليل الوطني لمنع ومكافحة العدوى: تُفحص مياه قسم الغسيل الكلوي ميكروبيولوجياً شهرياً (الجدول 2)، وتُجرى صيانة وفحص دوري لوحدات معالجة المياه مثل أقسام الغسيل الكلوي، مع معايير محددة لعسر المياه والتوصيل والأس الهيدروجيني والكلوريدات والعدد البكتيري ووحدات السموم الداخلية. ويوضح الدليل أن من دواعي أخذ عينات المياه فحص وحدات المعالجة قبل وبعد التطهير الدوري.",
+    "rationale_en": "In the national infection prevention and control guide, dialysis unit water is tested microbiologically every month (Table 2), dialysis water treatment units undergo periodic inspection and maintenance, and specific standards are set for hardness, conductivity, pH, chlorides, bacterial count and endotoxin units. The guide also lists water treatment units among the reasons for taking water samples, before and after routine disinfection.",
+    "unit": "u13",
+    "source": "ar-ipc-part2",
+    "source_locator": "الجدول 2 (معدلات الاختبار الميكروبيولوجي لأنظمة المياه) — ص 62؛ وبند 9 — ص 79",
+    "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
+    "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf",
+    "origin": "held batch item n=244 (verified against الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات)"
+   },
+   {
+    "id": "hb-029",
+    "number": 29,
+    "global_number": 749,
+    "question": "لماذا يُعد مريض الحروق أكثر عرضة للإصابة بالعدوى؟",
+    "question_en": "Why is a burns patient more susceptible to infection?",
+    "options": [
+     "بسبب زيادة سمك الجلد",
+     "بسبب فقدان الحاجز الجلدي الطبيعي وتضرر وسائل الدفاع الموضعية",
+     "بسبب انخفاض احتياجه للرعاية",
+     "بسبب عدم تعرضه للميكروبات"
+    ],
+    "options_en": [
+     "Because the skin becomes thicker.",
+     "Because the natural skin barrier is lost and local defences are damaged.",
+     "Because they need less care.",
+     "Because they are not exposed to micro-organisms."
+    ],
+    "correct_index": 1,
+    "model_answer": "بسبب فقدان الحاجز الجلدي الطبيعي وتضرر وسائل الدفاع الموضعية.",
+    "model_answer_en": "Because the natural skin barrier is lost and local defences are damaged.",
+    "rationale": "إرشاد جمعية مكافحة العدوى بالمستشفيات (HIS) لمكافحة العدوى في خدمات الحروق: إصابة الحروق تُضعف وظيفة الحاجز للجلد وتخلق بيئة تشجع نمو الميكروبات فتُبطئ الشفاء، كما أن التغيرات الفسيولوجية المصاحبة للحروق تُثبط الجهاز المناعي، ويصبح المرضى عرضة للعدوى الجهازية كالإنتان والالتهاب الرئوي.",
+    "rationale_en": "The Healthcare Infection Society guidance on infection prevention and control in burns services states that burn injury compromises the barrier function of the skin and creates an environment that facilitates microbial growth, delaying healing, and that the physiological changes associated with burn injuries suppress the immune system, leaving patients at risk of systemic infection such as sepsis or pneumonia.",
+    "unit": "u13",
+    "source": "en-his-burns",
+    "source_locator": "Introduction — risk of infection in burns patients",
+    "source_label": "Healthcare Infection Society — Infection Prevention and Control in Burns Services (J Hosp Infect 2025)",
+    "source_url": "https://www.journalofhospitalinfection.com/article/S0195-6701(25)00181-1/pdf",
+    "origin": "held batch item n=671 (verified against Healthcare Infection Society — Infection Prevention and Control in Burns Services (J Hosp Infect 2025))"
    }
   ]
  },
@@ -4339,6 +4922,276 @@
     "source_locator": "",
     "source_label": "CDC — Guideline for Disinfection and Sterilization in Healthcare Facilities",
     "source_url": "https://www.cdc.gov/infection-control/hcp/disinfection-and-sterilization/"
+   },
+   {
+    "id": "hb-001",
+    "number": 1,
+    "global_number": 721,
+    "question": "لماذا يجب إزالة الهواء من حجرة الأوتوكلاف قبل التعقيم بالبخار في الأجهزة ذات التفريغ المسبق؟",
+    "question_en": "Why must air be removed from the autoclave chamber before steam sterilization in pre-vacuum sterilizers?",
+    "options": [
+     "لتقليل استهلاك الكهرباء فقط.",
+     "لأن الهواء المتبقي قد يمنع وصول البخار بصورة صحيحة إلى الأدوات.",
+     "لتقليل حجم الأدوات.",
+     "لمنع تغير لون العبوات."
+    ],
+    "options_en": [
+     "Only to reduce electricity consumption.",
+     "Because residual air can prevent steam from reaching the instruments properly.",
+     "To reduce the volume of the instruments.",
+     "To prevent the packages from changing colour."
+    ],
+    "correct_index": 1,
+    "model_answer": "لأن الهواء المتبقي قد يمنع وصول البخار بصورة صحيحة إلى الأدوات.",
+    "model_answer_en": "Because residual air can prevent steam from reaching the instruments properly.",
+    "rationale": "في أجهزة التفريغ المسبق تُزوَّد الحجرة بمضخة تفريغ لإزالة الهواء من الحجرة والحمولة قبل دخول البخار، وبذلك يحدث اختراق البخار شبه الفوري حتى في الأحمال المسامية. ويذكر الدليل صراحةً أن الهواء الذي لا يُزال من الحجرة يتعارض مع تلامس البخار.",
+    "rationale_en": "Pre-vacuum sterilizers are fitted with a vacuum pump to remove air from the chamber and load before steam is admitted, which gives nearly instantaneous steam penetration even into porous loads. The guideline states plainly that air not removed from the chamber will interfere with steam contact.",
+    "unit": "u12",
+    "source": "en-cdc-ds",
+    "source_locator": "p. 60 — Steam Sterilization, Overview",
+    "source_label": "CDC — Guideline for Disinfection and Sterilization in Healthcare Facilities (2008)",
+    "source_url": "https://www.cdc.gov/infection-control/hcp/disinfection-and-sterilization/",
+    "origin": "held batch item n=104 (verified against CDC — Guideline for Disinfection and Sterilization in Healthcare Facilities (2008))"
+   },
+   {
+    "id": "hb-002",
+    "number": 2,
+    "global_number": 722,
+    "question": "أي مما يلي يُعد سبباً محتملاً لفشل التعقيم بالبخار؟",
+    "question_en": "Which of the following is a possible cause of failure of steam sterilization?",
+    "options": [
+     "وجود هواء متبقٍ داخل الحجرة أو الحمولة.",
+     "التحميل الصحيح.",
+     "استخدام دورة متوافقة مع الأداة.",
+     "إجراء الصيانة الوقائية."
+    ],
+    "options_en": [
+     "Residual air inside the chamber or the load.",
+     "Correct loading of the sterilizer.",
+     "Using a cycle that is compatible with the item.",
+     "Carrying out preventive maintenance."
+    ],
+    "correct_index": 0,
+    "model_answer": "وجود هواء متبقٍ داخل الحجرة أو الحمولة.",
+    "model_answer_en": "Residual air inside the chamber or the load.",
+    "rationale": "الهواء المحتجز داخل الحمولة يُبطئ نفاذ البخار وكفاءة التسخين بدرجة كبيرة، والهواء غير المُزال من الحجرة يتعارض مع تلامس البخار. ويوضح الدليل أن نتائج المؤشر الحيوي الإيجابية يمكن أن تُعزى إلى خطأ المشغّل أو عدم كفاية إمداد البخار أو خلل في الجهاز — والهواء المتبقي من أشهر أسباب عدم كفاية إمداد البخار وتلامسه.",
+    "rationale_en": "Air entrapped in a load greatly retards steam permeation and heating efficiency, and air not removed from the chamber interferes with steam contact. The guideline notes that positive spore tests can be attributed to operator error, inadequate steam delivery, or equipment malfunction; residual air is a classic cause of inadequate steam delivery and contact.",
+    "unit": "u12",
+    "source": "en-cdc-ds",
+    "source_locator": "p. 60 — Steam Sterilization, Overview",
+    "source_label": "CDC — Guideline for Disinfection and Sterilization in Healthcare Facilities (2008)",
+    "source_url": "https://www.cdc.gov/infection-control/hcp/disinfection-and-sterilization/",
+    "origin": "held batch item n=110 (verified against CDC — Guideline for Disinfection and Sterilization in Healthcare Facilities (2008))"
+   },
+   {
+    "id": "hb-003",
+    "number": 3,
+    "global_number": 723,
+    "question": "ما التصرف الصحيح عند اكتشاف أن دورة التعقيم لم تصل إلى درجة الحرارة أو الزمن المطلوب؟",
+    "question_en": "What is the correct action when a sterilization cycle is found not to have reached the required temperature or exposure time?",
+    "options": [
+     "صرف الحمولة للاستخدام.",
+     "اعتبار الدورة غير مقبولة، وحجز الحمولة وعدم صرفها والتحقيق في سبب الخلل.",
+     "تغيير تاريخ الدورة فقط.",
+     "استخدام المؤشر الخارجي بديلاً عن بيانات الجهاز."
+    ],
+    "options_en": [
+     "Release the load for use.",
+     "Consider the cycle unacceptable, hold the load, do not release it, and investigate the cause of the fault.",
+     "Change only the cycle date.",
+     "Use the external indicator instead of the equipment records."
+    ],
+    "correct_index": 1,
+    "model_answer": "اعتبار الدورة غير مقبولة، وحجز الحمولة وعدم صرفها والتحقيق في سبب الخلل.",
+    "model_answer_en": "Consider the cycle unacceptable, hold the load, do not release it, and investigate the cause of the fault.",
+    "rationale": "ينص الدليل على أن الحمولة تُعد غير معقمة إذا ثبت خلل في الجهاز، وأن بنود الحمولة المشتبه فيها تُستدعى وتُعاد معالجتها. وبروتوكول إدارة المؤشر الحيوي الإيجابي يبدأ بإخراج الجهاز من الخدمة وإبلاغ المشرف ومكافحة العدوى، ثم التحقق من إعدادات الوقت والحرارة، ثم مراجعة الصيانة وإمداد البخار، ولا يُعاد الجهاز للخدمة إلا بعد نتائج مقبولة.",
+    "rationale_en": "The guideline states that if a sterilizer malfunction is discovered the items must be considered nonsterile and the suspect loads recalled and reprocessed. Its protocol for a positive biological indicator starts by taking the sterilizer out of service and notifying the supervisor and infection control, then checking the time and temperature settings, then reviewing maintenance and the steam supply, and the sterilizer is not returned to service until results are acceptable.",
+    "unit": "u12",
+    "source": "en-cdc-ds",
+    "source_locator": "pp. 78 and 124 — Monitoring of Sterilizers; Table 12",
+    "source_label": "CDC — Guideline for Disinfection and Sterilization in Healthcare Facilities (2008)",
+    "source_url": "https://www.cdc.gov/infection-control/hcp/disinfection-and-sterilization/",
+    "origin": "held batch item n=111 (verified against CDC — Guideline for Disinfection and Sterilization in Healthcare Facilities (2008))"
+   },
+   {
+    "id": "hb-004",
+    "number": 4,
+    "global_number": 724,
+    "question": "ما الغرض من إجراء الصيانة الوقائية لأجهزة التعقيم؟",
+    "question_en": "What is the purpose of carrying out preventive maintenance on sterilization equipment?",
+    "options": [
+     "تحسين الشكل الخارجي للجهاز فقط.",
+     "الحفاظ على كفاءة الجهاز وتقليل الأعطال وضمان عمله وفق المواصفات.",
+     "تقليل عدد المؤشرات المستخدمة.",
+     "الاستغناء عن التوثيق."
+    ],
+    "options_en": [
+     "Only to improve the external appearance of the device.",
+     "To keep the device working efficiently, reduce breakdowns, and ensure it operates to specification.",
+     "To reduce the number of indicators used.",
+     "To do away with documentation."
+    ],
+    "correct_index": 1,
+    "model_answer": "الحفاظ على كفاءة الجهاز وتقليل الأعطال وضمان عمله وفق المواصفات.",
+    "model_answer_en": "To keep the device working efficiently, reduce breakdowns, and ensure it operates to specification.",
+    "rationale": "يذكر دليل منظمة الصحة العالمية أن من المشكلات الشائعة عدم إجراء الصيانة الوقائية على الأجهزة، وأن السلوك الأكثر شيوعاً هو الانتظار حتى حدوث العطل ثم التصرف، ولذلك يجب أن تكون الصيانة الدورية مخططة ومنفذة وفق تعليمات الشركة المصنعة لمنع أعطال الأجهزة. ويوصي دليل CDC بإجراء الصيانة الوقائية بواسطة فنيين مؤهلين يسترشدون بتعليمات الشركة المصنعة.",
+    "rationale_en": "The WHO guidance notes that failure to carry out preventive maintenance is a frequent problem and that the common attitude is to wait for equipment failure and then act, so regular servicing must be planned and performed according to the manufacturer's instructions to prevent equipment failure. The CDC guideline recommends performing preventive maintenance on sterilizers by qualified personnel guided by the manufacturer's instructions.",
+    "unit": "u12",
+    "source": "en-who-decon",
+    "source_locator": "p. 20 — Quality assurance and validation",
+    "source_label": "WHO — Decontamination and Reprocessing of Medical Devices for Health-care Facilities (2016)",
+    "source_url": "https://www.who.int/publications/i/item/9789241549851",
+    "origin": "held batch item n=112 (verified against WHO — Decontamination and Reprocessing of Medical Devices for Health-care Facilities (2016))"
+   },
+   {
+    "id": "hb-005",
+    "number": 5,
+    "global_number": 725,
+    "question": "ما أهمية معايرة أجهزة قياس الحرارة والضغط في الأوتوكلاف؟",
+    "question_en": "Why is calibration of the temperature and pressure measuring devices in an autoclave important?",
+    "options": [
+     "التأكد من دقة القياسات التي يعتمد عليها تقييم دورة التعقيم.",
+     "تغيير سرعة الطباعة.",
+     "تحسين لون شاشة الجهاز.",
+     "تقليل عدد العبوات."
+    ],
+    "options_en": [
+     "To make sure the measurements on which the assessment of the sterilization cycle depends are accurate.",
+     "To change the printing speed.",
+     "To improve the colour of the device screen.",
+     "To reduce the number of packages."
+    ],
+    "correct_index": 0,
+    "model_answer": "التأكد من دقة القياسات التي يعتمد عليها تقييم دورة التعقيم.",
+    "model_answer_en": "To make sure the measurements on which the assessment of the sterilization cycle depends are accurate.",
+    "rationale": "ضمن تأهيل التشغيل في دليل منظمة الصحة العالمية، يُتحقق أولاً من أن عناصر القياس والتحكم في جهاز التعقيم تعمل بصورة صحيحة وضمن المدى الذي تحدده الشركة المصنعة، وتشمل الخطوات «معايرة عناصر الضبط والتحكم» ثم اختبار التفريغ واختبار Bowie-Dick ثم ثلاثة اختبارات حرارية في حجرة فارغة للحصول على منحنى الحرارة في كل نقطة. فالقياسات غير المعايرة تجعل تقييم الدورة غير موثوق.",
+    "rationale_en": "In operational qualification, the WHO guidance first verifies that the sterilizer's measurement and control elements function correctly within the manufacturer's range; the steps include calibration of the regulation and control elements, then the vacuum test and the Bowie-Dick test, then three thermometric tests in an empty chamber to obtain the temperature profile at all points. Uncalibrated measurements make the assessment of the cycle unreliable.",
+    "unit": "u12",
+    "source": "en-who-decon",
+    "source_locator": "pp. 18 and 20 — Validation, operational qualification",
+    "source_label": "WHO — Decontamination and Reprocessing of Medical Devices for Health-care Facilities (2016)",
+    "source_url": "https://www.who.int/publications/i/item/9789241549851",
+    "origin": "held batch item n=113 (verified against WHO — Decontamination and Reprocessing of Medical Devices for Health-care Facilities (2016))"
+   },
+   {
+    "id": "hb-006",
+    "number": 6,
+    "global_number": 726,
+    "question": "ما المقصود باختبار تحدي العملية (Process Challenge Device – PCD)؟",
+    "question_en": "What is meant by a Process Challenge Device (PCD)?",
+    "options": [
+     "جهاز أو نظام اختبار مصمم لتمثيل تحدٍ محدد لعملية التعقيم ومراقبة أدائها.",
+     "جهاز لتنظيف الأرضيات.",
+     "جهاز لقياس الرطوبة في المخزن.",
+     "وسيلة لتجفيف الأدوات."
+    ],
+    "options_en": [
+     "A test device or system designed to represent a defined challenge to the sterilization process and to monitor its performance.",
+     "A device for cleaning floors.",
+     "A device for measuring humidity in the store.",
+     "A means of drying instruments."
+    ],
+    "correct_index": 0,
+    "model_answer": "جهاز أو نظام اختبار مصمم لتمثيل تحدٍ محدد لعملية التعقيم ومراقبة أدائها.",
+    "model_answer_en": "A test device or system designed to represent a defined challenge to the sterilization process and to monitor its performance.",
+    "rationale": "يصف دليل CDC أجهزة الاختبار الصغيرة التي حلت محل حزمة المناشف الجراحية المطوية في اختبار كفاءة نظام التفريغ، وينقل تعريفها: «مصممة لمحاكاة المنتج المطلوب تعقيمه وتمثل تحدياً محدداً لعملية التعقيم»، ويضيف أنه يجب أن تكون ممثلة للحمولة وأن تحاكي أصعب تحدٍ فيها.",
+    "rationale_en": "The CDC guideline describes the small test packs that replaced the stack of folded surgical towels for testing the efficacy of the vacuum system, quoting their definition as designed to simulate product to be sterilized and to constitute a defined challenge to the sterilization process, and adds that they should be representative of the load and simulate the greatest challenge to it.",
+    "unit": "u12",
+    "source": "en-cdc-ds",
+    "source_locator": "p. 60 — Steam Sterilization, Overview",
+    "source_label": "CDC — Guideline for Disinfection and Sterilization in Healthcare Facilities (2008)",
+    "source_url": "https://www.cdc.gov/infection-control/hcp/disinfection-and-sterilization/",
+    "origin": "held batch item n=117 (verified against CDC — Guideline for Disinfection and Sterilization in Healthcare Facilities (2008))"
+   },
+   {
+    "id": "hb-007",
+    "number": 7,
+    "global_number": 727,
+    "question": "ما التصرف الصحيح عند اكتشاف أن المؤشر الكيميائي الداخلي لم يتغير بالشكل المتوقع؟",
+    "question_en": "What is the correct action when the internal chemical indicator has not changed as expected?",
+    "options": [
+     "صرف العبوة إذا كان المؤشر الخارجي سليماً.",
+     "عدم استخدام العبوة، والتحقيق في سبب عدم قبول المؤشر وإعادة المعالجة وفق السياسة.",
+     "تغيير المؤشر الداخلي فقط.",
+     "وضع العبوة في المخزن لحين الحاجة."
+    ],
+    "options_en": [
+     "Release the package if the external indicator is intact.",
+     "Do not use the package, investigate why the indicator did not pass, and reprocess according to policy.",
+     "Change only the internal indicator.",
+     "Put the package in the store until it is needed."
+    ],
+    "correct_index": 1,
+    "model_answer": "عدم استخدام العبوة، والتحقيق في سبب عدم قبول المؤشر وإعادة المعالجة وفق السياسة.",
+    "model_answer_en": "Do not use the package, investigate why the indicator did not pass, and reprocess according to policy.",
+    "rationale": "ينص الدليل على أنه إذا أشار المؤشر الداخلي و/أو الخارجي إلى معالجة غير كافية فلا يجوز استخدام العبوة، ويوصي بوضع مؤشر كيميائي داخل كل عبوة للتحقق من نفاذ العامل المعقم، مع استخدام المؤشرات الحيوية إلى جانبها لأن المؤشر الكيميائي وحده لا يثبت تحقق التعقيم.",
+    "rationale_en": "The guideline states that if the internal and/or external indicator suggests inadequate processing, the item should not be used. It recommends placing a chemical indicator inside each pack to verify sterilant penetration and using biological indicators alongside, because a chemical indicator alone does not prove that sterilization was achieved.",
+    "unit": "u12",
+    "source": "en-cdc-ds",
+    "source_locator": "p. 77 — Monitoring",
+    "source_label": "CDC — Guideline for Disinfection and Sterilization in Healthcare Facilities (2008)",
+    "source_url": "https://www.cdc.gov/infection-control/hcp/disinfection-and-sterilization/",
+    "origin": "held batch item n=119 (verified against CDC — Guideline for Disinfection and Sterilization in Healthcare Facilities (2008))"
+   },
+   {
+    "id": "hb-008",
+    "number": 8,
+    "global_number": 728,
+    "question": "هل يوجد زمن تلامس موحد لجميع المطهرات عالية المستوى؟",
+    "question_en": "Is there a single contact time for all high-level disinfectants?",
+    "options": [
+     "نعم، 5 دقائق دائماً.",
+     "نعم، 10 دقائق دائماً.",
+     "لا، يختلف حسب المنتج وتركيزه ودرجة الحرارة وتعليمات الاعتماد والشركة المصنعة.",
+     "لا يحتاج المطهر إلى زمن تلامس."
+    ],
+    "options_en": [
+     "Yes, always 5 minutes.",
+     "Yes, always 10 minutes.",
+     "No, it varies with the product, its concentration, the temperature, and the approval and manufacturer instructions.",
+     "A disinfectant does not need a contact time."
+    ],
+    "correct_index": 2,
+    "model_answer": "لا، يختلف حسب المنتج وتركيزه ودرجة الحرارة وتعليمات الاعتماد والشركة المصنعة.",
+    "model_answer_en": "No, it varies with the product, its concentration, the temperature, and the approval and manufacturer instructions.",
+    "rationale": "يوضح الدليل أن المطهرات الكيميائية السائلة لا تحقق التعقيم بصورة موثوقة إلا إذا سبقها تنظيف واتُّبعت إرشادات صحيحة بشأن التركيز وزمن التلامس ودرجة الحرارة والأس الهيدروجيني، وأن زمن التلامس الأمثل للتطهير عالي المستوى لم يُحدد بصورة قاطعة ويختلف بين المنظمات المهنية، وأن الجهات التنظيمية تلتزم بما ورد في بطاقة المنتج المعتمدة من FDA.",
+    "rationale_en": "The guideline explains that liquid chemical sterilants reliably produce sterility only if cleaning precedes treatment and proper guidance is followed on concentration, contact time, temperature and pH; that the optimal contact time for high-level disinfection has not been defined and varies among professional organizations; and that regulators follow the FDA-cleared label claim for the product.",
+    "unit": "u12",
+    "source": "en-cdc-ds",
+    "source_locator": "pp. 11, 14 and 15 — Spaulding classification; high-level disinfection",
+    "source_label": "CDC — Guideline for Disinfection and Sterilization in Healthcare Facilities (2008)",
+    "source_url": "https://www.cdc.gov/infection-control/hcp/disinfection-and-sterilization/",
+    "origin": "held batch item n=145 (verified against CDC — Guideline for Disinfection and Sterilization in Healthcare Facilities (2008))"
+   },
+   {
+    "id": "hb-009",
+    "number": 9,
+    "global_number": 729,
+    "question": "ما أهمية غمر المنظار بالكامل أثناء التطهير اليدوي عالي المستوى عندما تتطلب تعليمات المنتج ذلك؟",
+    "question_en": "Why does full immersion of the endoscope matter during manual high-level disinfection when the product instructions require it?",
+    "options": [
+     "منع تغير لونه.",
+     "ضمان تعرض جميع الأسطح الخارجية والقنوات التي تتطلب المعالجة للمطهر.",
+     "تسهيل التخزين.",
+     "تقليل استهلاك المطهر."
+    ],
+    "options_en": [
+     "To prevent it changing colour.",
+     "To make sure all external surfaces and the channels that require processing are exposed to the disinfectant.",
+     "To make storage easier.",
+     "To reduce disinfectant consumption."
+    ],
+    "correct_index": 1,
+    "model_answer": "ضمان تعرض جميع الأسطح الخارجية والقنوات التي تتطلب المعالجة للمطهر.",
+    "model_answer_en": "To make sure all external surfaces and the channels that require processing are exposed to the disinfectant.",
+    "rationale": "يوصي الدليل بغمر المنظار بالكامل في المطهر عالي المستوى مع تأمين مرور المطهر في كل القنوات، ويشرح السبب: لا تُطهَّر إلا الأسطح التي تلامس المطهر مباشرة، فيجب ألا توجد جيوب هوائية وأن يكون الجهاز مغموراً بالكامل طوال زمن التعرض.",
+    "rationale_en": "The guideline recommends completely immersing the endoscope in the high-level disinfectant and ensuring all channels are perfused, and gives the reason: only surfaces that directly contact the germicide are disinfected, so there must be no air pockets and the equipment must be completely immersed for the entire exposure period.",
+    "unit": "u12",
+    "source": "en-cdc-ds",
+    "source_locator": "pp. 34 and 89 — Principles of disinfection; recommendation 19.s",
+    "source_label": "CDC — Guideline for Disinfection and Sterilization in Healthcare Facilities (2008)",
+    "source_url": "https://www.cdc.gov/infection-control/hcp/disinfection-and-sterilization/",
+    "origin": "held batch item n=148 (verified against CDC — Guideline for Disinfection and Sterilization in Healthcare Facilities (2008))"
    }
   ]
  },
@@ -5176,7 +6029,8 @@
    "ar-ipc-part2",
    "ar-sa-blood",
    "ar-sa-ica",
-   "en-who-blood"
+   "en-who-blood",
+   "en-tjc-npsg"
   ],
   "items": [
    {
@@ -5514,6 +6368,66 @@
     "source_locator": "",
     "source_label": "وزارة الصحة السعودية — دليل رحلة التبرع بالدم",
     "source_url": "https://www.moh.gov.sa/Documents/blood-donation.pdf"
+   },
+   {
+    "id": "hb-025",
+    "number": 25,
+    "global_number": 745,
+    "question": "ما الإجراء الأساسي قبل سحب عينة دم من المريض؟",
+    "question_en": "What is the basic step before drawing a blood sample from a patient?",
+    "options": [
+     "ارتداء القفازات فقط دون التحقق من الهوية",
+     "التأكد من هوية المريض باستخدام معرفين على الأقل، وفق سياسة المنشأة",
+     "تجهيز الأنبوبة بعد سحب العينة",
+     "استخدام نفس الإبرة إذا كان المريض معروفاً"
+    ],
+    "options_en": [
+     "Wear gloves only without checking identity.",
+     "Confirm the patient's identity using at least two identifiers, according to facility policy.",
+     "Prepare the tube after the sample has been drawn.",
+     "Use the same needle if the patient is known."
+    ],
+    "correct_index": 1,
+    "model_answer": "التأكد من هوية المريض باستخدام معرفين على الأقل، وفق سياسة المنشأة.",
+    "model_answer_en": "Confirm the patient's identity using at least two identifiers, according to facility policy.",
+    "rationale": "معايير الأهداف الوطنية لسلامة المرضى: يوجد لدى المستشفى عملية لتحديد هوية المرضى بصورة صحيحة عند تقديم الرعاية، وتشمل استخدام معرفين على الأقل، ولا يُستخدم رقم الغرفة أو الموقع الفيزيائي كمعرّف.",
+    "rationale_en": "The National Patient Safety Goals require the hospital to have a process to identify patients correctly when providing care, treatment and services, including using at least two patient identifiers, and the patient's room number or physical location is not used as an identifier.",
+    "unit": "u15",
+    "source": "en-tjc-npsg",
+    "source_locator": "NPSG.01.01.01, EP 1 — Hospital program, effective January 2026",
+    "source_label": "The Joint Commission — National Patient Safety Goals, Hospital Program (effective January 2026)",
+    "source_url": "https://digitalassets.jointcommission.org/api/public/content/9ca80055182b4274842a5780a94f2c82",
+    "origin": "held batch item n=521 (verified against The Joint Commission — National Patient Safety Goals, Hospital Program (effective January 2026))"
+   },
+   {
+    "id": "hb-026",
+    "number": 26,
+    "global_number": 746,
+    "question": "متى يجب وضع بيانات المريض على أنبوبة عينة الدم؟",
+    "question_en": "When should the patient's details be written on the blood sample tube?",
+    "options": [
+     "قبل دخول المريض إلى القسم",
+     "مباشرة بعد سحب العينة وبجوار المريض وفق سياسة المنشأة",
+     "في نهاية الوردية",
+     "عند وصول العينة إلى المعمل فقط"
+    ],
+    "options_en": [
+     "Before the patient enters the department.",
+     "Immediately after the sample is drawn and at the patient's side, according to facility policy.",
+     "At the end of the shift.",
+     "Only when the sample reaches the laboratory."
+    ],
+    "correct_index": 1,
+    "model_answer": "مباشرة بعد سحب العينة وبجوار المريض وفق سياسة المنشأة.",
+    "model_answer_en": "Immediately after the sample is drawn and at the patient's side, according to facility policy.",
+    "rationale": "معايير الأهداف الوطنية لسلامة المرضى: يقوم المستشفى بتعنئة الحاويات المستخدمة للدم وغيره من العينات في حضور المريض. ويدعم ذلك دليل إدارة الجودة للمعمل الذي يشترط أن تُعنون العينة وقت الجمع ببيانات المريض ووقت وتاريخ الجمع وأحرف جامع العينة.",
+    "rationale_en": "The National Patient Safety Goals require the hospital to label containers used for blood and other specimens in the presence of the patient. This is supported by the laboratory quality management system, which requires the sample to be labelled at the time of collection with the patient's details, the time and date of collection and the collector's initials.",
+    "unit": "u15",
+    "source": "en-tjc-npsg",
+    "source_locator": "NPSG.01.03.01, EP 2 — Hospital program, effective January 2026",
+    "source_label": "The Joint Commission — National Patient Safety Goals, Hospital Program (effective January 2026)",
+    "source_url": "https://digitalassets.jointcommission.org/api/public/content/9ca80055182b4274842a5780a94f2c82",
+    "origin": "held batch item n=522 (verified against The Joint Commission — National Patient Safety Goals, Hospital Program (effective January 2026))"
    }
   ]
  },
