@@ -138,7 +138,8 @@
         if (r && r.sections && r.sections.length) { bankCacheSet('med', r.sections); return r.sections; }
         var c = bankCache();
         if (c && Array.isArray(c.med) && c.med.length) return c.med;
-        return filesMed().catch(function () { return []; });
+        /* البنك بقى على السيرفر: مفيش رجوع لملف محلي ناقص — الأفضل نبان فاضيين برسالة واضحة */
+        return [];
       });
     }
     loading = Promise.all([
@@ -192,7 +193,7 @@
             if (r && r.sections && r.sections.length) { bankCacheSet('ipc', r.sections); return { sections: r.sections }; }
             var c = bankCache();
             if (c && Array.isArray(c.ipc) && c.ipc.length) return { sections: c.ipc };
-            return fetch('./bank-ipc.json', { cache: 'default' }).then(function (rr) { return rr.ok ? rr.json() : null; }).catch(function () { return null; });
+            return null;
           });
         })().then(function (x) {
           if (!x) return;
