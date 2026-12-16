@@ -316,7 +316,8 @@ window.IPCOpen = (function () {
       h += '<div class="op-card"><p class="op-q">' + esc(a.name || 'بدون اسم') + ' · ' + esc(catName(a.cat) || a.cat || '') + '</p>' +
         '<div class="op-meta">' + esc(arDate(a.localTs || a.ts || Date.now())) + ' · امتحان ' + esc(a.examNo || '—') + ' · ' +
         esc(a.correct) + ' من ' + esc(a.size) + (a.pct == null ? '' : (' · ' + esc(a.pct) + '٪')) + '</div>';
-      if (a.linkedName) h += '<div class="op-meta">متربط بالمتدرب: <b>' + esc(a.linkedName) + '</b></div>';
+      if (a.staffId) h += '<div class="op-meta">متربط برقم المتدرب: <b>' + esc(a.staffName || a.linkedName || '') + '</b></div>';
+      else if (a.linkedName) h += '<div class="op-meta">متربط بالاسم بس: <b>' + esc(a.linkedName) + '</b> — محتاج تأكيد في سجل المتدربين</div>';
       else if (names.length) {
         h += '<div class="fld" style="margin-top:8px"><label>اربطه بمتدرب في السجل</label><select data-op-link="' + esc(a.id) + '">' +
           '<option value="">— اختار —</option>' + names.map(function (n) { return '<option value="' + esc(n) + '">' + esc(n) + '</option>'; }).join('') +

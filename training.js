@@ -310,13 +310,37 @@ window.IPCTraining = (function () {
       }).catch(function () {});
     } catch (e) {}
   }
-  function cloudFor(name) {
-    var nm = String(name || '').trim();
-    if (!nm || !Array.isArray(cloudAtt)) return [];
-    return cloudAtt.filter(function (a) { return String(a.linkedName || a.staffName || '').trim() === nm; });
+  /* المطابقة برقم المتدرب (staffId) بس — الاسم مش مفتاح ربط:
+     اتنين بنفس الاسم أو متدرب اتغير اسمه مايخلّوش درجة تظهر على سجل حد تاني. */
+  function cloudFor(x) {
+    if (!x || !x.id || !Array.isArray(cloudAtt)) return [];
+    var ml = (data && data.manualLinks) || {};
+    var tid = String(x.id);
+    return cloudAtt.filter(function (a) {
+      if (!a) return false;
+      if (a.staffId) return String(a.staffId) === tid;
+      return String(ml[String(a.id)] || '') === tid;
+    });
+  }
+  /* محاولات قديمة اتربطت بالاسم من غير رقم: بتتعرض هنا للمراجعة ومش بتتحسب في أي سجل */
+  function cloudUnmatched() {
+    var ml = (data && data.manualLinks) || {};
+    if (!Array.isArray(cloudAtt)) return [];
+    return cloudAtt.filter(function (a) {
+      if (!a || a.staffId) return false;
+      if (ml[String(a.id)]) return false;
+      return !!(String(a.linkedName || a.staffName || '').trim());
+    });
+  }
+  function attDate(a) {
+    var dt = null;
+    if (a && a.createdAt) dt = new Date(a.createdAt);
+    else if (a && a.localTs) dt = new Date(Number(a.localTs));
+    if (!dt || isNaN(dt.getTime())) return '';
+    return ('0' + dt.getDate()).slice(-2) + '/' + ('0' + (dt.getMonth() + 1)).slice(-2) + '/' + dt.getFullYear();
   }
   function cloudSummary(x) {
-    var list = cloudFor(x && x.name);
+    var list = cloudFor(x);
     if (!list.length) return '';
     var best = 0;
     list.forEach(function (a) { if (Number(a.pct) > best) best = Number(a.pct); });
@@ -609,6 +633,18 @@ window.IPCTraining = (function () {
         '<button class="tr-x" type="button" data-tr-del="' + x.id + '" aria-label="امسح">✕</button></div>';
       if (t && t.id === x.id) html += traineeDetail(x);
     });
+    var un = cloudUnmatched();
+    if (un.length) {
+      html += '<div class="tr-modtbl" style="margin-top:10px"><div class="tr-mrow" style="font-weight:700"><span>محتاجة مطابقة يدوية (' + un.length + ')</span><span>النتيجة</span></div>';
+      un.slice(0, 20).forEach(function (a) {
+        html += '<div class="tr-mrow"><span>' + esc(attDate(a)) + (a.track ? (' · ' + esc(a.track === 'ipc' ? 'مكافحة العدوى' : 'طبّي')) : '') + ' · ' + esc(String(a.linkedName || a.staffName || '')) + '</span>' +
+          '<span class="' + (Number(a.pct) >= 50 ? 'ok' : '') + '">' + Number(a.correct || 0) + '/' + Number(a.size || 0) + ' · ' + pctTxt(Number(a.pct)) + '</span></div>' +
+          '<div class="tr-mrow"><span><select class="tr-msel" data-tr-mselect="' + esc(a.id) + '"><option value="">اختار المتدرب…</option>' +
+          data.trainees.map(function (y) { return '<option value="' + esc(y.id) + '">' + esc(y.name) + (y.dept ? (' · ' + esc(y.dept)) : '') + '</option>'; }).join('') +
+          '</select></span><span><button class="btn tr-mbtn" type="button" data-tr-match="' + esc(a.id) + '">أكّد</button></span></div>';
+      });
+      html += '</div><div class="hint">دي محاولات مربوطة بالاسم بس من غير رقم متدرب — مابتتحسبش في سجل حد لحد ما تأكد المطابقة هنا.</div>';
+    }
     html += '</div>';
 
     html += '<div class="card tr-block"><div class="tr-bh">ضيف متدرب</div>' +
@@ -627,7 +663,7 @@ window.IPCTraining = (function () {
       partChip('الاحتياطات القياسية', stdDone(x)) +
       partChip('احتياطات العزل', isoDone(x)) +
       partChip('تدريب القسم', deptProgress(x).done) + '</div>';
-    var cl = cloudFor(x.name);
+    var cl = cloudFor(x);
     if (cl.length) {
       html += '<div class="tr-modtbl"><div class="tr-mrow" style="font-weight:700"><span>نتايج من السيرفر (' + cl.length + ')</span><span>النتيجة</span></div>';
       cl.slice(0, 8).forEach(function (a) {
@@ -680,6 +716,8 @@ window.IPCTraining = (function () {
       '.tr-head small{display:block;font-size:11px;color:var(--muted);margin-top:3px}',
       '.tr-block{padding:13px 14px;margin-bottom:10px}',
       '.tr-bh{font-size:12px;font-weight:800;color:var(--teal-d);margin-bottom:9px}',
+      '.tr-msel{width:100%;min-height:42px;border:1px solid var(--line);border-radius:10px;background:#fff;font:inherit;font-size:12px;padding:6px 8px}',
+      '.tr-mbtn{min-height:42px;padding:0 12px;font-size:12px}',
       '.tr-video{position:relative;padding-top:56%;border-radius:12px;overflow:hidden;background:#000}',
       '.tr-video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}',
       '.tr-file{font-size:13px;padding:10px 0;word-break:break-all}',
@@ -834,7 +872,7 @@ window.IPCTraining = (function () {
     root._bound = true;
 
     root.addEventListener('click', function (e) {
-      var el = e.target.closest('[data-tr-nav],[data-tr-unit],[data-tr-pick],[data-tr-del],[data-tr-add],[data-tr-ans],[data-tr-reveal],[data-tr-link],[data-tr-done],[data-tr-deptdone],[data-tr-setyt],[data-tr-clear],[data-tr-up],[data-tr-open],[data-key-set],[data-key-approve],[data-key-unit],[data-key-unitall],[data-tr-lang]');
+      var el = e.target.closest('[data-tr-nav],[data-tr-unit],[data-tr-pick],[data-tr-del],[data-tr-add],[data-tr-ans],[data-tr-reveal],[data-tr-link],[data-tr-done],[data-tr-deptdone],[data-tr-setyt],[data-tr-clear],[data-tr-up],[data-tr-open],[data-key-set],[data-key-approve],[data-key-unit],[data-key-unitall],[data-tr-lang],[data-tr-match]');
       if (!el) return;
       var t = cur();
 
@@ -877,6 +915,17 @@ window.IPCTraining = (function () {
       if (el.hasAttribute('data-tr-unit')) { state.view = 'unit'; state.unitId = el.getAttribute('data-tr-unit'); render(); window.scrollTo(0, 0); return; }
 
       if (el.hasAttribute('data-tr-pick')) { state.traineeId = el.getAttribute('data-tr-pick'); save(); render(); return; }
+
+      if (el.hasAttribute('data-tr-match')) {
+        var aid = el.getAttribute('data-tr-match');
+        var sel = root.querySelector('[data-tr-mselect="' + aid + '"]');
+        var tid = sel ? sel.value : '';
+        if (!tid) { toast('اختار المتدرب الأول، وبعدين دوس «أكّد»'); return; }
+        data.manualLinks = data.manualLinks || {};
+        data.manualLinks[aid] = tid;
+        save(); render(); toast('اتأكدت المطابقة — المحاولة بقت في سجل المتدرب');
+        return;
+      }
 
       if (el.hasAttribute('data-tr-del')) {
         var id = el.getAttribute('data-tr-del');
