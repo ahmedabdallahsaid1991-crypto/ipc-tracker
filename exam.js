@@ -154,12 +154,18 @@
     return loading;
   }
 
+  var ALL_DEPTS = 'بدون قسم محدد';
+  function deptLabel(d) { return d === ALL_DEPTS ? 'بدون قسم محدد — امتحان عام' : d; }
   function deptList() {
     var list = (structure && Array.isArray(structure.departments)) ? structure.departments.slice() : [];
     Object.keys(DEPT_SEC).forEach(function (d) { if (list.indexOf(d) < 0) list.push(d); });
+    list.unshift(ALL_DEPTS);
     return list;
   }
-  function sectionsFor(dept) { return GEN.concat(DEPT_SEC[dept] || []); }
+  function sectionsFor(dept) {
+    if (dept === ALL_DEPTS) { var all = GEN.slice(); (curBank() || []).forEach(function (s) { if (all.indexOf(s.id) < 0) all.push(s.id); }); return all; }
+    return GEN.concat(DEPT_SEC[dept] || []);
+  }
   function catW(secId) { return data.cats[secId] || DEF_CATS[secId] || [2, 2, 1, 2]; }
   function autoLevel(sec, it) {
     if (sec.type === 'تعريف' || sec.type === 'صح وغلط') return 1;
@@ -332,7 +338,7 @@
         '<div class="hint">أسئلة فريق مكافحة العدوى بتتراجع وتتضاف دلوقتي. لما تنزل، هتلاقي هنا أقسامها وحجم امتحانها ونتايجها لوحدها — ومش هتتخلط مع أسئلة الفريق الطبي.</div>' +
         '<div class="hint" style="margin-top:8px">لغاية ما تنزل: استخدم تاب «اختبارات الفريق الطبي» جنبه.</div></div>';
     }
-    if (!cfg.dept) cfg.dept = deptList()[0] || '';
+    if (!cfg.dept) cfg.dept = (deptList().filter(function (d) { return d !== ALL_DEPTS; })[0]) || '';
     var secs = sectionsFor(cfg.dept);
     if (!cfg.sections) cfg.sections = secs.slice();
     var h = '<div class="card tr-head"><b>مولد الامتحانات</b><small>امتحانات مختلفة من بنك الأسئلة، جاهزة للطباعة</small></div>';
@@ -505,7 +511,7 @@
     var i = run.idx, q = ex.qs[i];
     var answered = Object.keys(run.ans).length;
     var pct = Math.round(((i + 1) / ex.qs.length) * 100);
-    var h = '<div class="card tr-head"><b>امتحان رقم ' + ex.no + '</b><small>' + esc(state.cfg.dept) + ' · ' + esc(catName(state.cfg.cat)) +
+    var h = '<div class="card tr-head"><b>امتحان رقم ' + ex.no + '</b><small>' + esc(deptLabel(state.cfg.dept)) + ' · ' + esc(catName(state.cfg.cat)) +
       (run.traineeName ? ' · ' + esc(run.traineeName) : ' · من غير ربط') + '</small></div>';
     h += '<div class="card tr-block"><div class="tr-bh">سؤال ' + (i + 1) + ' من ' + ex.qs.length + '</div>' +
       '<div style="height:8px;background:#e6edf0;border-radius:99px;overflow:hidden;margin:6px 0"><div style="height:100%;width:' + pct + '%;background:#1f5d68"></div></div>' +
@@ -560,7 +566,7 @@
       try {
         linked = !!(window.IPCTrainingRegister && window.IPCTrainingRegister.addAttempt(run.traineeId, {
           at: Date.now(), no: run.no, score: score, total: ex.qs.length, pct: pct, track: state.track,
-          dept: state.cfg.dept, cat: catName(state.cfg.cat), diff: state.cfg.diff
+          dept: deptLabel(state.cfg.dept), cat: catName(state.cfg.cat), diff: state.cfg.diff
         }));
       } catch (e) { linked = false; }
     }
@@ -571,7 +577,7 @@
   }
   function resultHTML() {
     var r = state.result, ex = exByNo(r.no);
-    var h = '<div class="card tr-head"><b>نتيجة امتحان رقم ' + r.no + '</b><small>' + esc(state.cfg.dept) + ' · ' + esc(catName(state.cfg.cat)) + ' · ' + when(r.at) + '</small></div>';
+    var h = '<div class="card tr-head"><b>نتيجة امتحان رقم ' + r.no + '</b><small>' + esc(deptLabel(state.cfg.dept)) + ' · ' + esc(catName(state.cfg.cat)) + ' · ' + when(r.at) + '</small></div>';
     h += '<div class="card tr-block" style="text-align:center">' +
       '<div style="font-size:34px;font-weight:800;color:#1f5d68;line-height:1.2">' + r.score + ' من ' + r.total + '</div>' +
       '<div style="font-size:18px;color:#41535e;margin-top:2px">' + r.pct + '٪</div>' +
@@ -654,7 +660,7 @@
     var hosp = (structure && structure.hospital) || 'مستشفى الحمام';
     return '<div class="hdr"><div class="hosp">' + esc(hosp) + '</div>' +
       '<div class="ttl">' + (answers ? 'ورقة الإجابة النموذجية' : 'امتحان مكافحة العدوى') + '</div>' +
-      '<div class="sub">القسم: ' + esc(cfg.dept) + ' · الفئة: ' + esc(catName(cfg.cat)) + ' · امتحان رقم ' + ex.no + ' من ' + total + ' · عدد الأسئلة: ' + ex.qs.length + '</div></div>';
+      '<div class="sub">القسم: ' + esc(deptLabel(cfg.dept)) + ' · الفئة: ' + esc(catName(cfg.cat)) + ' · امتحان رقم ' + ex.no + ' من ' + total + ' · عدد الأسئلة: ' + ex.qs.length + '</div></div>';
   }
   function examPage(cfg, ex, total) {
     var h = '<div class="p">' + headBlock(cfg, ex, total, false) +
@@ -671,7 +677,7 @@
       }
       h += '</div>';
     });
-    h += '<div class="foot">' + esc((structure && structure.hospital) || '') + ' — ' + esc(cfg.dept) + ' — ' + esc(catName(cfg.cat)) + '</div></div>';
+    h += '<div class="foot">' + esc((structure && structure.hospital) || '') + ' — ' + esc(deptLabel(cfg.dept)) + ' — ' + esc(catName(cfg.cat)) + '</div></div>';
     return h;
   }
   function answerPage(cfg, ex, total) {
@@ -682,7 +688,7 @@
       if (q.options.length && q.answer != null && q.options.length > 2) txt = letter(posOf(ordOf(q), q.answer)) + ') ' + txt;
       h += '<tr><td class="num">' + q.n + '</td><td>' + esc(txt) + '</td><td>' + esc(q.type || '') + '</td></tr>';
     });
-    h += '</tbody></table><div class="foot">ورقة إجابة نموذجية — امتحان رقم ' + ex.no + ' — ' + esc(cfg.dept) + ' / ' + esc(catName(cfg.cat)) + '</div></div>';
+    h += '</tbody></table><div class="foot">ورقة إجابة نموذجية — امتحان رقم ' + ex.no + ' — ' + esc(deptLabel(cfg.dept)) + ' / ' + esc(catName(cfg.cat)) + '</div></div>';
     return h;
   }
   function buildPrintHTML(cfg, exams) {
