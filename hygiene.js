@@ -257,7 +257,8 @@ window.IPCHygiene = (function () {
     return '<div class="chips" style="margin-bottom:10px">' + t.map(function (x) {
       return '<button class="chip-btn' + (state.view === x[0] ? ' on' : '') + '" type="button" data-hy-view="' + x[0] + '">' + x[1] + '</button>';
     }).join('') + '</div>' +
-      '<button class="btn" type="button" data-hy-xl="1" style="width:100%;margin-bottom:10px">تصدير Excel — الاستمارات 1 و2 و3</button>';
+      '<button class="btn" type="button" data-hy-xl="1" style="width:100%;margin-bottom:10px">تصدير Excel — الاستمارات 1 و2 و3</button>' +
+      '<button class="btn" type="button" data-hy-print="1" style="width:100%;margin-bottom:10px">طباعة الاستمارات 1 و2 و3 — A4</button>';
   }
 
   /* ---------- استمارة 1 ---------- */
@@ -414,6 +415,8 @@ window.IPCHygiene = (function () {
       '<div class="rn-hint">المحافظة: ' + esc(data.header.gov || g || '—') + ' · المستشفى: ' + esc(data.header.hosp || h || '—') + '</div></div>';
   }
 
+  var lastT = { t2: '', t3: '' };
+
   function form2() {
     var m = matrix();
     var html = formHead('استمارة رقم (2): حساب معدل الالتزام بنظافة وتطهير الأيدي طبقاً للأقسام والفئات المهنية المختلفة',
@@ -440,6 +443,7 @@ window.IPCHygiene = (function () {
     CATS.forEach(function (c) { TO += tot[c[0]].o; TA += tot[c[0]].a; t += '<td>' + tot[c[0]].o + '</td><td>' + tot[c[0]].a + '</td><td class="hy-rt">' + fmt(rate(tot[c[0]].a, tot[c[0]].o)) + '</td>'; });
     t += '<td>' + TO + '</td><td>' + TA + '</td><td class="hy-rt">' + fmt(rate(TA, TO)) + '</td></tr></tbody></table></div>';
     t += '<div class="rn-hint">المعدل = الاجراءات ÷ الفرص. خلية بلا فرص تطلع «—» لأن المقام مش موجود.</div>';
+    lastT.t2 = t;
     return html + '<div class="card rn-block" style="padding:10px">' + t + '</div>';
   }
 
@@ -463,8 +467,57 @@ window.IPCHygiene = (function () {
     MOMENTS.forEach(function (x) { TO += tot[x[0]].o; TA += tot[x[0]].a; t += '<td>' + tot[x[0]].o + '</td><td>' + tot[x[0]].a + '</td><td class="hy-rt">' + fmt(rate(tot[x[0]].a, tot[x[0]].o)) + '</td>'; });
     t += '<td>' + TO + '</td><td>' + TA + '</td><td class="hy-rt">' + fmt(rate(TA, TO)) + '</td></tr></tbody></table></div>';
     t += '<div class="rn-hint">اجمالى القسم = مجموع الفرص والاجراءات في اللحظات الخمس لنفس القسم.</div>';
+    lastT.t3 = t;
     return html + '<div class="card rn-block" style="padding:10px">' + t + '</div>';
   }
+
+  /* طباعة الاستمارات 1 و2 و3 على ورق A4 — نفس أرقام الشاشة (من السيرفر لو محمّل) */
+  function printForms() {
+    form2(); form3();
+    var pages = allPages();
+    var hdr = data.header || {};
+    var m = null, y = null;
+    pages.forEach(function (p) { var d = String(p.date || '').split('-'); if (d.length === 3) { m = m || d[1]; y = y || d[0]; } });
+    var rows = pages.map(function (p, i) {
+      var o = (p.rows || []).filter(function (r) { return r && r.m; }).length;
+      var a2 = (p.rows || []).filter(function (r) { return r && r.m && r.a && r.a !== 'none'; }).length;
+      var catL = (CATS.filter(function (c) { return c[0] === (p.cat || 'other'); })[0] || ['', 'فئات مهنية أخرى'])[1];
+      return '<tr><td>' + (i + 1) + '</td><td>' + esc(p.dept || '') + '</td><td>' + esc(catL) + '</td><td>' + esc(dmy(p.date)) + '</td>' +
+        '<td>' + o + '</td><td>' + a2 + '</td><td>' + fmt(rate(a2, o)) + '</td><td>' + esc(p.assessor || '') + '</td></tr>';
+    }).join('');
+    var t1 = '<table class="pt"><thead><tr><th>م</th><th>القسم</th><th>الفئة المهنية</th><th>التاريخ</th><th>الفرص</th><th>الإجراءات</th><th>المعدل</th><th>المقيّم</th></tr></thead><tbody>' +
+      (rows || '<tr><td colspan="8">مفيش صفحات</td></tr>') + '</tbody></table>';
+    var css = '@page{size:A4 landscape;margin:10mm}' +
+      'body{font-family:"Segoe UI",Tahoma,Arial,sans-serif;direction:rtl;margin:0;color:#111}' +
+      '.hdr{text-align:center;border-bottom:2px solid #0f5f66;padding-bottom:6px;margin-bottom:10px}' +
+      '.hdr .hosp{font-size:14px;font-weight:700}.hdr .ttl{font-size:15px;font-weight:800;margin-top:2px}' +
+      '.hdr .sub{font-size:10.5px;color:#555;margin-top:3px}' +
+      'h3{font-size:12px;margin:10px 0 4px}' +
+      'table.pt{width:100%;border-collapse:collapse;font-size:9px}' +
+      'table.pt th,table.pt td{border:1px solid #999;padding:3px 4px;text-align:center}' +
+      'table.pt th{background:#eef3f6;font-weight:700}' +
+      '.hy-scroll{overflow:visible}' +
+      '.hy-tbl{width:100%;border-collapse:collapse;font-size:8px}' +
+      '.hy-tbl th,.hy-tbl td{border:1px solid #999;padding:2px 3px;text-align:center}' +
+      '.hy-tbl th{background:#eef3f6}' +
+      '.pgbreak{page-break-before:always}' +
+      '.note{font-size:9px;color:#555;margin-top:5px}';
+    var html = '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>استمارات نظافة الأيدي</title>' +
+      '<style>' + css + '</style></head><body>' +
+      '<div class="hdr"><div class="hosp">' + esc(hdr.hosp || '') + (hdr.gov ? ' — محافظة ' + esc(hdr.gov) : '') + '</div>' +
+      '<div class="ttl">تقييم الالتزام بنظافة وتطهير الأيدي</div>' +
+      '<div class="sub">' + (m ? ('شهر ' + m + ' · ') : '') + (y ? ('سنة ' + y + ' · ') : '') + pages.length + ' صفحة · ' + (cloud.loaded ? 'أرقام محسوبة من السيرفر' : 'أرقام محلية') + '</div></div>' +
+      '<h3>استمارة (1): الرصد — ' + pages.length + ' صفحة</h3>' + t1 +
+      '<div class="pgbreak"></div><h3>استمارة (2): معدل الالتزام طبقاً للأقسام والفئات المهنية</h3>' + (lastT.t2 || '') +
+      '<div class="pgbreak"></div><h3>استمارة (3): معدل الالتزام طبقاً للأقسام واللحظات الخمس</h3>' + (lastT.t3 || '') +
+      '<div class="note">المعدل = الإجراءات ÷ الفرص. خلية بلا فرص تظهر «—» لأن المقام غير موجود.</div>' +
+      '</body></html>';
+    var w = window.open('', '_blank');
+    if (!w) { toast('المتصفح منع فتح نافذة الطباعة — اسمح بالنوافذ المنبثقة وجرب تاني'); return; }
+    w.document.open(); w.document.write(html); w.document.close();
+    setTimeout(function () { try { w.focus(); w.print(); } catch (e) {} }, 700);
+  }
+  window.__hyPrintHTML = function () { form2(); form3(); return { t2: lastT.t2, t3: lastT.t3, pages: allPages().length }; };
 
   function askConfirm(msg, fn) { state.confirm = { msg: msg, fn: fn }; render(); }
 
@@ -700,9 +753,10 @@ window.IPCHygiene = (function () {
     root._bound = true;
 
     root.addEventListener('click', function (e) {
-      var t = e.target.closest('[data-hy-view],[data-hy-newpage],[data-hy-openpage],[data-hy-ra],[data-hy-morerows],[data-hy-savepage],[data-hy-demo],[data-hy-cleardemo],[data-hy-showdemo],[data-hy-clear],[data-hy-cfyes],[data-hy-cfno],[data-hy-xl]');
+      var t = e.target.closest('[data-hy-view],[data-hy-newpage],[data-hy-openpage],[data-hy-ra],[data-hy-morerows],[data-hy-savepage],[data-hy-demo],[data-hy-cleardemo],[data-hy-showdemo],[data-hy-clear],[data-hy-cfyes],[data-hy-cfno],[data-hy-xl],[data-hy-print]');
       if (!t) return;
       if (t.hasAttribute('data-hy-xl')) { exportXlsx(); return; }
+      if (t.hasAttribute('data-hy-print')) { printForms(); return; }
       if (t.hasAttribute('data-hy-view')) { state.view = t.getAttribute('data-hy-view'); state.page = null; render(); window.scrollTo(0, 0); return; }
       if (t.hasAttribute('data-hy-newpage')) { state.page = newPage(); state.view = 'form1'; render(); window.scrollTo(0, 0); return; }
       if (t.hasAttribute('data-hy-openpage')) {
