@@ -47,6 +47,14 @@ import {
   /* اسم المستشفى + المحافظة. بنوحّد الحروف (أ/إ/آ→ا، ة→ه، ى→ي)، ونشيل «ال» والتطويل
      والمسافات وكلمة «مستشفى»، عشان «مستشفى الحمام المركزي» و«الحمام المركزى» يبقوا واحد.
      المفتاح = الاسم + المحافظة، فمستشفيين بنفس الاسم في محافظتين يفضلوا منفصلين. */
+  /* مفتاح المحافظة: نفس اسم المحافظة = نفس المعرّف، في كل مستندات المحافظة */
+  function govKey(govName) {
+    var g = normPlace(govName);
+    return g ? ('g_' + b64url(g).slice(0, 60)) : '';
+  }
+  function isGov() { return !!(member && member.status === 'active' && member.role === 'gov'); }
+  function myGovId() { return (member && member.govId) || ''; }
+  function myGovKey() { return govKey((member && (member.govName || member.facilityGov)) || ''); }
   function normPlace(s) {
     return String(s || '')
       .replace(/\u0640/g, '')
@@ -175,11 +183,20 @@ import {
           phone: x.phone || '', t: x.t || { a: false, b: false, c: false }, fromCloud: true
         });
       });
-      return out;
+      if (!out.length) return out;
+      return getDocs(query(collection(db, 'staff_contact'), where('facilityId', '==', facilityId)))
+        .then(function (cs) {
+          var ph = {};
+          cs.forEach(function (d) { ph[d.id] = String((d.data() || {}).phone || ''); });
+          out.forEach(function (o) { if (ph[o.id]) o.phone = ph[o.id]; });
+          return out;
+        })
+        .catch(function () { return out; });
     });
   }
 
-  /* رفع السجل للسحابة — بيشمل رقم الهاتف، وقراءته مقصورة على أعضاء نفس المستشفى المعتمدين */
+  /* رفع السجل للسحابة. بيانات العامل (الاسم/الوظيفة/الحالة) في staff — المديرية بتقراها.
+     أرقام التليفونات في staff_contact لوحدها — أعضاء المنشأة بس، وممنوعة على المديرية. */
   function pushStaff(facilityId, people, onProgress) {
     if (!db || !facilityId) return Promise.reject(new Error('مفيش اتصال'));
     var list = (people || []).filter(function (p) { return normName(p.name); });
@@ -189,15 +206,23 @@ import {
     return chunks.reduce(function (chain, part) {
       return chain.then(function () {
         var batch = writeBatch(db);
+        var gv = String((member && member.facilityGov) || '');
+        var gid = govKey(gv);
         part.forEach(function (p) {
-          var ref = doc(db, 'staff', staffId(p.name));
-          batch.set(ref, {
-            facilityId: facilityId, name: String(p.name || '').trim(), job: p.job || '', dept: p.spec || '',
+          var sid = staffId(p.name);
+          batch.set(doc(db, 'staff', sid), {
+            facilityId: facilityId, facilityGov: gv, govId: gid,
+            name: String(p.name || '').trim(), job: p.job || '', dept: p.spec || '',
             ward: p.ward || '', cat: p.cat || 'غير محدد', status: p.status || 'غير محدد', statusRaw: p.statusRaw || '',
             qual: p.qual || '', sex: p.sex || '', grade: p.grade || '', hired: p.hired || '', started: p.started || '',
-            phone: p.phone || '',
             t: p.t || { a: false, b: false, c: false }, updatedAt: serverTimestamp()
           }, { merge: true });
+          if (p.phone) {
+            batch.set(doc(db, 'staff_contact', sid), {
+              staffId: sid, facilityId: facilityId, facilityGov: gv, govId: gid,
+              phone: String(p.phone || ''), updatedAt: serverTimestamp()
+            }, { merge: true });
+          }
         });
         return batch.commit().then(function () {
           sent += part.length;
@@ -227,8 +252,9 @@ import {
 
   function saveTraining(uid, facilityId, staffId, t) {
     if (!db || !uid || !facilityId) return Promise.reject(new Error('مفيش اتصال'));
+    var gv = String((member && member.facilityGov) || '');
     return setDoc(doc(db, 'training', String(uid)), {
-      uid: String(uid), facilityId: facilityId, staffId: staffId || '',
+      uid: String(uid), facilityId: facilityId, facilityGov: gv, govId: govKey(gv), staffId: staffId || '',
       t: { a: !!(t && t.a), b: !!(t && t.b), c: !!(t && t.c) }, updatedAt: serverTimestamp()
     }, { merge: true });
   }
@@ -249,6 +275,7 @@ import {
     if (!member || member.status !== 'active' || !member.facilityId) return Promise.reject(new Error('مش عضو معتمد'));
     var body = {
       facilityId: member.facilityId, facilityName: member.facilityName || '', facilityGov: member.facilityGov || '',
+      govId: govKey(member.facilityGov || ''),
       uid: user.uid, kind: String(r.kind || ''), date: String(r.date || ''),
       sections: Array.isArray(r.sections) ? r.sections : [],
       yes: Number(r.yes || 0), no: Number(r.no || 0), na: Number(r.na || 0),
@@ -346,7 +373,13 @@ import {
     return chunks.reduce(function (chain, part) {
       return chain.then(function () {
         var batch = writeBatch(db);
-        part.forEach(function (r) { batch.set(doc(db, 'abx', String(r.id)), r, { merge: true }); });
+        part.forEach(function (r) {
+          var body = Object.assign({}, r, {
+            facilityId: member.facilityId || '', facilityGov: member.facilityGov || '',
+            govId: govKey(member.facilityGov || '')
+          });
+          batch.set(doc(db, 'abx', String(r.id)), body, { merge: true });
+        });
         return batch.commit().catch(function (e) {
           var code = (e && (e.code || e.name)) || '';
           throw new Error('القواعد رفضت الكتابة في «abx»' + (code ? ' (' + code + ')' : '') + (e && e.message ? ' — ' + e.message : ''));
@@ -355,14 +388,25 @@ import {
     }, Promise.resolve()).then(function () { return sent; });
   }
   function loadAbx() {
-    if (!canReadTexts()) return Promise.reject(new Error('مش مسجل دخول بحساب معتمد في المنشأة'));
-    return getDocs(collection(db, 'abx')).then(function (snap) {
-      return snap.docs.map(function (d) { var x = d.data() || {}; x.id = d.id; return x; });
-    });
+    if (canReadTexts()) {
+      return getDocs(collection(db, 'abx')).then(function (snap) {
+        return snap.docs.map(function (d) { var x = d.data() || {}; x.id = d.id; return x; });
+      });
+    }
+    if (isGov()) {
+      var gid = myGovId() || myGovKey();
+      return getDocs(query(collection(db, 'abx'), where('govId', '==', String(gid)))).then(function (snap) {
+        return snap.docs.map(function (d) { var x = d.data() || {}; x.id = d.id; return x; });
+      });
+    }
+    return Promise.reject(new Error('مش مسجل دخول بحساب معتمد في المنشأة'));
   }
   api.saveAbx = saveAbx;
   api.loadAbx = loadAbx;
   api.canReadTexts = canReadTexts;
+  api.isGov = isGov;
+  api.govKey = govKey;
+  api.myGovId = myGovId;
   api.loadPolicies = loadPolicies;
   api.loadSuggestions = loadSuggestions;
   api.seedPolicies = seedPolicies;
@@ -429,6 +473,8 @@ import {
       cat: String((it && it.cat) || ''),
       uid: user.uid,
       facilityId: member.facilityId || '',
+      facilityGov: member.facilityGov || '',
+      govId: govKey(member.facilityGov || ''),
       facilityName: member.facilityName || '',
       status: 'pending',
       localTs: Number((it && it.ts) || Date.now()),
