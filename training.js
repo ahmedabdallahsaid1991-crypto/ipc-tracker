@@ -386,7 +386,7 @@ window.IPCTraining = (function () {
     var v = state.view;
     function b(k, t) { return '<button class="chip-btn' + (v === k ? ' on' : '') + '" type="button" data-tr-nav="' + k + '">' + t + '</button>'; }
     var tgl = '<button class="chip-btn" type="button" data-tr-lang="1" style="margin-inline-start:auto;font-weight:700">' + (lang() === 'en' ? 'عربي' : 'EN') + '</button>';
-    return '<div class="chips" style="margin-bottom:10px">' + b('units', 'الوحدات') + b('bank', 'بنك الأسئلة') + b('keys', 'مراجعة') + b('exams', 'الامتحانات') + b('dash', 'لوحتي') + b('ask', 'اسألني') + b('register', 'السجل') + b('prog', 'البرنامج التأهيلي') + tgl + '</div>';
+    return '<div class="chips" style="margin-bottom:10px">' + b('units', 'الوحدات') + b('bank', 'بنك الأسئلة') + b('exams', 'الامتحانات') + b('dash', 'لوحتي') + b('ask', 'اسألني') + b('register', 'السجل') + b('prog', 'البرنامج التأهيلي') + tgl + '</div>';
   }
 
   function whoCard() {
@@ -660,7 +660,16 @@ window.IPCTraining = (function () {
   }
   function bankView() {
     if (!bank.sections.length) return '<div class="empty">بنك الأسئلة لسه ما وصلش.</div>';
-    var html = bankNote();
+    var mode = state.bq.mode || 'study';
+    var adm = isAdmin();
+    var toggle = '<div class="chips" style="margin-bottom:9px">' +
+      '<button class="chip-btn' + (mode === 'study' ? ' on' : '') + '" type="button" data-bq-mode="study">مذاكرة</button>' +
+      (adm ? '<button class="chip-btn' + (mode === 'review' ? ' on' : '') + '" type="button" data-bq-mode="review">مراجعة</button>' : '') +
+      '</div>';
+    if (mode === 'review') {
+      return toggle + (adm ? keysView() : '<div class="empty">المراجعة للمشرف بس.</div>');
+    }
+    var html = toggle + bankNote();
     html += '<div class="card tr-head"><b>بنك الأسئلة</b><small>' + allItems().length + ' سؤال في ' + bank.sections.length + ' أقسام — للمذاكرة، مفيش تسجيل إجابات' + '<span id="bqCount">' + esc(bqCount()) + '</span></small></div>';
     html += bankFilterBar();
     html += '<div id="bqList">' + bankList() + '</div>';
@@ -1096,7 +1105,7 @@ window.IPCTraining = (function () {
     root._bound = true;
 
     root.addEventListener('click', function (e) {
-      var el = e.target.closest('[data-tr-nav],[data-tr-unit],[data-tr-pick],[data-tr-del],[data-tr-add],[data-tr-ans],[data-tr-reveal],[data-tr-link],[data-tr-done],[data-tr-deptdone],[data-tr-setyt],[data-tr-clear],[data-tr-up],[data-tr-open],[data-key-set],[data-key-approve],[data-key-unit],[data-key-unitall],[data-tr-lang],[data-tr-match],[data-tr-bflag],[data-tr-bng],[data-tr-bans],[data-tr-bgroup],[data-tr-btoggle],[data-tr-bprint],[data-tr-bxls],[data-kng],[data-ktoggle],[data-ksec]');
+      var el = e.target.closest('[data-tr-nav],[data-tr-unit],[data-tr-pick],[data-tr-del],[data-tr-add],[data-tr-ans],[data-tr-reveal],[data-tr-link],[data-tr-done],[data-tr-deptdone],[data-tr-setyt],[data-tr-clear],[data-tr-up],[data-tr-open],[data-key-set],[data-key-approve],[data-key-unit],[data-key-unitall],[data-tr-lang],[data-tr-match],[data-tr-bflag],[data-tr-bng],[data-tr-bans],[data-tr-bgroup],[data-tr-btoggle],[data-tr-bprint],[data-tr-bxls],[data-kng],[data-ktoggle],[data-ksec],[data-bq-mode]');
       if (!el) return;
       var t = cur();
       var f0 = bq();
@@ -1125,6 +1134,7 @@ window.IPCTraining = (function () {
         data.lang = (lang() === 'en' ? 'ar' : 'en');
         save(); render(); return;
       }
+      if (el.hasAttribute('data-bq-mode')) { state.bq.mode = el.getAttribute('data-bq-mode'); render(); return; }
       if (el.hasAttribute('data-kng')) { kq().ng = !kq().ng; render(); return; }
       if (el.hasAttribute('data-ksec')) {
         var sid = el.getAttribute('data-ksec');

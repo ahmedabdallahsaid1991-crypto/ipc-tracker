@@ -375,5 +375,16 @@ window.IPCIsolPat = (function () {
     render();
   }
 
-  return { open: open, score: score, rep: function (m, y) { state.rep = { m: m, y: y }; return repData(); }, THRESH: THRESH };
+  /* استمارة (3) كشاشة مستقلة: نفس الحساب، بتفتح من غير ما تدخل على مريض. */
+  function openRep() {
+    root = $('ipRoot');
+    if (!root) return;
+    css(); load(); bind();
+    if (!state.rep) { var now = new Date(); state.rep = { m: now.getMonth() + 1, y: now.getFullYear() }; }
+    state.view = 'rep';
+    render();
+    window.scrollTo(0, 0);
+  }
+
+  return { open: open, openRep: openRep, score: score, rep: function (m, y) { state.rep = { m: m, y: y }; return repData(); }, THRESH: THRESH };
 })();
