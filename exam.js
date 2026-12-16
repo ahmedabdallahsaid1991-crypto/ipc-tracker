@@ -235,6 +235,30 @@
         }
         var rest = picked.filter(function (p) { return keep.indexOf(p) < 0; });
         var final = keep.concat(rest).slice(0, cfg.size);
+        /* تأكيد أخير: لو مفيش سؤال مغسلة أو مفيش سؤال منسوجات، بدّل خانة عامة بواحد */
+        function fromBank(filter) {
+          for (var bi = 0; bi < bank.length; bi++) {
+            var bs = bank[bi];
+            for (var ii = 0; ii < bs.items.length; ii++) {
+              var it = bs.items[ii];
+              if (!filter(it)) continue;
+              var dup = false;
+              for (var fi = 0; fi < final.length; fi++) if (final[fi].it.id === it.id) { dup = true; break; }
+              if (!dup) return { sec: bs, it: it, w: 1, lv: levelOf(bs, it) };
+            }
+          }
+          return null;
+        }
+        function ensureOne(test, filter) {
+          if (final.some(test)) return;
+          var rep = fromBank(filter);
+          if (!rep) return;
+          for (var k = final.length - 1; k >= 0; k--) {
+            if (!final[k].it.sp) { final[k] = rep; return; }
+          }
+        }
+        ensureOne(function (x) { return x.it.unit === LAUNDRY_UNIT; }, function (it) { return it.unit === LAUNDRY_UNIT; });
+        ensureOne(function (x) { return x.it.sp === 'tex'; }, function (it) { return it.sp === 'tex'; });
         picked.forEach(function (p) {
           if (final.indexOf(p) < 0) { usage[p.it.id] = Math.max(0, usage[p.it.id] - 1); inExam[p.it.id] = 0; }
         });
@@ -261,7 +285,7 @@
         no: e + 1,
         qs: picked.map(function (p, i) {
           return {
-            n: i + 1, id: p.it.id, secId: p.sec.id, secTitle: p.sec.title, type: p.sec.type, sp: p.it.sp || '',
+            n: i + 1, id: p.it.id, secId: p.sec.id, secTitle: p.sec.title, type: p.sec.type, sp: p.it.sp || '', unit: p.it.unit || '',
             q: p.it.q, options: p.it.options, answer: p.it.answer, model: p.it.model, rat: p.it.rat, lv: p.lv,
             src: p.it.source_label || '', srcUrl: p.it.source_url || '',
             answerText: p.it.answer != null && p.it.options.length ? (p.it.options[p.it.answer] || '') : p.it.model
