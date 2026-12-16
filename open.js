@@ -156,17 +156,16 @@ window.IPCOpen = (function () {
     window.IPCAuth.signUp(email, pass).then(function () {
       return window.IPCAuth.started;
     }).then(function () {
-      if (!window.IPCCloud || !window.IPCCloud.selfRegisterOpen) throw new Error('cloud');
-      return window.IPCCloud.selfRegisterOpen(name, cat);
-    }).then(function () {
-      toast('اتسجلت — يلا نبدأ');
-      return window.IPCCloud.reload ? window.IPCCloud.reload() : null;
+      throw new Error('no-open-register');
     }).then(function () {
       if (btn) { btn.disabled = false; btn.textContent = 'سجّل وابدأ الامتحان'; }
-      boot(true);
     }).catch(function (e) {
       if (btn) { btn.disabled = false; btn.textContent = 'سجّل وابدأ الامتحان'; }
-      fail(window.IPCAuth && window.IPCAuth.msgOf ? window.IPCAuth.msgOf(e) : ('حصلت مشكلة: ' + ((e && (e.code || e.message)) || 'غير معروفة')));
+      if (e && e.message === 'no-open-register') {
+        fail('الحساب بيتفتح بموافقة المشرف بس. اكتب طلبك من شاشة الدخول (اسمك + المحافظة + المستشفى)، وبعد ما يوافق تقدر تدخل وتمتحن.');
+      } else {
+        fail(window.IPCAuth && window.IPCAuth.msgOf ? window.IPCAuth.msgOf(e) : ('حصلت مشكلة: ' + ((e && (e.code || e.message)) || 'غير معروفة')));
+      }
     });
   }
 

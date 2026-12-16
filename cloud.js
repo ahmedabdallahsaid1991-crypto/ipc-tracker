@@ -99,7 +99,7 @@ import {
     }).catch(function (e) { api.error = 'member: ' + ((e && e.code) || e); member = null; return null; });
   }
 
-  function requestMembership(facilityId, facilityName, facilityGov) {
+  function requestMembership(facilityId, facilityName, facilityGov, personName) {
     if (!db || !user) return Promise.reject(new Error('مش مسجل دخول'));
     var ref = doc(db, 'members', user.uid);
     var nm = String(facilityName || '').trim();
@@ -108,8 +108,9 @@ import {
     if (!nm) return Promise.reject(new Error('اكتب اسم المستشفى'));
     return getDoc(ref).then(function (snap) {
       if (snap.exists()) return snap.data();
+      var who = String(personName || '').replace(/\s+/g, ' ').trim().slice(0, 80);
       var data = {
-        email: user.email || '', facilityId: String(facilityId || ''), facilityName: nm,
+        email: user.email || '', name: who, facilityId: String(facilityId || ''), facilityName: nm,
         facilityGov: gov, facilityKey: key, role: 'member', status: 'pending', requestedAt: serverTimestamp()
       };
       return setDoc(ref, data).then(function () { member = Object.assign({ uid: user.uid }, data); return member; });

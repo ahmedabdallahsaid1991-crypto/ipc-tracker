@@ -382,12 +382,12 @@ window.IPCAdmin = (function () {
     if (isAdmin()) html += '<div class="card ad-card"><h3>طلبات بانتظار الموافقة <span class="ad-cnt">' + pending.length + '</span></h3>';
     if (isAdmin() && !pending.length) html += '<div class="ad-empty">مفيش طلبات بانتظار الموافقة.</div>';
     else {
-      html += '<div class="ad-tbl"><div class="ad-tr ad-th"><span>اسم المنشأة</span><span>البريد الإلكتروني</span><span>تاريخ الطلب</span><span></span></div>';
+      html += '<div class="ad-tbl"><div class="ad-tr ad-th"><span>الاسم والمنشأة</span><span>البريد الإلكتروني</span><span>تاريخ الطلب</span><span></span></div>';
       pending.forEach(function (a) {
         var typed = a.facility || '';
         var typedGov = a.facilityGov || '';
         var mm = (window.IPCCloud && window.IPCCloud.matchFacility) ? window.IPCCloud.matchFacility(typed, typedGov, cloudFacs || []) : { exact: null, near: [] };
-        html += '<div class="ad-tr"><span><b>' + esc(typed || '—') + '</b>' + (typedGov ? ' <small>— ' + esc(typedGov) + '</small>' : '') +
+        html += '<div class="ad-tr"><span>' + (a.name ? '<b>' + esc(a.name) + '</b><br>' : '') + '<b>' + esc(typed || '—') + '</b>' + (typedGov ? ' <small>— ' + esc(typedGov) + '</small>' : '') +
             (mm.exact ? '<br><small style="color:#0f6b3f">موجودة بالفعل — هيتضاف على: ' + esc(mm.exact.name || '') + (mm.exact.gov ? ' — ' + esc(mm.exact.gov) : '') + '</small>'
               : (mm.near.length ? '<br><small style="color:#8a5a12">قريب من: ' + esc(mm.near.map(function (f) { return (f.name || '') + (f.gov ? ' — ' + f.gov : ''); }).join(' / ')) + ' — لو هي، اربطه بيها من الاختيار تحت</small>'
                                 : '<br><small style="color:#8a5a12">مستشفى جديدة — هتتضاف بالموافقة</small>')) +
@@ -396,7 +396,8 @@ window.IPCAdmin = (function () {
                   return '<option value="' + esc(f.id) + '"' + (f.id === a.facilityId ? ' selected' : '') + '>' + esc(f.name || f.id) + '</option>';
                 }).join('') + '</select>'
               : '') + '</span><span class="ad-mail"><i class="ad-lbl">البريد: </i>' + esc(a.email || '—') + '</span><span class="ad-date"><i class="ad-lbl">تاريخ الطلب: </i>' + esc(dmy(a.requestedAt)) + '</span>' +
-          '<span>' + (isAdmin() ? '<button type="button" class="btn ad-ok" data-ad="approve" data-uid="' + esc(a.uid) + '">موافقة</button>' : '<span class="ad-wait">بانتظار المشرف</span>') + '</span></div>';
+          '<span>' + (isAdmin() ? '<button type="button" class="btn ad-ok" data-ad="approve" data-uid="' + esc(a.uid) + '">قبول</button>' +
+            ' <button type="button" class="ad-rev" data-ad="revoke" data-uid="' + esc(a.uid) + '">رفض</button>' : '<span class="ad-wait">بانتظار المشرف</span>') + '</span></div>';
       });
       html += '</div>';
     }

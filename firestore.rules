@@ -58,14 +58,9 @@ service cloud.firestore {
                           && request.resource.data.govId.size() > 0
                           && request.resource.data.govName is string
                           && request.resource.data.govName.size() > 0)
-                         ||
-                         (request.resource.data.status == 'active'
-                          && request.resource.data.role == 'open'
-                          && request.resource.data.facilityId == 'open'
-                          && request.resource.data.name is string
-                          && request.resource.data.name.size() >= 3
-                          && request.resource.data.cat is string)
                        );
+      // مفيش تسجيل بيفعّل الحساب فورًا: كل طلب بيقعد pending لحد ما المشرف يقبله،
+      // والقبول هو اللي بيكتب المنشأة اللي العضو هيشوف بياناتها.
       allow update: if isAdmin()
                     && request.resource.data.diff(resource.data).affectedKeys()
                        .hasOnly(['status', 'role', 'facilityId', 'facilityName', 'facilityGov', 'facilityKey', 'govId', 'govName', 'approvedAt', 'staffId']);

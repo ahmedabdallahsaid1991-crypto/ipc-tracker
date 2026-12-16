@@ -388,12 +388,12 @@ body.gs-lock{overflow:hidden}
     <div id="au-member" style="display:none;margin-top:10px">
       <div id="au-mstate" style="font-size:12px;color:#5b6b6b;line-height:1.8;margin-bottom:8px"></div>
       <div id="au-facwrap" style="display:none">
-        <div class="fld"><label for="au-fac">المستشفى</label>
-          <input id="au-fac" list="au-faclist" autocomplete="off" placeholder="اكتب اسم مستشفاك" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fff;font-family:inherit;font-size:14px">
-          <datalist id="au-faclist"></datalist></div>
+        <div class="fld"><label for="au-name">اسمك</label>
+          <input id="au-name" type="text" autocomplete="name" placeholder="اسمك بالكامل" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fff;font-family:inherit;font-size:14px"></div>
         <div class="fld"><label for="au-gov">المحافظة</label>
-          <input id="au-gov" list="au-govlist" autocomplete="off" placeholder="اكتب المحافظة" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fff;font-family:inherit;font-size:14px">
-          <datalist id="au-govlist"></datalist></div>
+          <select id="au-gov" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fff;font-family:inherit;font-size:14px"><option value="">— اختار المحافظة —</option></select></div>
+        <div class="fld"><label for="au-fac">المستشفى</label>
+          <select id="au-fac" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fff;font-family:inherit;font-size:14px"><option value="">— اختار المستشفى —</option></select></div>
         <div id="au-near" style="margin:2px 0 8px"></div>
         <div id="au-fachint" style="font-size:11.5px;color:#8a5a12;margin:0 0 8px;line-height:1.7"></div>
       </div>
@@ -753,53 +753,53 @@ body.gs-lock{overflow:hidden}
 <div class="upd" id="upd"><span>فيه نسخة جديدة من التطبيق</span><button type="button" id="updBtn">تحديث</button></div>
 
 <script>
-window.__IPC_BUILD_ID = '202612161950';
-window.__IPC_VERSION = "3.19.31";
+window.__IPC_BUILD_ID = '202612161960';
+window.__IPC_VERSION = "3.19.32";
 /* مصدر بنوك الأسئلة: false = الملفات (الوضع الحالي)، true = السيرفر (بيتحول في نفس الكوميت اللي بيشيل الملفين) */
 window.IPC_BANK_SERVER = true;
 </script>
-<script src="./store.js?v=202612161950"></script>
-<script src="./qa.js?v=202612161950"></script>
-<script src="./open.js?v=202612161950"></script>
-<script src="./additions.js?v=202612161950"></script>
-<script src="./dash.js?v=202612161950"></script>
-<script src="./training.js?v=202612161950"></script>
-<script src="./exam.js?v=202612161950"></script>
-<script src="./structure.js?v=202612161950"></script>
-<script src="./orientation.js?v=202612161950"></script>
-<script src="./surveillance.js?v=202612161950"></script>
-<script src="./jobs.js?v=202612161950"></script>
-<script src="./plans.js?v=202612161950"></script>
-<script src="./library.js?v=202612161950"></script>
-<script src="./actions.js?v=202612161950"></script>
-<script src="./gov.js?v=202612161950"></script>
-<script src="./status.js?v=202612161950"></script>
-<script src="./policies.js?v=202612161950"></script>
-<script src="./suggestions.js?v=202612161950"></script>
-<script src="./abx.js?v=202612161950"></script>
-<script src="./delete.js?v=202612161950"></script>
-<script src="./xlsx.js?v=202612161950"></script>
-<script src="./xlsxw.js?v=202612161950"></script>
-<script src="./register.js?v=202612161950"></script>
+<script src="./store.js?v=202612161960"></script>
+<script src="./qa.js?v=202612161960"></script>
+<script src="./open.js?v=202612161960"></script>
+<script src="./additions.js?v=202612161960"></script>
+<script src="./dash.js?v=202612161960"></script>
+<script src="./training.js?v=202612161960"></script>
+<script src="./exam.js?v=202612161960"></script>
+<script src="./structure.js?v=202612161960"></script>
+<script src="./orientation.js?v=202612161960"></script>
+<script src="./surveillance.js?v=202612161960"></script>
+<script src="./jobs.js?v=202612161960"></script>
+<script src="./plans.js?v=202612161960"></script>
+<script src="./library.js?v=202612161960"></script>
+<script src="./actions.js?v=202612161960"></script>
+<script src="./gov.js?v=202612161960"></script>
+<script src="./status.js?v=202612161960"></script>
+<script src="./policies.js?v=202612161960"></script>
+<script src="./suggestions.js?v=202612161960"></script>
+<script src="./abx.js?v=202612161960"></script>
+<script src="./delete.js?v=202612161960"></script>
+<script src="./xlsx.js?v=202612161960"></script>
+<script src="./xlsxw.js?v=202612161960"></script>
+<script src="./register.js?v=202612161960"></script>
 <script src="./legacy.js?v=202612132230"></script>
-<script src="./handeval.js?v=202612161950"></script>
-<script src="./isoassess.js?v=202612161950"></script>
-<script src="./isopat.js?v=202612161950"></script>
-<script src="./bundlepat.js?v=202612161950"></script>
-<script src="./rounds.js?v=202612161950"></script>
-<script src="./hygiene.js?v=202612161950"></script>
-<script src="./care.js?v=202612161950"></script>
-<script src="./iso.js?v=202612161950"></script>
-<script src="./admin.js?v=202612161950"></script>
-<script src="./monthly.js?v=202612161950"></script>
-<script src="./packrates.js?v=202612161950"></script>
-<script src="./packfrombundle.js?v=202612161950"></script>
-<script src="./serology.js?v=202612161950"></script>
-<script src="./globalsearch.js?v=202612161950"></script>
-<script src="./headteam-icms.js?v=202612161950"></script>
-<script src="./headteam-data.js?v=202612161950"></script>
-<script src="./headteam.js?v=202612161950"></script>
-<script src="./exportall.js?v=202612161950"></script>
+<script src="./handeval.js?v=202612161960"></script>
+<script src="./isoassess.js?v=202612161960"></script>
+<script src="./isopat.js?v=202612161960"></script>
+<script src="./bundlepat.js?v=202612161960"></script>
+<script src="./rounds.js?v=202612161960"></script>
+<script src="./hygiene.js?v=202612161960"></script>
+<script src="./care.js?v=202612161960"></script>
+<script src="./iso.js?v=202612161960"></script>
+<script src="./admin.js?v=202612161960"></script>
+<script src="./monthly.js?v=202612161960"></script>
+<script src="./packrates.js?v=202612161960"></script>
+<script src="./packfrombundle.js?v=202612161960"></script>
+<script src="./serology.js?v=202612161960"></script>
+<script src="./globalsearch.js?v=202612161960"></script>
+<script src="./headteam-icms.js?v=202612161960"></script>
+<script src="./headteam-data.js?v=202612161960"></script>
+<script src="./headteam.js?v=202612161960"></script>
+<script src="./exportall.js?v=202612161960"></script>
 <script>
 (function () {
   'use strict';
@@ -2145,9 +2145,9 @@ window.IPC_BANK_SERVER = true;
   go('hh');
 })();
 </script>
-<script src="./firebase-config.js?v=202612161950"></script>
-<script type="module" src="./auth.js?v=202612161950"></script>
-<script type="module" src="./cloud.js?v=202612161950"></script>
+<script src="./firebase-config.js?v=202612161960"></script>
+<script type="module" src="./auth.js?v=202612161960"></script>
+<script type="module" src="./cloud.js?v=202612161960"></script>
 <script>
 (function () {
   var gate = document.getElementById('authGate');
@@ -2195,6 +2195,8 @@ window.IPC_BANK_SERVER = true;
   function cloudPanel() {
     var box = document.getElementById('au-member');
     if (!box || !window.IPCCloud || !window.IPCCloud.ready) return;
+    /* القوايم بتتملى لما الشاشة تظهر — مش وقت تحميل الصفحة (السحابة بتكون لسه ما جهزتش) */
+    try { if (window.__fillGovFac) window.__fillGovFac(); } catch (e0) {}
     var st = document.getElementById('au-mstate'), wrap = document.getElementById('au-facwrap'),
         sel = document.getElementById('au-fac'), req = document.getElementById('au-req');
     var st = window.IPCCloud.reload ? window.IPCCloud.reload() : window.IPCCloud.ready;
@@ -2268,20 +2270,45 @@ window.IPC_BANK_SERVER = true;
   }
   try {
     var reqBtn = document.getElementById('au-req');
+    /* المحافظة والمستشفى من قايمة، مش كتابة حرة. المستشفيات بتتفلتر على المحافظة. */
+    function fillGovFac() {
+      var gs = document.getElementById('au-gov'), fs = document.getElementById('au-fac');
+      if (!gs || !fs || !window.IPCCloud || !window.IPCCloud.listGovs) return;
+      Promise.all([
+        window.IPCCloud.listGovs ? window.IPCCloud.listGovs() : Promise.resolve([]),
+        window.IPCCloud.listFacilities ? window.IPCCloud.listFacilities() : Promise.resolve([])
+      ]).then(function (res) {
+        var govs = res[0] || [], facs = res[1] || [];
+        window.__ipcFacs = facs;
+        gs.innerHTML = '<option value="">— اختار المحافظة —</option>' + govs.map(function (g) {
+          return '<option value="' + String(g.name || '').replace(/"/g, '&quot;') + '">' + String(g.name || '') + '</option>';
+        }).join('');
+        function fillFac() {
+          var g = gs.value;
+          var list = facs.filter(function (f) { return !g || String(f.gov || '') === g; });
+          fs.innerHTML = '<option value="">— اختار المستشفى —</option>' + list.map(function (f) {
+            return '<option value="' + String(f.id || '') + '">' + String(f.name || '') + '</option>';
+          }).join('');
+        }
+        gs.onchange = fillFac;
+        fillFac();
+      }).catch(function () {});
+    }
     if (reqBtn) reqBtn.addEventListener('click', function () {
-      var sel = document.getElementById('au-fac'), id = sel && sel.value;
-      var nm = (sel && sel.options[sel.selectedIndex]) ? sel.options[sel.selectedIndex].textContent : '';
-      var inp = document.getElementById('au-fac'), gv = document.getElementById('au-gov');
-      var nm = ((inp && inp.value) || '').replace(/\s+/g, ' ').trim();
-      var g = ((gv && gv.value) || '').replace(/\s+/g, ' ').trim();
-      if (!nm) { msg('اكتب اسم المستشفى.'); return; }
-      if (!g) { msg('اكتب المحافظة.'); return; }
-      var hit = window.IPCCloud.matchFacility ? window.IPCCloud.matchFacility(nm, g, window.__ipcFacs || []).exact : null;
-      window.IPCCloud.requestMembership(hit ? hit.id : '', nm, g).then(function () {
-        msg(hit ? 'طلبك اتبعت للمشرف على ' + (hit.name || nm) + '.' : 'طلبك اتبعت للمشرف — المستشفى دي هتتضاف لما يوافق.');
+      var who = (((document.getElementById('au-name') || {}).value) || '').replace(/\s+/g, ' ').trim();
+      var gs = document.getElementById('au-gov'), fs = document.getElementById('au-fac');
+      var g = gs ? gs.value : '', fid = fs ? fs.value : '';
+      var fname = (fs && fs.selectedIndex > 0) ? fs.options[fs.selectedIndex].textContent : '';
+      if (who.length < 3) { msg('اكتب اسمك (٣ حروف على الأقل).'); return; }
+      if (!g) { msg('اختار المحافظة من القايمة.'); return; }
+      if (!fid) { msg('اختار المستشفى من القايمة.'); return; }
+      window.IPCCloud.requestMembership(fid, fname, g, who).then(function () {
+        msg('طلبك اتبعت للمشرف — الحساب مش هيفتح غير لما يوافق.');
         cloudPanel();
       }).catch(function (e) { msg('الطلب مش اتبعت: ' + ((e && e.code) || 'جرب تاني')); });
     });
+    window.__fillGovFac = fillGovFac;
+    fillGovFac();
     setTimeout(cloudPanel, 1200);
   } catch (e) {}
 
