@@ -92,10 +92,19 @@ window.IPCDash = (function () {
     return h + '</div>';
   }
 
-  function traineeCard() {
-    var list = attempts();
+  function attemptsFor(id) {
+    var all = attempts().filter(function (a) { return id && (a.traineeId === id || a.linkedId === id); });
+    var reg = [];
+    try { reg = (window.IPCTrainingRegister && IPCTrainingRegister.attempts) ? (IPCTrainingRegister.attempts(id) || []) : []; } catch (e) { reg = []; }
+    var seen = {};
+    all.forEach(function (a) { seen[a.at || a.no] = 1; });
+    reg.forEach(function (a) { if (!seen[a.at || a.no]) all.push(a); });
+    return all.sort(function (x, y) { return (y.at || 0) - (x.at || 0); });
+  }
+  function traineeCard(id) {
+    var list = id ? attemptsFor(id) : attempts();
     var an = analyze(list);
-    var h = '<div class="card tr-head"><b>لوحتي</b><small>محاولاتك على الجهاز ده، وتحليل مستواك من إجاباتك</small></div>';
+    var h = '<div class="card tr-head"><b>تحليل المستوى</b><small>' + (id ? 'محاولات المتدرب من السجل' : 'محاولاتك على الجهاز ده') + ' وتحليل نقاط الضعف</small></div>';
     if (!list.length) {
       return h + '<div class="empty">مفيش محاولات لسه. اعمل امتحان إلكتروني من «الامتحانات» وبعدها هتلاقي هنا تحليل إجاباتك.</div>';
     }
@@ -107,11 +116,9 @@ window.IPCDash = (function () {
       '<div><b>' + pctTxt(best) + '</b><small>أعلى درجة</small></div>' +
       '</div><div class="hint" style="margin-top:6px">آخر محاولة: ' + esc(dmy(list[0].at)) +
       (list[0].usedSec ? (' · الوقت المستغرق ' + Math.round(list[0].usedSec / 60) + ' دقيقة') : '') + '</div></div>';
-    if (list.length < MIN_ATTEMPTS) {
-      h += '<div class="tr-note">عدد المحاولات (' + list.length + ') قليل للحكم على المستوى. الأرقام اللي تحت وصف لإجاباتك في المحاولة دي، مش حكم على مستواك.</div>';
-    }
-    if (an.rows < MIN_ITEMS * 2) {
-      h += '<div class="tr-note">عدد الأسئلة اللي اتجاوبت (' + an.rows + ') قليل — التحليل بيبدأ يبان بعد ما تجاوب أسئلة أكتر.</div>';
+    var lowN = list.length < MIN_ATTEMPTS, lowQ = an.rows < MIN_ITEMS * 2;
+    if (lowN || lowQ) {
+      h += '<div class="tr-note">البيانات قليلة للحكم على المستوى: ' + list.length + ' محاولة و' + an.rows + ' سؤال متجاوب — الأرقام اللي تحت وصف مبدئي لحد ما تزيد المحاولات.</div>';
     }
     h += table(an.bySp, 'بالموضوع (علامة الاحتياطي)');
     h += table(an.bySec, 'بالقسم / باب البنك');
@@ -180,10 +187,15 @@ window.IPCDash = (function () {
     injectCSS();
     var isAdmin = false;
     try { isAdmin = !!(window.IPCCloud && IPCCloud.isAdmin && IPCCloud.isAdmin()); } catch (e) { isAdmin = false; }
-    var mine = traineeCard();
-    var all = isAdmin ? trainerCard() : '';
-    return mine + all;
+    return traineeCard() + (isAdmin ? trainerCard() : '');
+  }
+  function forTrainee(id) { injectCSS(); return traineeCard(id); }
+  function trainerHTML() {
+    injectCSS();
+    var isAdmin = false;
+    try { isAdmin = !!(window.IPCCloud && IPCCloud.isAdmin && IPCCloud.isAdmin()); } catch (e) { isAdmin = false; }
+    return isAdmin ? trainerCard() : '';
   }
 
-  return { html: html, _analyze: analyze, _verdict: verdictOf };
+  return { html: html, forTrainee: forTrainee, trainerHTML: trainerHTML, _analyze: analyze, _verdict: verdictOf };
 })();

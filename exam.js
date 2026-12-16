@@ -467,7 +467,7 @@
             '<div class="tr-two" style="margin-top:8px">' +
             (cfg.mode === 'elec' ? '<button class="btn btn-primary" type="button" data-ex-run="' + ex.no + '">امتحن دلوقتي</button>' : '') +
             '<button class="btn" type="button" data-ex-print="' + ex.no + '">اطبع</button></div>' +
-            (at.length ? '<button class="btn" type="button" data-ex-hist="' + ex.no + '" style="width:100%;margin-top:8px">سجل المحاولات (' + at.length + ')</button>' : '') +
+            (at.length ? '<button class="btn" type="button" data-ex-toreg="1" style="width:100%;margin-top:8px">اعرض محاولاتي في السجل</button>' : '') +
             '</div>';
         }).join('') +
         '<button class="btn btn-primary" type="button" data-ex-printall="1" style="width:100%;margin-top:10px">اطبع كل الامتحانات</button></div>';
@@ -884,7 +884,7 @@
     if (!root || root._exBound) return;
     root._exBound = true;
     root.addEventListener('click', function (e) {
-      var el = e.target.closest('[data-ex-mins],[data-ex-banks],[data-ex-set],[data-ex-sec],[data-ex-track],[data-ex-go],[data-ex-print],[data-ex-printall],[data-ex-panel],[data-ex-cat],[data-ex-diff],[data-ex-reset],[data-ex-run],[data-ex-ans],[data-ex-nav],[data-ex-review],[data-ex-final],[data-ex-jump],[data-ex-close],[data-ex-again],[data-ex-new],[data-ex-back],[data-ex-hist],[data-ex-who],[data-ex-whoq]');
+      var el = e.target.closest('[data-ex-mins],[data-ex-banks],[data-ex-set],[data-ex-sec],[data-ex-track],[data-ex-go],[data-ex-print],[data-ex-printall],[data-ex-panel],[data-ex-cat],[data-ex-diff],[data-ex-reset],[data-ex-run],[data-ex-ans],[data-ex-nav],[data-ex-review],[data-ex-final],[data-ex-jump],[data-ex-close],[data-ex-again],[data-ex-new],[data-ex-back],[data-ex-hist],[data-ex-toreg],[data-ex-who],[data-ex-whoq]');
       if (!el) return;
       var cfg = state.cfg;
       if (el.hasAttribute('data-ex-mins')) {
@@ -942,6 +942,11 @@
       if (el.hasAttribute('data-ex-new')) { state.result = null; state.hist = null; generate(); render(); window.scrollTo(0, 0); return; }
       if (el.hasAttribute('data-ex-back')) { state.result = null; state.hist = null; render(); window.scrollTo(0, 0); return; }
       if (el.hasAttribute('data-ex-hist')) { state.hist = Number(el.getAttribute('data-ex-hist')); render(); window.scrollTo(0, 0); return; }
+      if (el.hasAttribute('data-ex-toreg')) {
+        if (window.IPCTraining && IPCTraining.openRegister) { IPCTraining.openRegister(); }
+        else if (window.IPCTraining) { try { IPCTraining.open(); } catch (e) {} }
+        return;
+      }
       if (el.hasAttribute('data-ex-sec')) {
         var sid = el.getAttribute('data-ex-sec');
         var i = cfg.sections.indexOf(sid);
