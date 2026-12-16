@@ -66,7 +66,8 @@ window.IPCTraining = (function () {
   }
 
   var state = { view: 'units', unitId: null, traineeId: null,
-    bq: { q: '', sec: '', unit: '', flag: false, ng: false, ans: '', group: 'section', open: {} } };
+    bq: { q: '', sec: '', unit: '', flag: false, ng: false, ans: '', group: 'section', open: {} },
+    kq: { q: '', sec: '', ng: false, open: {} } };
   window.IPCTrainingView = { get: function () { return state.view; } };
   window.IPCTrainingNav = function () { try { return nav(); } catch (e) { return ''; } };
   var bank = { sections: [] };
@@ -407,42 +408,79 @@ window.IPCTraining = (function () {
       ' <button class="btn small" type="button" data-tr-nav="keys" style="margin-top:6px">راجع الإجابات (' + ap + ' معتمد من ' + tot + ')</button></div>';
   }
 
-  function keysView() {
-    if (!allItems().length) return '<div class="empty">بنك الأسئلة لسه ما وصلش.</div>';
-    var tot = allItems().length, ap = approvedCount(), uok = allItems().filter(function (i) { return i.unitOk; }).length;
-    var html = '<div class="card tr-head"><b>الإجابات النموذجية</b><small>' + ap + ' معتمد من ' + tot + ' · ' + uok + ' وحدتهم معتمدة · الباقي مقترح</small></div>';
-    html += '<div class="tr-note">غيّر الإجابة الصح أو اكتب نص الإجابة النموذجية، وبعدين علّم «معتمد» على البند اللي راجعته. لحد ما تعتمد، النتائج مبدئية.</div>';
-    var pendUnits = allItems().filter(function (i) { return i.unit && !i.unitOk; }).length;
-    if (pendUnits) html += '<div class="card tr-block"><div class="tr-bh">ربط الوحدات المقترحة</div>' +
-      '<div class="hint">' + pendUnits + ' سؤال ليهم وحدة مقترحة من البرنامج ومستنية الاعتماد.</div>' +
-      '<button class="btn btn-primary" type="button" data-key-unitall="1" style="width:100%;margin-top:8px">اعتمد كل الروابط المقترحة (' + pendUnits + ')</button></div>';
+  function kq() { return state.kq || (state.kq = { q: '', sec: '', ng: false, open: {} }); }
+  function keysFiltered() {
+    var f = kq(), out = [];
     bank.sections.forEach(function (s) {
-      html += '<div class="card tr-block"><div class="tr-bh">' + esc(s.title) + ' (' + s.items.length + ')</div>';
-      s.items.forEach(function (it) {
-        var badge = it.approved ? '<span class="tr-ok">✓ معتمد</span>' : '<span class="tr-pend">مقترح</span>';
-        html += '<div class="tr-q"><div class="tr-qh"><span class="tr-gn">' + (it.dn || it.n) + '</span>' + badge + '</div>' +
-          '<p>' + esc(it.q) + (it.term_en ? ' <small class="tr-en">' + esc(it.term_en) + '</small>' : '') + '</p>';
-        if (it.options && it.options.length) {
-          html += '<div class="tr-opts">' + optOrder(it).map(function (oi) {
-            return '<button class="tr-opt' + (it.answer === oi ? ' correct' : '') + '" type="button" data-key-set="' + esc(it.id) + '|' + oi + '">' + esc(it.options[oi]) + '</button>';
-          }).join('') + '</div>';
-        } else {
-          html += '<div class="fld"><label>الإجابة النموذجية</label><textarea class="tr-ta" data-key-model="' + esc(it.id) + '" rows="3">' + esc(it.model) + '</textarea></div>';
+      if (f.sec && s.id !== f.sec) return;
+      var list = s.items.filter(function (it) {
+        if (f.ng && !it.noguide) return false;
+        if (f.q) {
+          var hay = [it.q, it.q_en, it.term_en, it.model, it.model_en].join(' ').toLowerCase();
+          if (hay.indexOf(f.q.toLowerCase()) < 0) return false;
         }
-        var uNow = it.unit || '', uo = unitOf(uNow);
-        html += '<div class="tr-two" style="margin-top:8px;align-items:end"><div class="fld"><label>الوحدة في البرنامج</label>' +
-          '<select data-key-unitset="' + esc(it.id) + '"><option value=""' + (uNow ? '' : ' selected') + '>— مش مربوطة —</option>' + UNITS.map(function (u) {
-            return '<option value="' + u.id + '"' + (u.id === uNow ? ' selected' : '') + '>' + u.n + '. ' + esc(u.t) + '</option>';
-          }).join('') + '</select></div>' +
-          '<button class="btn' + (it.unitOk ? '' : ' btn-primary') + '" type="button" data-key-unit="' + esc(it.id) + '">' + (it.unitOk ? '✓ الوحدة معتمدة' : 'اعتمد الوحدة') + '</button></div>' +
-          '<div class="hint">' + (it.unitOk ? 'الوحدة معتمدة: ' + esc(uo ? (uo.n + '. ' + uo.t) : uNow) + '.' : 'الوحدة مقترحة (' + esc(uo ? (uo.n + '. ' + uo.t) : 'مش محددة') + ') — السؤال مابيظهرش في أي وحدة لحد ما تعتمدها.') + '</div>';
-        html += '<div class="tr-two" style="margin-top:8px"><button class="btn' + (it.approved ? '' : ' btn-primary') + '" type="button" data-key-approve="' + esc(it.id) + '">' + (it.approved ? 'إلغاء الاعتماد' : 'معتمد ✓') + '</button></div>';
-        if (it.flag) html += '<div class="tr-flagnote">' + esc(it.flag) + '</div>';
-        if (it.reviewer_note) html += '<div class="tr-revnote" style="margin-top:8px;padding:9px 11px;border-radius:10px;background:#f3f6f8;border:1px solid #dde5ea;font-size:12px;line-height:1.6;color:#31434f"><b>ملاحظة للمراجع:</b> ' + esc(it.reviewer_note) + '</div>';
-        html += '</div>';
+        return true;
       });
+      if (list.length) out.push({ sec: s, items: list });
+    });
+    return out;
+  }
+  function keysBar() {
+    var f = kq();
+    var secOpts = bank.sections.map(function (s) {
+      return '<option value="' + esc(s.id) + '"' + (f.sec === s.id ? ' selected' : '') + '>' + esc(s.title) + ' (' + s.items.length + ')</option>';
+    }).join('');
+    return '<div class="card tr-block" style="padding:10px">' +
+      '<input type="search" data-kq="1" value="' + esc(f.q) + '" placeholder="دوّر في نص السؤال…" style="width:100%;padding:11px 12px;border:1px solid #cfd8dc;border-radius:10px;font:inherit;font-size:13px;background:#fff">' +
+      '<label style="display:block;margin-top:8px;font-size:10.5px;color:#6b7b84">القسم<select data-ksec="1" style="width:100%;margin-top:3px;padding:9px 6px;border:1px solid #cfd8dc;border-radius:9px;font:inherit;font-size:12px;background:#fff"><option value="">كل الأقسام</option>' + secOpts + '</select></label>' +
+      '<div class="chips" style="margin-top:9px"><button class="chip-btn' + (f.ng ? ' on' : '') + '" type="button" data-kng="1">مش في الدليل بس</button></div>' +
+      '</div>';
+  }
+  function keyItem(it) {
+    var badge = '<span class="tr-' + (it.approved ? 'ok' : 'pend') + '">' + qState(it) + '</span>';
+    var h = '<div class="tr-q' + (it.noguide ? ' tr-ng' : '') + '"><div class="tr-qh"><span class="tr-gn">' + (it.dn || it.n) + '</span>' + badge + '</div>' +
+      '<p>' + esc(it.q) + (it.term_en ? ' <small class="tr-en">' + esc(it.term_en) + '</small>' : '') + '</p>';
+    if (it.options && it.options.length) {
+      h += '<div class="tr-opts">' + optOrder(it).map(function (oi) {
+        return '<button class="tr-opt' + (it.answer === oi ? ' correct' : '') + '" type="button" data-key-set="' + esc(it.id) + '|' + oi + '">' + esc(it.options[oi]) + '</button>';
+      }).join('') + '</div>';
+    } else {
+      h += '<div class="fld"><label>الإجابة النموذجية</label><textarea class="tr-ta" data-key-model="' + esc(it.id) + '" rows="3">' + esc(it.model) + '</textarea></div>';
+    }
+    var uNow = it.unit || '', uo = unitOf(uNow);
+    h += '<div class="tr-two" style="margin-top:8px;align-items:end"><div class="fld"><label>الوحدة في البرنامج</label>' +
+      '<select data-key-unitset="' + esc(it.id) + '"><option value=""' + (uNow ? '' : ' selected') + '>— مش مربوطة —</option>' + UNITS.map(function (u) {
+        return '<option value="' + u.id + '"' + (u.id === uNow ? ' selected' : '') + '>' + u.n + '. ' + esc(u.t) + '</option>';
+      }).join('') + '</select></div>' +
+      '<button class="btn' + (it.approved ? '' : ' btn-primary') + '" type="button" data-key-approve="' + esc(it.id) + '">' + (it.approved ? 'إلغاء الاعتماد' : 'اعتمد') + '</button></div>' +
+      '<div class="hint">' + (it.approved ? ('معتمد' + (uo ? ' وربطه بوحدة ' + esc(uo.n + '. ' + uo.t) : ' (من غير وحدة)')) : 'مش معتمد — السؤال مابيظهرش جوّا وحدته.') + '</div>';
+    if (it.reviewer_note) h += '<div class="tr-revnote" style="margin-top:8px;padding:9px 11px;border-radius:10px;background:#f3f6f8;border:1px solid #dde5ea;font-size:12px;line-height:1.6;color:#31434f"><b>ملاحظة للمراجع:</b> ' + esc(it.reviewer_note) + '</div>';
+    h += '</div>';
+    return h;
+  }
+  function keysList() {
+    var groups = keysFiltered();
+    if (!groups.length) return '<div class="empty">مفيش أسئلة مطابقة للفلتر ده.</div>';
+    var f = kq(), html = '';
+    groups.forEach(function (g) {
+      var key = 'k:' + g.sec.id, open = !!f.open[key];
+      var ap = g.items.filter(function (i) { return i.approved; }).length;
+      html += '<div class="card tr-block"><button type="button" data-ktoggle="' + esc(key) + '" style="width:100%;background:transparent;border:0;text-align:right;font:inherit;padding:0;min-height:44px"><span class="tr-bh" style="display:block">' + (open ? '▾ ' : '▸ ') + esc(g.sec.title) + ' (' + g.items.length + ')' + (ap ? ' · ' + ap + ' معتمد' : '') + '</span></button>';
+      if (open) html += g.items.map(keyItem).join('');
       html += '</div>';
     });
+    return html;
+  }
+  function keysView() {
+    if (!allItems().length) return '<div class="empty">بنك الأسئلة لسه ما وصلش.</div>';
+    var all = allItems(), tot = all.length;
+    var ap = all.filter(function (i) { return i.approved; }).length;
+    var ng = all.filter(function (i) { return i.noguide; }).length;
+    var nounit = all.filter(function (i) { return !i.unit; }).length;
+    var html = '<div class="card tr-head"><b>الإجابات النموذجية</b><small>' + ap + ' معتمد · ' + ng + ' مش في الدليل القومي · ' + nounit + ' بلا وحدة (من ' + tot + ')</small></div>';
+    html += '<div class="tr-note">راجع الإجابة الصح ونص الإجابة النموذجية، واختار وحدة السؤال. زرار «اعتمد» بيعتمد السؤال وربطه بوحدته مع بعض، و«إلغاء الاعتماد» بيرجّعهم مع بعض.</div>';
+    html += keysBar();
+    html += '<div id="kqList">' + keysList() + '</div>';
     return html;
   }
 
@@ -1050,7 +1088,7 @@ window.IPCTraining = (function () {
     root._bound = true;
 
     root.addEventListener('click', function (e) {
-      var el = e.target.closest('[data-tr-nav],[data-tr-unit],[data-tr-pick],[data-tr-del],[data-tr-add],[data-tr-ans],[data-tr-reveal],[data-tr-link],[data-tr-done],[data-tr-deptdone],[data-tr-setyt],[data-tr-clear],[data-tr-up],[data-tr-open],[data-key-set],[data-key-approve],[data-key-unit],[data-key-unitall],[data-tr-lang],[data-tr-match],[data-tr-bflag],[data-tr-bng],[data-tr-bans],[data-tr-bgroup],[data-tr-btoggle],[data-tr-bprint],[data-tr-bxls]');
+      var el = e.target.closest('[data-tr-nav],[data-tr-unit],[data-tr-pick],[data-tr-del],[data-tr-add],[data-tr-ans],[data-tr-reveal],[data-tr-link],[data-tr-done],[data-tr-deptdone],[data-tr-setyt],[data-tr-clear],[data-tr-up],[data-tr-open],[data-key-set],[data-key-approve],[data-key-unit],[data-key-unitall],[data-tr-lang],[data-tr-match],[data-tr-bflag],[data-tr-bng],[data-tr-bans],[data-tr-bgroup],[data-tr-btoggle],[data-tr-bprint],[data-tr-bxls],[data-kng],[data-ktoggle]');
       if (!el) return;
       var t = cur();
       var f0 = bq();
@@ -1079,6 +1117,8 @@ window.IPCTraining = (function () {
         data.lang = (lang() === 'en' ? 'ar' : 'en');
         save(); render(); return;
       }
+      if (el.hasAttribute('data-kng')) { kq().ng = !kq().ng; render(); return; }
+      if (el.hasAttribute('data-ktoggle')) { var kk = el.getAttribute('data-ktoggle'); kq().open[kk] = !kq().open[kk]; render(); return; }
       if (el.hasAttribute('data-key-unitall')) {
         var cnt = 0;
         allItems().forEach(function (i) {
@@ -1093,8 +1133,12 @@ window.IPCTraining = (function () {
       }
       if (el.hasAttribute('data-key-approve')) {
         var kid = el.getAttribute('data-key-approve');
+        var kIt = null;
+        allItems().forEach(function (x) { if (x.id === kid) kIt = x; });
         data.keys[kid] = data.keys[kid] || {};
-        data.keys[kid].approved = !data.keys[kid].approved;
+        var nowOn = !data.keys[kid].approved;
+        data.keys[kid].approved = nowOn;
+        data.keys[kid].unitOk = nowOn ? !!(kIt && kIt.unit) : false;
         applyKeys(); save(); render(); return;
       }
       if (el.getAttribute('data-tr-nav') === 'prog') { if (window.IPCHeadTeam) IPCHeadTeam.openProg(); return; }
@@ -1253,6 +1297,12 @@ window.IPCTraining = (function () {
     });
     root.addEventListener('input', function (e) {
       var tgt = e.target;
+      if (tgt.hasAttribute && tgt.hasAttribute('data-kq')) {
+        kq().q = tgt.value;
+        var kbox = document.getElementById('kqList');
+        if (kbox) kbox.innerHTML = keysList();
+        return;
+      }
       if (tgt.hasAttribute && tgt.hasAttribute('data-tr-bq')) {
         bq().q = tgt.value;
         var box = document.getElementById('bqList');
@@ -1270,6 +1320,7 @@ window.IPCTraining = (function () {
 
     root.addEventListener('change', function (e) {
       var el = e.target;
+      if (el.hasAttribute && el.hasAttribute('data-ksec')) { kq().sec = el.value; render(); return; }
       if (el.hasAttribute && el.hasAttribute('data-tr-bsec')) { bq().sec = el.value; render(); return; }
       if (el.hasAttribute && el.hasAttribute('data-tr-bunit')) { bq().unit = el.value; render(); return; }
       if (el.hasAttribute && el.hasAttribute('data-key-unitset')) {
