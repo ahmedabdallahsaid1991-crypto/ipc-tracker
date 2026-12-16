@@ -116,6 +116,35 @@ import {
     });
   }
 
+  /* المحافظات: القايمة اللي طلب عضوية المديرية بيختار منها (مش كتابة حرة) */
+  function listGovs() {
+    if (!db) return Promise.resolve([]);
+    return getDocs(collection(db, 'govs')).then(function (snap) {
+      var out = [];
+      snap.forEach(function (d) {
+        var x = d.data() || {};
+        var nm = String(x.name || '').trim();
+        if (!nm) return;
+        out.push({ id: d.id, name: nm, govId: String(x.govId || govKey(nm)) });
+      });
+      out.sort(function (a, b) { return String(a.name).localeCompare(String(b.name), 'ar'); });
+      return out;
+    }).catch(function () { return []; });
+  }
+
+  /* طلب عضوية مديرية: govId جاي من مستند المحافظة المختار، مش من كتابة المستخدم */
+  function requestGovMembership(govId, govName) {
+    if (!db || !user) return Promise.reject(new Error('مش مسجل دخول'));
+    var gid = String(govId || '').trim(), gnm = String(govName || '').trim();
+    if (!gid || !gnm) return Promise.reject(new Error('اختار المحافظة'));
+    var ref = doc(db, 'members', user.uid);
+    return getDoc(ref).then(function (snap) {
+      if (snap.exists()) return snap.data();
+      var body = { email: user.email || '', role: 'gov', status: 'pending', govId: gid, govName: gnm, requestedAt: serverTimestamp() };
+      return setDoc(ref, body).then(function () { member = Object.assign({ uid: user.uid }, body); return member; });
+    });
+  }
+
   /* المشرف وقت الموافقة: لو فيه مستشفى بنفس المفتاح نربطه بيه، وإلا ينشئ واحد جديد */
   function ensureFacility(name, gov) {
     if (!db) return Promise.reject(new Error('مفيش اتصال'));
@@ -681,6 +710,8 @@ import {
   api.loadMember = loadMember;
   api.requestMembership = requestMembership;
   api.listFacilities = listFacilities;
+  api.listGovs = listGovs;
+  api.requestGovMembership = requestGovMembership;
   api.saveFacility = saveFacility;
   api.ensureFacility = ensureFacility;
   api.matchFacility = matchFacility;
