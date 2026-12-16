@@ -292,6 +292,19 @@ import {
     }, { merge: true });
   }
 
+  /* حالة تدريب الموظف على السيرفر (أ/ب/ج = احتياطات قياسية / عزل / تدريب القسم).
+     المشرف بس هو اللي بيعدّلها، وجوه مستشفاه — نفس قواعد مجموعة staff. */
+  function saveStaffTraining(sid, flags) {
+    if (!db || !sid) return Promise.reject(new Error('مفيش اتصال'));
+    var m = member || {};
+    return setDoc(doc(db, 'staff', String(sid)), {
+      t: { a: !!(flags && flags.a), b: !!(flags && flags.b), c: !!(flags && flags.c) },
+      trainingUpdatedAt: serverTimestamp(),
+      trainingUpdatedBy: String(m.name || m.email || ''),
+      trainingUpdatedByStaffId: String(m.staffId || '')
+    }, { merge: true });
+  }
+
   function saveOne(person, facilityId) {
     if (!db || !facilityId) return Promise.reject(new Error('مفيش اتصال'));
     return setDoc(doc(db, 'staff', staffId(person.name)), {
@@ -816,6 +829,7 @@ import {
 
   api.loadTraining = loadTraining;
   api.saveTraining = saveTraining;
+  api.saveStaffTraining = saveStaffTraining;
   api.pushStaff = pushStaff;
   api.saveOne = saveOne;
   api.staffId = staffId;

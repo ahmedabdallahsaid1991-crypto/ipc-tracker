@@ -849,6 +849,7 @@ window.IPCTraining = (function () {
         var sid = String(r.staffId || r.id || '').trim();
         if (!sid) return;
         var id = 'st:' + sid;
+        if (data.removedStaff && data.removedStaff[id]) return;
         var rec = byId[id];
         if (!rec) { rec = { id: id, marks: {}, deptMark: {}, createdAt: Date.now(), fromStaff: true }; data.trainees.push(rec); byId[id] = rec; }
         rec.fromStaff = true; rec.staffId = sid;
@@ -862,6 +863,49 @@ window.IPCTraining = (function () {
       save();
       return n;
     }).catch(function () { return 0; });
+  }
+  function hasAnyDone(t) {
+    if (!t) return false;
+    var mk = t.marks || {}, k;
+    for (k in mk) if (mk[k] && mk[k].done) return true;
+    var dm = t.deptMark || {};
+    for (k in dm) if (dm[k] && dm[k].done) return true;
+    return false;
+  }
+  /* إلغاء الإتمام: بترجّع الحالة لـ«ناقص» وتشيل العلامات — المحاولات والإجابات بتفضل زي ما هي */
+  function clearDone(t) {
+    if (!t) return 0;
+    var n = 0, k;
+    var mk = t.marks || {};
+    for (k in mk) if (mk[k] && mk[k].done) { mk[k].done = false; delete mk[k].doneAt; n++; }
+    var dm = t.deptMark || {};
+    for (k in dm) if (dm[k] && dm[k].done) { dm[k].done = false; delete dm[k].doneAt; n++; }
+    t.unmarkedAt = Date.now();
+    return n;
+  }
+  /* الحالة على السيرفر: أعلام الموظف في مجموعة staff (المشرف بس يقدر يكتبها) */
+  function pushStaffFlags(t, flags) {
+    if (!t || !t.fromStaff || !t.staffId) return Promise.resolve('local');
+    if (!window.IPCCloud || !IPCCloud.saveStaffTraining) return Promise.resolve('local');
+    return IPCCloud.saveStaffTraining(t.staffId, flags || { a: false, b: false, c: false })
+      .then(function () { return 'server'; })
+      .catch(function () { return 'fail'; });
+  }
+  function flagNote(r) {
+    if (r === 'server') return ' — اتحدّثت على السيرفر كمان';
+    if (r === 'fail') return ' — السيرفر مارضيش التحديث (مشرف؟) فالتغيير على الجهاز بس';
+    return ' — التغيير على الجهاز بس (مش من القوى البشرية)';
+  }
+  function dropTrainee(t) {
+    if (!t) return null;
+    data.trainees = data.trainees.filter(function (x) { return x.id !== t.id; });
+    if (t.fromStaff && t.staffId) {
+      data.removedStaff = data.removedStaff || {};
+      data.removedStaff[t.id] = { at: Date.now(), name: t.name || '', staffId: t.staffId };
+    }
+    if (state.traineeId === t.id) state.traineeId = data.trainees.length ? data.trainees[0].id : null;
+    save();
+    return t;
   }
   function regTab() { return state.regTab || (state.regTab = 'people'); }
   function regBar() {
@@ -881,6 +925,8 @@ window.IPCTraining = (function () {
   function regPeople() {
     var list = rosterRows(), t = cur(), html = '';
     var staffN = data.trainees.filter(function (x) { return x.fromStaff; }).length;
+    var rmN = data.removedStaff ? Object.keys(data.removedStaff).length : 0;
+    if (rmN) html += '<div class="hint" style="margin-bottom:8px">' + rmN + ' اسم متمسوحين من القايمة. <button class="btn small" type="button" data-tr-restore="1">رجّعهم</button></div>';
     html += '<div class="card tr-block"><div class="tr-bh">المتدربون (' + list.length + (list.length !== data.trainees.length ? ' من ' + data.trainees.length : '') + ')</div>';
     html += '<div class="hint" style="margin-bottom:8px">' + (staffN ? (staffN + ' اسم من القوى البشرية' + (data.staffSyncedAt ? (' · آخر مزامنة ' + new Date(data.staffSyncedAt).toLocaleDateString('ar-EG')) : '')) : 'مفيش أسماء متصلة بالقوى البشرية — سجّل دخول بحساب عضو معتمد عشان تنزل قايمة الموظفين') + '</div>';
     html += '<div class="tr-two" style="margin-bottom:8px"><div class="fld"><label>بحث بالاسم</label><input type="search" data-reg-q="1" value="' + esc(state.regQ || '') + '" autocomplete="off"></div>' +
@@ -901,7 +947,17 @@ window.IPCTraining = (function () {
           var dp = deptProgress(x);
           return '<button class="tr-deptmark' + (dp.done ? ' ok' : '') + '" type="button" data-tr-deptdone="' + x.id + '"' + (dp.done ? ' disabled' : '') + '>' + (dp.done ? '✓ تدريب ' + esc(x.dept) + ' تم' : 'علّم تدريب ' + esc(x.dept)) + '</button>';
         })() : '') +
-        (x.fromStaff ? '' : '<button class="tr-x" type="button" data-tr-del="' + x.id + '" aria-label="امسح">✕</button>') + '</div>';
+        '<div class="tr-acts">' +
+          '<button class="btn small" type="button" data-tr-unmark="' + x.id + '"' + (hasAnyDone(x) ? '' : ' disabled') + '>إلغاء التدريب</button>' +
+          '<button class="btn small tr-rmbtn" type="button" data-tr-rm="' + x.id + '">مسح المتدرب</button>' +
+        '</div>' +
+        (state.rmAsk === x.id ?
+          '<div class="tr-confirm">' +
+            '<div class="hint">تمسح المتدرب كله من القايمة، ولا تشيل علامة الإتمام بس وتسيب المتدرب ومحاولاته؟</div>' +
+            '<div class="tr-two"><button class="btn" type="button" data-tr-rmall="' + x.id + '">امسح المتدرب كله</button>' +
+            '<button class="btn" type="button" data-tr-rmmark="' + x.id + '">علامة الإتمام بس</button></div>' +
+            '<button class="btn small" type="button" data-tr-rmno="1" style="margin-top:6px">رجوع</button>' +
+          '</div>' : '') + '</div>';
       if (t && t.id === x.id) html += traineeDetail(x);
     });
     html += '</div>';
@@ -1068,7 +1124,13 @@ window.IPCTraining = (function () {
       '.tr-hc{width:44px;min-height:30px;border:1px solid var(--line);border-radius:8px;padding:2px 6px;font-size:12px;background:#fff;color:var(--ink)}',
       '.tr-cat{line-height:1.3}',
       '.tr-cat small{display:block;font-size:9.5px;color:var(--muted);font-weight:400;margin-top:2px}',
-      '.tr-trainee{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid #eef3f6}',
+      '.tr-trainee{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid #eef3f6}',
+      '.tr-acts{display:flex;gap:6px;width:100%;margin:4px 0 2px}',
+      '.tr-acts .btn{flex:1;font-size:11.5px;padding:6px 8px;min-height:40px}',
+      '.tr-rmbtn{color:#a3221a;border-color:#f0c9c5}',
+      '.tr-confirm{width:100%;background:#fff7e8;border:1px solid #f0d9a8;border-radius:12px;padding:9px;margin:4px 0 6px}',
+      '.tr-confirm .tr-two{display:flex;gap:6px;margin-top:8px}',
+      '.tr-confirm .btn{flex:1;font-size:11.5px;min-height:42px}',
       '.tr-trainee.on{background:var(--teal-soft);border-radius:12px;padding:9px 8px;border-bottom:0}',
       '.tr-pick{flex:1;min-width:0;text-align:right;border:0;background:transparent;padding:0}',
       '.tr-pick b{display:block;font-size:13px}.tr-pick small{display:block;font-size:10px;color:var(--muted)}',
@@ -1202,7 +1264,7 @@ window.IPCTraining = (function () {
     root._bound = true;
 
     root.addEventListener('click', function (e) {
-      var el = e.target.closest('[data-tr-nav],[data-tr-unit],[data-tr-pick],[data-tr-del],[data-tr-add],[data-tr-ans],[data-tr-reveal],[data-tr-link],[data-tr-done],[data-tr-deptdone],[data-tr-setyt],[data-tr-clear],[data-tr-up],[data-tr-open],[data-key-set],[data-key-approve],[data-key-unit],[data-key-unitall],[data-tr-lang],[data-tr-match],[data-tr-bflag],[data-tr-bng],[data-tr-bans],[data-tr-bgroup],[data-tr-btoggle],[data-tr-bprint],[data-tr-bxls],[data-kng],[data-ktoggle],[data-ksec],[data-bq-mode],[data-reg-tab],[data-reg-cat]');
+      var el = e.target.closest('[data-tr-nav],[data-tr-unit],[data-tr-pick],[data-tr-del],[data-tr-add],[data-tr-ans],[data-tr-reveal],[data-tr-link],[data-tr-done],[data-tr-deptdone],[data-tr-setyt],[data-tr-clear],[data-tr-up],[data-tr-open],[data-key-set],[data-key-approve],[data-key-unit],[data-key-unitall],[data-tr-lang],[data-tr-match],[data-tr-bflag],[data-tr-bng],[data-tr-bans],[data-tr-bgroup],[data-tr-btoggle],[data-tr-bprint],[data-tr-bxls],[data-kng],[data-ktoggle],[data-ksec],[data-bq-mode],[data-reg-tab],[data-reg-cat],[data-tr-unmark],[data-tr-rm],[data-tr-rmall],[data-tr-rmmark],[data-tr-rmno],[data-tr-restore]');
       if (!el) return;
       var t = cur();
       var f0 = bq();
@@ -1295,6 +1357,38 @@ window.IPCTraining = (function () {
           render();
           toast('اتحفظت على الجهاز ده بس');
         }
+        return;
+      }
+
+      if (el.hasAttribute('data-tr-unmark')) {
+        var tU = traineeOf(el.getAttribute('data-tr-unmark'));
+        if (tU) {
+          clearDone(tU); save(); render();
+          pushStaffFlags(tU, { a: false, b: false, c: false }).then(function (r) { toast('الإتمام اتلغى' + flagNote(r)); });
+        }
+        return;
+      }
+      if (el.hasAttribute('data-tr-rm')) { state.rmAsk = el.getAttribute('data-tr-rm'); render(); return; }
+      if (el.hasAttribute('data-tr-rmno')) { state.rmAsk = ''; render(); return; }
+      if (el.hasAttribute('data-tr-rmmark')) {
+        var tM = traineeOf(el.getAttribute('data-tr-rmmark'));
+        state.rmAsk = '';
+        if (tM) {
+          clearDone(tM); save(); render();
+          pushStaffFlags(tM, { a: false, b: false, c: false }).then(function (r) { toast('علامة الإتمام اتشالت — المتدرب فضل في القايمة' + flagNote(r)); });
+        }
+        return;
+      }
+      if (el.hasAttribute('data-tr-rmall')) {
+        var tR = dropTrainee(traineeOf(el.getAttribute('data-tr-rmall')));
+        state.rmAsk = ''; render();
+        if (tR) pushStaffFlags(tR, { a: false, b: false, c: false }).then(function (r) { toast('المتدرب اتمسح' + flagNote(r)); });
+        return;
+      }
+      if (el.hasAttribute('data-tr-restore')) {
+        data.removedStaff = {}; save();
+        importStaff().then(function () { render(); });
+        toast('اللي اتمسح رجع للقايمة');
         return;
       }
 
