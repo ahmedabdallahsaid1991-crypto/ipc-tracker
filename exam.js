@@ -14,6 +14,7 @@
   var DEPT_UNIT = { 'العمليات': 'u11', 'التعقيم': 'u12', 'العناية المركزة': 'u13', 'المعمل': 'u14', 'بنك الدم': 'u15',
     'الكلى الصناعي': 'u17', 'الأطفال المبتسرين': 'u18', 'طب الأسنان': 'u19', 'المغسلة': 'u20', 'الأشعة': 'u21', 'الأطفال': 'u22' };
   function unitSecId(u) { return 'u:' + u; }
+  var LAUNDRY_UNIT = 'u20'; /* وحدة المغسلة — كل امتحان قسم لازم يضم سؤال منها */
   var GEN = ['truefalse', 'mcq', 'gen-sp', 'gen-surv', 'gen-bun', 'sec-iso', 'ext-inj', 'ext-linen', 'ext-env', 'ext-clean2', 'ext-waste', 'ext-defs', 'ext-reviewed'];
   var DEPT_SEC = {
     'الكلى الصناعي': ['u:u17'],
@@ -153,7 +154,7 @@
       s.items.forEach(function (it) {
         var pu = (it.unit && UNIT_SEC[it.unit]) ? unitSecId(it.unit) : null;
         var du = DEPT_UNIT[cfg.dept] || '';
-        var shared = !!(du && (it.also || []).indexOf(du) >= 0);
+        var shared = (it.also || []).length > 0 && (!du || (it.also || []).indexOf(du) >= 0);
         if (pu && pu !== s.id && !shared) return; /* سؤال الوحدة بيتسحب من قسم الوحدة بس، أو لما يكون مشترك مع قسم الامتحان */
         var own = !!(cfg.dept && (DEPT_SEC[cfg.dept] || []).indexOf(s.id) >= 0);
         out.push({ sec: s, it: it, w: w, lv: levelOf(s, it), p: own ? 1 : 0 });
@@ -196,6 +197,21 @@
       }
       if (picked.length < cfg.size) takeFrom(cand, cfg.size - picked.length);
       picked = shuffle(picked).slice(0, cfg.size);
+      /* ضمان سؤال مغسلة واحد على الأقل في كل امتحان قسم */
+      var hasL = picked.some(function (q) { return q.it.unit === LAUNDRY_UNIT; });
+      if (!hasL && cfg.size > 0) {
+        var candL = cand.filter(function (q) { return q.it.unit === LAUNDRY_UNIT && !inExam[q.it.id]; });
+        if (candL.length) {
+          if (picked.length >= cfg.size && picked.length) {
+            var last = picked[picked.length - 1];
+            usage[last.it.id] = Math.max(0, usage[last.it.id] - 1);
+            inExam[last.it.id] = 0;
+            picked[picked.length - 1] = candL[0];
+          } else picked.push(candL[0]);
+          usage[candL[0].it.id]++;
+          inExam[candL[0].it.id] = 1;
+        }
+      }
       exams.push({
         no: e + 1,
         qs: picked.map(function (p, i) {
