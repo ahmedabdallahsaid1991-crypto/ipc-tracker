@@ -416,6 +416,50 @@ import {
   api.loadJdwr = loadJdwr;
   api.saveJdwr = saveJdwr;
 
+  /* ===== أسئلة «اسألني»: العضو المعتمد بيسأل، والمشرف (فريق مكافحة العدوى) بيقرا الطابور كله.
+     مفيش بيانات مريض هنا: نص السؤال والاسم والفئة والتاريخ وبس. ===== */
+  function askId() { return 'qa' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); }
+  function pushQuestion(it) {
+    if (!db || !user) return Promise.reject(new Error('مفيش اتصال'));
+    if (!member || member.status !== 'active') return Promise.reject(new Error('مش عضو معتمد'));
+    var id = (it && it.id && /^[A-Za-z0-9_-]{6,60}$/.test(it.id)) ? it.id : askId();
+    return setDoc(doc(db, 'askq', String(id)), {
+      q: String((it && it.q) || '').slice(0, 2000),
+      who: String((it && it.who) || '').slice(0, 80),
+      cat: String((it && it.cat) || ''),
+      uid: user.uid,
+      facilityId: member.facilityId || '',
+      facilityName: member.facilityName || '',
+      status: 'pending',
+      localTs: Number((it && it.ts) || Date.now()),
+      createdAt: serverTimestamp()
+    }, { merge: true }).then(function () { return id; });
+  }
+  function myQuestions() {
+    if (!db || !user) return Promise.resolve([]);
+    return getDocs(query(collection(db, 'askq'), where('uid', '==', user.uid)))
+      .then(function (snap) { return snap.docs.map(function (d) { var x = d.data() || {}; x.id = d.id; return x; }); })
+      .catch(function () { return []; });
+  }
+  function listQuestions() {
+    if (!db || !user) return Promise.resolve([]);
+    return getDocs(collection(db, 'askq'))
+      .then(function (snap) { return snap.docs.map(function (d) { var x = d.data() || {}; x.id = d.id; return x; }); })
+      .catch(function () { return []; });
+  }
+  function setQuestion(id, patch) {
+    if (!db || !user) return Promise.reject(new Error('مفيش اتصال'));
+    var body = { updatedAt: serverTimestamp(), by: (user && user.email) || '' };
+    if (patch && patch.status) body.status = String(patch.status);
+    if (patch && patch.answerRef) body.answerRef = String(patch.answerRef);
+    return setDoc(doc(db, 'askq', String(id)), body, { merge: true });
+  }
+  api.pushQuestion = pushQuestion;
+  api.myQuestions = myQuestions;
+  api.listQuestions = listQuestions;
+  api.setQuestion = setQuestion;
+  api.isAdmin = function () { return !!(member && member.status === 'active' && member.role === 'admin'); };
+
   api.mergeSuggestions = mergeSuggestions;
   api.seedSuggestions = seedSuggestions;
 

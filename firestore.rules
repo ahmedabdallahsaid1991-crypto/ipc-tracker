@@ -104,6 +104,21 @@ service cloud.firestore {
       allow delete: if isAdmin() && myFacility() == textFacility();
     }
 
+    // أسئلة «اسألني»: كل عضو معتمد بيسأل سؤاله، وبيشوف أسئلته هو بس،
+    // والمشرف (فريق مكافحة العدوى) بيقرا الطابور كله ويحدّث حالته.
+    match /askq/{qid} {
+      allow get, list: if isAdmin() || (isActive() && resource.data.uid == request.auth.uid);
+      allow create: if isActive()
+                    && request.resource.data.uid == request.auth.uid
+                    && request.resource.data.facilityId == myFacility()
+                    && request.resource.data.status == 'pending'
+                    && request.resource.data.q is string
+                    && request.resource.data.q.size() >= 8
+                    && request.resource.data.q.size() <= 2000;
+      allow update: if isAdmin();
+      allow delete: if isAdmin();
+    }
+
     // بيانات آخر استيراد لكل مستشفى.
     match /meta/{fid} {
       allow get: if isAdmin() || (isActive() && fid == myFacility());
