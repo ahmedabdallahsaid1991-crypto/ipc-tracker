@@ -85,7 +85,7 @@ window.IPCTraining = (function () {
   /* ترتيب عرض الاختيارات — ثابت لكل سؤال، ومفتاح الإجابة ما بيتغيرش */
   function optOrder(it) {
     var n = (it.options || []).length;
-    if (window.IPCShuffle) return window.IPCShuffle.order(it.id, it.options);
+    if (window.IPCShuffle) return window.IPCShuffle.order(it.id, it.options, !!it.fixed);
     var o = []; for (var i = 0; i < n; i++) o.push(i); return o;
   }
   function traineeOf(id) { for (var i = 0; i < data.trainees.length; i++) if (data.trainees[i].id === id) return data.trainees[i]; return null; }
@@ -128,7 +128,7 @@ window.IPCTraining = (function () {
           answer: (it.correct_index == null ? null : it.correct_index),
           model: it.model_answer || '', model_en: it.model_answer_en || '',
           flag: it.flag || '', type: s.type || '', reviewer_note: it.reviewer_note || '',
-          unit: it.unit || '', unitOk: false, also: Array.isArray(it.also) ? it.also : [],
+          unit: it.unit || '', unitOk: false, also: Array.isArray(it.also) ? it.also : [], fixed: !!it.fixed,
           source: it.source || '', source_label: it.source_label || '', source_url: it.source_url || ''
         };
       })

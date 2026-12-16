@@ -25074,6 +25074,713 @@
      "origin": "national guide part two, chapter 21 (pp 348-354)"
     }
    ]
+  },
+  {
+   "id": "med-reproc",
+   "title": "إعادة معالجة الأدوات والتعقيم",
+   "type": "",
+   "source_ids": [
+    "en-cdc-ds"
+   ],
+   "items": [
+    {
+     "id": "med-reproc-01",
+     "number": 1204,
+     "global_number": 1204,
+     "question": "ما المقصود بالأدوات الحرجة (Critical Items)؟",
+     "question_en": "What are critical items?",
+     "options": [
+      "الأدوات التي تدخل الأنسجة المعقمة أو الجهاز الوعائي، ويجب أن تكون معقمة عند الاستخدام",
+      "الأدوات التي تلامس الملابس أو أغطية الأسرة",
+      "الأدوات المستخدمة في التنظيف البيئي فقط",
+      "الأدوات التي تلامس الجلد السليم فقط"
+     ],
+     "options_en": [
+      "Items that enter sterile tissue or the vascular system and must be sterile at the time of use",
+      "Items that touch clothing or bed linen",
+      "Items used for environmental cleaning only",
+      "Items that touch intact skin only"
+     ],
+     "correct_index": 0,
+     "model_answer": "الأدوات التي تدخل الأنسجة المعقمة أو الجهاز الوعائي، ويجب أن تكون معقمة عند الاستخدام",
+     "model_answer_en": "Items that enter sterile tissue or the vascular system and must be sterile at the time of use",
+     "rationale": "تصنيف سبولدينج يقسم الأدوات بحسب مخاطر انتقال العدوى: الحرجة تدخل الأنسجة المعقمة أو الجهاز الوعائي وتحتاج تعقيمًا، وشبه الحرجة تلامس الأغشية المخاطية وتحتاج تطهيرًا عالي المستوى، وغير الحرجة تلامس الجلد السليم وتحتاج تطهيرًا منخفض المستوى.",
+     "rationale_en": "The Spaulding classification groups devices by infection risk: critical items enter sterile tissue or the vascular system and require sterilization; semicritical items contact mucous membranes and require high-level disinfection; noncritical items contact intact skin and require low-level disinfection.",
+     "source": "en-cdc-ds",
+     "source_locator": "Spaulding classification — critical items enter sterile tissue or the vascular system and must be sterile",
+     "source_label": "CDC — Guideline for Disinfection and Sterilization in Healthcare Facilities (2008)",
+     "source_url": "https://www.cdc.gov/infection-control/hcp/disinfection-sterilization/index.html",
+     "origin": "share item 54",
+     "fixed": true,
+     "also": [],
+     "sp": "",
+     "unit": ""
+    },
+    {
+     "id": "med-reproc-02",
+     "number": 1205,
+     "global_number": 1205,
+     "question": "ما المقصود بالأدوات شبه الحرجة (Semicritical Items)؟",
+     "question_en": "What are semicritical items?",
+     "options": [
+      "أدوات تلامس الجلد السليم فقط",
+      "أدوات تلامس الأغشية المخاطية أو الجلد غير السليم دون اختراق الأنسجة المعقمة",
+      "أدوات لا تلامس المريض إطلاقًا",
+      "أدوات تُستخدم في نقل النفايات الطبية"
+     ],
+     "options_en": [
+      "Items that touch intact skin only",
+      "Items that contact mucous membranes or non-intact skin without penetrating sterile tissue",
+      "Items that never touch the patient",
+      "Items used to move medical waste"
+     ],
+     "correct_index": 1,
+     "model_answer": "أدوات تلامس الأغشية المخاطية أو الجلد غير السليم دون اختراق الأنسجة المعقمة",
+     "model_answer_en": "Items that contact mucous membranes or non-intact skin without penetrating sterile tissue",
+     "rationale": "الأداة شبه الحرجة تلامس أغشية مخاطية أو جلدًا غير سليم (مثل منظار الجهاز الهضمي أو أداة التنفس)، فتحتاج على الأقل تطهيرًا عالي المستوى بعد التنظيف. التصنيف هو ما يحدد مستوى المعالجة المطلوب لكل أداة.",
+     "rationale_en": "A semicritical item contacts mucous membranes or non-intact skin (for example a gastrointestinal endoscope or a respiratory device) and needs at least high-level disinfection after cleaning. The classification is what sets the required level of reprocessing for each device.",
+     "source": "en-cdc-ds",
+     "source_locator": "Spaulding classification — semicritical items contact mucous membranes or non-intact skin without entering sterile tissue",
+     "source_label": "CDC — Guideline for Disinfection and Sterilization in Healthcare Facilities (2008)",
+     "source_url": "https://www.cdc.gov/infection-control/hcp/disinfection-sterilization/index.html",
+     "origin": "share item 56",
+     "fixed": true,
+     "also": [],
+     "sp": "",
+     "unit": ""
+    },
+    {
+     "id": "med-reproc-03",
+     "number": 1206,
+     "global_number": 1206,
+     "question": "ما الحد الأدنى المطلوب لمعالجة الأدوات شبه الحرجة؟",
+     "question_en": "What is the minimum required reprocessing for semicritical items?",
+     "options": [
+      "المسح الجاف بقطعة قماش",
+      "التنظيف فقط",
+      "التطهير عالي المستوى بعد التنظيف، أو التعقيم إذا كانت الأداة تتحمله وكان مطلوبًا وفق تعليماتها",
+      "التطهير منخفض المستوى في كل الحالات"
+     ],
+     "options_en": [
+      "A dry wipe with a cloth",
+      "Cleaning only",
+      "High-level disinfection after cleaning, or sterilization where the device tolerates it and its instructions require it",
+      "Low-level disinfection in all cases"
+     ],
+     "correct_index": 2,
+     "model_answer": "التطهير عالي المستوى بعد التنظيف، أو التعقيم إذا كانت الأداة تتحمله وكان مطلوبًا وفق تعليماتها",
+     "model_answer_en": "High-level disinfection after cleaning, or sterilization where the device tolerates it and its instructions require it",
+     "rationale": "التنظيف وحده لا يكفي للأداة شبه الحرجة؛ الحد الأدنى تطهير عالي المستوى (يقتل كل الميكروبات ما عدا عددًا كبيرًا من الأبواغ)، والتعقيم أفضل عند تحمّل الأداة له. التنظيف يسبق دائمًا لأنه شرط فاعلية أي مطهر.",
+     "rationale_en": "Cleaning alone is not enough for a semicritical item; the minimum is high-level disinfection (killing all microorganisms except large numbers of spores), and sterilization is preferred where the device tolerates it. Cleaning always comes first because it is the precondition for any disinfectant to work.",
+     "source": "en-cdc-ds",
+     "source_locator": "Spaulding classification — semicritical items require high-level disinfection after cleaning, or sterilization where the device allows it",
+     "source_label": "CDC — Guideline for Disinfection and Sterilization in Healthcare Facilities (2008)",
+     "source_url": "https://www.cdc.gov/infection-control/hcp/disinfection-sterilization/index.html",
+     "origin": "share item 59",
+     "fixed": true,
+     "also": [],
+     "sp": "",
+     "unit": ""
+    },
+    {
+     "id": "med-reproc-04",
+     "number": 1207,
+     "global_number": 1207,
+     "question": "ما الشرط الأساسي لاختيار مواد تغليف الأدوات؟",
+     "question_en": "What is the essential condition when choosing instrument packaging materials?",
+     "options": [
+      "أن تكون غير منفذة للبخار في جميع الحالات",
+      "أن تكون قابلة لإعادة الاستخدام دون تعليمات من المصنّع",
+      "أن تكون رخيصة الثمن فقط",
+      "أن تكون متوافقة مع طريقة التعقيم ومصممة للحفاظ على حاجز التعقيم حتى الاستخدام"
+     ],
+     "options_en": [
+      "That they are impermeable to steam in all cases",
+      "That they can be reused without manufacturer instructions",
+      "That they are cheap only",
+      "That they are compatible with the sterilization method and designed to maintain the sterile barrier until use"
+     ],
+     "correct_index": 3,
+     "model_answer": "أن تكون متوافقة مع طريقة التعقيم ومصممة للحفاظ على حاجز التعقيم حتى الاستخدام",
+     "model_answer_en": "That they are compatible with the sterilization method and designed to maintain the sterile barrier until use",
+     "rationale": "التغليف جزء من نظام التعقيم: يجب أن يسمح بمرور عامل التعقيم (بخار أو غاز) ثم يمنع مرور الميكروبات بعد الدورة، وأن يكون متوافقًا مع طريقة التعقيم ونظام التخزين. اختيار التغليف غير المتوافق يُبطل الدورة أو يفسد حاجز العقامة.",
+     "rationale_en": "Packaging is part of the sterilization system: it must allow the sterilant (steam or gas) to penetrate and then keep microorganisms out after the cycle, and it must suit the sterilization method and storage system. Incompatible packaging either defeats the cycle or breaks the sterile barrier.",
+     "source": "en-cdc-ds",
+     "source_locator": "Sterile packaging — materials must be compatible with the sterilization process and maintain the sterile barrier",
+     "source_label": "CDC — Guideline for Disinfection and Sterilization in Healthcare Facilities (2008)",
+     "source_url": "https://www.cdc.gov/infection-control/hcp/disinfection-sterilization/index.html",
+     "origin": "share item 75",
+     "fixed": true,
+     "also": [],
+     "sp": "",
+     "unit": ""
+    },
+    {
+     "id": "med-reproc-05",
+     "number": 1208,
+     "global_number": 1208,
+     "question": "متى يجب إجراء اختبار Bowie-Dick؟",
+     "question_en": "When must the Bowie-Dick test be performed?",
+     "options": [
+      "وفق جدول وتعليمات الشركة المصنعة والسياسة المعتمدة، وعادةً قبل أول حمولة في يوم التشغيل للأجهزة التي ينطبق عليها الاختبار",
+      "عند حدوث انقطاع كهربائي فقط",
+      "مرة واحدة عند شراء الجهاز فقط",
+      "بعد كل مريض"
+     ],
+     "options_en": [
+      "Per the schedule, manufacturer instructions and approved policy, usually before the first load of the operating day for sterilizers to which the test applies",
+      "Only after a power failure",
+      "Once only, when the sterilizer is purchased",
+      "After every patient"
+     ],
+     "correct_index": 0,
+     "model_answer": "وفق جدول وتعليمات الشركة المصنعة والسياسة المعتمدة، وعادةً قبل أول حمولة في يوم التشغيل للأجهزة التي ينطبق عليها الاختبار",
+     "model_answer_en": "Per the schedule, manufacturer instructions and approved policy, usually before the first load of the operating day for sterilizers to which the test applies",
+     "rationale": "اختبار Bowie-Dick يتحقق من إزالة الهواء من أجهزة البخار ذات التفريغ المسبق، ويُجرى عادةً في بداية يوم التشغيل قبل أول حمولة، ويُوثَّق. فشله يعني وجود هواء محتجز يمنع وصول البخار، فتُوقف الدورة حتى تُصحح المشكلة.",
+     "rationale_en": "The Bowie-Dick test verifies air removal in prevacuum steam sterilizers, is run typically at the start of the operating day before the first load, and is documented. Failure means retained air is blocking steam contact, so the cycle is stopped until the problem is corrected.",
+     "source": "en-cdc-ds",
+     "source_locator": "Steam sterilization — Bowie-Dick test for prevacuum sterilizers at the start of the operating day",
+     "source_label": "CDC — Guideline for Disinfection and Sterilization in Healthcare Facilities (2008)",
+     "source_url": "https://www.cdc.gov/infection-control/hcp/disinfection-sterilization/index.html",
+     "origin": "share item 83",
+     "fixed": true,
+     "also": [],
+     "sp": "",
+     "unit": ""
+    },
+    {
+     "id": "med-reproc-06",
+     "number": 1209,
+     "global_number": 1209,
+     "question": "ما الإجراء الصحيح عند وجود عبوة تعقيم ممزقة أو مثقوبة؟",
+     "question_en": "What is the correct action when a sterile pack is torn or punctured?",
+     "options": [
+      "استخدامها إذا لم تتعرض للماء",
+      "اعتبار حاجز التعقيم غير سليم، وعدم استخدام محتوياتها قبل إعادة المعالجة المناسبة",
+      "لصق شريط لاصق فوق الثقب واستخدامها",
+      "مسح العبوة بالكحول واستخدامها"
+     ],
+     "options_en": [
+      "Use it if it was not exposed to water",
+      "Treat the sterile barrier as broken and do not use the contents before proper reprocessing",
+      "Tape over the puncture and use it",
+      "Wipe the pack with alcohol and use it"
+     ],
+     "correct_index": 1,
+     "model_answer": "اعتبار حاجز التعقيم غير سليم، وعدم استخدام محتوياتها قبل إعادة المعالجة المناسبة",
+     "model_answer_en": "Treat the sterile barrier as broken and do not use the contents before proper reprocessing",
+     "rationale": "أي تمزق أو ثقب يفتح مسارًا للميكروبات إلى داخل العبوة، فلا يمكن افتراض العقامة. لا تُرقَّع العبوات ولا تُستخدم؛ تُعاد معالجة الأدوات كاملة (تنظيف، تغليف، تعقيم) ويُوثَّق الحادث، ويُراجع سبب التلف في التداول أو التخزين.",
+     "rationale_en": "Any tear or puncture opens a path for microorganisms into the pack, so sterility cannot be assumed. Packs are neither patched nor used; the instruments are fully reprocessed (clean, pack, sterilize), the event is documented, and the cause of damage in handling or storage is reviewed.",
+     "source": "en-cdc-ds",
+     "source_locator": "Sterile packaging — a torn or punctured pack is no longer a sterile barrier",
+     "source_label": "CDC — Guideline for Disinfection and Sterilization in Healthcare Facilities (2008)",
+     "source_url": "https://www.cdc.gov/infection-control/hcp/disinfection-sterilization/index.html",
+     "origin": "share item 89",
+     "fixed": true,
+     "also": [],
+     "sp": "",
+     "unit": ""
+    },
+    {
+     "id": "med-reproc-07",
+     "number": 1210,
+     "global_number": 1210,
+     "question": "ما الشروط العامة المناسبة لمخزن الأدوات المعقمة؟",
+     "question_en": "What are the general conditions for a sterile storage area?",
+     "options": [
+      "أن يكون ملاصقًا لمنطقة الغسيل الملوث دون فصل",
+      "أن يكون مزدحمًا ومفتوحًا للجميع",
+      "أن يكون نظيفًا وجافًا ومنظمًا ويحمي العبوات من التلف والتلوث",
+      "أن يحتوي على أدوات ملوثة ومعقمة معًا"
+     ],
+     "options_en": [
+      "Adjacent to the dirty washing area with no separation",
+      "Crowded and open to everyone",
+      "Clean, dry and organised, protecting packs from damage and contamination",
+      "Storing soiled and sterile items together"
+     ],
+     "correct_index": 2,
+     "model_answer": "أن يكون نظيفًا وجافًا ومنظمًا ويحمي العبوات من التلف والتلوث",
+     "model_answer_en": "Clean, dry and organised, protecting packs from damage and contamination",
+     "rationale": "التخزين يؤثر في بقاء العبوة معقمة: مكان نظيف وجاف، بعيد عن مصادر الرطوبة والغبار والملوثات، مع فصل المسار النظيف عن الملوث، وعبوات مرتبة لا تُضغط ولا تُخزَّن على الأرض، ومراقبة الحشرات والرطوبة.",
+     "rationale_en": "Storage affects whether a pack stays sterile: a clean, dry place away from moisture, dust and contaminants, with clean and dirty flows separated, packs arranged without compression and not stored on the floor, and pest and humidity control.",
+     "source": "en-cdc-ds",
+     "source_locator": "Storage of sterile items — clean, dry, organised storage that protects packs from damage and contamination",
+     "source_label": "CDC — Guideline for Disinfection and Sterilization in Healthcare Facilities (2008)",
+     "source_url": "https://www.cdc.gov/infection-control/hcp/disinfection-sterilization/index.html",
+     "origin": "share item 91",
+     "fixed": true,
+     "also": [],
+     "sp": "",
+     "unit": ""
+    }
+   ]
+  },
+  {
+   "id": "med-devices",
+   "title": "رعاية الأجهزة والقساطر",
+   "type": "",
+   "source_ids": [
+    "en-cdc-cauti",
+    "en-cdc-bsi",
+    "en-cdc-nicu-clabsi",
+    "en-cdc-ds"
+   ],
+   "items": [
+    {
+     "id": "med-devices-01",
+     "number": 1211,
+     "global_number": 1211,
+     "question": "ما أهم إجراء للوقاية من CAUTI؟",
+     "question_en": "What is the most important measure for preventing CAUTI?",
+     "options": [
+      "تجنب تركيب القسطرة دون داعٍ، وإزالتها في أقرب وقت عند انتفاء الحاجة",
+      "تغيير القسطرة يوميًا لجميع المرضى",
+      "إعطاء مضاد حيوي وقائي لجميع المرضى",
+      "تركيب قسطرة بولية لكل مريض في العناية المركزة"
+     ],
+     "options_en": [
+      "Avoiding catheter insertion without an indication and removing the catheter as soon as the indication ends",
+      "Changing the catheter daily for all patients",
+      "Giving prophylactic antibiotics to all patients",
+      "Inserting a urinary catheter for every ICU patient"
+     ],
+     "correct_index": 0,
+     "model_answer": "تجنب تركيب القسطرة دون داعٍ، وإزالتها في أقرب وقت عند انتفاء الحاجة",
+     "model_answer_en": "Avoiding catheter insertion without an indication and removing the catheter as soon as the indication ends",
+     "rationale": "أهم عامل خطر هو وجود القسطرة نفسها ومدة بقائها. لذلك الوقاية تبدأ بتقييد الاستخدام على الدواعي المقبولة، ومراجعة الحاجة يوميًا، والإزالة المبكرة. التغيير الروتيني والمضاد الوقائي لا يمنعان العدوى ويضيفان مضاعفات ومقاومة.",
+     "rationale_en": "The main risk factor is the catheter itself and how long it stays. Prevention therefore starts with limiting use to accepted indications, reviewing the need daily, and removing it early. Routine changes and prophylactic antibiotics do not prevent infection and add complications and resistance.",
+     "source": "en-cdc-cauti",
+     "source_locator": "CAUTI prevention — avoid unnecessary catheters and remove them as soon as the indication ends",
+     "source_label": "CDC — Guideline for Prevention of Catheter-Associated Urinary Tract Infections (2009)",
+     "source_url": "https://www.cdc.gov/infection-control/hcp/cauti/index.html",
+     "origin": "share item 211",
+     "fixed": true,
+     "also": [],
+     "sp": "",
+     "unit": ""
+    },
+    {
+     "id": "med-devices-02",
+     "number": 1212,
+     "global_number": 1212,
+     "question": "ما الوضع الصحيح لكيس تجميع البول؟",
+     "question_en": "What is the correct position of the urine drainage bag?",
+     "options": [
+      "أعلى من مستوى المثانة",
+      "أسفل مستوى المثانة دون ملامسة الأرض، مع مسار تصريف غير معوق",
+      "على بطن المريض",
+      "على الأرض مباشرة"
+     ],
+     "options_en": [
+      "Above the level of the bladder",
+      "Below the level of the bladder and off the floor, with unobstructed drainage",
+      "On the patient's abdomen",
+      "Directly on the floor"
+     ],
+     "correct_index": 1,
+     "model_answer": "أسفل مستوى المثانة دون ملامسة الأرض، مع مسار تصريف غير معوق",
+     "model_answer_en": "Below the level of the bladder and off the floor, with unobstructed drainage",
+     "rationale": "رفع الكيس فوق المثانة يسمح بارتجاع البول الملوث إلى المثانة، وملامسة الأرض تعرضه للتلوث. القاعدة: الكيس أسفل المثانة دائمًا، غير ملامس للأرض، والأنبوب غير مثني أو مضغوط، والتفريغ بنظام نظيف لكل مريض.",
+     "rationale_en": "Raising the bag above the bladder lets contaminated urine flow back into the bladder, and contact with the floor contaminates it. The rule: the bag stays below the bladder, off the floor, with tubing not kinked or compressed, and emptying done with a clean container for each patient.",
+     "source": "en-cdc-cauti",
+     "source_locator": "CAUTI prevention — drainage bag below bladder level and off the floor, with unobstructed flow",
+     "source_label": "CDC — Guideline for Prevention of Catheter-Associated Urinary Tract Infections (2009)",
+     "source_url": "https://www.cdc.gov/infection-control/hcp/cauti/index.html",
+     "origin": "share item 214",
+     "fixed": true,
+     "also": [],
+     "sp": "",
+     "unit": ""
+    },
+    {
+     "id": "med-devices-03",
+     "number": 1213,
+     "global_number": 1213,
+     "question": "ما التصرف الصحيح عند وجود التهاب أو عدوى مشتبه بها في موضع الوصلة الشريانية الوريدية؟",
+     "question_en": "What is the correct action when infection is suspected at an arteriovenous fistula or graft site?",
+     "options": [
+      "استخدام مطهرات غير مخصصة للجلد",
+      "استخدام الموضع كالمعتاد دون تقييم",
+      "إبلاغ الطبيب وتقييم الوصلة قبل استخدامها وفق الحالة السريرية",
+      "وضع ضمادة فوق الالتهاب واستكمال الجلسة دون إبلاغ"
+     ],
+     "options_en": [
+      "Use disinfectants not intended for skin",
+      "Use the site as usual without assessment",
+      "Notify the physician and assess the access before using it, according to the clinical picture",
+      "Place a dressing over the inflammation and complete the session without reporting"
+     ],
+     "correct_index": 2,
+     "model_answer": "إبلاغ الطبيب وتقييم الوصلة قبل استخدامها وفق الحالة السريرية",
+     "model_answer_en": "Notify the physician and assess the access before using it, according to the clinical picture",
+     "rationale": "علامات العدوى في موضع الوصلة (احمرار، تورم، إفراز، ألم) تهدد الوصلة وقد تنشر العدوى إلى الدم. يُبلَّغ الطبيب ويُقيَّم الموضع قبل أي استخدام، ويُستخدم موضع بديل أو تُؤجل الجلسة وفق القرار الطبي، مع توثيق الملاحظة.",
+     "rationale_en": "Signs of infection at the access site (redness, swelling, discharge, pain) threaten the access and may seed the bloodstream. The physician is notified and the site assessed before any use, with an alternative site used or the session deferred per medical decision, and the finding documented.",
+     "source": "en-cdc-bsi",
+     "source_locator": "Vascular access — suspected infection at an arteriovenous fistula or graft site requires medical assessment before use",
+     "source_label": "CDC — Guidelines for the Prevention of Intravascular Catheter-Related Infections (2011)",
+     "source_url": "https://www.cdc.gov/infection-control/hcp/intravascular-catheter-related-infection/index.html",
+     "origin": "share item 229",
+     "fixed": true,
+     "also": [],
+     "sp": "",
+     "unit": ""
+    },
+    {
+     "id": "med-devices-04",
+     "number": 1214,
+     "global_number": 1214,
+     "question": "ما التصرف الصحيح عند الاشتباه في حدوث عدوى مجرى الدم لدى طفل لديه قسطرة مركزية؟",
+     "question_en": "What is the correct action when bloodstream infection is suspected in an infant with a central catheter?",
+     "options": [
+      "إزالة جميع القساطر تلقائيًا دون تقييم",
+      "إعطاء المضادات الحيوية دون إبلاغ الطبيب",
+      "اعتبار كل ارتفاع في الحرارة دليلًا مؤكدًا على CLABSI",
+      "تقييم الطفل سريريًا وإجراء الفحوصات المطلوبة وفق البروتوكول، ومراجعة احتمال ارتباط العدوى بالقسطرة"
+     ],
+     "options_en": [
+      "Removing all catheters automatically without assessment",
+      "Giving antibiotics without informing the physician",
+      "Treating every temperature rise as confirmed CLABSI",
+      "Assessing the infant clinically, taking the investigations the protocol requires, and reviewing whether the infection is likely related to the catheter"
+     ],
+     "correct_index": 3,
+     "model_answer": "تقييم الطفل سريريًا وإجراء الفحوصات المطلوبة وفق البروتوكول، ومراجعة احتمال ارتباط العدوى بالقسطرة",
+     "model_answer_en": "Assessing the infant clinically, taking the investigations the protocol requires, and reviewing whether the infection is likely related to the catheter",
+     "rationale": "ارتفاع الحرارة عند حديث الولادة قد يعود لأسباب غير قسطرة. التقييم السريري والفحوصات (مزارع من محيطين، علامات التهاب) تحدد التشخيص، ويُقرَّر قرار الاحتفاظ بالقسطرة أو إزالتها طبيًا، مع بدء العلاج في الوقت المناسب.",
+     "rationale_en": "A temperature rise in a neonate may have causes other than the line. Clinical assessment and the protocol's investigations (cultures from at least two sites, inflammatory markers) establish the diagnosis, and the decision to keep or remove the catheter is medical, with treatment started in good time.",
+     "source": "en-cdc-nicu-clabsi",
+     "source_locator": "Neonatal CLABSI — clinical assessment and protocol-driven cultures rather than automatic removal",
+     "source_label": "CDC — Recommendations for Prevention of CLABSI in Neonatal Intensive Care Units",
+     "source_url": "https://www.cdc.gov/infection-control/hcp/nicu-clabsi/index.html",
+     "origin": "share item 274",
+     "fixed": true,
+     "also": [],
+     "sp": "",
+     "unit": ""
+    },
+    {
+     "id": "med-devices-05",
+     "number": 1215,
+     "global_number": 1215,
+     "question": "ما الإجراء الصحيح عند استخدام جهاز تخطيط القلب بين المرضى؟",
+     "question_en": "What is the correct action when an ECG machine is used between patients?",
+     "options": [
+      "تنظيف وتطهير الأجزاء التي تلامس المريض والأسطح عالية التلامس وفق تعليمات الشركة المصنعة",
+      "استخدام الجهاز دون أي تنظيف إذا لم يظهر تلوث",
+      "رش الجهاز بالكامل بأي مطهر متاح",
+      "تنظيف الأقطاب فقط وترك الكابلات دون تطهير"
+     ],
+     "options_en": [
+      "Clean and disinfect the patient-contact parts and high-touch surfaces according to the manufacturer instructions",
+      "Use the machine without cleaning if no contamination is visible",
+      "Spray the whole machine with any available disinfectant",
+      "Clean the electrodes only and leave the cables undisinfected"
+     ],
+     "correct_index": 0,
+     "model_answer": "تنظيف وتطهير الأجزاء التي تلامس المريض والأسطح عالية التلامس وفق تعليمات الشركة المصنعة",
+     "model_answer_en": "Clean and disinfect the patient-contact parts and high-touch surfaces according to the manufacturer instructions",
+     "rationale": "الأسطح عالية التلامس تنقل الميكروبات بين المرضى حتى دون تلوث مرئي. يُنظَّف ويُطهَّر ما يلامس المريض وما تلمسه الأيدي، بمطهر متوافق مع مادة الجهاز، مع تحديد المسؤول والتوثيق. الرش العشوائي قد يتلف الجهاز ويضر بالعامل.",
+     "rationale_en": "High-touch surfaces transfer microorganisms between patients even without visible soiling. Patient-contact and hand-touch parts are cleaned and disinfected with an agent compatible with the device material, with responsibility and documentation defined. Indiscriminate spraying can damage the machine and harm the user.",
+     "source": "en-cdc-ds",
+     "source_locator": "Shared patient-care equipment — clean and disinfect patient-contact and high-touch parts between patients",
+     "source_label": "CDC — Guideline for Disinfection and Sterilization in Healthcare Facilities (2008)",
+     "source_url": "https://www.cdc.gov/infection-control/hcp/disinfection-sterilization/index.html",
+     "origin": "share item 306",
+     "fixed": true,
+     "also": [],
+     "sp": "",
+     "unit": ""
+    },
+    {
+     "id": "med-devices-06",
+     "number": 1216,
+     "global_number": 1216,
+     "question": "ما التصرف الصحيح عند التعامل مع جهاز طبي تعرض لتلوث واضح بالدم؟",
+     "question_en": "What is the correct action for a medical device with visible blood contamination?",
+     "options": [
+      "إعادته للاستخدام فورًا بعد مسحه بمنديل جاف",
+      "إيقاف استخدامه، وتنظيفه وتطهيره بالطريقة المعتمدة قبل إعادة الاستخدام",
+      "تغطيته بكيس بلاستيكي فقط",
+      "الاكتفاء بتغيير القفازات"
+     ],
+     "options_en": [
+      "Return it to use immediately after wiping it with a dry tissue",
+      "Take it out of use, then clean and disinfect it by the approved method before reuse",
+      "Cover it with a plastic bag only",
+      "Change gloves only"
+     ],
+     "correct_index": 1,
+     "model_answer": "إيقاف استخدامه، وتنظيفه وتطهيره بالطريقة المعتمدة قبل إعادة الاستخدام",
+     "model_answer_en": "Take it out of use, then clean and disinfect it by the approved method before reuse",
+     "rationale": "الدم الواضح يعني حملًا ميكروبيًا عاليًا ومواد عضوية تُبطل المطهر إن لم تُزل أولًا. الجهاز يُسحب من الاستخدام، ويُنظَّف لإزالة الدم، ثم يُطهَّر بالمطهر المناسب لمادته، ويُوثَّق الإجراء قبل إعادته.",
+     "rationale_en": "Visible blood means a high microbial load and organic matter that neutralises a disinfectant unless removed first. The device is taken out of use, cleaned to remove the blood, then disinfected with an agent suited to its material, and the action is documented before reuse.",
+     "source": "en-cdc-ds",
+     "source_locator": "Blood contamination of a medical device — clean and disinfect by the approved method before reuse",
+     "source_label": "CDC — Guideline for Disinfection and Sterilization in Healthcare Facilities (2008)",
+     "source_url": "https://www.cdc.gov/infection-control/hcp/disinfection-sterilization/index.html",
+     "origin": "share item 307",
+     "fixed": true,
+     "also": [],
+     "sp": "",
+     "unit": ""
+    }
+   ]
+  },
+  {
+   "id": "med-env",
+   "title": "تنظيف البيئة والانسكابات",
+   "type": "",
+   "source_ids": [
+    "en-cdc-env",
+    "en-cdc-ds",
+    "en-cdc-dental",
+    "en-cdc-iso"
+   ],
+   "items": [
+    {
+     "id": "med-env-01",
+     "number": 1217,
+     "global_number": 1217,
+     "question": "ما التصرف الصحيح عند انسكاب دم على أرضية غرفة الإنعاش؟",
+     "question_en": "What is the correct action when blood is spilled on the resuscitation room floor?",
+     "options": [
+      "تأمين المنطقة، وارتداء معدات الوقاية، وإزالة الدم ثم تنظيف وتطهير المكان بمطهر مناسب",
+      "تركه حتى نهاية الوردية",
+      "تغطيته بورقة وتركه",
+      "مسحه بيد عارية وبقطعة ورق"
+     ],
+     "options_en": [
+      "Securing the area, putting on PPE, removing the blood, then cleaning and disinfecting the area with an appropriate disinfectant",
+      "Leaving it until the end of the shift",
+      "Covering it with paper and leaving it",
+      "Wiping it with a bare hand and a paper towel"
+     ],
+     "correct_index": 0,
+     "model_answer": "تأمين المنطقة، وارتداء معدات الوقاية، وإزالة الدم ثم تنظيف وتطهير المكان بمطهر مناسب",
+     "model_answer_en": "Securing the area, putting on PPE, removing the blood, then cleaning and disinfecting the area with an appropriate disinfectant",
+     "rationale": "الانسكاب الدموي خطر تعرض مهني ومصدر تلوث بيئي. الإجراء: تحديد المنطقة ومنع المرور، معدات وقاية مناسبة، إزالة السائل بمواد ماصة، تنظيف ثم تطهير بمطهر فعال ضد ما يحمله الدم (بما في ذلك الأبواغ عند الاشتباه)، والتخلص من النفايات كنفايات معدية.",
+     "rationale_en": "A blood spill is an occupational exposure risk and an environmental contamination source. The procedure: cordon the area, wear appropriate PPE, absorb and remove the fluid, clean and then disinfect with an agent effective against bloodborne organisms (including spores where suspected), and discard the waste as infectious waste.",
+     "source": "en-cdc-env",
+     "source_locator": "Blood spill management — secure the area, wear PPE, remove the blood, then clean and disinfect",
+     "source_label": "CDC — Guidelines for Environmental Infection Control in Health-Care Facilities (2003)",
+     "source_url": "https://www.cdc.gov/infection-control/hcp/environmental-control/index.html",
+     "origin": "share item 298",
+     "fixed": true,
+     "also": [],
+     "sp": "",
+     "unit": ""
+    },
+    {
+     "id": "med-env-02",
+     "number": 1218,
+     "global_number": 1218,
+     "question": "ما الترتيب الصحيح للتعامل مع سطح ملوث بالدم أو اللعاب قبل إعادة استخدامه؟",
+     "question_en": "What is the correct order of steps for a surface contaminated with blood or saliva before it is reused?",
+     "options": [
+      "التطهير أولًا ثم التنظيف عند الحاجة",
+      "التنظيف لإزالة المواد العضوية، ثم التطهير بالمطهر المناسب",
+      "الرش بعطر ثم المسح",
+      "التجفيف فقط"
+     ],
+     "options_en": [
+      "Disinfect first, then clean if needed",
+      "Clean to remove organic matter, then disinfect with an appropriate agent",
+      "Spray with fragrance and wipe",
+      "Dry only"
+     ],
+     "correct_index": 1,
+     "model_answer": "التنظيف لإزالة المواد العضوية، ثم التطهير بالمطهر المناسب",
+     "model_answer_en": "Clean to remove organic matter, then disinfect with an appropriate agent",
+     "rationale": "المواد العضوية تحمي الميكروبات وتبطل فاعلية المطهر، لذلك التنظيف يسبق التطهير دائمًا. الترتيب المعكوس يعطي إحساسًا بالنظافة دون فاعلية حقيقية، وهو خطأ متكرر في تدقيق الممارسة.",
+     "rationale_en": "Organic matter shields microorganisms and defeats the disinfectant, so cleaning always precedes disinfection. The reverse order gives an impression of cleanliness without real efficacy, and it is a frequent finding in practice audits.",
+     "source": "en-cdc-ds",
+     "source_locator": "Cleaning before disinfection — organic matter must be removed for the disinfectant to act",
+     "source_label": "CDC — Guideline for Disinfection and Sterilization in Healthcare Facilities (2008)",
+     "source_url": "https://www.cdc.gov/infection-control/hcp/disinfection-sterilization/index.html",
+     "origin": "share item 327",
+     "fixed": true,
+     "also": [],
+     "sp": "",
+     "unit": ""
+    },
+    {
+     "id": "med-env-03",
+     "number": 1219,
+     "global_number": 1219,
+     "question": "ما التصرف الصحيح عند استخدام جهاز تنظيف الأدوات بالموجات فوق الصوتية (Ultrasonic Cleaner)؟",
+     "question_en": "What is the correct practice when using an ultrasonic cleaner for instruments?",
+     "options": [
+      "وضع الأدوات النظيفة والمعقمة بداخله",
+      "وضع اليد داخل الجهاز أثناء تشغيله",
+      "استخدامه وفق تعليمات الشركة مع إغلاق الغطاء وارتداء معدات الوقاية المناسبة",
+      "استخدامه بديلًا عن التعقيم النهائي"
+     ],
+     "options_en": [
+      "Placing clean and sterile instruments inside it",
+      "Putting a hand inside the unit while it is running",
+      "Using it per the manufacturer instructions with the lid closed and appropriate PPE worn",
+      "Using it as a substitute for final sterilization"
+     ],
+     "correct_index": 2,
+     "model_answer": "استخدامه وفق تعليمات الشركة مع إغلاق الغطاء وارتداء معدات الوقاية المناسبة",
+     "model_answer_en": "Using it per the manufacturer instructions with the lid closed and appropriate PPE worn",
+     "rationale": "الموجات فوق الصوتية خطوة تنظيف تسبق التطهير أو التعقيم ولا تُغني عنهما. تُستخدم بالغطاء مغلقًا لتقليل الرشّ والهباء، مع معدات وقاية، وبمحلول مناسب وفق تعليمات المصنّع، ولا تُوضع فيها أدوات معقمة جاهزة للاستخدام.",
+     "rationale_en": "Ultrasonication is a cleaning step before disinfection or sterilization and does not replace either. It is used with the lid closed to reduce splashing and aerosols, with PPE, and with a suitable solution per the manufacturer instructions; sterile ready-to-use instruments are never placed in it.",
+     "source": "en-cdc-dental",
+     "source_locator": "Dental reprocessing — ultrasonic cleaner used per manufacturer instructions with lid closed and appropriate PPE",
+     "source_label": "CDC — Summary of Infection Prevention Practices in Dental Settings",
+     "source_url": "https://www.cdc.gov/dental-infection-control/hcp/summary/index.html",
+     "origin": "share item 321",
+     "fixed": true,
+     "also": [],
+     "sp": "",
+     "unit": ""
+    },
+    {
+     "id": "med-env-04",
+     "number": 1220,
+     "global_number": 1220,
+     "question": "ما التصرف الصحيح عند وجود ملابس أو مفروشات ملوثة بالدم؟",
+     "question_en": "What is the correct handling of clothing or linen soiled with blood?",
+     "options": [
+      "وضعها على الأرض أو الكراسي حتى يُنقل",
+      "نقلها ملاصقة للزي الشخصي",
+      "هز المفروشات بقوة لإزالة الأوساخ",
+      "التعامل معها بحذر لتجنب نشر الملوثات، واستخدام معدات الوقاية المناسبة، وتعبئتها في مكان الاستخدام"
+     ],
+     "options_en": [
+      "Leaving it on the floor or on chairs until it is moved",
+      "Carrying it against one's uniform",
+      "Shaking the linen vigorously to remove the soil",
+      "Handling it carefully to avoid spreading contamination, wearing appropriate PPE, and bagging it at the point of use"
+     ],
+     "correct_index": 3,
+     "model_answer": "التعامل معها بحذر لتجنب نشر الملوثات، واستخدام معدات الوقاية المناسبة، وتعبئتها في مكان الاستخدام",
+     "model_answer_en": "Handling it carefully to avoid spreading contamination, wearing appropriate PPE, and bagging it at the point of use",
+     "rationale": "هز الملوث ينشر الرذاذ والهباء في الهواء ويوسع دائرة التلوث. القاعدة: تعامل بحذر دون هز، معدات وقاية، وتعبئة في أكياس مناسبة في مكان الاستخدام، وفصل الملوث عن النظيف في المسار والتخزين.",
+     "rationale_en": "Shaking soiled linen aerosolises contamination and widens the contaminated area. The rule: handle it without shaking, wear PPE, bag it in suitable bags at the point of use, and keep soiled and clean linen separate in transport and storage.",
+     "source": "en-cdc-iso",
+     "source_locator": "Soiled linen — handled carefully to avoid aerosol spread and bagged at the point of use",
+     "source_label": "CDC — Guideline for Isolation Precautions in Healthcare Settings (2007)",
+     "source_url": "https://www.cdc.gov/infection-control/hcp/isolation-precautions/index.html",
+     "origin": "share item 17",
+     "fixed": true,
+     "also": [],
+     "sp": "",
+     "unit": ""
+    }
+   ]
+  },
+  {
+   "id": "med-isolation",
+   "title": "العزل والنقل",
+   "type": "",
+   "source_ids": [
+    "en-cdc-iso",
+    "en-cdc-cdiff"
+   ],
+   "items": [
+    {
+     "id": "med-isolation-01",
+     "number": 1221,
+     "global_number": 1221,
+     "question": "ما التصرف الصحيح عند نقل مريض مشتبه بإصابته بمرض معدٍ إلى الأشعة؟",
+     "question_en": "What is the correct action when transporting a patient with a suspected infectious disease to radiology?",
+     "options": [
+      "إخطار القسم مسبقًا، وتقليل النقل إلى الضروري، واتباع احتياطات النقل والتنظيف بعد انتهاء الفحص",
+      "السماح للمريض باستخدام غرفة الانتظار المشتركة",
+      "إلغاء احتياطات العزل أثناء النقل",
+      "نقله دون إخطار قسم الأشعة"
+     ],
+     "options_en": [
+      "Notifying the department in advance, limiting transport to what is necessary, and following transport precautions and cleaning after the examination",
+      "Letting the patient use the shared waiting area",
+      "Cancelling isolation precautions during transport",
+      "Transporting without notifying radiology"
+     ],
+     "correct_index": 0,
+     "model_answer": "إخطار القسم مسبقًا، وتقليل النقل إلى الضروري، واتباع احتياطات النقل والتنظيف بعد انتهاء الفحص",
+     "model_answer_en": "Notifying the department in advance, limiting transport to what is necessary, and following transport precautions and cleaning after the examination",
+     "rationale": "الإخطار المسبق يسمح بتجهيز الغرفة وتنظيم الوقت لتقليل تعرض المرضى الآخرين، ويُحدد مسار النقل ومعدات الوقاية المطلوبة. بعد الفحص تُنظَّف وتُطهَّر الأسطح التي لامسها المريض وفق الاحتياطات المطبقة.",
+     "rationale_en": "Advance notice lets the department prepare the room and schedule to minimise exposure of other patients, and it determines the transport route and the PPE required. After the examination, surfaces the patient touched are cleaned and disinfected according to the precautions in place.",
+     "source": "en-cdc-iso",
+     "source_locator": "Patient transport — notify the receiving department, limit transport and apply precautions during and after transfer",
+     "source_label": "CDC — Guideline for Isolation Precautions in Healthcare Settings (2007)",
+     "source_url": "https://www.cdc.gov/infection-control/hcp/isolation-precautions/index.html",
+     "origin": "share item 303",
+     "fixed": true,
+     "also": [],
+     "sp": "",
+     "unit": ""
+    },
+    {
+     "id": "med-isolation-02",
+     "number": 1222,
+     "global_number": 1222,
+     "question": "ما التصرف الصحيح عند سعال مريض داخل منشأة صحية؟",
+     "question_en": "What is the correct action when a patient coughs in a healthcare facility?",
+     "options": [
+      "تجاهل السعال إذا لم توجد حرارة",
+      "تشجيع المريض على تغطية الفم والأنف عند السعال، ونظافة اليدين، واتباع إجراءات التحكم في مصدر العدوى",
+      "إعطاؤه قفازات فقط",
+      "نقله مباشرة إلى غرفة العمليات"
+     ],
+     "options_en": [
+      "Ignore the cough if there is no fever",
+      "Encouraging the patient to cover mouth and nose when coughing, hand hygiene, and following source-control measures",
+      "Giving the patient gloves only",
+      "Taking the patient straight to theatre"
+     ],
+     "correct_index": 1,
+     "model_answer": "تشجيع المريض على تغطية الفم والأنف عند السعال، ونظافة اليدين، واتباع إجراءات التحكم في مصدر العدوى",
+     "model_answer_en": "Encouraging the patient to cover mouth and nose when coughing, hand hygiene, and following source-control measures",
+     "rationale": "آداب السعال والتحكم في مصدر العدوى يقللان انتشار الرذاذ في أول نقطة تواصل: منديل أو الكوع، نظافة اليدين، كمامة طبية على المريض عند الاحتمال، وفصل المسافة عن الآخرين، مع تعليمات واضحة في مناطق الانتظار.",
+     "rationale_en": "Cough etiquette and source control reduce droplet spread at the first point of contact: a tissue or the elbow, hand hygiene, a medical mask on the patient when infection is possible, and separation from others, with clear instructions in waiting areas.",
+     "source": "en-cdc-iso",
+     "source_locator": "Respiratory hygiene / cough etiquette — source control at the point of first contact",
+     "source_label": "CDC — Guideline for Isolation Precautions in Healthcare Settings (2007)",
+     "source_url": "https://www.cdc.gov/infection-control/hcp/isolation-precautions/index.html",
+     "origin": "share item 16",
+     "fixed": true,
+     "also": [],
+     "sp": "",
+     "unit": ""
+    },
+    {
+     "id": "med-isolation-03",
+     "number": 1223,
+     "global_number": 1223,
+     "question": "ما الإجراء الصحيح عند التعامل مع مريض مصاب بإسهال يُشتبه في ارتباطه بعدوى المطثية العسيرة (C. difficile)؟",
+     "question_en": "What is the correct action for a patient with diarrhoea suspected to be C. difficile?",
+     "options": [
+      "استخدام أدوات الرعاية نفسها مع المرضى الآخرين",
+      "الاكتفاء بالمستحضر الكحولي في جميع الحالات",
+      "تطبيق احتياطات التلامس، وغسل اليدين بالماء والصابون وفق الإرشادات، مع التنظيف والتطهير المناسبين",
+      "عدم عزل المريض حتى ظهور النتيجة النهائية"
+     ],
+     "options_en": [
+      "Using the same care items for other patients",
+      "Relying on alcohol-based hand rub in all cases",
+      "Applying contact precautions with soap-and-water hand hygiene as indicated, together with appropriate cleaning and disinfection",
+      "Not isolating the patient until the final result is available"
+     ],
+     "correct_index": 2,
+     "model_answer": "تطبيق احتياطات التلامس، وغسل اليدين بالماء والصابون وفق الإرشادات، مع التنظيف والتطهير المناسبين",
+     "model_answer_en": "Applying contact precautions with soap-and-water hand hygiene as indicated, together with appropriate cleaning and disinfection",
+     "rationale": "أبواغ C. difficile لا يقتلها الكحول: تُطبق احتياطات التلامس من لحظة الاشتباه، ويُغسل اليدان بالماء والصابون، ويُستخدم مطهر له تأثير على الأبواغ (مثل الهيبوكلوريت) للأسطح والأدوات، مع مراجعة المضادات الحيوية.",
+     "rationale_en": "C. difficile spores are not killed by alcohol: contact precautions start at suspicion, hands are washed with soap and water, a sporicidal agent such as hypochlorite is used for surfaces and equipment, and antibiotic therapy is reviewed.",
+     "source": "en-cdc-cdiff",
+     "source_locator": "C. difficile — contact precautions with soap-and-water hand hygiene and appropriate environmental disinfection",
+     "source_label": "CDC — C. difficile Infection: Clinical Guidance",
+     "source_url": "https://www.cdc.gov/c-diff/hcp/clinical-guidance/index.html",
+     "origin": "share item 40",
+     "fixed": true,
+     "also": [],
+     "sp": "",
+     "unit": ""
+    }
+   ]
   }
  ]
 }

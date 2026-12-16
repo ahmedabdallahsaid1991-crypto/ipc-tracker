@@ -231,10 +231,10 @@ window.IPCShuffle = (function () {
     for (var i = 0; i < options.length; i++) if (POS.test(String(options[i] || ''))) return true;
     return false;
   }
-  function order(id, options) {
+  function order(id, options, fixed) {
     var n = options ? options.length : 0;
     var base = identity(n);
-    if (refersToPosition(options)) return base;
+    if (fixed || refersToPosition(options)) return base;
     var r = rnd(hash(String(id || '')));
     for (var j = n - 1; j > 0; j--) { var k = Math.floor(r() * (j + 1)); var t = base[j]; base[j] = base[k]; base[k] = t; }
     var same = true;

@@ -104,7 +104,7 @@
           items: (s.items || []).map(function (it) {
             return {
               id: it.id, n: it.global_number || it.number || 0, unit: it.unit || '', sp: it.sp || '',
-              also: Array.isArray(it.also) ? it.also : [],
+              also: Array.isArray(it.also) ? it.also : [], fixed: !!it.fixed,
               q: it.question || it.term || '', options: it.options || [],
               answer: (it.correct_index == null ? null : it.correct_index),
               model: it.model_answer || '', rat: it.rationale || '',
@@ -141,7 +141,7 @@
           if (!x) return;
           var list = (Array.isArray(x) ? x : (x.sections || [])).map(function (s2) {
             return { id: s2.id, title: s2.title || s2.id, type: s2.type || '', items: (s2.items || []).map(function (it) {
-              return { id: it.id, n: it.global_number || it.number || 0, unit: it.unit || '', sp: it.sp || '', also: [],
+              return { id: it.id, n: it.global_number || it.number || 0, unit: it.unit || '', sp: it.sp || '', also: [], fixed: !!it.fixed,
                 q: it.question || it.term || '', options: it.options || [], answer: (it.correct_index == null ? null : it.correct_index),
                 model: it.model_answer || '', rat: it.rationale || '', source: it.source || '', source_label: it.source_label || '', source_url: it.source_url || '' };
             }) };
@@ -157,12 +157,14 @@
   var ALL_DEPTS = 'بدون قسم محدد';
   function deptLabel(d) { return d === ALL_DEPTS ? 'بدون قسم محدد — امتحان عام' : d; }
   function deptList() {
+    if (state.track === 'ipc') return [ALL_DEPTS];
     var list = (structure && Array.isArray(structure.departments)) ? structure.departments.slice() : [];
     Object.keys(DEPT_SEC).forEach(function (d) { if (list.indexOf(d) < 0) list.push(d); });
     list.unshift(ALL_DEPTS);
     return list;
   }
   function sectionsFor(dept) {
+    if (state.track === 'ipc') return (curBank() || []).map(function (s) { return s.id; });
     if (dept === ALL_DEPTS) { var all = GEN.slice(); (curBank() || []).forEach(function (s) { if (all.indexOf(s.id) < 0) all.push(s.id); }); return all; }
     return GEN.concat(DEPT_SEC[dept] || []);
   }
@@ -233,7 +235,7 @@
       }
       if (picked.length < cfg.size) takeFrom(cand, cfg.size - picked.length);
       /* تكوين الامتحان: سؤال من كل احتياطي من التسعة + ٦ أسئلة عامة (أقل امتحان 15) */
-      if (cfg.size >= SP_MIN) {
+      if (cfg.size >= SP_MIN && pool.some(function (x) { return x.it.sp; })) {
         var keep = [];
         function pickReq(filter) {
           var c = cand.filter(function (p) { return filter(p) && !inExam[p.it.id] && keep.indexOf(p) < 0; });
@@ -310,7 +312,7 @@
         no: e + 1,
         qs: picked.map(function (p, i) {
           return {
-            n: i + 1, id: p.it.id, secId: p.sec.id, secTitle: p.sec.title, type: p.sec.type, sp: p.it.sp || '', unit: p.it.unit || '',
+            n: i + 1, id: p.it.id, secId: p.sec.id, secTitle: p.sec.title, type: p.sec.type, sp: p.it.sp || '', unit: p.it.unit || '', fixed: !!p.it.fixed,
             q: p.it.q, options: p.it.options, answer: p.it.answer, model: p.it.model, rat: p.it.rat, lv: p.lv,
             src: p.it.source_label || '', srcUrl: p.it.source_url || '',
             answerText: p.it.answer != null && p.it.options.length ? (p.it.options[p.it.answer] || '') : p.it.model
@@ -628,7 +630,7 @@
   /* ترتيب عرض الاختيارات — ثابت لكل سؤال، ومفتاح الإجابة ما بيتغيرش */
   function ordOf(q) {
     var n = (q && q.options) ? q.options.length : 0;
-    if (window.IPCShuffle) return window.IPCShuffle.order(q.id, q.options);
+    if (window.IPCShuffle) return window.IPCShuffle.order(q.id, q.options, !!q.fixed);
     var o = []; for (var i = 0; i < n; i++) o.push(i); return o;
   }
   function posOf(od, idx) { return window.IPCShuffle ? window.IPCShuffle.posOf(od, idx) : idx; }
