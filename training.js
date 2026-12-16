@@ -167,6 +167,19 @@ window.IPCTraining = (function () {
   }
 
   function loadBank() {
+    if (window.IPC_BANK_SERVER === true && window.IPCCloud && window.IPCCloud.loadBank) {
+      return window.IPCCloud.loadBank('med').then(function (r) {
+        var secs = (r && Array.isArray(r.sections)) ? r.sections : [];
+        if (!secs.length) return loadBankFiles();
+        bank.sections = secs.map(normSection);
+        var dn = 0;
+        bank.sections.forEach(function (s) { s.items.forEach(function (it) { it.dn = ++dn; }); });
+        applyKeys();
+      }).catch(function () { return loadBankFiles(); });
+    }
+    return loadBankFiles();
+  }
+  function loadBankFiles() {
     return Promise.all([
       fetch('./questions.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }),
       fetch('./bank-extra.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
