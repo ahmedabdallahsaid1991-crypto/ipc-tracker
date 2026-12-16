@@ -109,6 +109,13 @@
           })
         };
       });
+      /* أقسام الدليل القومي بتدخل نطاق كل قسم تلقائيًا */
+      bank.forEach(function (s) {
+        if (String(s.id).indexOf('guide-') === 0) {
+          if (GEN.indexOf(s.id) < 0) GEN.push(s.id);
+          if (!DEF_CATS[s.id]) DEF_CATS[s.id] = [3, 3, 2, 2];
+        }
+      });
       var dn = 0;
       bank.forEach(function (s) { s.items.forEach(function (it) { it.dn = ++dn; }); });
       var byUnit = {};

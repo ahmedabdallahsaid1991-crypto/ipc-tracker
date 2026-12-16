@@ -7449,10 +7449,10 @@
     "model_answer_en": "The laundry policy prohibits smoking, eating and drinking in the work areas and requires personal cleanliness and hand hygiene before handling clean linen and after handling soiled linen, so contamination does not pass from soiled to clean.",
     "reviewer_note": "",
     "unit": "u20",
-    "source": "ar-ipc-part2",
+    "source": "facility-policy",
     "source_locator": "سياسة المغسلة — تعليمات العاملين، ص 36",
-    "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
-    "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf",
+    "source_label": "سياسات مكافحة العدوى بالمستشفى — نسخة المنشأة",
+    "source_url": "",
     "sp": "tex"
    },
    {
@@ -7478,10 +7478,10 @@
     "model_answer_en": "Manual washing and sorting expose the worker to splashes of dirt and droplets, so heavy-duty gloves, gowns, aprons and eye protection are worn.",
     "reviewer_note": "",
     "unit": "u20",
-    "source": "ar-ipc-part2",
+    "source": "facility-policy",
     "source_locator": "سياسة المغسلة — تعليمات العاملين، ص 36",
-    "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
-    "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf",
+    "source_label": "سياسات مكافحة العدوى بالمستشفى — نسخة المنشأة",
+    "source_url": "",
     "sp": "tex"
    },
    {
@@ -7507,10 +7507,10 @@
     "model_answer_en": "Handling soiled linen and sharps makes laundry staff an exposed group for hepatitis B and tetanus, and vaccination with documentation is part of protecting them.",
     "reviewer_note": "",
     "unit": "u20",
-    "source": "ar-ipc-part2",
+    "source": "facility-policy",
     "source_locator": "سياسة المغسلة — تعليمات العاملين، ص 36",
-    "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
-    "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf",
+    "source_label": "سياسات مكافحة العدوى بالمستشفى — نسخة المنشأة",
+    "source_url": "",
     "sp": "tex"
    },
    {
@@ -7536,10 +7536,10 @@
     "model_answer_en": "Negative pressure in the dirty receiving area stops microorganisms spreading to other areas, and positive pressure in the clean and storage areas protects clean linen, with staff moving from dirty to clean.",
     "reviewer_note": "",
     "unit": "u20",
-    "source": "ar-ipc-part2",
+    "source": "facility-policy",
     "source_locator": "سياسة المغسلة — شروط المغسلة، ص 36",
-    "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
-    "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf",
+    "source_label": "سياسات مكافحة العدوى بالمستشفى — نسخة المنشأة",
+    "source_url": "",
     "sp": "tex"
    },
    {
@@ -7565,10 +7565,10 @@
     "model_answer_en": "Collecting at the bedside in a fluid-impervious container prevents airborne spread of microorganisms and protects patient-care surfaces from contamination.",
     "reviewer_note": "",
     "unit": "u20",
-    "source": "ar-ipc-part2",
+    "source": "facility-policy",
     "source_locator": "سياسة المغسلة — أساسيات التعامل مع البياضات، ص 36",
-    "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
-    "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf",
+    "source_label": "سياسات مكافحة العدوى بالمستشفى — نسخة المنشأة",
+    "source_url": "",
     "also": [
      "u08",
      "u11",
@@ -7608,10 +7608,10 @@
     "model_answer_en": "Rinsing in patient-care areas spreads contamination into sinks and the patient's immediate environment; organic matter is therefore scraped into a designated toilet and the linen goes soiled to the laundry.",
     "reviewer_note": "",
     "unit": "u20",
-    "source": "ar-ipc-part2",
+    "source": "facility-policy",
     "source_locator": "سياسة المغسلة — أساسيات التعامل مع البياضات، ص 36",
-    "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
-    "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf",
+    "source_label": "سياسات مكافحة العدوى بالمستشفى — نسخة المنشأة",
+    "source_url": "",
     "also": [
      "u08",
      "u11",
@@ -7651,10 +7651,10 @@
     "model_answer_en": "A soiled linen bag weighs at most 20 kg and is filled to no more than three quarters, so it can be carried and handled safely without tearing or spilling.",
     "reviewer_note": "",
     "unit": "u20",
-    "source": "ar-ipc-part2",
+    "source": "facility-policy",
     "source_locator": "سياسة المغسلة — أساسيات التعامل مع البياضات، ص 36",
-    "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
-    "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf",
+    "source_label": "سياسات مكافحة العدوى بالمستشفى — نسخة المنشأة",
+    "source_url": "",
     "also": [
      "u08",
      "u11",
@@ -7694,10 +7694,10 @@
     "model_answer_en": "Carrying the bag away from the body prevents contamination of clothing and skin, and the designated container keeps corridors and patient areas clean.",
     "reviewer_note": "",
     "unit": "u20",
-    "source": "ar-ipc-part2",
+    "source": "facility-policy",
     "source_locator": "سياسة المغسلة — أساسيات التعامل مع البياضات، ص 36",
-    "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
-    "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf",
+    "source_label": "سياسات مكافحة العدوى بالمستشفى — نسخة المنشأة",
+    "source_url": "",
     "also": [
      "u08",
      "u11",
@@ -7737,10 +7737,10 @@
     "model_answer_en": "Folding edges to the middle prevents contamination dispersing into the air and onto surfaces, and tucking wet parts inside stops them touching the worker or other linen.",
     "reviewer_note": "",
     "unit": "u20",
-    "source": "ar-ipc-part2",
+    "source": "facility-policy",
     "source_locator": "سياسة المغسلة — أساسيات التعامل مع البياضات، ص 36",
-    "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
-    "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf",
+    "source_label": "سياسات مكافحة العدوى بالمستشفى — نسخة المنشأة",
+    "source_url": "",
     "also": [
      "u08",
      "u11",
@@ -7780,10 +7780,10 @@
     "model_answer_en": "Thermal washing at 70 to 80 °C for at least 10 minutes achieves thermal disinfection of textiles, provided machines are not overloaded and the time is counted after the heating phase.",
     "reviewer_note": "",
     "unit": "u20",
-    "source": "ar-ipc-part2",
+    "source": "facility-policy",
     "source_locator": "سياسة المغسلة — الغسيل والتجفيف، ص 36",
-    "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
-    "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf",
+    "source_label": "سياسات مكافحة العدوى بالمستشفى — نسخة المنشأة",
+    "source_url": "",
     "sp": "tex"
    }
   ]
@@ -7823,10 +7823,10 @@
     "model_answer_en": "The disinfectant policy specifies alcohol at 60% to 90% for hand antisepsis and for skin disinfection before intravenous or intramuscular injection, and it is left to dry before puncture.",
     "reviewer_note": "",
     "unit": "u05",
-    "source": "ar-ipc-part2",
+    "source": "facility-policy",
     "source_locator": "سياسة المطهرات — الكحول 60–90%",
-    "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
-    "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf",
+    "source_label": "سياسات مكافحة العدوى بالمستشفى — نسخة المنشأة",
+    "source_url": "",
     "sp": "inj"
    },
    {
@@ -7852,10 +7852,10 @@
     "model_answer_en": "The policy explicitly lists disinfecting cannula and central catheter hubs and the rubber caps of medicine and fluid containers with alcohol, which prevents microorganisms entering the bloodstream or the medicine.",
     "reviewer_note": "",
     "unit": "u05",
-    "source": "ar-ipc-part2",
+    "source": "facility-policy",
     "source_locator": "سياسة المطهرات — استخدامات الكحول",
-    "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
-    "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf",
+    "source_label": "سياسات مكافحة العدوى بالمستشفى — نسخة المنشأة",
+    "source_url": "",
     "sp": "inj"
    },
    {
@@ -7881,10 +7881,10 @@
     "model_answer_en": "The rubber cap is a repeatedly touched contaminated surface; disinfecting it with alcohol before each entry and letting it dry prevents contaminating the medicine and introducing microorganisms into the vial.",
     "reviewer_note": "",
     "unit": "u05",
-    "source": "ar-ipc-part2",
+    "source": "facility-policy",
     "source_locator": "سياسة المطهرات — تطهير الغطاء المطاطي",
-    "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
-    "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf",
+    "source_label": "سياسات مكافحة العدوى بالمستشفى — نسخة المنشأة",
+    "source_url": "",
     "sp": "inj"
    },
    {
@@ -7910,10 +7910,10 @@
     "model_answer_en": "The safe injection policy requires sterile blades and safety-engineered needles to reduce needlestick injury, with the person observed during the draw, and sharps then disposed of under the medical waste policy.",
     "reviewer_note": "",
     "unit": "u05",
-    "source": "ar-ipc-part2",
+    "source": "facility-policy",
     "source_locator": "سياسة سحب الدم والحقن الآمن",
-    "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
-    "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf",
+    "source_label": "سياسات مكافحة العدوى بالمستشفى — نسخة المنشأة",
+    "source_url": "",
     "sp": "inj"
    },
    {
@@ -7939,10 +7939,10 @@
     "model_answer_en": "Discarding the glove in the hazardous waste bag at the point of generation prevents contamination spreading, and hand hygiene follows immediately: washing with soap and water, or alcohol rub if hands are not visibly soiled.",
     "reviewer_note": "",
     "unit": "u05",
-    "source": "ar-ipc-part2",
+    "source": "facility-policy",
     "source_locator": "سياسة سحب الدم — التخلص من القفازات",
-    "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
-    "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf",
+    "source_label": "سياسات مكافحة العدوى بالمستشفى — نسخة المنشأة",
+    "source_url": "",
     "sp": "ppe"
    }
   ]
@@ -7983,10 +7983,10 @@
     "model_answer_en": "The cleaning and disinfection policy specifies for large spills: absorb the material first with cloths, then disinfect the area with a concentrated solution of 110 ml chlorine per litre of water, and discard the absorbent material in the red bag.",
     "reviewer_note": "",
     "unit": "u07",
-    "source": "ar-ipc-part2",
+    "source": "facility-policy",
     "source_locator": "سياسة التنظيف والتطهير — الانسكابات",
-    "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
-    "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf",
+    "source_label": "سياسات مكافحة العدوى بالمستشفى — نسخة المنشأة",
+    "source_url": "",
     "sp": "env"
    },
    {
@@ -8012,10 +8012,10 @@
     "model_answer_en": "The policy requires all cleaning staff to receive the recommended vaccinations and to be trained in the use of personal protective equipment, with uniforms and equipment provided, because they have the highest exposure to environmental contamination.",
     "reviewer_note": "",
     "unit": "u07",
-    "source": "ar-ipc-part2",
+    "source": "facility-policy",
     "source_locator": "سياسة النظافة — تدريب وتحصين عمال النظافة",
-    "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
-    "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf",
+    "source_label": "سياسات مكافحة العدوى بالمستشفى — نسخة المنشأة",
+    "source_url": "",
     "sp": "env"
    },
    {
@@ -8301,10 +8301,10 @@
     "model_answer_en": "The environmental cleaning policy sets the order from least to most soiled: administrative offices, then ordinary patient rooms, then isolation rooms, and the toilets last, so contamination does not move into cleaner areas.",
     "reviewer_note": "",
     "unit": "u07",
-    "source": "ar-ipc-part2",
+    "source": "facility-policy",
     "source_locator": "سياسة تنظيف وتطهير البيئة IPC 12، ص 29",
-    "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
-    "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf",
+    "source_label": "سياسات مكافحة العدوى بالمستشفى — نسخة المنشأة",
+    "source_url": "",
     "sp": "env"
    },
    {
@@ -8330,10 +8330,10 @@
     "model_answer_en": "Cleaning from top to bottom lets attached particles fall to the floor and be cleaned last, rather than landing again on surfaces already cleaned.",
     "reviewer_note": "",
     "unit": "u07",
-    "source": "ar-ipc-part2",
+    "source": "facility-policy",
     "source_locator": "سياسة تنظيف وتطهير البيئة IPC 12، ص 29",
-    "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
-    "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf",
+    "source_label": "سياسات مكافحة العدوى بالمستشفى — نسخة المنشأة",
+    "source_url": "",
     "sp": "env"
    },
    {
@@ -8359,10 +8359,10 @@
     "model_answer_en": "Dry dusting and sweeping disperse dirt and microorganisms into the air; the policy requires wet wiping, rinsing and drying, and any vacuum used must have a high-efficiency filter.",
     "reviewer_note": "",
     "unit": "u07",
-    "source": "ar-ipc-part2",
+    "source": "facility-policy",
     "source_locator": "سياسة تنظيف وتطهير البيئة IPC 12، ص 29",
-    "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
-    "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf",
+    "source_label": "سياسات مكافحة العدوى بالمستشفى — نسخة المنشأة",
+    "source_url": "",
     "sp": "env"
    },
    {
@@ -8388,10 +8388,10 @@
     "model_answer_en": "A single cloth transfers microorganisms between surfaces, and a dirty solution becomes a source of contamination itself; cloths are therefore dedicated and colour-coded and solutions replaced as they soil.",
     "reviewer_note": "",
     "unit": "u07",
-    "source": "ar-ipc-part2",
+    "source": "facility-policy",
     "source_locator": "سياسة تنظيف وتطهير البيئة IPC 12، ص 29",
-    "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
-    "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf",
+    "source_label": "سياسات مكافحة العدوى بالمستشفى — نسخة المنشأة",
+    "source_url": "",
     "sp": "env"
    },
    {
@@ -8417,10 +8417,10 @@
     "model_answer_en": "Carpet retains dirt and moisture and is hard to disinfect, so the policy does not allow it in areas where patients are present.",
     "reviewer_note": "",
     "unit": "u07",
-    "source": "ar-ipc-part2",
+    "source": "facility-policy",
     "source_locator": "سياسة تنظيف وتطهير البيئة IPC 12، ص 29",
-    "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
-    "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf",
+    "source_label": "سياسات مكافحة العدوى بالمستشفى — نسخة المنشأة",
+    "source_url": "",
     "sp": "env"
    },
    {
@@ -8446,10 +8446,10 @@
     "model_answer_en": "The warning sign is a basic safety measure during and after cleaning, because a wet floor is a slipping hazard for patients and staff.",
     "reviewer_note": "",
     "unit": "u07",
-    "source": "ar-ipc-part2",
+    "source": "facility-policy",
     "source_locator": "سياسة تنظيف وتطهير البيئة IPC 12، ص 29",
-    "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
-    "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf",
+    "source_label": "سياسات مكافحة العدوى بالمستشفى — نسخة المنشأة",
+    "source_url": "",
     "sp": "env"
    },
    {
@@ -8475,10 +8475,10 @@
     "model_answer_en": "Plants, dried flowers and vase water are a reservoir for fungi and bacteria, especially Pseudomonas, and the risk is greater for immunocompromised patients, so the policy excludes them from care areas.",
     "reviewer_note": "",
     "unit": "u07",
-    "source": "ar-ipc-part2",
+    "source": "facility-policy",
     "source_locator": "سياسة تنظيف وتطهير البيئة IPC 12، ص 29",
-    "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
-    "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf",
+    "source_label": "سياسات مكافحة العدوى بالمستشفى — نسخة المنشأة",
+    "source_url": "",
     "sp": "env"
    },
    {
@@ -8504,10 +8504,10 @@
     "model_answer_en": "Multiple buckets prevent reuse of dirty water, and dedicating equipment to each department, with isolation and bathroom equipment marked separately, stops microorganisms moving between areas.",
     "reviewer_note": "",
     "unit": "u07",
-    "source": "ar-ipc-part2",
+    "source": "facility-policy",
     "source_locator": "سياسة تنظيف وتطهير البيئة IPC 12 — أدوات النظافة، ص 30",
-    "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
-    "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf",
+    "source_label": "سياسات مكافحة العدوى بالمستشفى — نسخة المنشأة",
+    "source_url": "",
     "sp": "env"
    },
    {
@@ -8533,10 +8533,10 @@
     "model_answer_en": "The policy requires staff assigned to each department or floor in adequate numbers around the clock, because understaffing means rushed cleaning and undisinfected surfaces.",
     "reviewer_note": "",
     "unit": "u07",
-    "source": "ar-ipc-part2",
+    "source": "facility-policy",
     "source_locator": "سياسة تنظيف وتطهير البيئة IPC 12 — طاقم النظافة، ص 29",
-    "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
-    "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf",
+    "source_label": "سياسات مكافحة العدوى بالمستشفى — نسخة المنشأة",
+    "source_url": "",
     "sp": "env"
    },
    {
@@ -8562,10 +8562,10 @@
     "model_answer_en": "The policy distinguishes heavy-duty gloves (for all cleaning, waste and chemicals) from clean gloves (for isolation rooms, bathrooms and spills), and requires reusable gloves to be cleaned before removal and discarded when torn.",
     "reviewer_note": "",
     "unit": "u02",
-    "source": "ar-ipc-part2",
+    "source": "facility-policy",
     "source_locator": "سياسة تنظيف وتطهير البيئة IPC 12 — الواقيات الشخصية، ص 30",
-    "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
-    "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf",
+    "source_label": "سياسات مكافحة العدوى بالمستشفى — نسخة المنشأة",
+    "source_url": "",
     "sp": "ppe"
    },
    {
@@ -8591,10 +8591,10 @@
     "model_answer_en": "Contaminated liquids on the floor reach the foot through ordinary shoes; the policy requires fluid-impervious rubber footwear cleaned and disinfected after each use.",
     "reviewer_note": "",
     "unit": "u02",
-    "source": "ar-ipc-part2",
+    "source": "facility-policy",
     "source_locator": "سياسة تنظيف وتطهير البيئة IPC 12 — الواقيات الشخصية، ص 30",
-    "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
-    "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf",
+    "source_label": "سياسات مكافحة العدوى بالمستشفى — نسخة المنشأة",
+    "source_url": "",
     "sp": "ppe"
    },
    {
@@ -8620,10 +8620,10 @@
     "model_answer_en": "The policy handles resource shortage by increasing hand hygiene and keeping at least one metre from respiratory droplet cases, rather than leaving the worker unprotected or stopping the service.",
     "reviewer_note": "",
     "unit": "u02",
-    "source": "ar-ipc-part2",
+    "source": "facility-policy",
     "source_locator": "سياسة تنظيف وتطهير البيئة IPC 12 — ملاحظات الواقيات، ص 30",
-    "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
-    "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf",
+    "source_label": "سياسات مكافحة العدوى بالمستشفى — نسخة المنشأة",
+    "source_url": "",
     "sp": "ppe"
    }
   ]
@@ -8663,10 +8663,10 @@
     "model_answer_en": "The laboratory policy classifies microorganisms into four risk groups; group 2 is a pathogen that infects workers and causes disease, but with low community risk and available treatment and prevention.",
     "reviewer_note": "",
     "unit": "u14",
-    "source": "ar-ipc-part2",
+    "source": "facility-policy",
     "source_locator": "سياسة المختبر الطبي IPC 15 — جدول تصنيف مجموعات الخطر، ص 43",
-    "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
-    "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf"
+    "source_label": "سياسات مكافحة العدوى بالمستشفى — نسخة المنشأة",
+    "source_url": ""
    },
    {
     "id": "l2-02",
@@ -8691,10 +8691,10 @@
     "model_answer_en": "The policy requires a biohazard sign at the entrance and on internal doors, limits entry to authorised persons, and keeps doors closed to prevent microorganisms spreading into corridors.",
     "reviewer_note": "",
     "unit": "u14",
-    "source": "ar-ipc-part2",
+    "source": "facility-policy",
     "source_locator": "سياسة المختبر الطبي IPC 15 — الدخول إلى المختبر، ص 43",
-    "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
-    "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf"
+    "source_label": "سياسات مكافحة العدوى بالمستشفى — نسخة المنشأة",
+    "source_url": ""
    },
    {
     "id": "l2-03",
@@ -8719,10 +8719,10 @@
     "model_answer_en": "The policy defines the biosafety cabinet as a device that draws air mechanically to prevent infectious aerosols from procedures such as plating, centrifugation and dilution escaping into the room.",
     "reviewer_note": "",
     "unit": "u14",
-    "source": "ar-ipc-part2",
+    "source": "facility-policy",
     "source_locator": "سياسة المختبر الطبي IPC 15 — التعريفات، ص 43",
-    "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
-    "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf"
+    "source_label": "سياسات مكافحة العدوى بالمستشفى — نسخة المنشأة",
+    "source_url": ""
    }
   ]
  },
@@ -8761,10 +8761,10 @@
     "model_answer_en": "A contaminated coat carries microorganisms out of the department; the policy requires a clean buttoned coat while on duty and forbids leaving with it.",
     "reviewer_note": "",
     "unit": "u15",
-    "source": "ar-ipc-part2",
+    "source": "facility-policy",
     "source_locator": "سياسة مصرف الدم IPC 16 — توصيات عامة، ص 51",
-    "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
-    "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf"
+    "source_label": "سياسات مكافحة العدوى بالمستشفى — نسخة المنشأة",
+    "source_url": ""
    },
    {
     "id": "b2-02",
@@ -8789,10 +8789,10 @@
     "model_answer_en": "Eating and drinking in work areas contaminate surfaces and specimens, and food in refrigerators is a direct hazard to blood units, so the guidance prohibits both explicitly.",
     "reviewer_note": "",
     "unit": "u15",
-    "source": "ar-ipc-part2",
+    "source": "facility-policy",
     "source_locator": "سياسة مصرف الدم IPC 16 — توصيات عامة، ص 51",
-    "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
-    "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf"
+    "source_label": "سياسات مكافحة العدوى بالمستشفى — نسخة المنشأة",
+    "source_url": ""
    },
    {
     "id": "b2-03",
@@ -8817,10 +8817,10 @@
     "model_answer_en": "The chair contacts the donor's skin and clothing and may be contaminated with blood; the policy requires cleaning and disinfection between one donor and the next.",
     "reviewer_note": "",
     "unit": "u15",
-    "source": "ar-ipc-part2",
+    "source": "facility-policy",
     "source_locator": "سياسة مصرف الدم IPC 16 — توصيات عامة، ص 51",
-    "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
-    "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf"
+    "source_label": "سياسات مكافحة العدوى بالمستشفى — نسخة المنشأة",
+    "source_url": ""
    },
    {
     "id": "b2-04",
@@ -8845,10 +8845,10 @@
     "model_answer_en": "Labelling is what ties the bag to its donor and test results and protects the recipient; the policy also requires the outer surface to stay uncontaminated and the bag to hang safely during donation.",
     "reviewer_note": "",
     "unit": "u15",
-    "source": "ar-ipc-part2",
+    "source": "facility-policy",
     "source_locator": "سياسة مصرف الدم IPC 16 — إجراءات سحب الدم، ص 51",
-    "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
-    "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf"
+    "source_label": "سياسات مكافحة العدوى بالمستشفى — نسخة المنشأة",
+    "source_url": ""
    },
    {
     "id": "b2-05",
@@ -8873,10 +8873,10 @@
     "model_answer_en": "The closed system prevents air and microorganisms contaminating the blood, immediate sealing with the tube sealer preserves safety, and a contaminated sealer is not used on a new bag before being reprocessed and sterilized.",
     "reviewer_note": "",
     "unit": "u15",
-    "source": "ar-ipc-part2",
+    "source": "facility-policy",
     "source_locator": "سياسة مصرف الدم IPC 16 — إجراءات سحب الدم، ص 51",
-    "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
-    "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf"
+    "source_label": "سياسات مكافحة العدوى بالمستشفى — نسخة المنشأة",
+    "source_url": ""
    },
    {
     "id": "b2-06",
@@ -8901,10 +8901,10 @@
     "model_answer_en": "A sterile dressing followed by adhesive tape prevents contamination and bleeding at the puncture site and protects the donor after the procedure.",
     "reviewer_note": "",
     "unit": "u15",
-    "source": "ar-ipc-part2",
+    "source": "facility-policy",
     "source_locator": "سياسة مصرف الدم IPC 16 — إجراءات سحب الدم، ص 51",
-    "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
-    "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf"
+    "source_label": "سياسات مكافحة العدوى بالمستشفى — نسخة المنشأة",
+    "source_url": ""
    },
    {
     "id": "b2-07",
@@ -8929,10 +8929,10 @@
     "model_answer_en": "Daily handling of blood makes blood bank staff the most exposed to hepatitis B; the policy requires vaccination before starting, documented response and periodic screening.",
     "reviewer_note": "",
     "unit": "u15",
-    "source": "ar-ipc-part2",
+    "source": "facility-policy",
     "source_locator": "سياسة مصرف الدم IPC 16 — توصيات عامة، ص 51",
-    "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
-    "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf"
+    "source_label": "سياسات مكافحة العدوى بالمستشفى — نسخة المنشأة",
+    "source_url": ""
    },
    {
     "id": "b2-08",
@@ -8957,10 +8957,10 @@
     "model_answer_en": "A blood spill happens suddenly and needs an immediate response; the policy requires a spill kit always available and staff trained to use it and to report injuries.",
     "reviewer_note": "",
     "unit": "u15",
-    "source": "ar-ipc-part2",
+    "source": "facility-policy",
     "source_locator": "سياسة مصرف الدم IPC 16 — توصيات عامة، ص 51",
-    "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
-    "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf",
+    "source_label": "سياسات مكافحة العدوى بالمستشفى — نسخة المنشأة",
+    "source_url": "",
     "sp": "env"
    }
   ]

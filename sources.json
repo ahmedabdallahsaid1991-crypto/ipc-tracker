@@ -332,6 +332,13 @@
    "label": "الدليل القومي المصري لمكافحة العدوى (2020) — الجزء الأول: الاحتياطات القياسية",
    "label_en": "Egyptian National IPC Guideline (2020), Part One: standard precautions",
    "url": ""
+  },
+  {
+   "id": "facility-policy",
+   "lang": "ar",
+   "label": "سياسات وإجراءات مكافحة العدوى بالمستشفى (نسخة المنشأة)",
+   "label_en": "Facility infection prevention and control policies (facility copy)",
+   "url": ""
   }
  ]
 }
