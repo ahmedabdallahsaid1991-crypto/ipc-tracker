@@ -316,7 +316,7 @@ window.IPCTraining = (function () {
     var v = state.view;
     function b(k, t) { return '<button class="chip-btn' + (v === k ? ' on' : '') + '" type="button" data-tr-nav="' + k + '">' + t + '</button>'; }
     var tgl = '<button class="chip-btn" type="button" data-tr-lang="1" style="margin-inline-start:auto;font-weight:700">' + (lang() === 'en' ? 'عربي' : 'EN') + '</button>';
-    return '<div class="chips" style="margin-bottom:10px">' + b('units', 'الوحدات') + b('bank', 'بنك الأسئلة') + b('keys', 'الإجابات') + b('dept', 'أسئلة الأقسام') + b('exams', 'الامتحانات') + b('dash', 'لوحتي') + b('ask', 'اسألني') + b('register', 'السجل') + tgl + '</div>';
+    return '<div class="chips" style="margin-bottom:10px">' + b('units', 'الوحدات') + b('bank', 'بنك الأسئلة') + b('keys', 'الإجابات') + b('dept', 'أسئلة الأقسام') + b('exams', 'الامتحانات') + b('dash', 'لوحتي') + b('ask', 'اسألني') + b('register', 'السجل') + b('prog', 'البرنامج التأهيلي') + tgl + '</div>';
   }
 
   function whoCard() {
@@ -820,6 +820,7 @@ window.IPCTraining = (function () {
         data.keys[kid].approved = !data.keys[kid].approved;
         applyKeys(); save(); render(); return;
       }
+      if (el.getAttribute('data-tr-nav') === 'prog') { if (window.IPCHeadTeam) IPCHeadTeam.openProg(); return; }
       if (el.hasAttribute('data-tr-nav')) { state.view = el.getAttribute('data-tr-nav'); render(); window.scrollTo(0, 0); return; }
       if (el.hasAttribute('data-tr-unit')) { state.view = 'unit'; state.unitId = el.getAttribute('data-tr-unit'); render(); window.scrollTo(0, 0); return; }
 
