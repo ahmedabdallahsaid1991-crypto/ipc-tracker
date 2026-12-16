@@ -1,11 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="IPC tracker">
-  <defs>
-    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#0e7c72"/>
-      <stop offset="1" stop-color="#095851"/>
-    </linearGradient>
-  </defs>
-  <rect width="512" height="512" rx="112" fill="url(#g)"/>
-  <path d="M256 44c0 0-126 150-126 232a126 126 0 0 0 252 0C382 194 256 44 256 44z" fill="#ffffff"/>
-  <path d="M198 282l40 40 76-84" fill="none" stroke="#0e7c72" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0e7c72"/><stop offset="1" stop-color="#095851"/></linearGradient></defs>
+  <rect width="512" height="512" fill="url(#g)"/>
+  <g transform="translate(256 256) scale(1) translate(-256 -256)">
+  <circle cx="240" cy="196" r="86" fill="none" stroke="#ffffff" stroke-width="20"/>
+  <path d="M304 260l50 50" fill="none" stroke="#ffffff" stroke-width="24" stroke-linecap="round"/>
+  <path d="M196 198h26l15-26 19 54 15-28h26" fill="none" stroke="#ffffff" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="256" y="354" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-weight="700" font-size="42" letter-spacing="-0.8" fill="#ffffff">HAI Surveillance</text></g>
 </svg>
