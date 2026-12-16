@@ -229,6 +229,13 @@ window.IPCPack = (function () {
     return h;
   }
 
+  /* السجلات هي المصدر الأساسي: كل فتحة بتحسب الصفوف من سجل الحزم لكل مريض،
+     والصفوف اليدوية بتفضل مكانها (الحساب بيستبدل المحسوب بس). الإدخال اليدوي طوارئ بس. */
+  function autoFromRecords() {
+    if (!window.IPCPackFromBundle) return;
+    try { window.IPCPackFromBundle.merge(data.rows); } catch (e) {}
+  }
+
   function render() {
     var root = $('pkRoot');
     if (!root) return;
@@ -237,8 +244,8 @@ window.IPCPack = (function () {
     if (!f) f = FORMS[0];
     var h = header();
     h += '<div class="card rn-block" style="padding:12px 13px"><div class="rn-sec" style="margin-bottom:6px">من سجل الحزم لكل مريض</div>' +
-      '<div class="rn-hint">يقرا من «تقييم الحزم — سجل لكل مريض» ويحسب استمارات: ٥ (بولي — تركيب)، ٦ (بولي — عناية)، ٧ (تنفس صناعي)، ٨ (عمليات). القسطرة المركزية (٣ و٤) ملهاش سجل، فتفضل إدخال يدوي.</div>' +
-      '<button class="btn btn-primary" type="button" data-pk-frombundle="1" style="width:100%;margin-top:8px">احسب من سجل الحزم</button>' +
+      '<div class="rn-hint">المصدر الأساسي هو «تقييم الحزم — سجل لكل مريض»: الصفوف بتتحسب أوتوماتيك كل ما تفتح الشاشة (استمارات ٥ بولي — تركيب، ٦ بولي — عناية، ٧ تنفس صناعي، ٨ عمليات). القسطرة المركزية (٣ و٤) ملهاش سجل، فتفضل إدخال يدوي. الإدخال اليدوي في الباقي للطوارئ بس، وصفوفه بتفضل زي ما هي.</div>' +
+      '<button class="btn" type="button" data-pk-frombundle="1" style="width:100%;margin-top:8px">حدّث الحساب من سجل الحزم دلوقتي</button>' +
       '<div class="rn-hint" style="margin-top:6px">كل دوسة بتستبدل الصفوف المحسوبة القديمة بس، وصفوفك اليدوية بتفضل زي ما هي.</div></div>';
     h += '<div class="chips" style="margin-bottom:8px">' + FORMS.map(function (x) {
       return '<button class="chip-btn' + (x.id === f.id ? ' on' : '') + '" type="button" data-pk-form="' + x.id + '">' + esc(x.t) + '</button>';
@@ -333,5 +340,5 @@ window.IPCPack = (function () {
     });
   }
 
-  return { open: function () { injectCSS(); load(); bind(); render(); }, cfg: function () { load(); return data.cfg; } };
+  return { open: function () { injectCSS(); load(); autoFromRecords(); bind(); render(); }, cfg: function () { load(); return data.cfg; } };
 })();
