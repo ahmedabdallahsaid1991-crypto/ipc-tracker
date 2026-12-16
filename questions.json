@@ -529,11 +529,13 @@
         },
         "q": "عند تكرار فشل دورات التعقيم في القسم، ما الإجراء الصحيح؟",
         "model": "إيقاف الجهاز عن العمل واستدعاء الصيانة، واسترجاع جميع العبوات التي تم تعقيمها منذ آخر نتيجة سلبية واعتبارها غير معقمة، وإعادة الاختبار في ثلاث دورات خالية متتالية قبل إعادة تشغيل الجهاز.",
-        "approved": true,
-        "unitOk": true,
+        "approved": false,
+        "unitOk": false,
         "corrected": true,
         "correctedAt": "2026-12-16",
-        "guidePage": "170"
+        "guidePage": "170",
+        "needsOptions": true,
+        "reviewer_note": "الإجابة المصححة مش بين الاختيارات — مستني الاختيارات الصح"
       },
       {
         "id": "hb-027",
@@ -5419,7 +5421,7 @@
         "correct_index": 1,
         "model_answer": "توقيت الجرعة الوقائية قبل الشق الجراحي هو ما يحدد فعاليتها؛ التأخير أو الإطالة بعد العملية لا يضيف حماية ويزيد المقاومة.",
         "model_answer_en": "The timing of the prophylactic dose before incision determines its effectiveness; delaying it, or continuing it after surgery, adds no protection and increases resistance.",
-        "reviewer_note": "",
+        "reviewer_note": "الإجابة المصححة مش بين الاختيارات — مستني الاختيارات الصح",
         "unit": "u11",
         "source": "en-who-ssi",
         "source_locator": "",
@@ -5431,11 +5433,12 @@
           "at": "2026-12-16"
         },
         "model": "قبل الشق الجراحي بالمضاد الحيوي المناسب لنوع العملية وبالجرعة المناسبة لوزن المريض وفي الوقت المناسب، وعدم الاستمرار أكثر من 24 ساعة بعد الإجراء",
-        "approved": true,
-        "unitOk": true,
+        "approved": false,
+        "unitOk": false,
         "corrected": true,
         "correctedAt": "2026-12-16",
-        "guidePage": "2:142"
+        "guidePage": "2:142",
+        "needsOptions": true
       },
       {
         "id": "bn-14",
@@ -6305,7 +6308,7 @@
         "correct_index": 1,
         "model_answer": "عدوى الموقع الجراحي تبدأ قبل الشق: تحضير المريض يشمل الاستحمام، وإزالة الشعر بالقص، وضبط السكر، والإقلاع عن التدخين، وتطهير الجلد في الغرفة.",
         "model_answer_en": "Surgical site infection starts before the incision: preparation covers bathing, clipping rather than shaving, glucose control, smoking cessation, and skin antisepsis in the room.",
-        "reviewer_note": "",
+        "reviewer_note": "الإجابة المصححة مش بين الاختيارات — مستني الاختيارات الصح",
         "unit": "u11",
         "source": "en-who-ssi",
         "source_locator": "",
@@ -6317,11 +6320,12 @@
           "at": "2026-12-16"
         },
         "model": "الاستحمام بمطهر (بيتادين 7.5% أو كلورهيكسيدين) ليلة الجراحة أو صباحها، وإزالة الشعر بماكينة كهربائية ذات رأس معقم عند الضرورة فقط ويحظر الموس، وضبط نسبة السكر بالدم",
-        "approved": true,
-        "unitOk": true,
+        "approved": false,
+        "unitOk": false,
         "corrected": true,
         "correctedAt": "2026-12-16",
-        "guidePage": "2:140"
+        "guidePage": "2:140",
+        "needsOptions": true
       },
       {
         "id": "or-15",
@@ -9746,7 +9750,7 @@
         "correct_index": 1,
         "model_answer": "الغسيل الحراري عند 70 إلى 80 درجة لمدة 10 دقائق على الأقل هو ما يحقق التطهير الحراري للمنسوجات، مع عدم تحميل الغسالات فوق طاقتها واحتساب الزمن بعد فترة التسخين.",
         "model_answer_en": "Thermal washing at 70 to 80 °C for at least 10 minutes achieves thermal disinfection of textiles, provided machines are not overloaded and the time is counted after the heating phase.",
-        "reviewer_note": "",
+        "reviewer_note": "الإجابة المصححة مش بين الاختيارات — مستني الاختيارات الصح",
         "unit": "u20",
         "source": "facility-policy",
         "source_locator": "سياسة المغسلة — الغسيل والتجفيف، ص 36",
@@ -9759,11 +9763,12 @@
           "at": "2026-12-16"
         },
         "model": "71 درجة مئوية لمدة 25 دقيقة على الأقل",
-        "approved": true,
-        "unitOk": true,
+        "approved": false,
+        "unitOk": false,
         "corrected": true,
         "correctedAt": "2026-12-16",
-        "guidePage": "184"
+        "guidePage": "184",
+        "needsOptions": true
       }
     ]
   },
@@ -9800,7 +9805,7 @@
         "correct_index": 0,
         "model_answer": "سياسة المطهرات تحدد استخدام كحول بتركيز 60% إلى 90% لتطهير الأيدي وتطهير الجلد قبل الحقن الوريدي أو العضلي، ويُترك ليجف قبل الإدخال.",
         "model_answer_en": "The disinfectant policy specifies alcohol at 60% to 90% for hand antisepsis and for skin disinfection before intravenous or intramuscular injection, and it is left to dry before puncture.",
-        "reviewer_note": "",
+        "reviewer_note": "الإجابة المصححة مش بين الاختيارات — مستني الاختيارات الصح",
         "unit": "u05",
         "source": "facility-policy",
         "source_locator": "سياسة المطهرات — الكحول 60–90%",
@@ -9813,11 +9818,12 @@
           "at": "2026-12-16"
         },
         "model": "من 70% إلى 95%",
-        "approved": true,
-        "unitOk": true,
+        "approved": false,
+        "unitOk": false,
         "corrected": true,
         "correctedAt": "2026-12-16",
-        "guidePage": "126"
+        "guidePage": "126",
+        "needsOptions": true
       },
       {
         "id": "ij-02",

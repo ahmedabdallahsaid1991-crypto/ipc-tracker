@@ -130,7 +130,7 @@ window.IPCTraining = (function () {
           model: it.model_answer || '', model_en: it.model_answer_en || '',
           flag: it.flag || '', type: s.type || '', reviewer_note: it.reviewer_note || '',
           unit: it.unit || '', unitOk: !!it.unitOk, also: Array.isArray(it.also) ? it.also : [], fixed: !!it.fixed,
-          approved: !!it.approved, noguide: !!it.noguide, corrected: !!it.corrected,
+          approved: !!it.approved, noguide: !!it.noguide, corrected: !!it.corrected, needsOptions: !!it.needsOptions,
           guidePage: it.guidePage || '', review: it.review || null,
           source: it.source || '', source_label: it.source_label || '', source_url: it.source_url || ''
         };
@@ -213,7 +213,7 @@ window.IPCTraining = (function () {
       s.items.forEach(function (it) {
         var o = K[it.id];
         /* مفيش مفتاح محلي: بنسيب حالة الملف زي ما هي (اعتماد المراجعة على الدليل القومي). */
-        if (!o) { if (it.noguide) { it.approved = false; it.unitOk = false; } return; }
+        if (!o) { if (it.noguide || it.needsOptions) { it.approved = false; it.unitOk = false; } return; }
         if (o.answer != null) it.answer = o.answer;
         if (o.model != null && o.model !== '') it.model = o.model;
         if (o.unit != null && o.unit !== '') it.unit = o.unit;
@@ -397,9 +397,13 @@ window.IPCTraining = (function () {
 
   function bankNote() {
     if (!allItems().length) return '';
-    var fl = flaggedCount(), ap = approvedCount(), tot = allItems().length;
-    return '<div class="tr-note"><b>الإجابات مقترحة — غير معتمدة.</b> الإجابات النموذجية في الملف مكتوبة مننا ومش من ورق أحمد، وأي نتيجة بتتحسب عليها مبدئية لحد ما تراجعها وتعتمدها. الوحدة كمان مقترحة: السؤال مابيظهرش في أي وحدة لحد ما تعتمد وحدته.' +
-      (fl ? ' فيه ' + fl + ' بند متعلّم ⚑ محتاج تصحيح.' : '') +
+    var all = allItems(), tot = all.length;
+    var ap = all.filter(function (i) { return i.approved; }).length;
+    var ng = all.filter(function (i) { return i.noguide; }).length;
+    var fx = all.filter(function (i) { return i.needsOptions && !i.approved; }).length;
+    var pend = tot - ap - ng - fx;
+    return '<div class="tr-note"><b>حالة البنك:</b> ' + ap + ' معتمد (مراجَع على الدليل القومي) · ' + ng + ' مش في الدليل القومي · ' + fx + ' محتاج ضبط اختيارات · ' + pend + ' مقترح.' +
+      ' السؤال المعتمد بس هو اللي بيظهر جوّا وحدته، واللي «مش في الدليل القومي» أو «محتاج ضبط اختيارات» مابيتعمدش ومابيتجاوبش.' +
       ' <button class="btn small" type="button" data-tr-nav="keys" style="margin-top:6px">راجع الإجابات (' + ap + ' معتمد من ' + tot + ')</button></div>';
   }
 
@@ -602,7 +606,7 @@ window.IPCTraining = (function () {
       '<button class="btn" type="button" data-tr-bxls="1">تصدير Excel</button>' +
       '</div></div>';
   }
-  function qState(it) { return it.approved ? '✓ معتمد' : (it.noguide ? 'مش في الدليل القومي' : 'مقترح'); }
+  function qState(it) { return it.approved ? '✓ معتمد' : (it.noguide ? 'مش في الدليل القومي' : (it.needsOptions ? 'محتاج ضبط اختيارات' : 'مقترح')); }
   function qStatus(it) {
     return '<span class="tr-' + (it.approved ? 'ok' : 'pend') + '">' + qState(it) + '</span>' +
       (it.flag ? '<span class="tr-flag">⚑ محتاج مراجعة</span>' : '');
