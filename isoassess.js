@@ -71,8 +71,8 @@ window.IPCIsolAssess = (function () {
   }
 
   function listView() {
-    var h = '<div class="card"><h3 style="margin:0 0 6px">تقييم احتياطات عزل التلامس — الاستراتيجية متعددة الوسائل</h3>' +
-      '<div class="ad-note" style="margin-bottom:10px">النموذج الرسمي: 39 بند على 5 محاور. كل بند 0 / 1 / 2 / NA، و NA بره المقام خالص.</div>' +
+    var h = '<div class="card"><h3 style="margin:0 0 6px">تقييم احتياطات عزل التلامس</h3>' +
+      '<div class="ad-note" style="margin-bottom:10px">النموذج الرسمي: 39 بند على 5 محاور، جاي من الاستراتيجية متعددة الوسائل. كل بند 0 / 1 / 2 / NA، و NA بره المقام خالص.</div>' +
       '<button type="button" class="btn btn-primary" id="ia-new" data-ia-new="1" style="width:100%">استمارة جديدة</button></div>';
 
     h += '<div class="card"><h3 style="margin:0 0 8px;font-size:14px">الاستمارات المحفوظة (' + data.fac.length + ')</h3>';
