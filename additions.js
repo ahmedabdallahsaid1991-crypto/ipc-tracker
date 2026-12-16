@@ -178,6 +178,22 @@ window.IPCAdd = (function () {
     return h + '</div>';
   }
 
+  /* بند إضافة جديد: سطر واحد بعنوانه وسببه — مش مدموج جوه بند قائم */
+  function isAdd(it) { return !!(it && (it.kind === 'add' || it.add === true)); }
+  function addLine(it) {
+    var s = stateOf(it);
+    var why = it.why || it.gap || it.reason || '';
+    return '<div class="ad-line">' +
+      '<span class="ad-sev ' + (it.severity === 'حرج' ? 'cr' : '') + '">' + esc(it.severity) + '</span>' +
+      '<span class="ad-lt"><b>' + esc(it.title_ar || it.title_en || '') + '</b>' +
+      (why ? ' <span class="ad-lw">— ' + esc(why) + '</span>' : '') + '</span>' +
+      chipOf(s) +
+      '<span class="ad-lb">' +
+      '<button class="btn small" type="button" data-ad="ok" data-id="' + esc(it.id) + '">' + (s === 'accepted' ? '✓' : 'قبول') + '</button>' +
+      '<button class="btn small" type="button" data-ad="rej" data-id="' + esc(it.id) + '">' + (s === 'rejected' ? '✓' : 'رفض') + '</button>' +
+      '</span></div>';
+  }
+
   function policyBlock(num) {
     if (!data) { loadLocal(); if (!data) initCloud(); }
     if (!data) {
@@ -187,10 +203,17 @@ window.IPCAdd = (function () {
     var p = byNum[String(num)];
     if (!p) return '';
     var c = countsOf(num);
+    var adds = p.items.filter(isAdd);
+    var rest = p.items.filter(function (it) { return !isAdd(it); });
     var h = '<div class="card rn-block" style="padding:12px 13px"><div class="rn-bh">المقترحات المضافة (' + c.total + ')' +
       '<span class="ad-sum">مقبول ' + c.accepted + ' · مرفوض ' + c.rejected + ' · معدّل ' + c.revised + ' · مستني ' + c.pending + '</span></div>' +
       '<div class="rn-hint">كل بند بيتقبل أو يترفض لوحده. المرفوض بيفضل في مكانه بحالته وسببه، والتعديل بيعمل نسخة جديدة مستنية قبولك.</div>';
-    h += p.items.map(itemCard).join('');
+    h += rest.map(itemCard).join('');
+    if (adds.length) {
+      h += '<div class="ad-adds"><div class="ad-addh">مقترحات إضافة — غير معتمدة (' + adds.length + ')' +
+        '<span class="ad-adds-n">اقتراح مننا، مش بند في الدليل</span></div>' +
+        adds.map(addLine).join('') + '</div>';
+    }
     return h + '</div>';
   }
 
@@ -379,7 +402,17 @@ window.IPCAdd = (function () {
       '.ad-hist summary{cursor:pointer;color:var(--teal-d);font-weight:700}',
       '.ad-old{font-size:11px;line-height:1.7;background:#f8fbfc;border-radius:8px;padding:6px 8px;margin-top:4px}',
       '.ad-sum{display:block;font-size:10.5px;font-weight:700;color:var(--muted);margin-top:3px}',
-      '.ad-badge{display:inline-block;font-size:9.5px;font-weight:800;background:#eef3f6;color:#5b7280;border-radius:6px;padding:2px 6px;margin-inline-start:6px}'
+      '.ad-badge{display:inline-block;font-size:9.5px;font-weight:800;background:#eef3f6;color:#5b7280;border-radius:6px;padding:2px 6px;margin-inline-start:6px}',
+      '.ad-adds{margin-top:12px;border:1px dashed #cbd9d7;border-radius:12px;padding:10px 11px;background:#fbfcfb}',
+      '.ad-addh{font-size:12px;font-weight:800;color:var(--teal-d);margin-bottom:2px}',
+      '.ad-adds-n{display:block;font-size:10.5px;font-weight:600;color:var(--muted);margin-bottom:6px}',
+      '.ad-line{display:flex;align-items:flex-start;gap:6px;padding:7px 0;border-top:1px solid #eef3f6;flex-wrap:wrap}',
+      '.ad-line:first-of-type{border-top:0}',
+      '.ad-lt{flex:1 1 60%;font-size:12px;line-height:1.65;min-width:0}',
+      '.ad-lt b{font-weight:700}',
+      '.ad-lw{color:var(--muted);font-size:11px}',
+      '.ad-lb{display:flex;gap:5px;margin-inline-start:auto}',
+      '.ad-lb .btn{min-height:40px;padding:0 10px;font-size:11.5px}'
     ].join('');
     document.head.appendChild(el);
   }
