@@ -8,7 +8,7 @@ window.IPCJobs = (function () {
   /* النص المشترك لعلاقات العمل: بيتقرا من السحابة لعضو مفعّل بس، وبيعيش في الذاكرة
      طول الجلسة — مش بيتخزن على الجهاز، عشان بعد الخروج محدش يشوفه. */
   var remote = null, remoteTried = false;
-  var state = { openId: null, editId: null, q: '' };
+  var state = { openId: null, editId: null, q: '' , printOpen: false };
 
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
@@ -81,6 +81,9 @@ window.IPCJobs = (function () {
         html += '<div class="jb-sec"><b>ملخص الوظيفة</b>' + (empty(j.summary) ? '<div class="jb-empty">' + NOT_WRITTEN + '</div>' : '<p>' + esc(j.summary) + '</p>') + '</div>';
         html += '<div class="jb-sec"><b>المهام و المسئوليات' + (nd ? ' (' + nd + ')' : '') + '</b>' +
           (nd ? '<ol class="jb-list">' + j.duties.map(function (d) { return '<li>' + esc(d) + '</li>'; }).join('') + '</ol>' : '<div class="jb-empty">' + NOT_WRITTEN + '</div>') + '</div>';
+        var ipc = j.ipc_duties || [];
+        html += '<div class="jb-sec"><b>مهام مكافحة العدوى' + (ipc.length ? ' (' + ipc.length + ')' : '') + '</b>' +
+          (ipc.length ? '<ul class="jb-list">' + ipc.map(function (d) { return '<li>' + esc(d) + '</li>'; }).join('') + '</ul>' : '<div class="jb-empty">' + NOT_WRITTEN + '</div>') + '</div>';
         var au = j.authorities || [];
         html += '<div class="jb-sec"><b>السلطات' + (au.length ? ' (' + au.length + ')' : '') + '</b>' +
           (au.length ? '<ul class="jb-list">' + au.map(function (d) { return '<li>' + esc(d) + '</li>'; }).join('') + '</ul>' : '<div class="jb-empty">' + NOT_WRITTEN + '</div>') + '</div>';
@@ -122,6 +125,7 @@ window.IPCJobs = (function () {
     html += '<div class="fld"><label>علاقات العمل</label><input id="jb-f-wr" type="text" value="' + esc(j.work_relations || '') + '" autocomplete="off"></div>';
     html += '<div class="fld"><label>ملخص الوظيفة</label><textarea id="jb-f-sum" class="jb-ta" rows="3">' + esc(j.summary || '') + '</textarea></div>';
     html += '<div class="fld"><label>المهام و المسئوليات (سطر لكل مهمة)</label><textarea id="jb-f-duties" class="jb-ta" rows="8">' + esc(lines(j.duties)) + '</textarea></div>';
+    html += '<div class="fld"><label>مهام مكافحة العدوى (سطر لكل مهمة)</label><textarea id="jb-f-ipc" class="jb-ta" rows="6">' + esc(lines(j.ipc_duties)) + '</textarea></div>';
     html += '<div class="fld"><label>السلطات (سطر لكل سلطة)</label><textarea id="jb-f-auth" class="jb-ta" rows="4">' + esc(lines(j.authorities)) + '</textarea></div>';
     html += '<div class="fld"><label>المؤهلات (سطر لكل مؤهل)</label><textarea id="jb-f-q" class="jb-ta" rows="3">' + esc(lines(r.qualifications)) + '</textarea></div>';
     html += '<div class="fld"><label>الخبرات</label><textarea id="jb-f-e" class="jb-ta" rows="3">' + esc(lines(r.experience)) + '</textarea></div>';
@@ -190,7 +194,7 @@ window.IPCJobs = (function () {
     if (!base) { root.innerHTML = '<div class="card jb-block">بيتحمّل…</div>'; return; }
     var all = jobs(), q = state.q.trim();
     var items = q ? all.filter(function (j) {
-      var hay = [j.title, j.location, j.summary, (j.duties || []).join(' ')].join(' ');
+      var hay = [j.title, j.location, j.summary, (j.duties || []).join(' '), (j.ipc_duties || []).join(' ')].join(' ');
       return hay.indexOf(q) >= 0;
     }) : all;
     var html = '';
@@ -199,7 +203,10 @@ window.IPCJobs = (function () {
     html += '<div class="card jb-block"><div class="fld" style="margin-bottom:0"><label>ابحث في الوظائف (' + all.length + ')</label>' +
       '<input id="jb-q" type="search" value="' + esc(state.q) + '" placeholder="اسم الوظيفة أو كلمة في المهام" autocomplete="off"></div></div>';
     html += '<div class="jb-list-wrap">' + (items.length ? listHTML(items) : '<div class="card jb-block"><div class="hint">مفيش وظيفة بالاسم ده.</div></div>') + '</div>';
-    html += '<button class="btn btn-primary" type="button" data-jb-new="1" style="width:100%;margin-top:10px">وظيفة جديدة</button>';
+    html += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px">' +
+      '<button class="btn btn-primary" type="button" data-jb-new="1">وظيفة جديدة</button>' +
+      '<button class="btn" type="button" data-jb-print="1">طباعة</button></div>';
+    if (state.printOpen) html += printPanel();
     root.innerHTML = html;
   }
 
@@ -236,7 +243,7 @@ window.IPCJobs = (function () {
     var obj = {
       title: readVal('jb-f-title'), location: readVal('jb-f-loc'), reports_to: readVal('jb-f-rep'),
       supervises: readVal('jb-f-sup'), work_relations: readVal('jb-f-wr'), summary: readVal('jb-f-sum'),
-      duties: readLines('jb-f-duties'), authorities: readLines('jb-f-auth'),
+      duties: readLines('jb-f-duties'), authorities: readLines('jb-f-auth'), ipc_duties: readLines('jb-f-ipc'),
       requirements: { qualifications: readLines('jb-f-q'), experience: readLines('jb-f-e'), training: readLines('jb-f-t'), skills: readLines('jb-f-s') }
     };
     if (!obj.title) { toast('اكتب المسمى الوظيفي'); return; }
@@ -263,6 +270,91 @@ window.IPCJobs = (function () {
     save(); render(); toast('الوظيفة اتحفظت');
   }
 
+  /* ===== طباعة التوصيف الوظيفي ===== */
+  function printPanel() {
+    var all = jobs();
+    return '<div class="card jb-block"><div class="jb-bh">طباعة التوصيف الوظيفي</div>' +
+      '<div class="hint" style="margin-bottom:8px">اختر طباعة كل الوظائف في ملف واحد، أو وظيفة واحدة بالاسم.</div>' +
+      '<button class="btn btn-primary" type="button" data-jb-printall="1" style="width:100%">طباعة كل الوظائف (' + all.length + ')</button>' +
+      '<div class="fld" style="margin-top:10px"><label>وظيفة محددة</label><select id="jb-print-sel">' +
+      all.map(function (j) { return '<option value="' + esc(j.id) + '">' + esc(j.title) + '</option>'; }).join('') +
+      '</select></div>' +
+      '<button class="btn" type="button" data-jb-printone="1" style="width:100%;margin-top:8px">طباعة الوظيفة المختارة</button></div>';
+  }
+  function jdPaperCSS() {
+    return '@page{size:A4 portrait;margin:12mm 12mm 16mm}' +
+      'body{font-family:"Cairo",Tahoma,Arial,sans-serif;color:#16323c;margin:0;direction:rtl;font-size:10pt;line-height:1.7}' +
+      '.hdr{text-align:center;border-bottom:1.8px solid #16323c;padding-bottom:2mm;margin-bottom:4mm}' +
+      '.hosp{font-size:13pt;font-weight:800}.ttl{font-size:11.5pt;font-weight:800;margin-top:1mm}.sub{font-size:8pt;color:#5a6f78;margin-top:1mm}' +
+      '.job{page-break-before:always}' +
+      '.job.first{page-break-before:auto}' +
+      '.jt{font-size:12pt;font-weight:800;color:#0f5f66;border-bottom:1px solid #cfd8d6;padding-bottom:1mm;margin-bottom:2mm}' +
+      '.jidx{font-size:8pt;color:#5a6f78;font-weight:600}' +
+      '.meta{font-size:8.8pt;margin-bottom:2mm}.meta b{color:#1f5d68}' +
+      '.sec{font-size:9.6pt;font-weight:800;color:#1f5d68;margin:3mm 0 1mm}' +
+      'ul,ol{margin:0 0 2mm;padding-inline-start:5mm}li{font-size:9pt;margin-bottom:0.8mm}' +
+      '.ipc{background:#f2f8f7;border:1px solid #cfe3df;border-radius:2mm;padding:2mm 3mm}' +
+      '.ipc .sec{margin-top:0}';
+  }
+  function hospName(cb) {
+    var nm = '';
+    try { var m = (window.IPCCloud && IPCCloud.member) ? IPCCloud.member() : null; nm = (m && m.facilityName) || ''; } catch (e) { nm = ''; }
+    if (nm) { cb(nm); return; }
+    fetch('./structure.json', { cache: 'default' }).then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) { cb((j && j.hospital) || ''); })
+      .catch(function () { cb(''); });
+  }
+  function todayStr() {
+    var d = new Date();
+    function p(n) { return ('0' + n).slice(-2); }
+    return p(d.getDate()) + '/' + p(d.getMonth() + 1) + '/' + d.getFullYear();
+  }
+  function linesBlock(t, arr, ordered) {
+    if (!arr || !arr.length) return '';
+    var tag = ordered ? 'ol' : 'ul';
+    return '<div class="sec">' + esc(t) + '</div><' + tag + '>' + arr.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</' + tag + '>';
+  }
+  function jobBlockHTML(j, idx, total) {
+    var r = j.requirements || {};
+    var h = '<div class="job' + (idx === 1 ? ' first' : '') + '"><div class="jt">' + esc(j.title || '') + ' <span class="jidx">(وظيفة ' + idx + ' من ' + total + ')</span></div>';
+    h += '<div class="meta">';
+    if (!empty(j.location)) h += '<div><b>موقع الوظيفة:</b> ' + esc(j.location) + '</div>';
+    if (!empty(j.reports_to)) h += '<div><b>يتبع ويرفع تقاريره إلى:</b> ' + esc(j.reports_to) + '</div>';
+    if (!empty(j.supervises)) h += '<div><b>يتبع له:</b> ' + esc(j.supervises) + '</div>';
+    h += '</div>';
+    if (!empty(j.summary)) h += '<div class="sec">ملخص الوظيفة</div><div>' + esc(j.summary) + '</div>';
+    h += linesBlock('المهام والمسئوليات', j.duties, true);
+    if (j.ipc_duties && j.ipc_duties.length) h += '<div class="ipc">' + linesBlock('مهام مكافحة العدوى', j.ipc_duties, false) + '</div>';
+    h += linesBlock('السلطات', j.authorities, false);
+    var req = [];
+    if (r.qualifications && r.qualifications.length) req = req.concat(r.qualifications);
+    if (r.experience && r.experience.length) req = req.concat(r.experience);
+    if (r.training && r.training.length) req = req.concat(r.training);
+    if (r.skills && r.skills.length) req = req.concat(r.skills);
+    h += linesBlock('المتطلبات الوظيفية', req, false);
+    h += '</div>';
+    return h;
+  }
+  function printHTML(list) {
+    var total = list.length;
+    var body = list.map(function (j, i) { return jobBlockHTML(j, i + 1, total); }).join('');
+    return { body: body, total: total };
+  }
+  function openPrint(list, title) {
+    hospName(function (hn) {
+      var built = printHTML(list);
+      var html = '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>' + esc(title) + '</title>' +
+        '<style>' + jdPaperCSS() + '</style></head><body>' +
+        '<div class="hdr"><div class="hosp">' + esc(hn || '') + '</div><div class="ttl">التوصيف الوظيفي</div>' +
+        '<div class="sub">' + esc(title) + ' · ' + built.total + ' وظيفة · ' + todayStr() + '</div></div>' +
+        built.body + '</body></html>';
+      var w = window.open('', '_blank');
+      if (!w) { alert('المتصفح منع فتح نافذة الطباعة. اسمح بالنوافذ المنبثقة وجرب تاني.'); return; }
+      w.document.open(); w.document.write(html); w.document.close();
+      setTimeout(function () { try { w.focus(); w.print(); } catch (e) {} }, 700);
+    });
+  }
+
   function toast(m) {
     var t = $('toast');
     if (!t) return;
@@ -276,7 +368,7 @@ window.IPCJobs = (function () {
     if (!root || root._bound) return;
     root._bound = true;
     root.addEventListener('click', function (e) {
-      var el = e.target.closest('[data-jb-open],[data-jb-edit],[data-jb-del],[data-jb-new],[data-jb-save],[data-jb-cancel],[data-jb-seed]');
+      var el = e.target.closest('[data-jb-open],[data-jb-edit],[data-jb-del],[data-jb-new],[data-jb-save],[data-jb-cancel],[data-jb-seed],[data-jb-print],[data-jb-printall],[data-jb-printone]');
       if (!el) return;
       if (el.hasAttribute('data-jb-seed')) {
         var ta = $('jb-seed-text'), fi = $('jb-seed-file');
@@ -298,6 +390,16 @@ window.IPCJobs = (function () {
       }
       if (el.hasAttribute('data-jb-edit')) { state.editId = el.getAttribute('data-jb-edit'); render(); window.scrollTo(0, 0); return; }
       if (el.hasAttribute('data-jb-new')) { state.editId = ''; render(); window.scrollTo(0, 0); return; }
+      if (el.hasAttribute('data-jb-print')) { state.printOpen = !state.printOpen; render(); return; }
+      if (el.hasAttribute('data-jb-printall')) { openPrint(jobs(), 'كل الوظائف'); return; }
+      if (el.hasAttribute('data-jb-printone')) {
+        var selEl = $('jb-print-sel'), pid = selEl ? selEl.value : '';
+        var oneJ = null;
+        jobs().forEach(function (j) { if (j.id === pid) oneJ = j; });
+        if (!oneJ) { toast('اختار وظيفة'); return; }
+        openPrint([oneJ], oneJ.title || 'وظيفة');
+        return;
+      }
       if (el.hasAttribute('data-jb-cancel')) { state.editId = null; render(); return; }
       if (el.hasAttribute('data-jb-save')) { saveEditor(el.getAttribute('data-jb-save')); return; }
       if (el.hasAttribute('data-jb-del')) {
@@ -363,5 +465,11 @@ window.IPCJobs = (function () {
       else render();
       loadRemote();
     }
+  };
+  window.IPCJobs = window.IPCJobs || {};
+  window.IPCJobs._printHTML = function (id) {
+    var list = jobs();
+    if (id) { var one = null; list.forEach(function (j) { if (j.id === id) one = j; }); list = one ? [one] : []; }
+    return printHTML(list);
   };
 })();
