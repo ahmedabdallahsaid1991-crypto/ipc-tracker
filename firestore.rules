@@ -8,6 +8,9 @@ service cloud.firestore {
     function hasMember() { return request.auth != null && exists(memberPath(request.auth.uid)); }
     function me() { return get(memberPath(request.auth.uid)).data; }
     function isActive() { return hasMember() && me().status == 'active'; }
+    // العضو المفتوح (سجّل نفسه للامتحان) مش عضو كامل: مالوش وصول لسجل ولا سياسات ولا بنك.
+    function isOpenRole() { return isActive() && me().role == 'open'; }
+    function isFull() { return isActive() && me().role != 'open'; }
     function isAdmin() { return isActive() && me().role == 'admin'; }
     function myFacility() { return isActive() ? me().facilityId : 'x'; }
 
@@ -15,14 +18,25 @@ service cloud.firestore {
     match /members/{uid} {
       allow get: if request.auth != null && (request.auth.uid == uid || isAdmin());
       allow list: if isAdmin();
+      // عضو عادي: بيطلب الانضمام (pending) والمشرف بيوافق.
+      // عضو مفتوح: بيسجّل نفسه للامتحان بس — الدور 'open' والحالة active، والصلاحيات محدودة تحت.
       allow create: if request.auth != null
                     && request.auth.uid == uid
-                    && request.resource.data.status == 'pending'
-                    && request.resource.data.role == 'member'
-                    && request.resource.data.facilityKey is string
-                    && request.resource.data.facilityKey.size() > 0
-                    && request.resource.data.facilityName is string
-                    && request.resource.data.facilityName.size() > 0;
+                    && (
+                         (request.resource.data.status == 'pending'
+                          && request.resource.data.role == 'member'
+                          && request.resource.data.facilityKey is string
+                          && request.resource.data.facilityKey.size() > 0
+                          && request.resource.data.facilityName is string
+                          && request.resource.data.facilityName.size() > 0)
+                         ||
+                         (request.resource.data.status == 'active'
+                          && request.resource.data.role == 'open'
+                          && request.resource.data.facilityId == 'open'
+                          && request.resource.data.name is string
+                          && request.resource.data.name.size() >= 3
+                          && request.resource.data.cat is string)
+                       );
       allow update: if isAdmin()
                     && request.resource.data.diff(resource.data).affectedKeys()
                        .hasOnly(['status', 'role', 'facilityId', 'facilityName', 'facilityGov', 'facilityKey', 'approvedAt', 'staffId']);
@@ -37,7 +51,7 @@ service cloud.firestore {
 
     // السجل: العضو المعتمد بيقرا سجل مستشفاه بس، والمشرف بيقرا أي مستشفى (لوحة المشرف).
     match /staff/{sid} {
-      allow get, list: if isAdmin() || (isActive() && resource.data.facilityId == myFacility());
+      allow get, list: if isAdmin() || (isFull() && resource.data.facilityId == myFacility());
       allow create: if isAdmin() && request.resource.data.facilityId == myFacility();
       allow update: if isAdmin()
                     && resource.data.facilityId == myFacility()
@@ -48,13 +62,13 @@ service cloud.firestore {
     // التدريب: كل عضو بيسجّل تدريبه هو بس — المستند مكتوب فيه uid صاحبه،
     // والقواعد بتمنع أي حد يكتب مستند مش بتاعه. المشرف يقدر يعدّل جوه مستشفاه.
     match /training/{uid} {
-      allow get: if isAdmin() || (isActive() && request.auth.uid == uid);
-      allow list: if isAdmin() || (isActive() && resource.data.facilityId == myFacility());
-      allow create: if isActive()
+      allow get: if isAdmin() || (isFull() && request.auth.uid == uid);
+      allow list: if isAdmin() || (isFull() && resource.data.facilityId == myFacility());
+      allow create: if isFull()
                     && request.resource.data.facilityId == myFacility()
                     && (request.resource.data.uid == request.auth.uid || isAdmin())
                     && (request.auth.uid == uid || isAdmin());
-      allow update: if isActive()
+      allow update: if isFull()
                     && (request.auth.uid == uid || isAdmin())
                     && resource.data.facilityId == myFacility()
                     && request.resource.data.uid == resource.data.uid
@@ -65,22 +79,22 @@ service cloud.firestore {
 
     // المرورات: العضو بيسجّل مرور منشأته، والمشرف بيقرا مرورات كل المنشآت.
     match /rounds/{rid} {
-      allow get, list: if isAdmin() || (isActive() && resource.data.facilityId == myFacility());
-      allow create: if isActive()
+      allow get, list: if isAdmin() || (isFull() && resource.data.facilityId == myFacility());
+      allow create: if isFull()
                     && request.resource.data.facilityId == myFacility()
                     && request.resource.data.uid == request.auth.uid;
-      allow update: if isActive()
+      allow update: if isFull()
                     && resource.data.uid == request.auth.uid
                     && resource.data.facilityId == myFacility()
                     && request.resource.data.uid == resource.data.uid
                     && request.resource.data.facilityId == resource.data.facilityId;
       // المسح: صاحب السجل أو المشرف بس.
-      allow delete: if isAdmin() || (isActive() && resource.data.uid == request.auth.uid && resource.data.facilityId == myFacility());
+      allow delete: if isAdmin() || (isFull() && resource.data.uid == request.auth.uid && resource.data.facilityId == myFacility());
     }
 
     // نصوص السياسات والاقتراحات: قراءة لعضو مفعّل في منشأة الحمام المركزي بس، وكتابة للمشرف بس.
     function textFacility() { return 'el-hamam-markazi'; }
-    function canReadTexts() { return isActive() && myFacility() == textFacility(); }
+    function canReadTexts() { return isFull() && myFacility() == textFacility(); }
     function canWriteTexts() { return isAdmin() && myFacility() == textFacility(); }
 
     match /policies/{pid} {
@@ -100,15 +114,15 @@ service cloud.firestore {
     // (قراءة لعضو مفعّل في منشأة الحمام المركزي، كتابة لكل عضو مفعّل في المنشأة، مسح للمشرف بس).
     match /abx/{rid} {
       allow get, list: if canReadTexts();
-      allow create, update: if isActive() && myFacility() == textFacility();
+      allow create, update: if isFull() && myFacility() == textFacility();
       allow delete: if isAdmin() && myFacility() == textFacility();
     }
 
     // أسئلة «اسألني»: كل عضو معتمد بيسأل سؤاله، وبيشوف أسئلته هو بس،
     // والمشرف (فريق مكافحة العدوى) بيقرا الطابور كله ويحدّث حالته.
     match /askq/{qid} {
-      allow get, list: if isAdmin() || (isActive() && resource.data.uid == request.auth.uid);
-      allow create: if isActive()
+      allow get, list: if isAdmin() || (isFull() && resource.data.uid == request.auth.uid);
+      allow create: if isFull()
                     && request.resource.data.uid == request.auth.uid
                     && request.resource.data.facilityId == myFacility()
                     && request.resource.data.status == 'pending'
@@ -119,9 +133,29 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    // مقترحات إضافات السياسات: فيها فجوات السياسات — نفس بوابة نصوص السياسات.
+    match /additions/{aid} {
+      allow get, list: if canReadTexts();
+      allow create, update, delete: if canWriteTexts();
+    }
+
+    // نتايج امتحانات الأعضاء المفتوحين: العضو بيكتب نتيجته هو بس، وبيقراها هو والمشرف،
+    // والمشرف بيربطها باسم متدرب في السجل.
+    match /attempts/{aid} {
+      allow get, list: if isAdmin() || (isActive() && resource.data.uid == request.auth.uid);
+      allow create: if isActive()
+                    && request.resource.data.uid == request.auth.uid
+                    && request.resource.data.size is int
+                    && request.resource.data.size >= 1
+                    && request.resource.data.correct is int
+                    && request.resource.data.correct >= 0;
+      allow update: if isAdmin();
+      allow delete: if isAdmin();
+    }
+
     // بيانات آخر استيراد لكل مستشفى.
     match /meta/{fid} {
-      allow get: if isAdmin() || (isActive() && fid == myFacility());
+      allow get: if isAdmin() || (isFull() && fid == myFacility());
       allow list: if isAdmin();
       allow write: if isAdmin() && fid == myFacility();
     }

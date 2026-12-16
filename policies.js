@@ -5,7 +5,64 @@ window.IPCPolicies = (function () {
   'use strict';
 
   var data = { items: [] };
-  var state = { view: 'list', id: null, draft: null, err: '', imp: null, loading: false, seedErr: '', needAuth: '' };
+  var state = { view: 'list', id: null, draft: null, err: '', imp: null, loading: false, seedErr: '', needAuth: '', lastId: null };
+  /* ترتيب قايمة السياسات — بيتحفظ على الجهاز (data.order) وبيفضل زي ما اختاره المستخدم */
+  var ORDERS = [
+    { id: 'pri', t: 'حسب الضرورة' },
+    { id: 'num', t: 'حسب الترقيم' },
+    { id: 'name', t: 'حسب الاسم' },
+    { id: 'edit', t: 'آخر تعديل' }
+  ];
+  var PRI_LEVELS = ['عالية', 'متوسطة', 'منخفضة'];
+  function orderId() { return (data && data.order) || 'pri'; }
+  function priOf(it) {
+    var p = String(it.priority || '');
+    if (p.indexOf('عالية') >= 0) return 0;
+    if (p.indexOf('متوسطة') >= 0) return 1;
+    if (p.indexOf('منخفضة') >= 0) return 2;
+    return 3; /* مش محددة */
+  }
+  function priLbl(it) {
+    var p = priOf(it);
+    return p === 0 ? 'أولوية عالية' : p === 1 ? 'أولوية متوسطة' : p === 2 ? 'أولوية منخفضة' : 'أولوية مش محددة';
+  }
+  function priCls(it) { var p = priOf(it); return p === 0 ? 'hi' : p === 2 ? 'lo' : (p === 3 ? 'none' : 'mid'); }
+  /* آخر تعديل حقيقي: أحدث نسخة. الـupdatedAt بيتحط وقت الاستيراد كمان،
+     فمش بنستخدمه غير لما مفيش نسخ أصلًا — عشان الترتيب ما يبقاش كله بنفس اللحظة. */
+  function lastEdit(it) {
+    var best = '';
+    (it.versions || []).forEach(function (v) { if (v && v.at && String(v.at) > best) best = String(v.at); });
+    if (!best && it.updatedAt) best = String(it.updatedAt);
+    return best;
+  }
+  function sortBy(list) {
+    var o = orderId();
+    var arr = list.slice();
+    if (o === 'num') arr.sort(function (a, b) { return (a.num == null ? 9999 : a.num) - (b.num == null ? 9999 : b.num) || String(a.title || '').localeCompare(String(b.title || ''), 'ar'); });
+    else if (o === 'name') arr.sort(function (a, b) { return String(a.title || '').localeCompare(String(b.title || ''), 'ar'); });
+    else if (o === 'edit') arr.sort(function (a, b) { var d = lastEdit(b).localeCompare(lastEdit(a)); return d || String(a.title || '').localeCompare(String(b.title || ''), 'ar'); });
+    else arr.sort(function (a, b) { return priOf(a) - priOf(b) || (a.num == null ? 9999 : a.num) - (b.num == null ? 9999 : b.num); });
+    return arr;
+  }
+  function orderBar() {
+    var o = orderId();
+    var h = '<div class="card rn-block" style="padding:11px 12px"><div class="rn-bh" style="margin-bottom:7px">الترتيب</div><div class="chips">';
+    h += ORDERS.map(function (x) {
+      return '<button class="chip-btn' + (x.id === o ? ' on' : '') + '" type="button" data-pl="order" data-o="' + x.id + '">' + esc(x.t) + '</button>';
+    }).join('');
+    h += '</div>';
+    var pol = data.items.filter(function (x) { return x.kind === 'policy' || x.num != null; });
+    if (o === 'pri') {
+      var c = [0, 0, 0, 0];
+      pol.forEach(function (x) { c[priOf(x)]++; });
+      h += '<div class="rn-hint" style="margin-top:8px">الترتيب الحالي: <b>حسب الضرورة</b> — ' + c[0] + ' عالية، ' + c[1] + ' متوسطة، ' + c[2] + ' منخفضة، ' + c[3] + ' مش محددة.' +
+        (c[3] ? ' اللي مش محدد في آخر القايمة — افتح السياسة وحدد أولويتها من جواها.' : '') + '</div>';
+    } else if (o === 'num') h += '<div class="rn-hint" style="margin-top:8px">الترتيب الحالي: <b>حسب ترقيم السياسات</b> (IC 1، IC 2، …).</div>';
+    else if (o === 'name') h += '<div class="rn-hint" style="margin-top:8px">الترتيب الحالي: <b>حسب الاسم</b> أبجديًا.</div>';
+    else h += '<div class="rn-hint" style="margin-top:8px">الترتيب الحالي: <b>آخر تعديل</b>، الأحدث فوق.</div>';
+    h += '</div>';
+    return h;
+  }
   function signedIn() { try { return !!(window.IPCCloud && IPCCloud.user && IPCCloud.user()); } catch (e) { return false; } }
   function canReadTexts() { try { return !!(window.IPCCloud && IPCCloud.canReadTexts && IPCCloud.canReadTexts()); } catch (e) { return false; } }
 
@@ -103,7 +160,7 @@ window.IPCPolicies = (function () {
       '.pl-line{font-size:11.5px;line-height:1.7;color:var(--muted);margin-top:5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}',
       '.pl-line b{color:#8a5a00;font-weight:700}',
       '.pl-pri{font-size:10px;font-weight:800;border-radius:99px;padding:2px 7px;margin-inline-start:6px}',
-      '.pl-pri.hi{background:#fdeceb;color:#a3221a}.pl-pri.mid{background:#fff3d6;color:#8a5b06}.pl-pri.lo{background:#eef3f6;color:#5b7280}',
+      '.pl-pri.hi{background:#fdeceb;color:#a3221a}.pl-pri.mid{background:#fff3d6;color:#8a5b06}.pl-pri.lo{background:#eef3f6;color:#5b7280}.pl-pri.none{background:#f4f7f9;color:#8497a1;border:1px dashed #cfdbe2}',
       '.pl-det{margin-top:10px}.pl-det summary{font-size:12px;font-weight:800;color:var(--teal-d);padding:12px 0;cursor:pointer;min-height:48px;line-height:24px}',
       '.pl-en{font-size:11.5px;line-height:1.7;color:var(--muted);background:#f7fafb;border-radius:11px;padding:10px 11px}'
     ].join('');
@@ -249,6 +306,15 @@ window.IPCPolicies = (function () {
     var isAd = admin();
     var h = '<div class="card rn-block" style="padding:13px 14px"><div class="rn-bh">سياسات مكافحة العدوى</div>' +
       '<div class="rn-hint">نصوص السياسات المعتمدة جوه التطبيق، وكل تعديل بيسيب نسخة قديمة محفوظة.</div></div>';
+    if (!state.needAuth && data.items.length) h += orderBar();
+    if (window.IPCAdd) {
+      if (isAd) { try { h += IPCAdd.importCard(); } catch (e) {} }
+      try {
+        var accN = 0;
+        data.items.forEach(function (x) { if (x.kind === 'policy' && IPCAdd.counts) accN += (IPCAdd.counts(x.num) || {}).accepted || 0; });
+        h += '<button class="btn" type="button" data-pl="accepted" style="width:100%;margin-bottom:10px">المقترحات المقبولة (' + accN + ')</button>';
+      } catch (e) {}
+    }
     if (!isAd) h += '<div class="pl-warn">التعديل للمشرف بس. إنت بتقرأ النسخة المعتمدة الأخيرة.</div>';
     else h += '<div class="rn-two" style="margin-bottom:10px"><button class="btn btn-primary" type="button" data-pl="new">سياسة جديدة</button>' +
       '<button class="btn" type="button" data-pl="imp">استيراد ملفات</button></div>' +
@@ -277,10 +343,7 @@ window.IPCPolicies = (function () {
           '<button class="btn" type="button" data-pl="reseed" style="width:100%;margin-top:9px">جرّب تحميلها تاني</button></div>';
       }
     }
-    function priRank(it) {
-      var p = it.priority || '';
-      return p.indexOf('عالية') >= 0 ? 0 : (p.indexOf('منخفضة') >= 0 ? 2 : 1);
-    }
+    function priRank(it) { return priOf(it); }
     function row(it) {
       var has = hasBody(it);
       var tags = [];
@@ -288,27 +351,23 @@ window.IPCPolicies = (function () {
       if (it.dept) tags.push(it.dept);
       if (!has && it.kind === 'policy') tags.push('من غير نص لسه');
       var chip = it.num ? ('IC ' + it.num) : (it.kind === 'master' ? 'ماستر' : 'مرجعي');
-      var pr = priRank(it);
-      var prLbl = pr === 0 ? 'أولوية عالية' : (pr === 2 ? 'أولوية منخفضة' : 'أولوية متوسطة');
-      var prCls = pr === 0 ? 'hi' : (pr === 2 ? 'lo' : 'mid');
-      return '<div class="pl-row"><div class="pl-r1"><b>' + ('<span class="pl-v">' + chip + '</span> ') + esc(it.title || 'بدون عنوان') +
-        (it.kind === 'policy' ? '<span class="pl-pri ' + prCls + '">' + prLbl + '</span>' : '') + '</b>' +
-        '<small>' + esc(tags.join(' · ')) + '</small>' +
+      return '<div class="pl-row" data-row="' + esc(it.id) + '"><div class="pl-r1"><b>' + ('<span class="pl-v">' + chip + '</span> ') + esc(it.title || 'بدون عنوان') +
+        (it.kind === 'policy' ? '<span class="pl-pri ' + priCls(it) + '">' + priLbl(it) + '</span>' : '') +
+        (it.kind === 'policy' && window.IPCAdd ? (function () { try { return IPCAdd.badge(it.num); } catch (e) { return ''; } })() : '') + '</b>' +
+        '<small>' + esc(tags.join(' · ')) + (it.kind === 'policy' && orderId() === 'edit' && lastEdit(it) ? ' · آخر تعديل ' + esc(dmy(lastEdit(it))) : '') + '</small>' +
         (it.ar ? '<div class="pl-line"><b>ناقص:</b> ' + esc(it.ar.gap) + '</div>' : '') + '</div>' +
         '<button class="pl-btn" type="button" data-pl="view" data-id="' + esc(it.id) + '">فتح</button></div>';
     }
-    var withIc = data.items.filter(function (x) { return x.kind === 'policy' || (x.num != null); }).sort(function (a, b) {
-      var d = priRank(a) - priRank(b);
-      if (d) return d;
-      return (a.num || 999) - (b.num || 999);
-    });
+    var withIc = sortBy(data.items.filter(function (x) { return x.kind === 'policy' || (x.num != null); }));
     var noIc = data.items.filter(function (x) { return (x.kind !== 'policy') && x.num == null && x.kind !== 'other'; }).sort(function (a, b) { return (a.masterSection || 99) - (b.masterSection || 99); });
-    var other = data.items.filter(function (x) { return x.kind === 'other'; });
+    var other = sortBy(data.items.filter(function (x) { return x.kind === 'other'; }));
     var txtN = data.items.filter(hasBody).length;
     if (!state.needAuth) h += '<div class="pl-note">' + data.items.length + ' سجل: ' + withIc.length + ' سياسة بأرقام IC، و' + noIc.length + ' من الماستر من غير كود، و' + other.length + ' سجل مؤسسي/بروتوكول. النص موجود في ' + txtN + ' سجل.</div>';
     if (withIc.length) {
-      var hi = withIc.filter(function (x) { return priRank(x) === 0; }).length;
-      h += '<div class="pl-lbl">سياسات IC (' + withIc.length + ') — مرتبة بالأولوية، ' + hi + ' منهم أولوية عالية</div>';
+      var hi = withIc.filter(function (x) { return priOf(x) === 0; }).length;
+      var ordT = '';
+      ORDERS.forEach(function (x) { if (x.id === orderId()) ordT = x.t; });
+      h += '<div class="pl-lbl">سياسات IC (' + withIc.length + ') — مرتبة ' + esc(ordT) + (orderId() === 'pri' ? ('، ' + hi + ' أولوية عالية') : '') + '</div>';
       withIc.forEach(function (it) { h += row(it); });
     }
     if (noIc.length) { h += '<div class="pl-lbl">في الماستر من غير كود IC (' + noIc.length + ')</div>'; noIc.forEach(function (it) { h += row(it); }); }
@@ -377,6 +436,21 @@ window.IPCPolicies = (function () {
     } else if (it.kind === 'policy') {
       h += '<div class="pl-note"><b>المقارنة بالدليل القومي:</b> لسه متعملتش.</div>';
     }
+    if (it.kind === 'policy') {
+      h += '<div class="card rn-block" style="padding:12px 13px"><div class="rn-bh">أولوية البرنامج</div>' +
+        '<div class="rn-hint">الأولوية اللي بيحددها فريق مكافحة العدوى: إيه اللي محتاجينه الأول. هي اللي بترتب القايمة في «حسب الضرورة».' +
+        (it.priSet && it.priSet.at ? (' آخر تحديث: ' + esc(dmy(it.priSet.at)) + (it.priSet.by ? ' · ' + esc(it.priSet.by) : '')) : '') + '</div>';
+      if (admin()) {
+        h += '<div class="fld" style="margin-top:8px"><label>الأولوية</label><select data-pl="pri" data-id="' + esc(it.id) + '">' +
+          '<option value=""' + (!it.priority ? ' selected' : '') + '>مش محددة</option>' +
+          PRI_LEVELS.map(function (lv) { return '<option value="' + lv + '"' + (String(it.priority || '').indexOf(lv) >= 0 ? ' selected' : '') + '>' + lv + '</option>'; }).join('') +
+          '</select></div>';
+      } else {
+        h += '<div class="rn-hint" style="margin-top:6px"><b>' + esc(priLbl(it)) + '</b></div>';
+      }
+      h += '</div>';
+    }
+    if (window.IPCAdd) { try { h += IPCAdd.policyBlock(it.num); } catch (e) {} }
     if (window.IPCSugg && IPCSugg.policyBlock) { try { h += IPCSugg.policyBlock(it.id); } catch (e) {} }
     h += '<div class="rn-two" style="margin-top:10px">';
     if (admin()) h += '<button class="btn btn-primary" type="button" data-pl="edit" data-id="' + esc(it.id) + '">تعديل</button>';
@@ -439,6 +513,7 @@ window.IPCPolicies = (function () {
     else if (state.view === 'edit') h = editView();
     else if (state.view === 'hist') h = histView();
     else if (state.view === 'vopen') h = vopenView();
+    else if (state.view === 'accepted') h = (window.IPCAdd ? IPCAdd.acceptedView() : '<div class="empty">المقترحات مش متحمّلة.</div>');
     else h = listView();
     root.innerHTML = h;
   }
@@ -520,17 +595,47 @@ window.IPCPolicies = (function () {
     if (!root || root._pl) return;
     root._pl = true;
     root.addEventListener('change', function (e) {
-      if (e.target && e.target.id === 'plFiles') { importFiles(e.target.files); }
+      if (e.target && e.target.id === 'plFiles') { importFiles(e.target.files); return; }
+      var sel = (e.target && e.target.closest) ? e.target.closest('[data-pl="pri"]') : null;
+      if (sel) {
+        if (!admin()) { state.err = 'تحديد الأولوية للمشرف بس.'; render(); return; }
+        var it = item(sel.getAttribute('data-id'));
+        if (!it) return;
+        var val = String(sel.value || '');
+        var by = '';
+        try { by = (window.IPCAdmin && IPCAdmin.profile && (IPCAdmin.profile() || {}).name) || ''; } catch (e2) { by = ''; }
+        if (val) { it.priority = val; } else { delete it.priority; }
+        it.priSet = { at: now(), by: by };
+        it.updatedAt = now(); it.updatedBy = by;
+        save(); render();
+        toast(val ? ('الأولوية: ' + val) : 'الأولوية اتشالت');
+        return;
+      }
     });
     root.addEventListener('click', function (e) {
       var t = e.target.closest('[data-pl]');
       if (!t) return;
       var a = t.getAttribute('data-pl'), id = t.getAttribute('data-id') || '';
+      if (a === 'order') {
+        var o = t.getAttribute('data-o');
+        if (o && o !== orderId()) {
+          data.order = o; save();
+          var keep = state.lastId;
+          render();
+          /* السياسة اللي كانت مفتوحة تفضل في مكانها في القايمة، مش نرجع لأول القايمة */
+          if (keep) {
+            var row = document.querySelector('#polRoot [data-row="' + keep + '"]');
+            if (row && row.scrollIntoView) row.scrollIntoView({ block: 'center' });
+          }
+        }
+        return;
+      }
+      if (a === 'accepted') { state.view = 'accepted'; if (window.IPCAdd) { try { IPCAdd.ensure(); } catch (e) {} } render(); window.scrollTo(0, 0); return; }
       if (a === 'reseed') { seed(); return; }
       if (a === 'seedcloud') { seedToCloud(); return; }
       if (a === 'login') { var g = document.getElementById('authGate'); if (g) g.style.display = 'flex'; return; }
       if (a === 'new') { state.view = 'edit'; state.id = null; state.draft = null; state.err = ''; render(); window.scrollTo(0, 0); return; }
-      if (a === 'view') { state.view = 'view'; state.id = id; render(); window.scrollTo(0, 0); return; }
+      if (a === 'view') { state.view = 'view'; state.id = id; state.lastId = id; render(); window.scrollTo(0, 0); return; }
       if (a === 'edit') { state.view = 'edit'; state.id = id; state.draft = null; state.err = ''; render(); window.scrollTo(0, 0); return; }
       if (a === 'hist') { state.view = 'hist'; state.id = id; render(); window.scrollTo(0, 0); return; }
       if (a === 'vopen') { state.view = 'vopen'; state.id = id; state.vn = Number(t.getAttribute('data-n')); render(); window.scrollTo(0, 0); return; }
@@ -560,6 +665,7 @@ window.IPCPolicies = (function () {
   }
 
   return { open: function () {
+    if (window.IPCAdd) { try { IPCAdd.ensure(); } catch (e) {} }
       injectCSS(); load(); bind();
       state.view = 'list'; state.id = null; state.draft = null; state.err = ''; state.imp = null;
       state.seedErr = '';

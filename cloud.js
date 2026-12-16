@@ -454,6 +454,79 @@ import {
     if (patch && patch.answerRef) body.answerRef = String(patch.answerRef);
     return setDoc(doc(db, 'askq', String(id)), body, { merge: true });
   }
+  /* ===== العضو المفتوح: بيسجّل نفسه بالاسم والفئة، ودوره 'open' — أقل صلاحية ممكنة ===== */
+  function selfRegisterOpen(name, cat) {
+    if (!db || !user) return Promise.reject(new Error('مفيش اتصال'));
+    var nm = String(name || '').trim().slice(0, 80);
+    if (nm.length < 3) return Promise.reject(new Error('الاسم قصير'));
+    return setDoc(doc(db, 'members', user.uid), {
+      status: 'active', role: 'open', name: nm, cat: String(cat || '').slice(0, 40),
+      facilityId: 'open', facilityKey: 'open', facilityName: 'عضو مفتوح (امتحان)',
+      createdAt: serverTimestamp()
+    }, { merge: true }).then(function () {
+      member = { status: 'active', role: 'open', name: nm, cat: String(cat || ''), facilityId: 'open', facilityName: 'عضو مفتوح (امتحان)' };
+      return member;
+    });
+  }
+
+  /* ===== نتايج امتحانات الأعضاء المفتوحين: العضو بيكتب نتيجته، والمشرف بيقرا الكل ويربطها بمتدرب ===== */
+  function pushAttempt(a) {
+    if (!db || !user) return Promise.reject(new Error('مفيش اتصال'));
+    if (!member || member.status !== 'active') return Promise.reject(new Error('مش عضو معتمد'));
+    var id = (a && a.id && /^[A-Za-z0-9_-]{6,60}$/.test(a.id)) ? a.id : ('att' + Date.now().toString(36));
+    return setDoc(doc(db, 'attempts', String(id)), {
+      uid: user.uid,
+      name: String((a && a.name) || (member && member.name) || '').slice(0, 80),
+      cat: String((a && a.cat) || (member && member.cat) || ''),
+      facilityId: member.facilityId || '',
+      track: 'med',
+      examNo: Number((a && a.examNo) || 0),
+      size: Number((a && a.size) || 0),
+      correct: Number((a && a.correct) || 0),
+      pct: (a && typeof a.pct === 'number') ? a.pct : null,
+      rows: Array.isArray(a && a.rows) ? a.rows.slice(0, 200) : [],
+      localTs: Number((a && a.ts) || Date.now()),
+      createdAt: serverTimestamp()
+    }, { merge: true }).then(function () { return id; });
+  }
+  function myAttempts() {
+    if (!db || !user) return Promise.resolve([]);
+    return getDocs(query(collection(db, 'attempts'), where('uid', '==', user.uid)))
+      .then(function (snap) { return snap.docs.map(function (d) { var x = d.data() || {}; x.id = d.id; return x; }); })
+      .catch(function () { return []; });
+  }
+  function listAttempts() {
+    if (!db || !user) return Promise.resolve([]);
+    return getDocs(collection(db, 'attempts'))
+      .then(function (snap) { return snap.docs.map(function (d) { var x = d.data() || {}; x.id = d.id; return x; }); })
+      .catch(function () { return []; });
+  }
+  function setAttemptLink(id, staffName) {
+    if (!db || !user) return Promise.reject(new Error('مفيش اتصال'));
+    return setDoc(doc(db, 'attempts', String(id)), {
+      linkedName: String(staffName || ''), linkedAt: serverTimestamp(), linkedBy: (user && user.email) || ''
+    }, { merge: true });
+  }
+  /* ===== مقترحات إضافات السياسات: مستند واحد على السيرفر، قراءة لعضو مفعّل في الحمام، كتابة للمشرف ===== */
+  function loadAdditions() {
+    if (!db || !user) return Promise.resolve(null);
+    return getDoc(doc(db, 'additions', 'main'))
+      .then(function (s) { return s.exists() ? (s.data() || null) : null; })
+      .catch(function () { return null; });
+  }
+  function saveAdditions(obj) {
+    if (!db || !user) return Promise.reject(new Error('مفيش اتصال'));
+    return setDoc(doc(db, 'additions', 'main'), Object.assign({}, obj || {}, { updatedAt: serverTimestamp(), by: (user && user.email) || '' }), { merge: true });
+  }
+  api.loadAdditions = loadAdditions;
+  api.saveAdditions = saveAdditions;
+
+  api.selfRegisterOpen = selfRegisterOpen;
+  api.pushAttempt = pushAttempt;
+  api.myAttempts = myAttempts;
+  api.listAttempts = listAttempts;
+  api.setAttemptLink = setAttemptLink;
+
   api.pushQuestion = pushQuestion;
   api.myQuestions = myQuestions;
   api.listQuestions = listQuestions;
