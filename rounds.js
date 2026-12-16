@@ -229,7 +229,7 @@ window.IPCRounds = (function () {
   function render() {
     var root = $('rnRoot');
     if (!root) return;
-    var chips = [['daily', 'المرور اليومي'], ['monthly', 'الشهري'], ['nicu', 'الرعاية'], ['iso', 'العزل']]
+    var chips = [['daily', 'المرور اليومي'], ['monthly', 'الشهري'], ['nicu', 'الرعاية']]
       .map(function (c) { return '<button class="chip-btn' + (state.view === c[0] ? ' on' : '') + '" type="button" data-rn-view="' + c[0] + '">' + c[1] + '</button>'; }).join('');
     var html = '<div class="chips" style="margin-bottom:10px">' + chips + '</div>';
     if (loadErr) { root.innerHTML = html + '<div class="card rn-block">' + esc(loadErr) + '</div>'; return; }

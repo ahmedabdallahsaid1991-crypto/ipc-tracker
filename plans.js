@@ -187,7 +187,7 @@ window.IPCTrainingFiles = (function () {
   function render() {
     var root = $('tfRoot');
     if (!root) return;
-    var chips = [['mirror', 'مرآة الخطة'], ['plan', 'الخطة التدريبية'], ['log', 'التجميعي'], ['stmt', 'البيان'], ['reg', 'سجل المتدربين']]
+    var chips = [['mirror', 'مرآة الخطة'], ['plan', 'الخطة التدريبية'], ['log', 'التجميعي'], ['stmt', 'البيان']]
       .map(function (c) { return '<button class="chip-btn' + (state.view === c[0] ? ' on' : '') + '" type="button" data-tf-view="' + c[0] + '">' + c[1] + '</button>'; }).join('');
     var html = '<div class="chips" style="margin-bottom:10px">' + chips + '</div>';
     if (state.view !== 'reg') {
