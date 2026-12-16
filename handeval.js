@@ -26,8 +26,8 @@ window.IPCHandEval = (function () {
       'مدير المستشفى ورئيسة التمريض ورؤساء الأقسام ومشرفات تمريض الأقسام وجميع مقدمي الخدمة الطبية بالأقسام على دراية وعلم بنتائج تقييم نظافة الأيدي',
       'يتم اتخاذ الإجراءات التصحيحية بواسطة مدير المستشفى ورئيسة التمريض ورؤساء الأقسام ومشرفات التمريض',
       'الالتزام بعدم استخدام أحواض غسل الأيدي في أغراض أخرى',
-      'الالتزام بتنظيف حاوية الصابون/يوفيدون أيودين وتطهيرها يومياً',
-      'الالتزام بإضافة الصابون السائل/يوفيدون أيودين لحاوية نظيفة فارغة تماماً من بقايا السائل القديم',
+      'الالتزام بتنظيف حاوية الصابون/بوفيدون أيودين وتطهيرها يومياً',
+      'الالتزام بإضافة الصابون السائل/بوفيدون أيودين لحاوية نظيفة فارغة تماماً من بقايا السائل القديم',
       'التزام مقدمي الخدمة الطبية بقص أظافر الأيدي وعدم استخدام طلاء الأظافر',
       'التزام مقدمي الخدمة الطبية بعدم ارتداء المجوهرات بالأيدي',
       'التزام مقدمي الخدمة الطبية بنظافة الأيدي طبقاً للحظات الخمس لنظافة الأيدي',
@@ -36,7 +36,7 @@ window.IPCHandEval = (function () {
     { t: 'التذكرة المستمرة (Reminders)', items: [
       'توجد لوحات إرشادية للخمس لحظات لنظافة الأيدي بجميع مناطق رعاية المرضى وبكميات مناسبة',
       'توجد لوحات إرشادية لخطوات غسل الأيدي على جميع الأحواض المخصصة',
-      'توجد لوحات إرشادية لخطوات دعم الأيدي بالكحول بجميع مناطق رعاية المرضى وبكميات مناسبة',
+      'توجد لوحات إرشادية لخطوات دعك الأيدي بالكحول بجميع مناطق رعاية المرضى وبكميات مناسبة',
       'اللوحات الإرشادية بحالة جيدة ويتم استبدالها في حال وجود تمزق أو تلف',
       'استخدام وسائل أخرى للتذكير (مثل استخدام شاشات العرض/ استخدام شاشة التوقف "Screen Saver" على أجهزة الكمبيوتر/ استخدام كتيبات إرشادية /....)'
     ] },
@@ -127,15 +127,18 @@ window.IPCHandEval = (function () {
           '<input class="he-note" data-he-note="' + k + '" type="text" placeholder="ملاحظات" value="' + esc(state.notes[k] || '') + '">' +
           '</div></div>';
       });
-      h += '<div class="he-sum"><b>التقييم</b> ' + (r.pct == null ? '—' : (r.score + ' / ' + r.possible + ' = ' + r.pct + '٪')) + '</div>';
+      h += '<div class="he-sum"><b>التقييم</b> ' + (r.pct == null ? '—' : (r.score + ' من ' + r.possible + ' = ' + r.pct + '٪')) + '</div>';
       h += '</div>';
     });
 
     var t = totalScore();
     h += '<div class="card"><h3 style="margin:0 0 6px">التقييم النهائي</h3>' +
-      '<div class="he-final">' + (t.pct == null ? '—' : (t.score + ' / ' + t.possible + ' = ' + t.pct + '٪')) + '</div>' +
+      '<div class="he-final">' + (t.pct == null ? '—' : (t.score + ' من ' + t.possible + ' = ' + t.pct + '٪')) + '</div>' +
       '<div class="ad-note">اتحسب ' + t.counted + ' بند، و ' + t.na + ' بند NA بره المقام.</div>' +
-      '<button type="button" class="btn" id="he-save" style="width:100%;margin-top:10px">حفظ التقييم</button>' +
+      '<div class="tr-two" style="margin-top:10px">' +
+      '<button type="button" class="btn" id="he-print">طباعة النموذج</button>' +
+      '<button type="button" class="btn" id="he-xls">تصدير Excel</button></div>' +
+      '<button type="button" class="btn" id="he-save" style="width:100%;margin-top:8px">حفظ التقييم</button>' +
       '<button type="button" class="del-btn" id="he-del" style="width:100%;margin-top:8px">امسح التقييم</button>' +
       '<div id="he-msg" class="ad-note" style="margin-top:6px"></div></div>';
 
@@ -153,6 +156,8 @@ window.IPCHandEval = (function () {
         save(); render();
         return;
       }
+      if (e.target.id === 'he-print') { printForm(); return; }
+      if (e.target.id === 'he-xls') { exportCSV(); return; }
       if (e.target.id === 'he-save') {
         var hosp = ($('he-hosp') || {}).value || '';
         var gov = ($('he-gov') || {}).value || '';
@@ -197,6 +202,92 @@ window.IPCHandEval = (function () {
       var n = e.target.closest('[data-he-note]');
       if (n) { state.notes[n.getAttribute('data-he-note')] = n.value; save(); }
     });
+  }
+
+  /* ===== نسخة الطباعة: نفس ورقة الوزارة بالحرف =====
+     المحافظة/المستشفى/التاريخ فوق، جدول: م · المعيار · 2 · 1 · 0 · NA · ملاحظات،
+     عنوان كل محور، وسطر «التقييم = ....../...... %» بعد كل محور، والتقييم النهائي في الآخر. */
+  function numOf(si, ii) {
+    var n = 0;
+    for (var i = 0; i < si; i++) n += SEC[i].items.length;
+    return n + ii + 1;
+  }
+  function printHTML() {
+    var t = totalScore();
+    var h = '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8">' +
+      '<title>تقييم نظافة الأيدي — الاستراتيجية متعددة الوسائل</title><style>' +
+      '@page{size:A4;margin:12mm}' +
+      'body{font-family:"Segoe UI",Tahoma,Arial,sans-serif;color:#111;margin:0}' +
+      '.pe-h{text-align:center;font-size:15px;font-weight:800;margin:0 0 8px}' +
+      '.pe-meta{display:flex;justify-content:space-between;font-size:11.5px;margin:0 0 8px}' +
+      'table{width:100%;border-collapse:collapse;font-size:10.5px}' +
+      'th,td{border:1px solid #444;padding:4px 5px;vertical-align:top}' +
+      'th{background:#eee;font-size:10.5px;text-align:center}' +
+      'td.c{text-align:center;width:26px}' +
+      'td.n{width:22px;text-align:center}' +
+      'td.notes{width:110px}' +
+      'tr.sec td{background:#f3f3f3;font-weight:800;font-size:11px}' +
+      'tr.score td{font-weight:800;background:#fafafa}' +
+      '.pe-final{margin-top:10px;font-size:12px;font-weight:800;display:flex;justify-content:space-between}' +
+      '</style></head><body>';
+    h += '<div class="pe-h">نموذج تقييم نظافة الأيدي طبقاً للاستراتيجية متعددة الوسائل (Multimodal Strategy)</div>';
+    h += '<div class="pe-meta"><span>المحافظة: ' + esc(state.gov || '') + '</span><span>المستشفى: ' + esc(state.hospital || '') +
+      '</span><span>التاريخ: ' + esc(dmy(state.date)) + '</span></div>';
+    h += '<table><thead><tr><th>م</th><th>المعيار</th><th>2</th><th>1</th><th>0</th><th>NA</th><th>ملاحظات</th></tr></thead><tbody>';
+    SEC.forEach(function (sec, si) {
+      h += '<tr class="sec"><td colspan="7">' + esc(sec.t) + '</td></tr>';
+      sec.items.forEach(function (it, ii) {
+        var k = si + ':' + ii, a = state.ans[k];
+        function cell(v) { return '<td class="c">' + (a === v ? '✓' : '') + '</td>'; }
+        h += '<tr><td class="n">' + numOf(si, ii) + '</td><td>' + esc(it) + '</td>' +
+          cell(2) + cell(1) + cell(0) + cell('na') +
+          '<td class="notes">' + esc(state.notes[k] || '') + '</td></tr>';
+      });
+      var r = sectionScore(si);
+      h += '<tr class="score"><td colspan="7">التقييم = ' +
+        (r.pct == null ? '............/.............. %' : (r.score + ' من ' + r.possible + ' = ' + r.pct + ' %')) + '</td></tr>';
+    });
+    h += '</tbody></table>';
+    h += '<div class="pe-final"><span>التقييم النهائي = ' +
+      (t.pct == null ? '............/.......... %' : (t.score + ' من ' + t.possible + ' = ' + t.pct + ' %')) +
+      '</span><span>القائم بالتقييم: ' + esc(state.assessor || '………………………') + '</span></div>';
+    h += '</body></html>';
+    return h;
+  }
+  function printForm() {
+    var w = window.open('', '_blank');
+    if (!w) { alert('المتصفح منع فتح نافذة الطباعة — اسمح بالنوافذ المنبثقة.'); return; }
+    w.document.open(); w.document.write(printHTML()); w.document.close();
+    setTimeout(function () { try { w.focus(); w.print(); } catch (e) {} }, 350);
+  }
+  /* ===== تصدير Excel (CSV بترميز عربي) بنفس ترتيب الورقة ===== */
+  function exportCSV() {
+    function q(v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; }
+    var rows = [];
+    rows.push([q('نموذج تقييم نظافة الأيدي طبقاً للاستراتيجية متعددة الوسائل (Multimodal Strategy)')]);
+    rows.push([q('المحافظة'), q(state.gov || ''), q('المستشفى'), q(state.hospital || ''), q('التاريخ'), q(dmy(state.date))]);
+    rows.push([]);
+    rows.push([q('م'), q('المعيار'), q('2'), q('1'), q('0'), q('NA'), q('ملاحظات'), q('المحور')]);
+    SEC.forEach(function (sec, si) {
+      sec.items.forEach(function (it, ii) {
+        var k = si + ':' + ii, a = state.ans[k];
+        rows.push([numOf(si, ii), q(it), a === 2 ? 1 : '', a === 1 ? 1 : '', a === 0 ? 1 : '', a === 'na' ? 1 : '',
+          q(state.notes[k] || ''), q(sec.t)]);
+      });
+      var r = sectionScore(si);
+      rows.push(['', q('التقييم'), '', '', '', '', q(r.pct == null ? '' : (r.score + ' من ' + r.possible + ' = ' + r.pct + '%')), q(sec.t)]);
+    });
+    var t = totalScore();
+    rows.push([]);
+    rows.push([q('التقييم النهائي'), '', '', '', '', '', q(t.pct == null ? '' : (t.score + ' من ' + t.possible + ' = ' + t.pct + '%')), '']);
+    rows.push([q('القائم بالتقييم'), q(state.assessor || ''), q('عدد البنود المحسوبة'), t.counted, q('بنود NA'), t.na]);
+    var csv = '\ufeff' + rows.map(function (r) { return r.join(','); }).join('\r\n');
+    var blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'تقييم-نظافة-الأيدي-' + (state.date || today()) + '.csv';
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1200);
   }
 
   var bound = false;
