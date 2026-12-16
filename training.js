@@ -901,7 +901,7 @@ window.IPCTraining = (function () {
     data.trainees = data.trainees.filter(function (x) { return x.id !== t.id; });
     if (t.fromStaff && t.staffId) {
       data.removedStaff = data.removedStaff || {};
-      data.removedStaff[t.id] = { at: Date.now(), name: t.name || '', staffId: t.staffId };
+      data.removedStaff[t.id] = { at: Date.now(), name: t.name || '', staffId: t.staffId, rec: t };
     }
     if (state.traineeId === t.id) state.traineeId = data.trainees.length ? data.trainees[0].id : null;
     save();
@@ -1386,6 +1386,14 @@ window.IPCTraining = (function () {
         return;
       }
       if (el.hasAttribute('data-tr-restore')) {
+        var rm = data.removedStaff || {};
+        Object.keys(rm).forEach(function (k) {
+          var r = rm[k];
+          if (r && r.rec) {
+            var back = r.rec; back.id = back.id || k; back.fromStaff = true;
+            if (!data.trainees.some(function (x) { return x.id === back.id; })) data.trainees.push(back);
+          }
+        });
         data.removedStaff = {}; save();
         importStaff().then(function () { render(); });
         toast('اللي اتمسح رجع للقايمة');
