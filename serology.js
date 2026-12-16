@@ -276,12 +276,19 @@ window.IPCSerology = (function () {
     ['place', 'مكان إجراء الفحص', 'text'],
     ['total', 'إجمالي اعداد المرضى بالوحدة', 'num'],
     ['samples', 'إجمالي اعداد العينات المسحوبة', 'num'],
-    ['negBefore', 'عدد الحالات السالبة لفيروس بي قبل إجراء التحليل', 'num'],
+    /* الحروف زي مفتاح الورقة الرسمية:
+       (ص) = السالبة لفيروس بي قبل التحليل · (س) = السالبة لـ بي اللي تحولت إيجابي عن آخر تحليل
+       (ب) = السالبة لفيروس سي قبل التحليل · (أ) = السالبة لـ سي اللي تحولت إيجابي عن آخر تحليل */
+    ['negBefore', 'عدد الحالات السالبة لفيروس بي قبل إجراء التحليل (ص)', 'num'],
     ['posBefore', 'عدد الحالات الإيجابية لفيروس بي قبل إجراء التحليل', 'num'],
-    ['negNow', 'عدد الحالات السالبة طبقا للتحليل الحالي', 'num'],
-    ['posNow', 'عدد الحالات الإيجابية طبقا للتحليل الحالي', 'num'],
-    ['toPos', 'عدد الحالات السالبة التي تحولت إيجابي عن آخر تحليل', 'num'],
-    ['toNeg', 'عدد الحالات الإيجابية التي تحولت سالبة عن آخر تحليل', 'num']
+    ['negNow', 'عدد الحالات السالبة لفيروس بي طبقا للتحليل الحالي', 'num'],
+    ['posNow', 'عدد الحالات الإيجابية لفيروس بي طبقا للتحليل الحالي', 'num'],
+    ['toPos', 'عدد الحالات السالبة لفيروس بي التي تحولت إيجابي عن آخر تحليل (س)', 'num'],
+    ['negBeforeC', 'عدد الحالات السالبة لفيروس سي قبل إجراء التحليل (ب)', 'num'],
+    ['posBeforeC', 'عدد الحالات الإيجابية لفيروس سي قبل إجراء التحليل', 'num'],
+    ['negNowC', 'عدد الحالات السالبة لفيروس سي طبقا للتحليل الحالي', 'num'],
+    ['posNowC', 'عدد الحالات الإيجابية لفيروس سي طبقا للتحليل الحالي', 'num'],
+    ['toPosC', 'عدد الحالات السالبة لفيروس سي التي تحولت إيجابي عن آخر تحليل (أ)', 'num']
   ];
   function n(v) { if (v === '' || v == null) return null; var x = Number(String(v).replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); })); return isFinite(x) ? x : null; }
   function pct(a, b) {
@@ -291,7 +298,8 @@ window.IPCSerology = (function () {
   }
   function rateBlank() {
     return { id: uid(), at: new Date().toISOString(), m1: 'يناير', m2: 'إبريل', m3: 'يوليو', year: String(new Date().getFullYear()),
-      hosp: '', date: today(), due: '', place: '', total: '', samples: '', negBefore: '', posBefore: '', negNow: '', posNow: '', toPos: '', toNeg: '' };
+      hosp: '', date: today(), due: '', place: '', total: '', samples: '', negBefore: '', posBefore: '', negNow: '', posNow: '', toPos: '', toNeg: '',
+      negBeforeC: '', posBeforeC: '', negNowC: '', posNowC: '', toPosC: '' };
   }
   function rateCur() { for (var i = 0; i < data.rate.length; i++) if (data.rate[i].id === state.rid) return data.rate[i]; return null; }
   function rateLabel(r) { return 'بيان ' + (r.m1 || '') + ' · ' + (r.m2 || '') + ' · ' + (r.m3 || '') + ' ' + (r.year || ''); }
@@ -308,10 +316,12 @@ window.IPCSerology = (function () {
     h += '<div class="card" style="padding:10px">';
     if (!data.rate.length) h += '<div class="hint">مفيش بيانات لسه — دوس «تقرير جديد».</div>';
     data.rate.slice().reverse().forEach(function (r) {
-      var ra = pct(r.samples, r.total), rc = pct(r.toPos, r.negBefore);
+      var ra = pct(r.toPosC, r.negBeforeC), rc = pct(r.toPos, r.negBefore), rv = pct(r.samples, r.total);
       h += '<button type="button" data-sr-rateopen="' + r.id + '" style="width:100%;text-align:right;background:#f6f9fa;border:1px solid #e3ebef;border-radius:12px;padding:10px 12px;margin-bottom:8px;font:inherit">' +
         '<b style="font-size:12.5px">' + esc(rateLabel(r)) + '</b>' +
-        '<div style="font-size:11px;color:var(--muted);margin-top:3px">معدل التحليل: ' + (ra == null ? 'مش محسوب' : ra + '٪') + ' · معدل التحول: ' + (rc == null ? 'مش محسوب' : rc + '٪') + '</div></button>';
+        '<div style="font-size:11px;color:var(--muted);margin-top:3px">تحول بي (س/ص): ' + (rc == null ? 'مش محسوب' : rc + '٪') +
+        ' · تحليل سي (أ/ب): ' + (ra == null ? 'مش محسوب' : ra + '٪') +
+        ' · نسبة السحب: ' + (rv == null ? 'مش محسوب' : rv + '٪') + '</div></button>';
     });
     h += '<button class="btn btn-primary" type="button" data-sr-ratenew="1" style="width:100%;margin-top:6px;min-height:48px">تقرير جديد</button></div>';
     return h;
@@ -320,7 +330,7 @@ window.IPCSerology = (function () {
   function rateForm() {
     var r = rateCur();
     if (!r) { state.rid = null; return rateList(); }
-    var ra = pct(r.samples, r.total), rc = pct(r.toPos, r.negBefore);
+    var ra = pct(r.toPosC, r.negBeforeC), rc = pct(r.toPos, r.negBefore), rv = pct(r.samples, r.total);
     var h = '<div class="card" style="padding:10px">';
     h += '<button class="btn" type="button" data-sr-rateback="1" style="min-height:44px;margin-bottom:10px">→ رجوع للقائمة</button>';
     h += '<div style="font-size:12px;font-weight:800;margin-bottom:6px">شهور التقرير والسنة</div>';
@@ -342,8 +352,9 @@ window.IPCSerology = (function () {
     });
     h += '<div style="background:#eef5f7;border-radius:12px;padding:10px 12px;margin-top:4px">' +
       '<div style="font-size:11.5px;font-weight:800;margin-bottom:6px">المعدلات (بتتحسب لوحدها)</div>' +
-      '<div style="font-size:11.5px;line-height:1.9">معدل التحليل السيرولوجي (أ/ب) = العينات المسحوبة ' + (n(r.samples) == null ? '—' : n(r.samples)) + ' ÷ إجمالي المرضى ' + (n(r.total) == null ? '—' : n(r.total)) + ' = <b>' + (ra == null ? 'مش محسوب' : ra + '٪') + '</b></div>' +
-      '<div style="font-size:11.5px;line-height:1.9">معدل التحول السيرولوجي (س/ص) = اللي تحولت إيجابي ' + (n(r.toPos) == null ? '—' : n(r.toPos)) + ' ÷ السالبة قبل التحليل ' + (n(r.negBefore) == null ? '—' : n(r.negBefore)) + ' = <b>' + (rc == null ? 'مش محسوب' : rc + '٪') + '</b></div>' +
+      '<div style="font-size:11.5px;line-height:1.9">معدل التحول السيرولوجي لفيروس بي (س/ص) = (س) ' + (n(r.toPos) == null ? '—' : n(r.toPos)) + ' ÷ (ص) ' + (n(r.negBefore) == null ? '—' : n(r.negBefore)) + ' = <b>' + (rc == null ? 'مش محسوب' : rc + '٪') + '</b></div>' +
+      '<div style="font-size:11.5px;line-height:1.9">معدل التحليل السيرولوجي لفيروس سي (أ/ب) = (أ) ' + (n(r.toPosC) == null ? '—' : n(r.toPosC)) + ' ÷ (ب) ' + (n(r.negBeforeC) == null ? '—' : n(r.negBeforeC)) + ' = <b>' + (ra == null ? 'مش محسوب' : ra + '٪') + '</b></div>' +
+      '<div style="font-size:11.5px;line-height:1.9">نسبة السحب = العينات المسحوبة ' + (n(r.samples) == null ? '—' : n(r.samples)) + ' ÷ إجمالي المرضى ' + (n(r.total) == null ? '—' : n(r.total)) + ' = <b>' + (rv == null ? 'مش محسوب' : rv + '٪') + '</b></div>' +
       '<div style="font-size:10px;color:#6b7b84;margin-top:6px">لو المقام صفر أو فاضي بيطلع «مش محسوب» — مفيش صفر بالغلط.</div></div>';
     h += '<button class="btn btn-primary" type="button" data-sr-rateprint="1" style="width:100%;margin-top:10px;min-height:48px">طباعة الاستمارة — A4 عرضي</button>';
     h += '</div>';
@@ -354,22 +365,28 @@ window.IPCSerology = (function () {
     var r = rateCur(); if (!r) return;
     var bits = hospBits();
     var hosp = r.hosp || bits.hosp || '';
-    var ra = pct(r.samples, r.total), rc = pct(r.toPos, r.negBefore);
+    var ra = pct(r.toPosC, r.negBeforeC), rc = pct(r.toPos, r.negBefore), rv = pct(r.samples, r.total);
+    /* نفس ترتيب الورقة: معدل التحول (س/ص) · حالات بي · معدل التحليل (أ/ب) · حالات سي · الإجماليات · بيانات الفحص */
     var cols = [
-      ['اسم المستشفى', hosp],
-      ['تاريخ التحليل', r.date ? dmy(r.date) : ''],
-      ['الميعاد المحدد للارسال', r.due ? dmy(r.due) : ''],
+      ['معدل التحول السرولوجي لفيروس بي (س/ص)', rc == null ? '' : rc + '٪'],
+      ['عدد الحالات السالبة لفيروس بي التي تحولت إيجابي عن أخر تحليل (س)', r.toPos],
+      ['عدد الحالات الإيجابية لفيروس بي طبقا للتحليل الحالى', r.posNow],
+      ['عدد الحالات السالبة لفيروس بي طبقا للتحليل الحالى', r.negNow],
+      ['عدد الحالات الإيجابية لفيروس بي قبل إجراء التحليل', r.posBefore],
+      ['عدد الحالات السالبة لفيروس بي قبل إجراء التحليل (ص)', r.negBefore],
+      ['معدل التحليل السرولوجي لفيروس سي (أ/ب)', ra == null ? '' : ra + '٪'],
+      ['عدد الحالات السالبة لفيروس سي التي تحولت إيجابي عن أخر تحليل (أ)', r.toPosC],
+      ['عدد الحالات الإيجابية لفيروس سي طبقا للتحليل الحالى', r.posNowC],
+      ['عدد الحالات السالبة لفيروس سي طبقا للتحليل الحالى', r.negNowC],
+      ['عدد الحالات الإيجابية لفيروس سي قبل إجراء التحليل', r.posBeforeC],
+      ['عدد الحالات السالبة لفيروس سي قبل إجراء التحليل (ب)', r.negBeforeC],
+      ['إجمالي عدد العينات المسحوبة', r.samples],
+      ['إجمالي عدد المرضى بالوحدة', r.total],
+      ['نسبة السحب (العينات ÷ المرضى)', rv == null ? '' : rv + '٪'],
       ['مكان إجراء الفحص', r.place],
-      ['إجمالي اعداد المرضى بالوحدة', r.total],
-      ['إجمالي اعداد العينات المسحوبة', r.samples],
-      ['عدد الحالات السالبة لفيروس بي قبل إجراء التحليل (س)', r.negBefore],
-      ['عدد الحالات الإيجابية لفيروس بي قبل إجراء التحليل (ص)', r.posBefore],
-      ['عدد الحالات السالبة لفيروس بي طبقا للتحليل الحالي', r.negNow],
-      ['عدد الحالات الإيجابية لفيروس بي طبقا للتحليل الحالي', r.posNow],
-      ['عدد الحالات السالبة لفيروس بي التي تحولت إيجابي عن آخر تحليل (أ)', r.toPos],
-      ['عدد الحالات الإيجابية لفيروس بي التي تحولت سالبة عن آخر تحليل (ب)', r.toNeg],
-      ['معدل التحليل السيرولوجي (أ/ب)', ra == null ? '' : ra + '٪'],
-      ['معدل التحول السيرولوجي لفيروس بي (س/ص)', rc == null ? '' : rc + '٪']
+      ['الميعاد المحدد للارسال', r.due ? dmy(r.due) : ''],
+      ['تاريخ التحليل', r.date ? dmy(r.date) : ''],
+      ['اسم المستشفى', hosp]
     ];
     var css = '@page{size:A4 landscape;margin:10mm}' +
       'body{font-family:"Segoe UI",Tahoma,Arial,sans-serif;direction:rtl;margin:0;color:#000}' +
@@ -477,11 +494,12 @@ window.IPCSerology = (function () {
         var rr = rateCur(); if (!rr) return;
         rr[rf] = el.value; save();
         var box = el.closest('.card');
-        var ra2 = pct(rr.samples, rr.total), rc2 = pct(rr.toPos, rr.negBefore);
+        var ra2 = pct(rr.toPosC, rr.negBeforeC), rc2 = pct(rr.toPos, rr.negBefore), rv2 = pct(rr.samples, rr.total);
         var bs = box ? box.querySelectorAll('div[style*="eef5f7"] div') : [];
-        if (bs.length >= 3) {
-          bs[1].innerHTML = 'معدل التحليل السيرولوجي (أ/ب) = العينات المسحوبة ' + (n(rr.samples) == null ? '—' : n(rr.samples)) + ' ÷ إجمالي المرضى ' + (n(rr.total) == null ? '—' : n(rr.total)) + ' = <b>' + (ra2 == null ? 'مش محسوب' : ra2 + '٪') + '</b>';
-          bs[2].innerHTML = 'معدل التحول السيرولوجي (س/ص) = اللي تحولت إيجابي ' + (n(rr.toPos) == null ? '—' : n(rr.toPos)) + ' ÷ السالبة قبل التحليل ' + (n(rr.negBefore) == null ? '—' : n(rr.negBefore)) + ' = <b>' + (rc2 == null ? 'مش محسوب' : rc2 + '٪') + '</b>';
+        if (bs.length >= 4) {
+          bs[1].innerHTML = 'معدل التحول السيرولوجي لفيروس بي (س/ص) = (س) ' + (n(rr.toPos) == null ? '—' : n(rr.toPos)) + ' ÷ (ص) ' + (n(rr.negBefore) == null ? '—' : n(rr.negBefore)) + ' = <b>' + (rc2 == null ? 'مش محسوب' : rc2 + '٪') + '</b>';
+          bs[2].innerHTML = 'معدل التحليل السيرولوجي لفيروس سي (أ/ب) = (أ) ' + (n(rr.toPosC) == null ? '—' : n(rr.toPosC)) + ' ÷ (ب) ' + (n(rr.negBeforeC) == null ? '—' : n(rr.negBeforeC)) + ' = <b>' + (ra2 == null ? 'مش محسوب' : ra2 + '٪') + '</b>';
+          bs[3].innerHTML = 'نسبة السحب = العينات المسحوبة ' + (n(rr.samples) == null ? '—' : n(rr.samples)) + ' ÷ إجمالي المرضى ' + (n(rr.total) == null ? '—' : n(rr.total)) + ' = <b>' + (rv2 == null ? 'مش محسوب' : rv2 + '٪') + '</b>';
         }
         return;
       }
