@@ -782,6 +782,38 @@ import {
   api.setMember = setMember;
   api.deleteMember = deleteMember;
   api.loadStaff = loadStaff;
+  /* ===== محتوى وحدات التدريب على السيرفر (مجموعة unitcontent) ===== */
+  function loadUnitContent(facilityId) {
+    if (!db || !facilityId) return Promise.resolve([]);
+    var q = query(collection(db, 'unitcontent'), where('facilityId', '==', facilityId));
+    return getDocs(q).then(function (snap) {
+      var out = [];
+      snap.forEach(function (d) {
+        var x = d.data() || {};
+        out.push({ unitId: x.unitId || '', type: x.type || '', url: x.url || '', name: x.name || '',
+          updatedAt: x.updatedAt || '', updatedBy: x.updatedBy || '' });
+      });
+      return out;
+    });
+  }
+  function saveUnitContent(facilityId, unitId, obj) {
+    if (!db || !facilityId || !unitId) return Promise.reject(new Error('مفيش اتصال'));
+    var m = member || {};
+    var gv = String(m.facilityGov || '');
+    return setDoc(doc(db, 'unitcontent', String(facilityId) + '__' + String(unitId)), {
+      facilityId: String(facilityId), facilityGov: gv, govId: govKey(gv),
+      unitId: String(unitId), type: String((obj && obj.type) || ''), url: String((obj && obj.url) || ''),
+      name: String((obj && obj.name) || ''),
+      updatedAt: new Date().toISOString(), updatedBy: String(m.name || m.email || ''),
+      updatedByStaffId: String(m.staffId || ''),
+      updatedByUid: (auth && auth.currentUser) ? auth.currentUser.uid : ''
+    }, { merge: true });
+  }
+  api.loadUnitContent = loadUnitContent;
+  api.saveUnitContent = saveUnitContent;
+  api.myFacility = function () { return (member && member.facilityId) || ''; };
+  api.myName = function () { return (member && (member.name || member.email)) || ''; };
+
   api.loadTraining = loadTraining;
   api.saveTraining = saveTraining;
   api.pushStaff = pushStaff;

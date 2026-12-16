@@ -356,6 +356,7 @@ window.IPCTraining = (function () {
   function traineeOverall(t) {
     var sum = 0, n = 0;
     UNITS.forEach(function (u) {
+      if (u.id === 'u00') return; /* المقدمة مش موضوع تدريب: مابتتحسبش في متوسط الإنجاز */
       var p = unitProgress(t, u.id);
       if (p.pct != null) { sum += p.pct; n++; }
     });
@@ -445,7 +446,7 @@ window.IPCTraining = (function () {
       var p = unitProgress(t, u.id), qn = itemsForUnit(u.id).length, c = contentOf(u.id);
       var qp = allItems().filter(function (i) { return (i.unit === u.id || (i.also || []).indexOf(u.id) >= 0) && !i.unitOk; }).length;
       var status, cls = '';
-      if (!t) status = 'اختار متدرب';
+      if (!t) status = '—';
       else if (p.done) { status = 'خلص'; cls = 'ok'; }
       else if (p.total) status = p.answered + ' من ' + p.total;
       else if (c) { status = 'محتوى بس'; cls = 'warn'; }
@@ -460,6 +461,24 @@ window.IPCTraining = (function () {
     return html;
   }
 
+  function isAdmin() { try { return !!(window.IPCCloud && IPCCloud.isAdmin && IPCCloud.isAdmin()); } catch (e) { return false; } }
+  function myFac() { try { return (window.IPCCloud && IPCCloud.myFacility) ? IPCCloud.myFacility() : ''; } catch (e) { return ''; } }
+  function myName() { try { return (window.IPCCloud && IPCCloud.myName) ? IPCCloud.myName() : ''; } catch (e) { return ''; } }
+  function stamp(obj) { obj.updatedAt = new Date().toISOString(); obj.updatedBy = myName() || 'مشرف'; return obj; }
+  function pushContent(unitId, obj) {
+    var fac = myFac();
+    if (!fac || !window.IPCCloud || !IPCCloud.saveUnitContent) return Promise.resolve(false);
+    return IPCCloud.saveUnitContent(fac, unitId, obj).then(function () { return true; }).catch(function () { return false; });
+  }
+  function pullContent() {
+    var fac = myFac();
+    if (!fac || !window.IPCCloud || !IPCCloud.loadUnitContent) return Promise.resolve(0);
+    return IPCCloud.loadUnitContent(fac).then(function (rows) {
+      (rows || []).forEach(function (r) { if (r && r.unitId) data.content[r.unitId] = { type: r.type, url: r.url, name: r.name, updatedAt: r.updatedAt, updatedBy: r.updatedBy, cloud: true }; });
+      if (rows && rows.length) save();
+      return (rows || []).length;
+    }).catch(function () { return 0; });
+  }
   function contentOf(unitId) { return data.content[unitId] || null; }
   function ytId(url) {
     var m = String(url || '').match(/(?:youtu\.be\/|v=|embed\/)([A-Za-z0-9_-]{6,})/);
@@ -489,7 +508,11 @@ window.IPCTraining = (function () {
       html += '<div class="hint">فيه ' + shAll.length + ' سؤال مشترك من وحدة «' + esc(ownT ? ownT.t : '') + '» بيخص تعامل الأقسام مع المغسلة — بيظهر هنا وفي وحدته بعد اعتماد الربط.</div>';
     }
 
-    html += '<div class="card tr-block"><div class="tr-bh">المحتوى</div>';
+    var adm = isAdmin();
+    html += '<div class="card tr-block"><div class="tr-bh">المحتوى' + (adm ? '' : ' <span style="font-weight:400;font-size:10.5px;color:#6b7b84">(قراءة بس — التعديل للمشرف)</span>') + '</div>';
+    if (c && (c.updatedBy || c.updatedAt)) {
+      html += '<div class="hint" style="margin-bottom:6px">آخر تعديل: ' + esc(String(c.updatedAt || '').slice(0, 10)) + (c.updatedBy ? ' — بواسطة ' + esc(c.updatedBy) : '') + (c.cloud ? ' · محفوظ على سيرفر المستشفى' : ' · على الجهاز بس') + '</div>';
+    }
     if (c) {
       if (c.type === 'youtube' && ytId(c.url)) {
         html += '<div class="tr-video"><iframe src="https://www.youtube.com/embed/' + ytId(c.url) + '" title="' + esc(u.t) + '" allowfullscreen loading="lazy"></iframe></div>';
@@ -498,7 +521,9 @@ window.IPCTraining = (function () {
       } else {
         html += '<div class="tr-file">🔗 <a href="' + esc(c.url) + '" target="_blank" rel="noopener">' + esc(String(c.url).slice(0, 60)) + '</a></div>';
       }
-      html += '<button class="mini-x" type="button" data-tr-clear="' + u.id + '">غيّر المحتوى</button>';
+      if (adm) html += '<button class="mini-x" type="button" data-tr-clear="' + u.id + '">غيّر المحتوى</button>';
+    } else if (!adm) {
+      html += '<div class="hint">مفيش محتوى للوحدة دي لسه. المحتوى بيتحط من حساب مشرف المنشأة، وبيظهر لكل الأجهزة بعد كده.</div>';
     } else {
       html += '<div class="hint">مفيش محتوى للوحدة دي لسه. حط رابط يوتيوب، أو ارفع العرض التقديمي.</div>';
       html += '<div class="fld"><label>رابط يوتيوب</label><input id="yt-' + u.id + '" type="url" placeholder="https://youtu.be/..." inputmode="url"></div>';
@@ -1035,11 +1060,19 @@ window.IPCTraining = (function () {
         var u3 = el.getAttribute('data-tr-setyt');
         var v = (document.getElementById('yt-' + u3).value || '').trim();
         if (!v) { toast('حط الرابط الأول'); return; }
-        data.content[u3] = { type: 'youtube', url: v };
-        save(); render(); toast('المحتوى اتحفظ');
+        if (!isAdmin()) { toast('تعديل المحتوى للمشرف بس'); return; }
+        data.content[u3] = stamp({ type: 'youtube', url: v });
+        save(); render();
+        pushContent(u3, data.content[u3]).then(function (ok) { toast(ok ? 'المحتوى اتحفظ على السيرفر ✓' : 'اتحفظ على الجهاز — مفيش اتصال بالسيرفر'); });
         return;
       }
-      if (el.hasAttribute('data-tr-clear')) { delete data.content[el.getAttribute('data-tr-clear')]; save(); render(); return; }
+      if (el.hasAttribute('data-tr-clear')) {
+        var cu = el.getAttribute('data-tr-clear');
+        if (!isAdmin()) { toast('تعديل المحتوى للمشرف بس'); return; }
+        delete data.content[cu]; save(); render();
+        pushContent(cu, { type: '', url: '', name: '' });
+        return;
+      }
       if (el.hasAttribute('data-tr-up')) { var inp = document.getElementById('file-' + el.getAttribute('data-tr-up')); if (inp) inp.click(); return; }
       if (el.hasAttribute('data-tr-open')) {
         getFile(el.getAttribute('data-tr-open')).then(function (blob) {
@@ -1082,9 +1115,11 @@ window.IPCTraining = (function () {
       if (el.id && el.id.indexOf('file-') === 0) {
         var unitId = el.id.slice(5), f = el.files && el.files[0];
         if (!f) return;
+        if (!isAdmin()) { toast('تعديل المحتوى للمشرف بس'); return; }
         putFile(unitId, f).then(function () {
-          data.content[unitId] = { type: 'file', name: f.name, size: f.size };
-          save(); render(); toast('العرض اترفع على الجهاز');
+          data.content[unitId] = stamp({ type: 'file', name: f.name, size: f.size });
+          save(); render();
+          pushContent(unitId, data.content[unitId]).then(function (ok) { toast(ok ? 'العرض اتسجل — الملف على الجهاز والبيانات على السيرفر' : 'العرض اترفع على الجهاز — مفيش اتصال بالسيرفر'); });
         }).catch(function () { toast('الرفع فشل — جرّب ملف أصغر'); });
       }
     });
@@ -1116,6 +1151,7 @@ window.IPCTraining = (function () {
       render();
       loadSources().then(function () { if (state.view === 'sources') render(); });
       loadBank().then(function () { render(); });
+      pullContent().then(function (n) { if (n) render(); });
     },
     openUnit: function (id) { if (!unitOf(id)) return; state.view = 'unit'; state.unitId = id; render(); window.scrollTo(0, 0); },
     openKeys: function () { state.view = 'keys'; render(); window.scrollTo(0, 0); },
