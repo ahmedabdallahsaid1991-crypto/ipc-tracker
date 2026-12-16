@@ -66,7 +66,7 @@ window.IPCTraining = (function () {
   }
 
   var state = { view: 'units', unitId: null, traineeId: null,
-    bq: { q: '', sec: '', unit: '', flag: false, ans: '', group: 'section', open: {} } };
+    bq: { q: '', sec: '', unit: '', flag: false, ng: false, ans: '', group: 'section', open: {} } };
   window.IPCTrainingView = { get: function () { return state.view; } };
   window.IPCTrainingNav = function () { try { return nav(); } catch (e) { return ''; } };
   var bank = { sections: [] };
@@ -568,6 +568,7 @@ window.IPCTraining = (function () {
     }
     if (f.unit) { var us = [it.unit].concat(it.also || []); if (us.indexOf(f.unit) < 0) return false; }
     if (f.flag && !it.flag) return false;
+    if (f.ng && !it.noguide) return false;
     if (f.ans === 'yes' && bankAnswers()[it.n] == null) return false;
     if (f.ans === 'no' && bankAnswers()[it.n] != null) return false;
     return true;
@@ -597,6 +598,7 @@ window.IPCTraining = (function () {
       '</div>' +
       '<div class="chips" style="margin-top:9px">' +
       '<button class="chip-btn' + (f.flag ? ' on' : '') + '" type="button" data-tr-bflag="1">⚑ المعلَّم بس</button>' +
+      '<button class="chip-btn' + (f.ng ? ' on' : '') + '" type="button" data-tr-bng="1">مش في الدليل بس</button>' +
       '<button class="chip-btn' + (f.ans === 'yes' ? ' on' : '') + '" type="button" data-tr-bans="yes">اتجاوب</button>' +
       '<button class="chip-btn' + (f.ans === 'no' ? ' on' : '') + '" type="button" data-tr-bans="no">لسه</button>' +
       '<button class="chip-btn' + (f.group === 'unit' ? ' on' : '') + '" type="button" data-tr-bgroup="1">' + (f.group === 'unit' ? 'عرض بالوحدة' : 'عرض بالقسم') + '</button>' +
@@ -606,7 +608,7 @@ window.IPCTraining = (function () {
       '<button class="btn" type="button" data-tr-bxls="1">تصدير Excel</button>' +
       '</div></div>';
   }
-  function qState(it) { return it.approved ? '✓ معتمد' : (it.noguide ? 'مش في الدليل القومي' : (it.needsOptions ? 'محتاج ضبط اختيارات' : 'مقترح')); }
+  function qState(it) { return it.approved ? '✓ معتمد' : (it.noguide ? 'مش في الدليل القومي — للمراجعة' : (it.needsOptions ? 'محتاج ضبط اختيارات' : 'مقترح')); }
   function qStatus(it) {
     return '<span class="tr-' + (it.approved ? 'ok' : 'pend') + '">' + qState(it) + '</span>' +
       (it.flag ? '<span class="tr-flag">⚑ محتاج مراجعة</span>' : '');
@@ -731,7 +733,7 @@ window.IPCTraining = (function () {
           }
           return '<button class="tr-opt' + cls + '" type="button" data-tr-ans="' + setId + '|' + it.n + '|' + oi + '"' + (given != null ? ' disabled' : '') + '>' + esc(o) + '</button>';
         }).join('');
-        return '<div class="tr-q">' + head + title + '<div class="tr-opts"' + dirA() + '>' + opts + '</div>' + srcLine(it) +
+        return '<div class="tr-q' + (it.noguide ? ' tr-ng' : '') + '">' + head + title + '<div class="tr-opts"' + dirA() + '>' + opts + '</div>' + srcLine(it) +
           (it.flag ? '<div class="tr-flagnote">' + esc(it.flag) + '</div>' : '') + '</div>';
       }
 
@@ -746,7 +748,7 @@ window.IPCTraining = (function () {
       } else {
         body = '<button class="btn" type="button" data-tr-reveal="' + setId + '|' + it.n + '">شوف الإجابة</button>';
       }
-      return '<div class="tr-q">' + head + title + body + srcLine(it) +
+      return '<div class="tr-q' + (it.noguide ? ' tr-ng' : '') + '">' + head + title + body + srcLine(it) +
         (it.flag ? '<div class="tr-flagnote">' + esc(it.flag) + '</div>' : '') + '</div>';
     }).join('') + '</div>';
   }
@@ -930,6 +932,8 @@ window.IPCTraining = (function () {
       '.tr-part{font-size:10.5px;font-weight:700;padding:5px 9px;border-radius:99px;background:#f2f7f9;color:var(--muted)}',
       '.tr-part.ok{background:#e6f4ec;color:var(--green)}',
       '.tr-modtbl{display:grid;gap:3px}',
+      '.tr-q.tr-ng{border:1px solid #e0b352;border-right:4px solid #c9820a;background:#fff8e6;border-radius:12px;padding:8px 10px;margin:8px 0}' +
+      '.tr-ng .tr-qh .tr-pend{background:#fdecc8;color:#7a4c00;border:1px solid #e0b352}' +
       '.tr-mrow{display:flex;justify-content:space-between;gap:10px;font-size:11.5px;padding:4px 0;border-bottom:1px dotted #e6eef2}',
       '.tr-mrow span:last-child{font-weight:800;color:var(--muted);white-space:nowrap}',
       '.tr-mrow span.ok{color:var(--green)}',
@@ -1046,12 +1050,13 @@ window.IPCTraining = (function () {
     root._bound = true;
 
     root.addEventListener('click', function (e) {
-      var el = e.target.closest('[data-tr-nav],[data-tr-unit],[data-tr-pick],[data-tr-del],[data-tr-add],[data-tr-ans],[data-tr-reveal],[data-tr-link],[data-tr-done],[data-tr-deptdone],[data-tr-setyt],[data-tr-clear],[data-tr-up],[data-tr-open],[data-key-set],[data-key-approve],[data-key-unit],[data-key-unitall],[data-tr-lang],[data-tr-match],[data-tr-bflag],[data-tr-bans],[data-tr-bgroup],[data-tr-btoggle],[data-tr-bprint],[data-tr-bxls]');
+      var el = e.target.closest('[data-tr-nav],[data-tr-unit],[data-tr-pick],[data-tr-del],[data-tr-add],[data-tr-ans],[data-tr-reveal],[data-tr-link],[data-tr-done],[data-tr-deptdone],[data-tr-setyt],[data-tr-clear],[data-tr-up],[data-tr-open],[data-key-set],[data-key-approve],[data-key-unit],[data-key-unitall],[data-tr-lang],[data-tr-match],[data-tr-bflag],[data-tr-bng],[data-tr-bans],[data-tr-bgroup],[data-tr-btoggle],[data-tr-bprint],[data-tr-bxls]');
       if (!el) return;
       var t = cur();
       var f0 = bq();
 
       if (el.hasAttribute('data-tr-bflag')) { f0.flag = !f0.flag; render(); return; }
+      if (el.hasAttribute('data-tr-bng')) { f0.ng = !f0.ng; render(); return; }
       if (el.hasAttribute('data-tr-bans')) { var av = el.getAttribute('data-tr-bans'); f0.ans = (f0.ans === av ? '' : av); render(); return; }
       if (el.hasAttribute('data-tr-bgroup')) { f0.group = (f0.group === 'unit' ? 'section' : 'unit'); render(); return; }
       if (el.hasAttribute('data-tr-btoggle')) { var bk = el.getAttribute('data-tr-btoggle'); f0.open[bk] = !f0.open[bk]; render(); return; }
