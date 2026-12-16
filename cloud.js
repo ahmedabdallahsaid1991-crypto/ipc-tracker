@@ -479,12 +479,17 @@ import {
       name: String((a && a.name) || (member && member.name) || '').slice(0, 80),
       cat: String((a && a.cat) || (member && member.cat) || ''),
       facilityId: member.facilityId || '',
-      track: 'med',
+      track: String((a && a.track) || 'med'),
       examNo: Number((a && a.examNo) || 0),
       size: Number((a && a.size) || 0),
       correct: Number((a && a.correct) || 0),
       pct: (a && typeof a.pct === 'number') ? a.pct : null,
       rows: Array.isArray(a && a.rows) ? a.rows.slice(0, 200) : [],
+      staffId: String((a && a.staffId) || ''),
+      staffName: String((a && a.staffName) || ''),
+      linkedName: String((a && a.staffName) || ''),
+      linkedAt: (a && a.staffName) ? serverTimestamp() : null,
+      linkedBy: (a && a.staffName) ? ((user && user.email) || '') : '',
       localTs: Number((a && a.ts) || Date.now()),
       createdAt: serverTimestamp()
     }, { merge: true }).then(function () { return id; });

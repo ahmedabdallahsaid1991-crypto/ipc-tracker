@@ -651,7 +651,24 @@
       } catch (e) { linked = false; }
     }
     state.result = { no: run.no, score: score, total: ex.qs.length, pct: pct, wrong: wrong, blank: blank, at: Date.now(),
-      traineeId: run.traineeId || '', traineeName: run.traineeName || '', linked: linked };
+      traineeId: run.traineeId || '', traineeName: run.traineeName || '', linked: linked, cloud: 'pending' };
+    /* رفع المحاولة للسيرفر: مربوطة بمتدرب لو اتختار، أو من غير ربط لو مفيش */
+    try {
+      var C = window.IPCCloud;
+      if (C && C.pushAttempt) {
+        C.pushAttempt({
+          name: run.traineeName || '', staffId: run.traineeId || '', staffName: run.traineeName || '',
+          track: state.track, examNo: run.no, size: ex.qs.length, correct: score, pct: pct,
+          rows: rows, ts: Date.now()
+        }).then(function (id) {
+          state.result.cloud = 'ok'; state.result.cloudId = id;
+          try { render(); } catch (e) {}
+        }).catch(function (e) {
+          state.result.cloud = 'fail'; state.result.cloudErr = String((e && (e.code || e.message)) || '');
+          try { render(); } catch (e2) {}
+        });
+      } else { state.result.cloud = 'off'; }
+    } catch (e) { state.result.cloud = 'off'; }
     state.run = null;
     render(); window.scrollTo(0, 0);
   }
@@ -715,10 +732,15 @@
         (r.pct >= 60 ? '#e8f4ec;color:#1b7a4b' : '#fdf1e3;color:#a8620a') + '">' +
         (r.pct >= 60 ? 'ناجح — عدّى حد النجاح 60٪' : 'أقل من حد النجاح 60٪') + '</div>') : '') +
       '<div class="hint" style="margin-top:6px">صح ' + r.score + ' · غلط ' + (r.wrong.length - r.blank) + ' · من غير إجابة ' + r.blank + '</div>' +
+      '<div class="hint" style="margin-top:8px">' +
+        (r.cloud === 'ok' ? 'المحاولة اتحفظت على السيرفر وبتظهر لكل عضو معتمد.'
+          : r.cloud === 'fail' ? ('مقدرتش أرفعها للسيرفر: ' + esc(r.cloudErr || '') + ' — المحفوظ على الجهاز بس.')
+          : r.cloud === 'pending' ? 'بيتحفظ على السيرفر…'
+          : 'مفيش اتصال بالسيرفر — المحاولة على الجهاز بس.') + '</div>' +
       (r.traineeName
         ? '<div class="hint" style="margin-top:8px;font-weight:700;color:' + (r.linked ? '#1f5d68' : '#a33') + '">' +
-          (r.linked ? ('اتسجلت في سجل المتدرب: ' + esc(r.traineeName)) : ('مش قادر أسجّلها في السجل: ' + esc(r.traineeName) + ' — المحاولة اتحفظت على الجهاز.')) + '</div>'
-        : '<div class="hint" style="margin-top:8px">محاولة من غير ربط — محفوظة على الجهاز بس.</div>') + '</div>';
+          (r.linked ? ('مربوطة بمتدرب: ' + esc(r.traineeName)) : ('مش قادر أسجّلها في سجل الجهاز: ' + esc(r.traineeName))) + '</div>'
+        : '<div class="hint" style="margin-top:8px">محاولة من غير ربط — مش هتظهر في سجل متدرب.</div>') + '</div>';
     if (r.wrong.length) {
       h += '<div class="card tr-block"><div class="tr-bh">الأسئلة الغلط (' + r.wrong.length + ')</div>';
       r.wrong.forEach(function (w) {

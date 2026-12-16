@@ -296,6 +296,32 @@ window.IPCTraining = (function () {
     function p(n) { return (n < 10 ? '0' : '') + n; }
     return p(d.getDate()) + '/' + p(d.getMonth() + 1) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
   }
+  /* ===== محاولات السيرفر: بتظهر لكل عضو معتمد، ومربوطة بالمتدرب بالاسم ===== */
+  var cloudAtt = null;
+  function loadCloudAtt() {
+    if (cloudAtt !== null) return;
+    cloudAtt = [];
+    try {
+      var C = window.IPCCloud;
+      if (!C || !C.listAttempts) return;
+      C.listAttempts().then(function (l) {
+        cloudAtt = Array.isArray(l) ? l : [];
+        try { if (state.view === 'register' || state.view === 'dash') render(); } catch (e) {}
+      }).catch(function () {});
+    } catch (e) {}
+  }
+  function cloudFor(name) {
+    var nm = String(name || '').trim();
+    if (!nm || !Array.isArray(cloudAtt)) return [];
+    return cloudAtt.filter(function (a) { return String(a.linkedName || a.staffName || '').trim() === nm; });
+  }
+  function cloudSummary(x) {
+    var list = cloudFor(x && x.name);
+    if (!list.length) return '';
+    var best = 0;
+    list.forEach(function (a) { if (Number(a.pct) > best) best = Number(a.pct); });
+    return 'سحابي ' + list.length + ' · أحسن ' + pctTxt(best);
+  }
   function examSummary(x) {
     var ex = Array.isArray(x.exams) ? x.exams : [];
     if (!ex.length) return '';
@@ -553,6 +579,7 @@ window.IPCTraining = (function () {
   }
 
   function registerView() {
+    loadCloudAtt();
     var cov = coverage(), t = cur(), html = '';
     html += '<div class="card tr-block"><div class="tr-bh">نسبة التغطية (نموذج ٤)</div>';
     html += '<div class="tr-cov"><div><b>' + pctTxt(cov.pct) + '</b><small>التغطية الإجمالية</small></div>' +
@@ -577,6 +604,7 @@ window.IPCTraining = (function () {
         '<span class="tr-ov">' + pctTxt(ov) + '</span>' +
         '<span class="tr-ov" style="font-size:10px">' + bankScoreTxt(x) + '</span>' +
         (examSummary(x) ? '<span class="tr-ov" style="font-size:10px">' + esc(examSummary(x)) + '</span>' : '') +
+        (cloudSummary(x) ? '<span class="tr-ov" style="font-size:10px;color:#0f5f66">' + esc(cloudSummary(x)) + '</span>' : '') +
         '<span class="tr-done ' + (done ? 'ok' : '') + '">' + (done ? 'أتم' : 'ناقص') + '</span>' +
         '<button class="tr-x" type="button" data-tr-del="' + x.id + '" aria-label="امسح">✕</button></div>';
       if (t && t.id === x.id) html += traineeDetail(x);
@@ -599,6 +627,17 @@ window.IPCTraining = (function () {
       partChip('الاحتياطات القياسية', stdDone(x)) +
       partChip('احتياطات العزل', isoDone(x)) +
       partChip('تدريب القسم', deptProgress(x).done) + '</div>';
+    var cl = cloudFor(x.name);
+    if (cl.length) {
+      html += '<div class="tr-modtbl"><div class="tr-mrow" style="font-weight:700"><span>نتايج من السيرفر (' + cl.length + ')</span><span>النتيجة</span></div>';
+      cl.slice(0, 8).forEach(function (a) {
+        var dt = a.createdAt ? new Date(a.createdAt) : (a.localTs ? new Date(Number(a.localTs)) : null);
+        var dstr = dt ? (('0' + dt.getDate()).slice(-2) + '/' + ('0' + (dt.getMonth() + 1)).slice(-2) + '/' + dt.getFullYear()) : '';
+        html += '<div class="tr-mrow"><span>' + esc(dstr) + (a.track ? (' · ' + esc(a.track === 'ipc' ? 'مكافحة العدوى' : 'طبّي')) : '') + '</span>' +
+          '<span class="' + (Number(a.pct) >= 50 ? 'ok' : '') + '">' + Number(a.correct || 0) + '/' + Number(a.size || 0) + ' · ' + pctTxt(Number(a.pct)) + '</span></div>';
+      });
+      html += '</div>';
+    }
     var exs = Array.isArray(x.exams) ? x.exams : [];
     if (exs.length) {
       html += '<div class="tr-modtbl"><div class="tr-mrow" style="font-weight:700"><span>الامتحانات (' + exs.length + ')</span><span>النتيجة</span></div>';
