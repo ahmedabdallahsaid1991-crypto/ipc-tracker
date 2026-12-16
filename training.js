@@ -210,12 +210,14 @@ window.IPCTraining = (function () {
     bank.sections.forEach(function (s) {
       s.items.forEach(function (it) {
         var o = K[it.id];
-        if (!o) { it.approved = false; return; }
+        /* مفيش مفتاح محلي: بنسيب حالة الملف زي ما هي (اعتماد المراجعة على الدليل القومي). */
+        if (!o) { if (it.noguide) { it.approved = false; it.unitOk = false; } return; }
         if (o.answer != null) it.answer = o.answer;
         if (o.model != null && o.model !== '') it.model = o.model;
         if (o.unit != null && o.unit !== '') it.unit = o.unit;
-        it.unitOk = !!o.unitOk;
-        it.approved = !!o.approved;
+        it.unitOk = (o.unitOk == null) ? !!it.unitOk : !!o.unitOk;
+        it.approved = (o.approved == null) ? !!it.approved : !!o.approved;
+        if (it.noguide) { it.approved = false; it.unitOk = false; }
       });
     });
     applyPins();
