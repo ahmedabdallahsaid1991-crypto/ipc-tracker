@@ -484,7 +484,7 @@
   function html() {
     var nav = navBar();
     if (state.pick) return nav + pickHTML();
-    if (state.run) return nav + runHTML();
+    if (state.run) return nav + timerCard() + runHTML();
     if (state.result) return nav + resultHTML();
     if (state.hist) return nav + histHTML();
     if (!bank) {
@@ -492,7 +492,7 @@
       loadData().then(function () { render(); });
       return nav + '<div class="empty">بيحمّل بنك الأسئلة…</div>';
     }
-    return nav + trackTabs() + bankAdminCard() + formHTML();
+    return nav + trackTabs() + durCard() + bankAdminCard() + formHTML();
   }
   function trackTabs() {
     return '<div class="chips" style="margin-bottom:10px">' + TRACKS.map(function (t) {
@@ -504,6 +504,7 @@
     if (!root) return;
     if (!window.IPCTrainingView || window.IPCTrainingView.get() !== 'exams') return;
     root.innerHTML = html();
+    if (state.run && state.cfg.mins) startTimer(); else stopTimer();
   }
 
   /* ===== الامتحان الإلكتروني ===== */
@@ -519,6 +520,7 @@
     return p(d.getDate()) + '/' + p(d.getMonth() + 1) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
   }
   function startRun(no) {
+    if (state.run) state.run.startedAt = Date.now();
     var ex = exByNo(no);
     if (!ex) return;
     state.result = null; state.hist = null;
@@ -614,8 +616,15 @@
       else wrong.push({ i: i, your: a });
     });
     var pct = Math.round((score / ex.qs.length) * 1000) / 10;
+    /* تفصيل كل سؤال — أساس تحليل المستوى: القسم وعلامة الاحتياطي وصح/غلط */
+    var rows = ex.qs.map(function (q, i) {
+      var a = run.ans[i];
+      return { id: q.id, sec: q.secTitle || q.secId || '', sp: q.sp || '', ok: (a != null && a === q.answer) };
+    });
+    var usedSec = run.startedAt ? Math.round((Date.now() - run.startedAt) / 1000) : 0;
     data.attempts = [{ sig: sigFor(run.no), no: run.no, track: state.track, dept: state.cfg.dept, cat: state.cfg.cat, diff: state.cfg.diff, mode: state.cfg.mode,
-      size: ex.qs.length, at: Date.now(), score: score, total: ex.qs.length, pct: pct, blank: blank }].concat(data.attempts || []).slice(0, 200);
+      size: ex.qs.length, at: Date.now(), score: score, total: ex.qs.length, pct: pct, blank: blank,
+      usedSec: usedSec, rows: rows }].concat(data.attempts || []).slice(0, 200);
     save();
     var linked = false;
     if (run.traineeId) {
@@ -631,6 +640,56 @@
     state.run = null;
     render(); window.scrollTo(0, 0);
   }
+  /* ===== المؤقت ===== */
+  function fmtSec(t) {
+    if (t < 0) t = 0;
+    var m = Math.floor(t / 60), s2 = t % 60;
+    return (m < 10 ? '0' : '') + m + ':' + (s2 < 10 ? '0' : '') + s2;
+  }
+  function timerLeft() {
+    var run = state.run;
+    if (!run || !state.cfg.mins) return 0;
+    var total = Number(state.cfg.mins) * 60;
+    return Math.max(0, total - Math.round((Date.now() - (run.startedAt || Date.now())) / 1000));
+  }
+  function tick() {
+    var el = document.getElementById('ex-timer');
+    if (!el) return;
+    if (!state.run) { stopTimer(); return; }
+    var left = timerLeft();
+    el.textContent = 'الوقت الباقي: ' + fmtSec(left);
+    el.style.background = left <= 60 ? '#fdeceb' : '';
+    el.style.color = left <= 60 ? '#a3221a' : '';
+    if (left <= 0) { stopTimer(); finalize(); }
+  }
+  function startTimer() {
+    stopTimer();
+    if (!state.run || !state.cfg.mins) return;
+    window.__exTimer = setInterval(tick, 1000);
+    tick();
+  }
+  function stopTimer() {
+    if (window.__exTimer) { clearInterval(window.__exTimer); window.__exTimer = null; }
+  }
+  function timerCard() {
+    if (!state.run || !state.cfg.mins) return '';
+    return '<div class="tr-note" id="ex-timer" style="text-align:center;font-weight:800">الوقت الباقي: ' + fmtSec(timerLeft()) + '</div>';
+  }
+  function durCard() {
+    if (state.cfg.mode !== 'elec') return '';
+    var cur = Number(state.cfg.mins) || 0;
+    var auto = Math.round((Number(state.cfg.size) || 15) * 1.5);
+    var list = [[0, 'بدون مؤقت'], [auto, 'تلقائي (' + auto + ' دقيقة)'], [15, '١٥ دقيقة'], [20, '٢٠ دقيقة'], [30, '٣٠ دقيقة'], [45, '٤٥ دقيقة'], [60, '٦٠ دقيقة']];
+    var seen = {};
+    return '<div class="card tr-block" style="padding:11px 12px;margin-bottom:10px"><div class="tr-bh">مدة الامتحان</div>' +
+      '<div class="chips">' + list.map(function (x) {
+        if (seen[x[0]]) return '';
+        seen[x[0]] = 1;
+        return '<button class="chip-btn' + (cur === x[0] ? ' on' : '') + '" type="button" data-ex-mins="' + x[0] + '">' + x[1] + '</button>';
+      }).join('') + '</div>' +
+      '<div class="hint" style="margin-top:6px">' + (cur ? ('المؤقت شغال: ' + cur + ' دقيقة، وبيسلّم الامتحان لوحده لما الوقت يخلص.') : 'من غير مؤقت — الوقت مش محسوب.') + '</div></div>';
+  }
+
   function resultHTML() {
     var r = state.result, ex = exByNo(r.no);
     var h = '<div class="card tr-head"><b>نتيجة امتحان رقم ' + r.no + '</b><small>' + esc(deptLabel(state.cfg.dept)) + ' · ' + esc(catName(state.cfg.cat)) + ' · ' + when(r.at) + '</small></div>';
@@ -766,9 +825,13 @@
     if (!root || root._exBound) return;
     root._exBound = true;
     root.addEventListener('click', function (e) {
-      var el = e.target.closest('[data-ex-banks],[data-ex-set],[data-ex-sec],[data-ex-track],[data-ex-go],[data-ex-print],[data-ex-printall],[data-ex-panel],[data-ex-cat],[data-ex-diff],[data-ex-reset],[data-ex-run],[data-ex-ans],[data-ex-nav],[data-ex-review],[data-ex-final],[data-ex-jump],[data-ex-close],[data-ex-again],[data-ex-new],[data-ex-back],[data-ex-hist],[data-ex-who],[data-ex-whoq]');
+      var el = e.target.closest('[data-ex-mins],[data-ex-banks],[data-ex-set],[data-ex-sec],[data-ex-track],[data-ex-go],[data-ex-print],[data-ex-printall],[data-ex-panel],[data-ex-cat],[data-ex-diff],[data-ex-reset],[data-ex-run],[data-ex-ans],[data-ex-nav],[data-ex-review],[data-ex-final],[data-ex-jump],[data-ex-close],[data-ex-again],[data-ex-new],[data-ex-back],[data-ex-hist],[data-ex-who],[data-ex-whoq]');
       if (!el) return;
       var cfg = state.cfg;
+      if (el.hasAttribute('data-ex-mins')) {
+        state.cfg.mins = Number(el.getAttribute('data-ex-mins')) || 0;
+        render(); return;
+      }
       if (el.hasAttribute('data-ex-banks')) {
         var bmsg = document.getElementById('ex-banks-msg');
         if (bmsg) bmsg.textContent = 'بيرفع… ما تقفلش الصفحة.';
@@ -888,6 +951,8 @@
   window.IPCExam = {
     html: html, bind: bind, render: render, load: loadData,
     uploadBanks: uploadBanks,
+    _attempts: function () { return (data.attempts || []).slice(); },
+    _startTimer: startTimer, _stopTimer: stopTimer,
     _sections: function () { return { med: bank || [], ipc: bankIpc || [] }; },
     _serverFlag: bankServer,
     buildPrintHTML: buildPrintHTML,
