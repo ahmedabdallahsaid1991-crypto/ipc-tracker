@@ -98,9 +98,8 @@ window.IPCIsolPat = (function () {
   /* ---------- القوائم ---------- */
   function listView() {
     var h = '<div class="card"><h3 style="margin:0 0 6px">تقييم عزل التلامس — سجل لكل مريض</h3>' +
-      '<div class="ad-note" style="margin-bottom:10px">14 معيارًا × 31 يومًا. نسبة المريض = مجموع الالتزام ÷ (أيام المتابعة × 14) × 100، والحد 85٪ هو اللي بيحدد هل المريض يتحسب في استمارة (3) الشهرية.</div>' +
-      '<div class="ip-two"><button type="button" class="btn btn-primary" data-ip-new="1">مريض جديد</button>' +
-      '<button type="button" class="btn" data-ip-rep="1">استمارة (3) الشهرية</button></div></div>';
+      '<div class="ad-note" style="margin-bottom:10px">14 معيارًا × 31 يومًا. نسبة المريض = مجموع الالتزام ÷ (أيام المتابعة × 14) × 100. الحد 85٪ هو اللي بيحدد هل المريض يتحسب في استمارة (3) — والاستمارة نفسها في شريحتها لوحدها فوق.</div>' +
+      '<div class="ip-two"><button type="button" class="btn btn-primary" data-ip-new="1">مريض جديد</button></div></div>';
 
     h += '<div class="card"><h3 style="margin:0 0 8px;font-size:14px">المرضى (' + data.pat.length + ')</h3>';
     if (!data.pat.length) h += '<div class="hint">مفيش سجل مريض لسه.</div>';
