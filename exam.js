@@ -98,8 +98,15 @@
   }
   function toast(m) { try { if (window.toast) window.toast(m); } catch (e) {} }
 
+  var bankTries = 0;
+  function reloadBanks() {
+    if (bankTries >= 3) { loadErr = 'بنك الأسئلة مش بيوصل من السيرفر. اتأكد إنك مسجل دخول.'; return Promise.resolve(); }
+    bankTries++;
+    bank = null; structure = null; bankIpc = null; loading = null;
+    return loadData();
+  }
   function loadData() {
-    if (bank && structure) return Promise.resolve();
+    if (bank && bank.length && structure) return Promise.resolve();
     if (loading) return loading;
     function filesMed() {
       return Promise.all([
@@ -170,7 +177,7 @@
       });
       structure = res[1] || {};
       loading = null;
-      if (bankIpc === null) {
+      if (!bankIpc || !bankIpc.length) {
         bankIpc = [];
         (function () {
           if (!bankServer()) return fetch('./bank-ipc.json', { cache: 'default' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
@@ -487,10 +494,12 @@
     if (state.run) return nav + timerCard() + runHTML();
     if (state.result) return nav + resultHTML();
     if (state.hist) return nav + histHTML();
-    if (!bank) {
-      if (loadErr) return nav + '<div class="empty">مش قادر أحمّل بنك الأسئلة: ' + esc(loadErr) + '</div>';
-      loadData().then(function () { render(); });
+    if (!loading && ((!bank || !bank.length) || (state.track === 'ipc' && (!bankIpc || !bankIpc.length))) && !loadErr) {
+      reloadBanks().then(function () { render(); });
       return nav + '<div class="empty">بيحمّل بنك الأسئلة…</div>';
+    }
+    if (!bank || !bank.length) {
+      return nav + '<div class="empty">' + (loadErr ? ('مش قادر أحمّل بنك الأسئلة: ' + esc(loadErr)) : 'بنك الأسئلة فاضي.') + '</div>';
     }
     return nav + trackTabs() + durCard() + bankAdminCard() + formHTML();
   }
