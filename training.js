@@ -386,7 +386,10 @@ window.IPCTraining = (function () {
     var v = state.view;
     function b(k, t) { return '<button class="chip-btn' + (v === k ? ' on' : '') + '" type="button" data-tr-nav="' + k + '">' + t + '</button>'; }
     var tgl = '<button class="chip-btn" type="button" data-tr-lang="1" style="margin-inline-start:auto;font-weight:700">' + (lang() === 'en' ? 'عربي' : 'EN') + '</button>';
-    return '<div class="chips" style="margin-bottom:10px">' + b('units', 'الوحدات') + b('bank', 'بنك الأسئلة') + b('exams', 'الامتحانات') + b('ask', 'اسأل وافهم مكافحة') + b('register', 'السجل') + b('prog', 'البرنامج التأهيلي') + tgl + '</div>';
+    var gv = isGovRole();
+    return '<div class="chips" style="margin-bottom:10px">' + b('units', 'الوحدات') + b('bank', 'بنك الأسئلة') +
+      (gv ? '' : b('exams', 'الامتحانات')) + b('ask', 'اسأل وافهم مكافحة') +
+      (gv ? '' : b('register', 'السجل')) + (gv ? '' : b('prog', 'البرنامج التأهيلي')) + tgl + '</div>';
   }
 
   function whoCard() {
@@ -512,6 +515,8 @@ window.IPCTraining = (function () {
   }
 
   function isAdmin() { try { return !!(window.IPCCloud && IPCCloud.isAdmin && IPCCloud.isAdmin()); } catch (e) { return false; } }
+  /* حساب المديرية مالوش سجل ولا امتحانات — الشاشات دي بتختفي من عنده */
+  function isGovRole() { try { return !!(window.IPCCloud && IPCCloud.isGov && IPCCloud.isGov()); } catch (e) { return false; } }
   function myFac() { try { return (window.IPCCloud && IPCCloud.myFacility) ? IPCCloud.myFacility() : ''; } catch (e) { return ''; } }
   function myName() { try { return (window.IPCCloud && IPCCloud.myName) ? IPCCloud.myName() : ''; } catch (e) { return ''; } }
   function stamp(obj) { obj.updatedAt = new Date().toISOString(); obj.updatedBy = myName() || 'مشرف'; return obj; }
@@ -907,6 +912,28 @@ window.IPCTraining = (function () {
     save();
     return t;
   }
+  var oddStaff = null;
+  function loadOddStaff() {
+    if (oddStaff !== null) return;
+    oddStaff = [];
+    if (!isAdmin() || !window.IPCCloud || !IPCCloud.loadStaffAll) return;
+    var mine = String(myFac() || '');
+    IPCCloud.loadStaffAll().then(function (l) {
+      oddStaff = (Array.isArray(l) ? l : []).filter(function (x) { return String(x.facilityId || '') !== mine; });
+      try { if (state.view === 'register') render(); } catch (e) {}
+    }).catch(function () {});
+  }
+  function oddStaffHTML() {
+    if (!isAdmin() || !oddStaff || !oddStaff.length) return '';
+    var h = '<div class="card tr-block"><div class="tr-bh">مش على منشأتك (' + oddStaff.length + ')</div>' +
+      '<div class="hint" style="margin-bottom:8px">دول موظفين متسجلين على منشأة تانية أو من غير منشأة — مش ظاهرين في القايمة. راجعهم من لوحة المشرف وصلّح منشأتهم.</div>';
+    oddStaff.slice(0, 40).forEach(function (x) {
+      h += '<div class="tr-mrow"><span>' + esc(x.name || 'من غير اسم') + (x.dept ? ' · ' + esc(x.dept) : '') + '</span>' +
+        '<span class="tr-ov">' + esc(x.facilityName || x.facilityId || 'من غير منشأة') + '</span></div>';
+    });
+    if (oddStaff.length > 40) h += '<div class="hint">وفيه ' + (oddStaff.length - 40) + ' كمان.</div>';
+    return h + '</div>';
+  }
   function regTab() { return state.regTab || (state.regTab = 'people'); }
   function regBar() {
     var v = regTab();
@@ -961,6 +988,7 @@ window.IPCTraining = (function () {
       if (t && t.id === x.id) html += traineeDetail(x);
     });
     html += '</div>';
+    html += oddStaffHTML();
     html += '<div class="card tr-block"><div class="tr-bh">ضيف متدرب (زيادة يدوية)</div>' +
       '<div class="fld"><label>الاسم</label><input id="nt-name" type="text" autocomplete="off"></div>' +
       '<div class="tr-two"><div class="fld"><label>الفئة</label><select id="nt-cat">' + CATS.map(function (c) { return '<option>' + esc(c) + '</option>'; }).join('') + '</select></div>' +
@@ -1033,6 +1061,7 @@ window.IPCTraining = (function () {
   }
   function registerView() {
     loadCloudAtt();
+    loadOddStaff();
     var k = regTab();
     if (k === 'board') return regBar() + regBoard();
     if (k === 'analysis') return regBar() + regAnalysis();

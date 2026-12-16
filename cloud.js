@@ -229,6 +229,21 @@ import {
 
   /* رفع السجل للسحابة. بيانات العامل (الاسم/الوظيفة/الحالة) في staff — المديرية بتقراها.
      أرقام التليفونات في staff_contact لوحدها — أعضاء المنشأة بس، وممنوعة على المديرية. */
+  /* كل موظفين كل المنشآت — للمشرف بس، عشان قايمة «محتاجين تصحيح منشأة».
+     الواجهة بتعرض الاسم والمنشأة بس، ومفيش أي شاشة تانية بتستخدمها. */
+  function loadStaffAll() {
+    if (!db || !user) return Promise.resolve([]);
+    return getDocs(collection(db, 'staff')).then(function (snap) {
+      var out = [];
+      snap.forEach(function (d) {
+        var x = d.data() || {};
+        out.push({ id: d.id, name: x.name || '', dept: x.dept || '', cat: x.cat || '',
+          facilityId: String(x.facilityId || ''), facilityName: String(x.facilityName || '') });
+      });
+      return out;
+    }).catch(function () { return []; });
+  }
+
   function pushStaff(facilityId, people, onProgress) {
     if (!db || !facilityId) return Promise.reject(new Error('مفيش اتصال'));
     var list = (people || []).filter(function (p) { return normName(p.name); });
@@ -831,6 +846,7 @@ import {
   api.saveTraining = saveTraining;
   api.saveStaffTraining = saveStaffTraining;
   api.pushStaff = pushStaff;
+  api.loadStaffAll = loadStaffAll;
   api.saveOne = saveOne;
   api.staffId = staffId;
   api.member = function () { return member; };
