@@ -696,6 +696,9 @@
     h += '<div class="card tr-block" style="text-align:center">' +
       '<div style="font-size:34px;font-weight:800;color:#1f5d68;line-height:1.2">' + r.score + ' من ' + r.total + '</div>' +
       '<div style="font-size:18px;color:#41535e;margin-top:2px">' + r.pct + '٪</div>' +
+      (r.total ? ('<div style="margin-top:8px;display:inline-block;padding:5px 12px;border-radius:999px;font-size:13px;font-weight:700;background:' +
+        (r.pct >= 60 ? '#e8f4ec;color:#1b7a4b' : '#fdf1e3;color:#a8620a') + '">' +
+        (r.pct >= 60 ? 'ناجح — عدّى حد النجاح 60٪' : 'أقل من حد النجاح 60٪') + '</div>') : '') +
       '<div class="hint" style="margin-top:6px">صح ' + r.score + ' · غلط ' + (r.wrong.length - r.blank) + ' · من غير إجابة ' + r.blank + '</div>' +
       (r.traineeName
         ? '<div class="hint" style="margin-top:8px;font-weight:700;color:' + (r.linked ? '#1f5d68' : '#a33') + '">' +

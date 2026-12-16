@@ -140,7 +140,7 @@ window.IPCHeadTeam = (function () {
   }
   function tabs() {
     function b(k, t) { return '<button class="chip-btn' + (state.tab === k ? ' on' : '') + '" type="button" data-ht-tab="' + k + '">' + t + '</button>'; }
-    return '<div class="chips" style="margin-bottom:10px">' + b('guide', 'الدليل') + b('forms', 'النماذج') + b('prog', 'البرنامج التأهيلي') + '</div>';
+    return '<div class="chips" style="margin-bottom:10px">' + b('guide', 'الدليل') + b('forms', 'النماذج') + b('prog', 'البرنامج التأهيلي') + b('icms', 'ملحق ICMS') + '</div>';
   }
 
   /* ===== الدليل ===== */
@@ -294,6 +294,9 @@ window.IPCHeadTeam = (function () {
         '<small>من ' + el.score + '</small></div>';
     });
     h += '<div class="ht-tot"><span>الإجمالي</span><span>' + total + ' من 100</span></div>';
+    var anyScore = false;
+    (D.programme.assessment || []).forEach(function (el, i) { if (rb['e' + i] != null && rb['e' + i] !== '') anyScore = true; });
+    h += '<div class="ht-note" id="htRubMark" style="font-weight:700">' + markHTML(total, anyScore) + '</div>';
     if (D.programme.assessmentNote) h += '<div class="ht-note">' + esc(D.programme.assessmentNote) + '</div>';
     h += '<div class="ht-fld"><label for="htRubVerdict">النتيجة</label><select class="ht-sel" id="htRubVerdict" data-ht-verdict="1">' +
       ['', 'كفء', 'يحتاج تدريبًا إضافيًا', 'يحتاج إعادة تقييم'].map(function (o) {
@@ -322,6 +325,66 @@ window.IPCHeadTeam = (function () {
     return h;
   }
 
+  /* ===== حد النجاح (60٪) ===== */
+  function markHTML(total, any) {
+    if (!any) return '<span style="color:#6b7f88;font-weight:400">حد النجاح 60٪ من 100 — لسه مفيش درجات.</span>';
+    var passed = total >= 60;
+    return '<span style="color:' + (passed ? '#1b7a4b' : '#a8620a') + '">' +
+      (passed ? ('عدّى حد النجاح (' + total + '٪ من 100 · الحد 60٪)') : ('أقل من حد النجاح (' + total + '٪ من 100 · الحد 60٪)')) + '</span>';
+  }
+
+  /* ===== اسم المنشأة المسجّلة في التطبيق ===== */
+  /* الملحق بيتعرض باسم المنشأة اللي التطبيق شايفها، مش بالاسم المكتوب جوه الملف. */
+  function facilityName(cb) {
+    var m = (window.IPCCloud && window.IPCCloud.member) ? window.IPCCloud.member() : null;
+    var nm = (m && m.facilityName) ? String(m.facilityName).trim() : '';
+    if (nm) { cb(nm); return; }
+    hospName(function (hn) { cb(String(hn || '').trim() || 'المستشفى'); });
+  }
+
+  /* ===== ملحق ICMS ===== */
+  function icmsPage() {
+    var M = window.HT_ICMS;
+    if (!M) return '<div class="ht-note">الملحق مش محمّل.</div>';
+    /* {f} = اسم المنشأة المسجّلة في التطبيق — بيتحط بعد ما نقراه */
+    function facTxt(s) { return esc(s).replace(/\{f\}/g, '<b class="ht-fac">…</b>'); }
+    var h = draftBox();
+    h += '<div class="ht-h">' + esc(M.title) + '</div>';
+    h += '<div class="ht-note">الاسم اللي تحت هو اسم المنشأة المسجّلة في التطبيق، مش الاسم اللي جوه الملف الأصلي.</div>';
+    h += '<div class="ht-tot" style="justify-content:center"><span id="htIcmsFac">—</span></div>';
+    (M.intro || []).forEach(function (p) { h += '<div class="ht-p">' + facTxt(p) + '</div>'; });
+    (M.sections || []).forEach(function (s) {
+      h += '<div class="ht-sec"><h3>' + esc(s.h) + '</h3>';
+      (s.blocks || []).forEach(function (b) {
+        if (b.t === 'p') h += '<div class="ht-p">' + facTxt(b.x) + '</div>';
+        else if (b.t === 'note') h += '<div class="ht-note">' + facTxt(b.x) + '</div>';
+        else if (b.t === 'ul') h += '<ul class="ht-ul">' + b.items.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>';
+        else if (b.t === 'ol') h += '<ol class="ht-ol">' + b.items.map(function (it) {
+          return '<li>' + (it.b ? '<b>' + esc(it.b) + ':</b> ' : '') + facTxt(it.x) + '</li>';
+        }).join('') + '</ol>';
+        else if (b.t === 'tbl') h += '<table class="ht-tbl"><thead><tr>' + b.head.map(function (x) { return '<th>' + esc(x) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+          b.rows.map(function (r) { return '<tr>' + r.map(function (c) { return '<td>' + esc(c) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table>';
+        else if (b.t === 'kpi') h += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 10px">' +
+          b.items.map(function (k) {
+            return '<div style="background:#f2f6f6;border-radius:12px;padding:10px 11px;text-align:center">' +
+              '<div style="font-size:11px;color:#6b7f88">' + esc(k.l) + '</div>' +
+              '<div style="font-size:22px;font-weight:800;color:' + esc(k.c || '#1f5d68') + ';line-height:1.3">' + esc(k.v) + '</div>' +
+              '<div style="font-size:10.5px;color:#6b7f88">' + esc(k.s || '') + '</div></div>';
+          }).join('') + '</div>';
+      });
+      h += '</div>';
+    });
+    setTimeout(function () {
+      var el = $('htIcmsFac');
+      facilityName(function (nm) {
+        if (el) el.textContent = nm;
+        var slots = document.querySelectorAll('#htRoot .ht-fac');
+        for (var i = 0; i < slots.length; i++) slots[i].textContent = nm;
+      });
+    }, 0);
+    return h;
+  }
+
   /* ===== الرسم ===== */
   function render() {
     css();
@@ -330,6 +393,7 @@ window.IPCHeadTeam = (function () {
     var h = '<div class="ht-wrap">' + tabs();
     if (state.tab === 'guide') h += (state.ch >= 0 ? chapterView(state.ch) : guideList());
     else if (state.tab === 'forms') h += (state.form ? formView(state.form) : formsList());
+    else if (state.tab === 'icms') h += icmsPage();
     else h += progView();
     h += '</div>';
     r.innerHTML = h;
@@ -372,6 +436,8 @@ window.IPCHeadTeam = (function () {
       Object.keys(rr).forEach(function (k2) { if (k2.indexOf('e') === 0) sum += Number(rr[k2]) || 0; });
       var tot2 = document.querySelectorAll('.ht-tot');
       if (tot2.length) tot2[tot2.length - 1].innerHTML = '<span>الإجمالي</span><span>' + sum + ' من 100</span>';
+      var mk = $('htRubMark');
+      if (mk) mk.innerHTML = markHTML(sum, true);
       return;
     }
     if (t.getAttribute && t.getAttribute('data-ht-verdict') != null) {
@@ -481,7 +547,7 @@ window.IPCHeadTeam = (function () {
       var html = '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>' + esc(title) + '</title>' +
         '<style>' + paperCSS() + '</style></head><body>' +
         '<div class="hdr"><div class="hosp">' + esc(hn || '') + '</div><div class="ttl">' + esc(title) + '</div>' +
-        '<div class="sub">مسودة عمل داخلية — غير مُتحقَّق منها · ' + esc(todayISO()) + '</div></div>' + inner +
+        '</div>' + inner +
         '<div class="foot">' + esc(hn || '') + ' — ' + esc(title) + '</div></body></html>';
       var w = window.open('', '_blank');
       if (!w) { alert('المتصفح منع فتح نافذة الطباعة. اسمح بالنوافذ المنبثقة وجرب تاني.'); return; }
