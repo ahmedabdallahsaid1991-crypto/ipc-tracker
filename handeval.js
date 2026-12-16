@@ -200,8 +200,11 @@ window.IPCHandEval = (function () {
   }
 
   var bound = false;
-  function open() {
-    root = $('hhRoot');
+  function open() { openIn(null); }
+
+  /* نفس الاستمارة، بس جوه حاوية يحددها صاحبها (بتتنادى من تاب غسل الأيدى) */
+  function openIn(el) {
+    root = el || $('hhRoot');
     if (!root) return;
     if (!state) load();
     /* لو المستشفى والمحافظة فاضيين، ناخدهم من عضوية العضو */
@@ -212,5 +215,5 @@ window.IPCHandEval = (function () {
     render();
   }
 
-  return { open: open, SEC: SEC };
+  return { open: open, openIn: openIn, SEC: SEC };
 })();

@@ -72,6 +72,7 @@ window.IPCHygiene = (function () {
   /* لما السحابة تكون محمّلة، الأرقام بتتحسب من صفحات السيرفر (ممرضتين × تليفونين = رقم واحد).
      لو مفيش اتصال أو لسه بيحمّل، بنرجع للمحلي. الديمو عمره ما بيدخل هنا. */
   var cloud = { pages: null, loaded: false, busy: false, err: '', pushed: 0 };
+  var heHost = null;
   function allPages() {
     if (cloud.loaded && Array.isArray(cloud.pages)) return cloud.pages;
     return data.pages;
@@ -253,7 +254,7 @@ window.IPCHygiene = (function () {
   }
 
   function tabs() {
-    var t = [['form1', 'استمارة 1 — الرصد'], ['f2', 'استمارة 2'], ['f3', 'استمارة 3'], ['list', 'الصفحات']];
+    var t = [['form1', 'استمارة 1 — الرصد'], ['f2', 'استمارة 2'], ['f3', 'استمارة 3'], ['f4', 'متعدد الوسائل'], ['list', 'الصفحات']];
     return '<div class="chips" style="margin-bottom:10px">' + t.map(function (x) {
       return '<button class="chip-btn' + (state.view === x[0] ? ' on' : '') + '" type="button" data-hy-view="' + x[0] + '">' + x[1] + '</button>';
     }).join('') + '</div>' +
@@ -548,10 +549,19 @@ window.IPCHygiene = (function () {
     var body;
     if (state.view === 'f2') body = form2();
     else if (state.view === 'f3') body = form3();
+    else if (state.view === 'f4') body = '<div id="hyHeWrap"></div>';
     else if (state.page) body = pageForm();
     else body = pageList();
     var banner = state.showDemo ? demoBanner() : '';
     root.innerHTML = tabs() + banner + body + confirmHTML();
+    if (state.view === 'f4') {
+      var wrap = document.getElementById('hyHeWrap');
+      if (wrap && window.IPCHandEval) {
+        if (!heHost) heHost = document.createElement('div');
+        wrap.appendChild(heHost);
+        try { IPCHandEval.openIn(heHost); } catch (e) {}
+      }
+    }
   }
 
   /* بيانات تجريبية: بتعيد إنتاج أرقام ملف أحمد بالحرف (202/87 = 43.07%) */
