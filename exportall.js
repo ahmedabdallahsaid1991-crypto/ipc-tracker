@@ -199,6 +199,7 @@ window.IPCExportAll = (function () {
     var base = 'ipc-tracker-full-' + (meta.facility ? '' : '') + meta.stamp;
     download(new Blob([jsonText], { type: 'application/json' }), base + '.json');
     download(blob, base + '.xlsx');
+    try { window.__lastExport = { json: jsonText, xlsx: blob, meta: meta, rows: rows }; } catch (e) {}
     renderCheck(rows, meta);
     return { ok: true, rows: rows, jsonBytes: jsonText.length, xlsxBytes: blob.size, meta: meta };
   }
