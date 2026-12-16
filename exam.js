@@ -50,7 +50,11 @@
 
   var bank = null, structure = null, loading = null, loadErr = '';
   var data = { cats: {}, diff: {}, last: null, attempts: [] };
-  var state = { cfg: { dept: '', cat: 'nur', count: 2, size: 15, diff: 'mix', mode: 'paper', sections: null }, exams: null, warn: '', panel: '', run: null, result: null, hist: null, pick: null, whoQ: '' };
+  function defCfg() { return { dept: '', cat: 'nur', count: 2, size: 15, diff: 'mix', mode: 'paper', sections: null }; }
+  var state = { track: 'med', cfg: defCfg(), cfgByTrack: {}, exams: null, examsByTrack: {}, warn: '', panel: '', run: null, result: null, hist: null, pick: null, whoQ: '' };
+  var TRACKS = [{ id: 'med', t: 'اختبارات الفريق الطبي' }, { id: 'ipc', t: 'اختبارات فريق مكافحة العدوى' }];
+  var bankIpc = null; /* بنك فريق مكافحة العدوى — بينزل لوحده، ومش بيتخلط مع بنك الفريق الطبي */
+  function curBank() { return state.track === 'ipc' ? (bankIpc || []) : bank; }
 
   function $(id) { return document.getElementById(id); }
   function navBar() { try { return (window.IPCTrainingNav && window.IPCTrainingNav()) || ''; } catch (e) { return ''; } }
@@ -131,6 +135,21 @@
       });
       structure = res[1] || {};
       loading = null;
+      if (bankIpc === null) {
+        bankIpc = [];
+        fetch('./bank-ipc.json', { cache: 'default' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (x) {
+          if (!x) return;
+          var list = (Array.isArray(x) ? x : (x.sections || [])).map(function (s2) {
+            return { id: s2.id, title: s2.title || s2.id, type: s2.type || '', items: (s2.items || []).map(function (it) {
+              return { id: it.id, n: it.global_number || it.number || 0, unit: it.unit || '', sp: it.sp || '', also: [],
+                q: it.question || it.term || '', options: it.options || [], answer: (it.correct_index == null ? null : it.correct_index),
+                model: it.model_answer || '', rat: it.rationale || '', source: it.source || '', source_label: it.source_label || '', source_url: it.source_url || '' };
+            }) };
+          });
+          bankIpc = list;
+          if (state.track === 'ipc') render();
+        }).catch(function () {});
+      }
     }).catch(function (e) { loadErr = String(e && e.message || e); loading = null; });
     return loading;
   }
@@ -149,14 +168,14 @@
     return (t.length >= 60) ? 3 : 2;
   }
   function levelOf(sec, it) { return data.diff[it.id] || autoLevel(sec, it); }
-  function secById(id) { for (var i = 0; i < bank.length; i++) if (bank[i].id === id) return bank[i]; return null; }
+  function secById(id) { var b = curBank() || []; for (var i = 0; i < b.length; i++) if (b[i].id === id) return b[i]; return null; }
 
   /* ===== التوليد ===== */
   function poolFor(cfg) {
     var ci = 0; CATS.forEach(function (c, i) { if (c.id === cfg.cat) ci = i; });
     var secs = cfg.sections && cfg.sections.length ? cfg.sections : sectionsFor(cfg.dept);
     var out = [];
-    bank.forEach(function (s) {
+    (curBank() || []).forEach(function (s) {
       if (secs.indexOf(s.id) < 0) return;
       if (cfg.mode === 'elec' && s.type === 'تعريف') return; /* المقالي بيتصحح ورقي */
       var w = catW(s.id)[ci] || 0;
@@ -294,6 +313,7 @@
       });
     }
     state.exams = exams;
+    state.examsByTrack[state.track] = exams;
     state.warn = repeats ? ('البنك مافيهوش أسئلة كفاية للعدد ده من غير تكرار: ' + repeats + ' سؤال هيتكرر بين الامتحانات.') : '';
     save();
   }
@@ -306,6 +326,12 @@
 
   function formHTML() {
     var cfg = state.cfg;
+    if (state.track === 'ipc' && !(bankIpc && bankIpc.length)) {
+      return '<div class="card tr-head"><b>اختبارات فريق مكافحة العدوى</b><small>مسار منفصل عن اختبارات الفريق الطبي</small></div>' +
+        '<div class="card tr-block"><div class="tr-bh">التاب جاهز، والأسئلة لسه بتراجع</div>' +
+        '<div class="hint">أسئلة فريق مكافحة العدوى بتتراجع وتتضاف دلوقتي. لما تنزل، هتلاقي هنا أقسامها وحجم امتحانها ونتايجها لوحدها — ومش هتتخلط مع أسئلة الفريق الطبي.</div>' +
+        '<div class="hint" style="margin-top:8px">لغاية ما تنزل: استخدم تاب «اختبارات الفريق الطبي» جنبه.</div></div>';
+    }
     if (!cfg.dept) cfg.dept = deptList()[0] || '';
     var secs = sectionsFor(cfg.dept);
     if (!cfg.sections) cfg.sections = secs.slice();
@@ -404,7 +430,12 @@
       loadData().then(function () { render(); });
       return nav + '<div class="empty">بيحمّل بنك الأسئلة…</div>';
     }
-    return nav + formHTML();
+    return nav + trackTabs() + formHTML();
+  }
+  function trackTabs() {
+    return '<div class="chips" style="margin-bottom:10px">' + TRACKS.map(function (t) {
+      return '<button class="chip-btn' + (state.track === t.id ? ' on' : '') + '" type="button" data-ex-track="' + t.id + '">' + t.t + '</button>';
+    }).join('') + '</div>';
   }
   function render() {
     var root = $('trainRoot');
@@ -414,7 +445,7 @@
   }
 
   /* ===== الامتحان الإلكتروني ===== */
-  function sigFor(no) { var c = state.cfg; return [c.dept, c.cat, c.size, c.diff, c.mode, no].join('|'); }
+  function sigFor(no) { var c = state.cfg; return [state.track, c.dept, c.cat, c.size, c.diff, c.mode, no].join('|'); }
   function attemptsFor(no) {
     var sig = sigFor(no);
     return (data.attempts || []).filter(function (a) { return a.sig === sig; });
@@ -521,14 +552,14 @@
       else wrong.push({ i: i, your: a });
     });
     var pct = Math.round((score / ex.qs.length) * 1000) / 10;
-    data.attempts = [{ sig: sigFor(run.no), no: run.no, dept: state.cfg.dept, cat: state.cfg.cat, diff: state.cfg.diff, mode: state.cfg.mode,
+    data.attempts = [{ sig: sigFor(run.no), no: run.no, track: state.track, dept: state.cfg.dept, cat: state.cfg.cat, diff: state.cfg.diff, mode: state.cfg.mode,
       size: ex.qs.length, at: Date.now(), score: score, total: ex.qs.length, pct: pct, blank: blank }].concat(data.attempts || []).slice(0, 200);
     save();
     var linked = false;
     if (run.traineeId) {
       try {
         linked = !!(window.IPCTrainingRegister && window.IPCTrainingRegister.addAttempt(run.traineeId, {
-          at: Date.now(), no: run.no, score: score, total: ex.qs.length, pct: pct,
+          at: Date.now(), no: run.no, score: score, total: ex.qs.length, pct: pct, track: state.track,
           dept: state.cfg.dept, cat: catName(state.cfg.cat), diff: state.cfg.diff
         }));
       } catch (e) { linked = false; }
@@ -673,9 +704,22 @@
     if (!root || root._exBound) return;
     root._exBound = true;
     root.addEventListener('click', function (e) {
-      var el = e.target.closest('[data-ex-set],[data-ex-sec],[data-ex-go],[data-ex-print],[data-ex-printall],[data-ex-panel],[data-ex-cat],[data-ex-diff],[data-ex-reset],[data-ex-run],[data-ex-ans],[data-ex-nav],[data-ex-review],[data-ex-final],[data-ex-jump],[data-ex-close],[data-ex-again],[data-ex-new],[data-ex-back],[data-ex-hist],[data-ex-who],[data-ex-whoq]');
+      var el = e.target.closest('[data-ex-set],[data-ex-sec],[data-ex-track],[data-ex-go],[data-ex-print],[data-ex-printall],[data-ex-panel],[data-ex-cat],[data-ex-diff],[data-ex-reset],[data-ex-run],[data-ex-ans],[data-ex-nav],[data-ex-review],[data-ex-final],[data-ex-jump],[data-ex-close],[data-ex-again],[data-ex-new],[data-ex-back],[data-ex-hist],[data-ex-who],[data-ex-whoq]');
       if (!el) return;
       var cfg = state.cfg;
+      if (el.hasAttribute('data-ex-track')) {
+        var tr = el.getAttribute('data-ex-track');
+        if (tr && tr !== state.track) {
+          state.cfgByTrack[state.track] = state.cfg;
+          state.examsByTrack[state.track] = state.exams;
+          state.track = tr;
+          state.cfg = state.cfgByTrack[tr] || defCfg();
+          state.exams = state.examsByTrack[tr] || null;
+          state.warn = ''; state.panel = ''; state.result = null; state.hist = null;
+          render(); window.scrollTo(0, 0);
+        }
+        return;
+      }
       if (el.hasAttribute('data-ex-panel')) { state.panel = el.getAttribute('data-ex-panel') || ''; render(); window.scrollTo(0, 0); return; }
       if (el.hasAttribute('data-ex-run')) { startRun(Number(el.getAttribute('data-ex-run'))); return; }
       if (el.hasAttribute('data-ex-who')) {
