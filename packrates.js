@@ -143,7 +143,7 @@ window.IPCPack = (function () {
     if (!rows.length) { rows.push(newRow()); save(); }
 
     rows.forEach(function (r, ri) {
-      h += '<div class="pk-row"><div class="pk-r1">' +
+      h += '<div class="pk-row">' + (r.auto ? '<div class="rn-hint" style="margin:0 0 6px;background:#eef6f4;color:#0f5f66">محسوب من سجل الحزم' + (r.dept ? ' — ' + esc(r.dept) : '') + '</div>' : '') + '<div class="pk-r1">' +
         '<div style="flex:1"><span class="pk-lab">القسم / الوحدة</span><input class="pk-dept" data-pk-dept="' + ri + '" value="' + esc(r.dept || '') + '" placeholder="مثال: العناية" autocomplete="off"></div>';
       if (md === 'dev') {
         h += '<div><span class="pk-lab">أ · الملاحظة</span><input class="pk-num" data-pk-a="' + ri + '" inputmode="numeric" value="' + esc(r.a == null ? '' : r.a) + '"></div></div>';
@@ -236,6 +236,10 @@ window.IPCPack = (function () {
     FORMS.forEach(function (x) { if (x.id === state.form) f = x; });
     if (!f) f = FORMS[0];
     var h = header();
+    h += '<div class="card rn-block" style="padding:12px 13px"><div class="rn-sec" style="margin-bottom:6px">من سجل الحزم لكل مريض</div>' +
+      '<div class="rn-hint">يقرا من «تقييم الحزم — سجل لكل مريض» ويحسب استمارات: ٥ (بولي — تركيب)، ٦ (بولي — عناية)، ٧ (تنفس صناعي)، ٨ (عمليات). القسطرة المركزية (٣ و٤) ملهاش سجل، فتفضل إدخال يدوي.</div>' +
+      '<button class="btn btn-primary" type="button" data-pk-frombundle="1" style="width:100%;margin-top:8px">احسب من سجل الحزم</button>' +
+      '<div class="rn-hint" style="margin-top:6px">كل دوسة بتستبدل الصفوف المحسوبة القديمة بس، وصفوفك اليدوية بتفضل زي ما هي.</div></div>';
     h += '<div class="chips" style="margin-bottom:8px">' + FORMS.map(function (x) {
       return '<button class="chip-btn' + (x.id === f.id ? ' on' : '') + '" type="button" data-pk-form="' + x.id + '">' + esc(x.t) + '</button>';
     }).join('') + '</div>';
@@ -288,10 +292,17 @@ window.IPCPack = (function () {
     if (!root || root._pk) return;
     root._pk = true;
     root.addEventListener('click', function (e) {
-      var t = e.target.closest('[data-pk-form],[data-pk-add],[data-pk-del],[data-pk-cfg],[data-pk-mode]');
+      var t = e.target.closest('[data-pk-form],[data-pk-add],[data-pk-del],[data-pk-cfg],[data-pk-mode],[data-pk-frombundle]');
       if (!t) return;
       if (t.hasAttribute('data-pk-form')) { state.form = t.getAttribute('data-pk-form'); state.editCfg = false; render(); window.scrollTo(0, 0); return; }
       if (t.hasAttribute('data-pk-mode')) { state.careMode = t.getAttribute('data-pk-mode'); render(); return; }
+      if (t.hasAttribute('data-pk-frombundle')) {
+        if (!window.IPCPackFromBundle) { alert('موديول الحساب مش محمّل — حدّث الصفحة'); return; }
+        var res = window.IPCPackFromBundle.merge(data.rows);
+        save(); render();
+        if (window.toast) window.toast(res.added ? ('اتحسب ' + res.added + ' صف من سجل الحزم') : 'مفيش سجلات حزم للسحب منها لسه');
+        return;
+      }
       if (t.hasAttribute('data-pk-add')) { rowsOf(state.form).push(newRow()); save(); render(); return; }
       if (t.hasAttribute('data-pk-del')) { var ri = Number(t.getAttribute('data-pk-del')); rowsOf(state.form).splice(ri, 1); save(); render(); return; }
       if (t.hasAttribute('data-pk-cfg')) { state.editCfg = !state.editCfg; render(); return; }
