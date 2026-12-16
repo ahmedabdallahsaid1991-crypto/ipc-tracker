@@ -67,21 +67,28 @@ window.IPCHygiene = (function () {
   function rowOf(p, i) { p.rows = p.rows || []; if (!p.rows[i]) p.rows[i] = { m: '', a: '' }; return p.rows[i]; }
 
   /* الصفحات اللي بتتحسب دلوقتي: الحقيقية دايمًا، والتجريبية بس لو المشرف فعّل عرضها */
+  /* الصفحات الحقيقية بس — دي الأساس الوحيد لأي رقم بيتحسب أو بيتصدّر.
+     البيانات التجريبية ليها مسار منفصل تمامًا (demoObs) وعمرها ما بتدخل هنا. */
   function allPages() {
-    return data.pages.concat(state.showDemo ? (data.demoPages || []) : []);
+    return data.pages;
+  }
+  function demoPages() {
+    return Array.isArray(data.demoPages) ? data.demoPages : [];
   }
 
   /* كل صف فيه لحظة = فرصة. الإجراء 'none' = فرصة من غير إجراء. */
-  function obs() {
+  function obsFrom(pages) {
     var out = [];
-    allPages().forEach(function (p) {
+    (pages || []).forEach(function (p) {
       (p.rows || []).forEach(function (r) {
         if (!r || !r.m || !p.dept) return;
         out.push({ dept: p.dept, cat: p.cat || 'other', catOther: p.catOther || '', moment: r.m, done: !!(r.a && r.a !== 'none'), action: r.a || '', date: p.date, page: p.id });
       });
     });
     return out;
-  }
+  }  function obs() { return obsFrom(allPages()); }
+  function demoObs() { return obsFrom(demoPages()); }
+
 
   function depts() {
     var seen = {}, out = [];
@@ -428,6 +435,18 @@ window.IPCHygiene = (function () {
       '<button class="hy-cfn" type="button" data-hy-cfno="1">إلغاء</button></div></div></div>';
   }
 
+  /* ===== معاينة المحاكاة: كارت منفصل تمامًا، وأرقامه عمرها ما بتتحسب مع الحقيقية ===== */
+  function demoBanner() {
+    var d = demoObs();
+    var n = d.length, a = d.filter(function (o) { return o.done; }).length;
+    var pages = demoPages().length;
+    return '<div class="card rn-block" style="border-color:#e6d3ae;background:#fffdf7;padding:12px 13px">' +
+      '<div class="rn-bh" style="color:#7a4d05">محاكاة — بيانات تجريبية</div>' +
+      '<div class="rn-hint" style="color:#7a4d05;font-weight:700;margin-bottom:6px">الأرقام دي وهمية ومش جزء من سجلك. الأرقام الحقيقية في الاستمارات من بياناتك بس.</div>' +
+      '<div class="rn-hint">الديمو: ' + pages + ' صفحة · ' + n + ' فرصة · ' + a + ' إجراء · المعدل ' + fmt(rate(a, n)) + '</div>' +
+      '<button class="btn" type="button" data-hy-showdemo="1" style="width:100%;margin-top:8px">اقفل المعاينة</button></div>';
+  }
+
   function render() {
     var root = $('hyRoot');
     if (!root) return;
@@ -436,9 +455,7 @@ window.IPCHygiene = (function () {
     else if (state.view === 'f3') body = form3();
     else if (state.page) body = pageForm();
     else body = pageList();
-    var banner = state.showDemo
-      ? '<div class="rn-hint" style="background:#fff3d6;border:1px solid #e6d3ae;color:#7a4d05;font-weight:700">بتشوف البيانات التجريبية مع بياناتك — الأرقام دي مش حقيقية. اقفل العرض من كارت «بيانات تجريبية» في استمارة 1.</div>'
-      : '';
+    var banner = state.showDemo ? demoBanner() : '';
     root.innerHTML = tabs() + banner + body + confirmHTML();
   }
 

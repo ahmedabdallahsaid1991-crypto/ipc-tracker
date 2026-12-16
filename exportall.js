@@ -121,12 +121,22 @@ window.IPCExportAll = (function () {
 
   /* يجمع كل حاجة من غير ما يغيّر أي بيانات */
   function collect() {
-    var out = { records: [], stores: {} };
+    var out = { records: [], stores: {}, demo: {} };
     try { out.records = (window.IPCStore && IPCStore.list) ? IPCStore.list() : []; } catch (e) { out.records = []; }
     STORES.forEach(function (s) {
       var v = null;
       try { v = (window.IPCStore && IPCStore.getBlob) ? IPCStore.getBlob(s[0]) : null; } catch (e) { v = null; }
-      if (v != null) out.stores[s[0]] = v;
+      if (v == null) return;
+      /* البيانات التجريبية (المحاكاة) ما تدخلش التصدير الرسمي ولا الإكسل.
+         بتتحفظ في مفتاح منفصل اسمه demo عشان تفضل في الأرشيف من غير ما تتخلط. */
+      if (s[0] === 'hygiene' && v && typeof v === 'object' && Array.isArray(v.demoPages)) {
+        var copy = {};
+        Object.keys(v).forEach(function (k) { if (k !== 'demoPages' && k !== 'demoMeta') copy[k] = v[k]; });
+        out.stores[s[0]] = copy;
+        if (v.demoPages.length || v.demoMeta) out.demo[s[0]] = { demoPages: v.demoPages, demoMeta: v.demoMeta || null, note: 'محاكاة — مش بيانات حقيقية' };
+        return;
+      }
+      out.stores[s[0]] = v;
     });
     return out;
   }
@@ -140,7 +150,8 @@ window.IPCExportAll = (function () {
       build: buildId(),
       facility: facilityName(),
       records: c.records,
-      stores: c.stores
+      stores: c.stores,
+      demo: c.demo || {}
     };
   }
 
@@ -153,6 +164,7 @@ window.IPCExportAll = (function () {
       if (v == null) return;
       idx.push([s[1], { v: count(v), t: 'n' }, s[0]]);
     });
+    if (c.demo && Object.keys(c.demo).length) idx.push(['بيانات تجريبية (محاكاة) — مستبعدة من الأرقام', { v: 0, t: 'n' }, 'demo']);
     sheets.push({ name: 'الفهرس', cols: [{ w: 30 }, { w: 10 }, { w: 18 }], rows: idx, rtl: true });
     STORES.forEach(function (s) {
       var v = c.stores[s[0]];
