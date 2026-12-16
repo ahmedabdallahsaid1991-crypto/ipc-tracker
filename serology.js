@@ -73,6 +73,7 @@ window.IPCSerology = (function () {
     var d = null;
     try { d = IPCStore.getBlob ? IPCStore.getBlob('serology') : null; } catch (e) { d = null; }
     data = d && Array.isArray(d.records) ? d : { records: [] };
+    if (!Array.isArray(data.reg)) data.reg = [];
   }
   function save() { try { if (IPCStore.setBlob) IPCStore.setBlob('serology', data); } catch (e) {} }
   function cur() { for (var i = 0; i < data.records.length; i++) if (data.records[i].id === state.id) return data.records[i]; return null; }
@@ -170,10 +171,109 @@ window.IPCSerology = (function () {
     return h;
   }
 
+  /* ===== بيان ترصد حالات مرضى الكلى — نفس ورقة المعمل بالحرف =====
+     الأعمدة بالترتيب: الرقم · الاسم · HIV · HBsAg · HCV · ملاحظات، وتحت توقيع قسم المعمل ومدير المستشفى. */
+  var REG_COLS = [['hiv', 'HIV'], ['hbsag', 'HBsAg'], ['hcv', 'HCV']];
+  var REG_VALS = ['-', '+', 'سلبي', 'إيجابي'];
+
+  function hospBits() {
+    var m = {};
+    try { m = (window.IPCCloud && IPCCloud.member) ? (IPCCloud.member() || {}) : {}; } catch (e) { m = {}; }
+    return { gov: m.facilityGov || '', hosp: m.facilityName || '', dir: m.facilityGov ? ('مديرية الشئون الصحية بـ ' + m.facilityGov) : '' };
+  }
+  function regRow() { return { id: uid(), name: '', hiv: '', hbsag: '', hcv: '', note: '' }; }
+
+  function regView() {
+    var bits = hospBits();
+    var h = '<div class="card" style="padding:13px 14px;margin-bottom:10px">' +
+      '<div style="text-align:center;line-height:1.7">' +
+      (bits.gov ? '<div style="font-size:11px;color:var(--muted)">محافظة ' + esc(bits.gov) + '</div>' : '') +
+      (bits.dir ? '<div style="font-size:11px;color:var(--muted)">' + esc(bits.dir) + '</div>' : '') +
+      (bits.hosp ? '<div style="font-size:11px;color:var(--muted)">' + esc(bits.hosp) + '</div>' : '') +
+      '<div style="font-size:13px;font-weight:800;margin-top:4px">بيان ترصد حالات مرضى الكلى' + (bits.hosp ? ' بـ' + esc(bits.hosp) : '') + '</div>' +
+      '</div></div>';
+    h += '<div class="chips" style="margin-bottom:8px">' +
+      '<button class="chip-btn on" type="button" data-sr-view="reg">البيان</button>' +
+      '<button class="chip-btn" type="button" data-sr-view="forms">استمارات الفحص</button></div>';
+    h += '<div class="card" style="padding:10px">';
+    h += '<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:12px">' +
+      '<thead><tr style="background:#eef3f6;font-size:10.5px">' +
+      '<th style="border:1px solid #cfd8dc;padding:5px 3px;width:26px">الرقم</th>' +
+      '<th style="border:1px solid #cfd8dc;padding:5px 4px;min-width:112px">الاسم</th>' +
+      REG_COLS.map(function (c) { return '<th style="border:1px solid #cfd8dc;padding:5px 2px;width:62px">' + c[1] + '</th>'; }).join('') +
+      '<th style="border:1px solid #cfd8dc;padding:5px 4px;width:78px">ملاحظات</th>' +
+      '<th style="border:1px solid #cfd8dc;padding:5px 2px;width:28px"></th></tr></thead><tbody>';
+    data.reg.forEach(function (r, i) {
+      h += '<tr>' +
+        '<td style="border:1px solid #e3ebef;text-align:center;font-size:11px">' + (i + 1) + '</td>' +
+        '<td style="border:1px solid #e3ebef;min-width:112px"><input data-sr-cell="' + r.id + '|name" value="' + esc(r.name) + '" placeholder="اسم المريض" style="width:100%;min-width:104px;border:0;padding:7px 4px;font:inherit;background:transparent" autocomplete="off"></td>' +
+        REG_COLS.map(function (c) {
+          return '<td style="border:1px solid #e3ebef;text-align:center">' +
+            '<select data-sr-cell="' + r.id + '|' + c[0] + '" style="width:100%;border:0;background:transparent;font:inherit;font-size:12px;padding:7px 0;text-align:center">' +
+            '<option value=""></option>' + REG_VALS.map(function (v) { return '<option value="' + v + '"' + (r[c[0]] === v ? ' selected' : '') + '>' + v + '</option>'; }).join('') +
+            '</select></td>';
+        }).join('') +
+        '<td style="border:1px solid #e3ebef"><input data-sr-cell="' + r.id + '|note" value="' + esc(r.note || '') + '" style="width:100%;border:0;padding:7px 4px;font:inherit;font-size:11.5px;background:transparent" autocomplete="off"></td>' +
+        '<td style="border:1px solid #e3ebef;text-align:center"><button type="button" data-sr-rowdel="' + r.id + '" style="border:0;background:transparent;color:#b4453c;font-weight:800;padding:6px">×</button></td>' +
+        '</tr>';
+    });
+    h += '</tbody></table></div>';
+    if (!data.reg.length) h += '<div class="hint" style="margin-top:8px">مفيش صفوف لسه — دوس «ضيف مريض».</div>';
+    h += '<button class="btn btn-primary" type="button" data-sr-rowadd="1" style="width:100%;margin-top:10px;min-height:48px">ضيف مريض</button>';
+    h += '<button class="btn" type="button" data-sr-regprint="1" style="width:100%;margin-top:8px;min-height:48px">طباعة البيان — A4</button>';
+    h += '<div class="hint" style="margin-top:6px">الخانات بتتكتب زي الورق: «-» أو «+» أو سلبي/إيجابي. الطباعة بتطلع نفس الورقة: نفس الأعمدة والترتيب وخانات التوقيع.</div>';
+    h += '</div>';
+    return h;
+  }
+
+  function regPrint() {
+    var bits = hospBits();
+    var rows = data.reg.slice();
+    var min = 29;
+    var html = '';
+    rows.forEach(function (r, i) {
+      html += '<tr><td>' + (i + 1) + '</td><td class="nm">' + esc(r.name) + '</td>' +
+        REG_COLS.map(function (c) { return '<td>' + esc(r[c[0]] || '') + '</td>'; }).join('') +
+        '<td class="nt">' + esc(r.note || '') + '</td></tr>';
+    });
+    for (var i = rows.length; i < min; i++) html += '<tr><td>' + (i + 1) + '</td><td></td><td></td><td></td><td></td><td></td></tr>';
+    var css = '@page{size:A4 portrait;margin:12mm}' +
+      'body{font-family:"Segoe UI",Tahoma,Arial,sans-serif;direction:rtl;margin:0;color:#111}' +
+      '.head{text-align:center;line-height:1.9;font-size:11px}' +
+      '.ttl{font-size:14px;font-weight:800;margin:6px 0 10px;text-align:center}' +
+      'table{width:100%;border-collapse:collapse;font-size:10.5px}' +
+      'th,td{border:1px solid #333;padding:4px 3px;text-align:center;height:20px}' +
+      'th{background:#eee;font-size:10px}' +
+      'td.nm{text-align:right;padding-right:6px}td.nt{text-align:right;font-size:9.5px}' +
+      '.sign{display:flex;justify-content:space-between;margin-top:26px;font-size:11px;font-weight:700}' +
+      '.sign div{width:42%;text-align:center}.sign .lbl{margin-bottom:34px}' +
+      '.stamp{font-size:9px;color:#555;font-weight:400}';
+    var doc = '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>بيان ترصد حالات مرضى الكلى</title>' +
+      '<style>' + css + '</style></head><body>' +
+      '<div class="head">' +
+      (bits.gov ? 'محافظة ' + esc(bits.gov) + '<br>' : '') +
+      (bits.dir ? esc(bits.dir) + '<br>' : '') +
+      (bits.hosp ? esc(bits.hosp) : '') +
+      '</div>' +
+      '<div class="ttl">بيان ترصد حالات مرضى الكلى' + (bits.hosp ? ' بـ' + esc(bits.hosp) : '') + '</div>' +
+      '<table><thead><tr><th style="width:28px">الرقم</th><th>الاسم</th><th style="width:52px">HIV</th><th style="width:60px">HBsAg</th><th style="width:52px">HCV</th><th style="width:90px">ملاحظات</th></tr></thead><tbody>' +
+      html + '</tbody></table>' +
+      '<div class="sign"><div><div class="lbl">مدير المستشفى</div><div class="stamp">(ختم)</div></div>' +
+      '<div><div class="lbl">قسم المعمل</div><div class="stamp">(ختم)</div></div></div>' +
+      '</body></html>';
+    var w = window.open('', '_blank');
+    if (!w) { alert('المتصفح منع فتح نافذة الطباعة — اسمح بالنوافذ المنبثقة وجرب تاني'); return; }
+    w.document.open(); w.document.write(doc); w.document.close();
+    setTimeout(function () { try { w.focus(); w.print(); } catch (e) {} }, 700);
+  }
+  window.__srRegPrintHTML = function () { return { rows: data.reg.length }; };
+
   function render() {
     var root = $('srRoot');
     if (!root) return;
-    root.innerHTML = state.id ? formView() : listView();
+    if (state.id) { root.innerHTML = formView(); return; }
+    if (state.view === 'forms') { root.innerHTML = '<div class="chips" style="margin-bottom:8px"><button class="chip-btn" type="button" data-sr-view="reg">البيان</button><button class="chip-btn on" type="button" data-sr-view="forms">استمارات الفحص</button></div>' + listView(); return; }
+    root.innerHTML = regView();
   }
 
   function bind() {
@@ -181,8 +281,16 @@ window.IPCSerology = (function () {
     if (!root || root._sr) return;
     root._sr = true;
     root.addEventListener('click', function (e) {
-      var t = e.target.closest('[data-sr],[data-sr-a],[data-sr-del]');
+      var t = e.target.closest('[data-sr],[data-sr-a],[data-sr-del],[data-sr-view],[data-sr-rowadd],[data-sr-rowdel],[data-sr-regprint]');
       if (!t) return;
+      if (t.hasAttribute('data-sr-view')) { state.view = t.getAttribute('data-sr-view'); state.id = null; render(); window.scrollTo(0, 0); return; }
+      if (t.hasAttribute('data-sr-rowadd')) { data.reg.push(regRow()); save(); render(); return; }
+      if (t.hasAttribute('data-sr-rowdel')) {
+        var rid = t.getAttribute('data-sr-rowdel');
+        data.reg = data.reg.filter(function (x) { return x.id !== rid; });
+        save(); render(); return;
+      }
+      if (t.hasAttribute('data-sr-regprint')) { regPrint(); return; }
       if (t.hasAttribute('data-sr-del')) {
         var dId = t.getAttribute('data-sr-del');
         var rec = null;
@@ -223,6 +331,13 @@ window.IPCSerology = (function () {
     });
     root.addEventListener('input', function (e) {
       var el = e.target; if (!el || !el.getAttribute) return;
+      var cell = el.getAttribute('data-sr-cell');
+      if (cell) {
+        var parts = cell.split('|'), row = null;
+        data.reg.forEach(function (x) { if (x.id === parts[0]) row = x; });
+        if (row) { row[parts[1]] = el.value; save(); }
+        return;
+      }
       var f = el.getAttribute('data-sr-f'); if (!f) return;
       var r = cur(); if (!r) return;
       if (f === 'dateTxt') { r.date = toISO(el.value) || r.date; save(); return; }
@@ -232,5 +347,5 @@ window.IPCSerology = (function () {
     });
   }
 
-  return { open: function () { injectCSS(); load(); bind(); state.id = null; render(); } };
+  return { open: function () { injectCSS(); load(); bind(); state.id = null; if (!state.view) state.view = 'reg'; render(); } };
 })();
