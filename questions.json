@@ -205,7 +205,8 @@
         "unitOk": true,
         "corrected": true,
         "correctedAt": "2026-12-16",
-        "guidePage": "75"
+        "guidePage": "75",
+        "optionsFixed": true
       },
       {
         "id": "tf-08",
@@ -238,7 +239,8 @@
         "unitOk": true,
         "corrected": true,
         "correctedAt": "2026-12-16",
-        "guidePage": "89"
+        "guidePage": "89",
+        "optionsFixed": true
       },
       {
         "id": "tf-09",
@@ -500,17 +502,12 @@
         "question": "ما الإجراء الإداري الأهم عند تكرار فشل دورات التعقيم في القسم؟",
         "question_en": "What is the most important administrative action when sterilization cycles repeatedly fail in the department?",
         "options": [
-          "الاكتفاء بتوجيه اللوم للعامل المسؤول عن الدورة، وعدم تسجيل الواقعة في سجل القسم أو إبلاغ المسؤول، ولا متابعة لفعالية الإجراء",
-          "تحليل الأسباب الجذرية ومراجعة الجهاز والإجراءات والتدريب والصيانة وتطبيق إجراءات تصحيحية ومتابعة فعاليتها.",
-          "إخفاء نتائج الفشل وعدم إبلاغ المسؤول، والاكتفاء بإعادة الدورة مرة أخرى دون مراجعة الجهاز أو الإجراءات",
-          "تقليل استخدام المؤشرات الحيوية والكيميائية لتوفير التكلفة، والاعتماد على فحص العبوة بالعين قبل الاستخدام"
+          "إيقاف الجهاز عن العمل واستدعاء الصيانة، واسترجاع جميع العبوات التي تم تعقيمها منذ آخر نتيجة سلبية واعتبارها غير معقمة، وإعادة الاختبار في ثلاث دورات خالية متتالية قبل إعادة تشغيل الجهاز.",
+          "الاكتفاء بإعادة الدورة مرة أخرى دون إيقاف الجهاز أو استرجاع العبوات التي تم تعقيمها.",
+          "استرجاع العبوات التي تم تعقيمها في اليوم نفسه فقط، دون إيقاف الجهاز أو إبلاغ قسم الصيانة.",
+          "الاعتماد على المؤشر الكيميائي الخارجي وحده، والاستغناء عن المؤشرات البيولوجية لتوفير التكلفة."
         ],
-        "options_en": [
-          "Blaming the operator is enough.",
-          "Analyse the root causes, review the equipment, procedures, training and maintenance, apply corrective actions and follow up their effectiveness.",
-          "Conceal the failure results.",
-          "Reduce the use of indicators."
-        ],
+        "options_en": [],
         "correct_index": 1,
         "model_answer": "تحليل الأسباب الجذرية ومراجعة الجهاز والإجراءات والتدريب والصيانة وتطبيق إجراءات تصحيحية ومتابعة فعاليتها.",
         "model_answer_en": "Analyse the root causes, review the equipment, procedures, training and maintenance, apply corrective actions and follow up their effectiveness.",
@@ -529,13 +526,14 @@
         },
         "q": "عند تكرار فشل دورات التعقيم في القسم، ما الإجراء الصحيح؟",
         "model": "إيقاف الجهاز عن العمل واستدعاء الصيانة، واسترجاع جميع العبوات التي تم تعقيمها منذ آخر نتيجة سلبية واعتبارها غير معقمة، وإعادة الاختبار في ثلاث دورات خالية متتالية قبل إعادة تشغيل الجهاز.",
-        "approved": false,
-        "unitOk": false,
+        "approved": true,
+        "unitOk": true,
         "corrected": true,
         "correctedAt": "2026-12-16",
         "guidePage": "170",
-        "needsOptions": true,
-        "reviewer_note": "الإجابة المصححة مش بين الاختيارات — مستني الاختيارات الصح"
+        "reviewer_note": "الإجابة المصححة مش بين الاختيارات — مستني الاختيارات الصح",
+        "answer": 0,
+        "optionsFixed": true
       },
       {
         "id": "hb-027",
@@ -1018,20 +1016,15 @@
         "global_number": 43,
         "question": "تشمل مخلفات العدوى (المخلفات المعدية):",
         "options": [
-          "أي دم سائل أو نصف سائل",
-          "المخلفات المرضية والتشريحية",
-          "الأدوات الحادة مثل السرنجات والشفرات",
+          "المخلفات المعدية",
+          "مخلفات التشريح والجراحة",
+          "مخلفات الأدوات الحادة",
           "كل ما سبق"
         ],
         "correct_index": 3,
         "unit": "u09",
         "question_en": "Infectious waste includes:",
-        "options_en": [
-          "Any liquid or semi-liquid blood",
-          "Pathological and anatomical waste",
-          "Sharps such as syringes and blades",
-          "All of the above"
-        ],
+        "options_en": [],
         "source": "programme",
         "source_label": "بنك أسئلة البرنامج التدريبي للمستشفى (النسخة الأصلية)",
         "source_url": "",
@@ -1047,7 +1040,8 @@
         "unitOk": true,
         "corrected": true,
         "correctedAt": "2026-12-16",
-        "guidePage": "208"
+        "guidePage": "208",
+        "optionsFixed": true
       },
       {
         "id": "mcq-14",
@@ -5407,17 +5401,12 @@
         "question": "المضاد الحيوي الوقائي في جراحات الوقاية من عدوى موقع الجراحة يُعطى:",
         "question_en": "Surgical antibiotic prophylaxis for prevention of surgical site infection is given:",
         "options": [
+          "قبل الشق الجراحي بالمضاد الحيوي المناسب لنوع العملية وبالجرعة المناسبة لوزن المريض وفي الوقت المناسب، وعدم الاستمرار أكثر من 24 ساعة بعد الإجراء",
           "بعد إغلاق الجرح مباشرة، لضمان وصول المضاد إلى الأنسجة بعد انتهاء العملية الجراحية",
-          "خلال 120 دقيقة قبل الشق الجراحي، بما يضمن مستوى نسيجي كافيًا عند بدء العملية",
           "في اليوم التالي للعملية لمدة يوم واحد، لتفادي العدوى في فترة ما بعد الجراحة",
           "لمدة أسبوع بعد العملية، حتى تمام شفاء الجرح ودون اعتبار لتوقيت الشق الجراحي"
         ],
-        "options_en": [
-          "After the wound is closed",
-          "Within 120 minutes before the incision, so that adequate tissue levels are present when surgery starts",
-          "The day after surgery",
-          "For a week after surgery"
-        ],
+        "options_en": [],
         "correct_index": 1,
         "model_answer": "توقيت الجرعة الوقائية قبل الشق الجراحي هو ما يحدد فعاليتها؛ التأخير أو الإطالة بعد العملية لا يضيف حماية ويزيد المقاومة.",
         "model_answer_en": "The timing of the prophylactic dose before incision determines its effectiveness; delaying it, or continuing it after surgery, adds no protection and increases resistance.",
@@ -5433,12 +5422,13 @@
           "at": "2026-12-16"
         },
         "model": "قبل الشق الجراحي بالمضاد الحيوي المناسب لنوع العملية وبالجرعة المناسبة لوزن المريض وفي الوقت المناسب، وعدم الاستمرار أكثر من 24 ساعة بعد الإجراء",
-        "approved": false,
-        "unitOk": false,
+        "approved": true,
+        "unitOk": true,
         "corrected": true,
         "correctedAt": "2026-12-16",
         "guidePage": "2:142",
-        "needsOptions": true
+        "answer": 0,
+        "optionsFixed": true
       },
       {
         "id": "bn-14",
@@ -6294,17 +6284,12 @@
         "question": "تحضير المريض قبل العملية لتقليل عدوى الموقع الجراحي يشمل:",
         "question_en": "Preparing the patient before surgery to reduce surgical site infection includes:",
         "options": [
-          "الاستحمام بمادة مطهرة في صباح العملية فقط، دون قص الشعر عند الضرورة أو ضبط السكر أو التوقف عن التدخين قبل الجراحة، ودون مراجعة السياسة المكتوبة للقسم",
-          "الاستحمام (بصابون عادي أو كلورهيكسيدين حسب السياسة)، وإزالة الشعر بالقص عند الضرورة، وضبط السكر، والإقلاع عن التدخين قبل العملية بأربعة أسابيع إن أمكن",
-          "يُوقف التنظيف تمامًا حتى تتوفر المعدات، وتُغلق المنطقة أمام المرضى والعاملين، ويُبلَّغ مدير المستشفى لاتخاذ قرار الإغلاق وإخلاء القسم من الحالات، وتُعلَّق لافتة على الباب حتى إشعار آخر",
-          "إعطاء المضاد الحيوي قبل العملية بأسبوع كامل، وإزالة الشعر بالحلاقة قبل الجراحة مباشرة في غرفة العمليات، دون استحمام أو ضبط سكر أو إقلاع عن التدخين"
+          "الاستحمام بمطهر (بيتادين 7.5% أو كلورهيكسيدين) ليلة الجراحة أو صباحها، وإزالة الشعر بماكينة كهربائية ذات رأس معقم عند الضرورة فقط ويحظر الموس، وضبط نسبة السكر بالدم",
+          "الاستحمام بمادة مطهرة في صباح العملية فقط، دون إزالة الشعر عند الضرورة أو ضبط نسبة السكر",
+          "إزالة الشعر بشفرات الحلاقة قبل الجراحة مباشرة في غرفة العمليات، دون استحمام أو ضبط سكر",
+          "إعطاء المضاد الحيوي قبل العملية بأسبوع كامل، دون استحمام أو ضبط سكر"
         ],
-        "options_en": [
-          "A single antiseptic bath on the morning of surgery",
-          "Bathing (plain soap or chlorhexidine per policy), hair removal by clipping when necessary, glucose control, and smoking cessation about four weeks before surgery where possible",
-          "Fasting from water only",
-          "Giving the antibiotic a week beforehand"
-        ],
+        "options_en": [],
         "correct_index": 1,
         "model_answer": "عدوى الموقع الجراحي تبدأ قبل الشق: تحضير المريض يشمل الاستحمام، وإزالة الشعر بالقص، وضبط السكر، والإقلاع عن التدخين، وتطهير الجلد في الغرفة.",
         "model_answer_en": "Surgical site infection starts before the incision: preparation covers bathing, clipping rather than shaving, glucose control, smoking cessation, and skin antisepsis in the room.",
@@ -6320,12 +6305,13 @@
           "at": "2026-12-16"
         },
         "model": "الاستحمام بمطهر (بيتادين 7.5% أو كلورهيكسيدين) ليلة الجراحة أو صباحها، وإزالة الشعر بماكينة كهربائية ذات رأس معقم عند الضرورة فقط ويحظر الموس، وضبط نسبة السكر بالدم",
-        "approved": false,
-        "unitOk": false,
+        "approved": true,
+        "unitOk": true,
         "corrected": true,
         "correctedAt": "2026-12-16",
         "guidePage": "2:140",
-        "needsOptions": true
+        "answer": 0,
+        "optionsFixed": true
       },
       {
         "id": "or-15",
@@ -9736,17 +9722,12 @@
         "question": "درجة حرارة غسيل البياضات:",
         "question_en": "The washing temperature for linen:",
         "options": [
-          "30 درجة مئوية لمدة ساعة كاملة مع المطهر، دون اشتراط لدرجة حرارة أعلى أو زمن دورة محدد",
-          "من 70 إلى 80 درجة مئوية لمدة 10 دقائق على الأقل، ويُحتسب زمن الدورة بعد 5 دقائق تسخين",
-          "100 درجة مئوية لمدة دقيقة واحدة فقط، دون اشتراط زمن دورة أو تسخين مسبق أو متابعة",
-          "درجة حرارة الغرفة مع المطهر فقط، دون غسل حراري أو احتساب لزمن الدورة أو تركيز للمطهر"
+          "71 درجة مئوية لمدة 25 دقيقة على الأقل",
+          "22-25 درجة مئوية مع الكلور بتركيز 50 إلى 150 جزءاً في المليون",
+          "100 درجة مئوية لمدة دقيقة واحدة فقط",
+          "درجة حرارة الغرفة مع المطهر فقط دون غسل حراري"
         ],
-        "options_en": [
-          "30 °C for one hour",
-          "70 to 80 °C for at least 10 minutes, counting the cycle time after 5 minutes of heating",
-          "100 °C for one minute",
-          "Room temperature with disinfectant only"
-        ],
+        "options_en": [],
         "correct_index": 1,
         "model_answer": "الغسيل الحراري عند 70 إلى 80 درجة لمدة 10 دقائق على الأقل هو ما يحقق التطهير الحراري للمنسوجات، مع عدم تحميل الغسالات فوق طاقتها واحتساب الزمن بعد فترة التسخين.",
         "model_answer_en": "Thermal washing at 70 to 80 °C for at least 10 minutes achieves thermal disinfection of textiles, provided machines are not overloaded and the time is counted after the heating phase.",
@@ -9763,12 +9744,13 @@
           "at": "2026-12-16"
         },
         "model": "71 درجة مئوية لمدة 25 دقيقة على الأقل",
-        "approved": false,
-        "unitOk": false,
+        "approved": true,
+        "unitOk": true,
         "corrected": true,
         "correctedAt": "2026-12-16",
         "guidePage": "184",
-        "needsOptions": true
+        "answer": 0,
+        "optionsFixed": true
       }
     ]
   },
@@ -9791,17 +9773,12 @@
         "question": "تركيز الكحول المستخدم لتطهير الجلد قبل الحقن الوريدي أو العضلي:",
         "question_en": "The alcohol concentration used to disinfect skin before an intravenous or intramuscular injection is:",
         "options": [
-          "من 60% إلى 90%",
+          "من 70% إلى 95%",
           "من 10% إلى 20%",
           "من 30% إلى 40%",
           "كحول نقي 100% دون تخفيف"
         ],
-        "options_en": [
-          "60% to 90%",
-          "10% to 20%",
-          "30% to 40%",
-          "Undiluted 100% alcohol"
-        ],
+        "options_en": [],
         "correct_index": 0,
         "model_answer": "سياسة المطهرات تحدد استخدام كحول بتركيز 60% إلى 90% لتطهير الأيدي وتطهير الجلد قبل الحقن الوريدي أو العضلي، ويُترك ليجف قبل الإدخال.",
         "model_answer_en": "The disinfectant policy specifies alcohol at 60% to 90% for hand antisepsis and for skin disinfection before intravenous or intramuscular injection, and it is left to dry before puncture.",
@@ -9818,12 +9795,13 @@
           "at": "2026-12-16"
         },
         "model": "من 70% إلى 95%",
-        "approved": false,
-        "unitOk": false,
+        "approved": true,
+        "unitOk": true,
         "corrected": true,
         "correctedAt": "2026-12-16",
         "guidePage": "126",
-        "needsOptions": true
+        "answer": 0,
+        "optionsFixed": true
       },
       {
         "id": "ij-02",
@@ -9832,17 +9810,12 @@
         "question": "من الاستخدامات المعتمدة للكحول 60–90% في سياسة المطهرات:",
         "question_en": "One approved use of 60–90% alcohol in the disinfectant policy is:",
         "options": [
-          "تطهير الأسطح الملوثة بالدم قبل التنظيف، واستخدامه بدلًا من الهيبوكلوريت في الانسكابات",
           "تطهير فوهات الكانيولا والقساطر المركزية والغطاء المطاطي لعبوات الأدوية والمحاليل",
-          "تعقيم الأدوات الجراحية بالغمر فيه بعد التنظيف، بدلًا من الأوتوكلاف أو البلازما",
-          "تطهير الأرضيات وغرف المرضى بصفة يومية بدلًا من مطهرات الأسطح المخصصة"
+          "تطهير الأسطح الملوثة بالدم قبل التنظيف، واستخدامه بدلاً من الهيبوكلوريت في الانسكابات",
+          "تعقيم الأدوات الجراحية بالغمر فيه بعد التنظيف بدلاً من الأوتوكلاف أو البلازما",
+          "تطهير الأرضيات وغرف المرضى بصفة يومية بدلاً من مطهرات الأسطح المخصصة"
         ],
-        "options_en": [
-          "Disinfecting surfaces soiled with blood before cleaning",
-          "Disinfecting cannula and central catheter hubs and the rubber caps of medicine and fluid containers",
-          "Sterilizing surgical instruments",
-          "Disinfecting floors"
-        ],
+        "options_en": [],
         "correct_index": 1,
         "model_answer": "السياسة تذكر صراحة تطهير فوهات الكانيولا والقساطر المركزية وتطهير الغطاء المطاطي لعبوات الأدوية والمحاليل بالكحول، وهو ما يمنع دخول الميكروبات إلى مجرى الدم أو إلى الدواء.",
         "model_answer_en": "The policy explicitly lists disinfecting cannula and central catheter hubs and the rubber caps of medicine and fluid containers with alcohol, which prevents microorganisms entering the bloodstream or the medicine.",
@@ -9859,12 +9832,13 @@
           "at": "2026-12-16"
         },
         "q": "من الاستخدامات المعتمدة للكحول 70–95% في سياسة المطهرات:",
-        "answer": 1,
+        "answer": 0,
         "approved": true,
         "unitOk": true,
         "corrected": true,
         "correctedAt": "2026-12-16",
-        "guidePage": "231"
+        "guidePage": "231",
+        "optionsFixed": true
       },
       {
         "id": "ij-03",
