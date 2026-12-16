@@ -103,8 +103,8 @@ window.IPCHandEval = (function () {
   function render() {
     if (!root) return;
     var h = '';
-    h += '<div class="card"><h3 style="margin:0 0 6px">تقييم نظافة الأيدي</h3>' +
-      '<div class="ad-note" style="margin-bottom:8px">النموذج الرسمي: 35 بند على 5 محاور، جاي من الاستراتيجية متعددة الوسائل. كل بند 0 / 1 / 2 / NA، و NA بره المقام خالص.</div>' +
+    h += '<div class="card"><h3 style="margin:0 0 6px">تقييم نظافة الأيدي — الاستراتيجية متعددة الوسائل</h3>' +
+      '<div class="ad-note" style="margin-bottom:8px">النموذج الرسمي: 35 بند على 5 محاور. كل بند 0 / 1 / 2 / NA، و NA بره المقام خالص.</div>' +
       '<div class="fld"><label>المستشفى</label><input id="he-hosp" type="text" value="' + esc(state.hospital) + '"></div>' +
       '<div class="fld"><label>المحافظة</label><input id="he-gov" type="text" value="' + esc(state.gov) + '"></div>' +
       '<div class="fld"><label>التاريخ</label><input id="he-date" type="text" value="' + esc(dmy(state.date)) + '" placeholder="يوم/شهر/سنة"></div>' +
