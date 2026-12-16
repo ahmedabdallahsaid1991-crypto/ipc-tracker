@@ -619,6 +619,19 @@ window.IPCTraining = (function () {
     html += '<div class="hint" style="margin-top:10px">' + esc(DEF) + '</div>';
     html += '</div>';
 
+    var un = cloudUnmatched();
+    if (un.length) {
+      html += '<div class="card tr-block"><div class="tr-bh">محتاجة مطابقة يدوية (' + un.length + ')</div>';
+      un.slice(0, 20).forEach(function (a) {
+        html += '<div class="tr-modtbl"><div class="tr-mrow"><span>' + esc(attDate(a)) + (a.track ? (' · ' + esc(a.track === 'ipc' ? 'مكافحة العدوى' : 'طبّي')) : '') + ' · ' + esc(String(a.linkedName || a.staffName || '')) + '</span>' +
+          '<span class="' + (Number(a.pct) >= 50 ? 'ok' : '') + '">' + Number(a.correct || 0) + '/' + Number(a.size || 0) + ' · ' + pctTxt(Number(a.pct)) + '</span></div>' +
+          '<div class="tr-mrow"><span><select class="tr-msel" data-tr-mselect="' + esc(a.id) + '"><option value="">اختار المتدرب…</option>' +
+          data.trainees.map(function (y) { return '<option value="' + esc(y.id) + '">' + esc(y.name) + (y.dept ? (' · ' + esc(y.dept)) : '') + '</option>'; }).join('') +
+          '</select></span><span><button class="btn tr-mbtn" type="button" data-tr-match="' + esc(a.id) + '">أكّد</button></span></div></div>';
+      });
+      html += '<div class="hint">دي محاولات اتربطت بالاسم بس من غير رقم متدرب — مابتتحسبش في سجل حد لحد ما تأكد المطابقة هنا.</div></div>';
+    }
+
     html += '<div class="card tr-block"><div class="tr-bh">المتدربون (' + data.trainees.length + ')</div>';
     if (!data.trainees.length) html += '<div class="hint">مفيش متدربين مسجلين. ضيف أول واحد من تحت.</div>';
     data.trainees.forEach(function (x) {
@@ -633,18 +646,6 @@ window.IPCTraining = (function () {
         '<button class="tr-x" type="button" data-tr-del="' + x.id + '" aria-label="امسح">✕</button></div>';
       if (t && t.id === x.id) html += traineeDetail(x);
     });
-    var un = cloudUnmatched();
-    if (un.length) {
-      html += '<div class="tr-modtbl" style="margin-top:10px"><div class="tr-mrow" style="font-weight:700"><span>محتاجة مطابقة يدوية (' + un.length + ')</span><span>النتيجة</span></div>';
-      un.slice(0, 20).forEach(function (a) {
-        html += '<div class="tr-mrow"><span>' + esc(attDate(a)) + (a.track ? (' · ' + esc(a.track === 'ipc' ? 'مكافحة العدوى' : 'طبّي')) : '') + ' · ' + esc(String(a.linkedName || a.staffName || '')) + '</span>' +
-          '<span class="' + (Number(a.pct) >= 50 ? 'ok' : '') + '">' + Number(a.correct || 0) + '/' + Number(a.size || 0) + ' · ' + pctTxt(Number(a.pct)) + '</span></div>' +
-          '<div class="tr-mrow"><span><select class="tr-msel" data-tr-mselect="' + esc(a.id) + '"><option value="">اختار المتدرب…</option>' +
-          data.trainees.map(function (y) { return '<option value="' + esc(y.id) + '">' + esc(y.name) + (y.dept ? (' · ' + esc(y.dept)) : '') + '</option>'; }).join('') +
-          '</select></span><span><button class="btn tr-mbtn" type="button" data-tr-match="' + esc(a.id) + '">أكّد</button></span></div>';
-      });
-      html += '</div><div class="hint">دي محاولات مربوطة بالاسم بس من غير رقم متدرب — مابتتحسبش في سجل حد لحد ما تأكد المطابقة هنا.</div>';
-    }
     html += '</div>';
 
     html += '<div class="card tr-block"><div class="tr-bh">ضيف متدرب</div>' +
