@@ -36,25 +36,47 @@ window.IPCExportAll = (function () {
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
 
-  /* عدد الوحدات في أي مخزن */
+  /* يلاقي الصفوف جوه أي شكل مخزن (مصفوفة، أو مصفوفة جوه كائن، أو مصفوفة جوه كائن جوه كائن) */
+  function arrOf(v) {
+    if (v == null) return null;
+    if (Array.isArray(v)) return { rows: v, tagged: false };
+    if (typeof v !== 'object') return null;
+    if (Array.isArray(v.records)) return { rows: v.records, tagged: false };
+    if (Array.isArray(v.items)) return { rows: v.items, tagged: false };
+    if (Array.isArray(v.rows)) return { rows: v.rows, tagged: false };
+    var out = [], any = false;
+    Object.keys(v).forEach(function (k) {
+      var x = v[k];
+      if (Array.isArray(x)) {
+        any = true;
+        x.forEach(function (o) { out.push({ __tag: k, __v: o }); });
+      } else if (x && typeof x === 'object') {
+        Object.keys(x).forEach(function (k2) {
+          if (Array.isArray(x[k2])) {
+            any = true;
+            x[k2].forEach(function (o) { out.push({ __tag: k + '.' + k2, __v: o }); });
+          }
+        });
+      }
+    });
+    if (any) return { rows: out, tagged: true };
+    return null;
+  }
+
   function count(v) {
-    if (v == null) return 0;
-    if (Array.isArray(v)) return v.length;
-    if (typeof v === 'object') {
-      if (Array.isArray(v.records)) return v.records.length;
-      if (Array.isArray(v.items)) return v.items.length;
-      if (Array.isArray(v.rows)) return v.rows.length;
-      return Object.keys(v).length;
-    }
-    return 1;
+    var a = arrOf(v);
+    if (a) return a.rows.length;
+    if (v && typeof v === 'object') return Object.keys(v).length;
+    return v == null ? 0 : 1;
   }
 
   /* تحويل أي مخزن لصفوف إكسل عامة */
   function rowsOf(v) {
-    var arr = Array.isArray(v) ? v : (v && Array.isArray(v.records) ? v.records : (v && Array.isArray(v.items) ? v.items : null));
-    if (arr) {
+    var a = arrOf(v);
+    if (a) {
+      var items = a.rows.map(function (o) { return a.tagged ? (o && o.__v) : o; });
       var keys = [];
-      arr.forEach(function (o) {
+      items.forEach(function (o) {
         if (!o || typeof o !== 'object') return;
         Object.keys(o).forEach(function (k) {
           var x = o[k];
@@ -62,13 +84,15 @@ window.IPCExportAll = (function () {
         });
       });
       if (!keys.length) keys = ['القيمة'];
-      var rows = arr.map(function (o) {
-        return keys.map(function (k) {
+      var head = (a.tagged ? ['المجموعة'] : []).concat(keys);
+      var rows = items.map(function (o, i) {
+        var line = keys.map(function (k) {
           var x = (o && typeof o === 'object') ? o[k] : (k === 'القيمة' ? o : '');
           return (x == null) ? '' : String(x);
         });
+        return a.tagged ? [a.rows[i].__tag].concat(line) : line;
       });
-      return { head: keys, rows: rows };
+      return { head: head, rows: rows };
     }
     if (v && typeof v === 'object') {
       var ks = Object.keys(v);
