@@ -629,7 +629,7 @@ window.IPCTraining = (function () {
           data.trainees.map(function (y) { return '<option value="' + esc(y.id) + '">' + esc(y.name) + (y.dept ? (' · ' + esc(y.dept)) : '') + '</option>'; }).join('') +
           '</select></span><span><button class="btn tr-mbtn" type="button" data-tr-match="' + esc(a.id) + '">أكّد</button></span></div></div>';
       });
-      html += '<div class="hint">دي محاولات اتربطت بالاسم بس من غير رقم متدرب — مابتتحسبش في سجل حد لحد ما تأكد المطابقة هنا.</div></div>';
+      html += '<div class="hint">دي محاولات اتربطت بالاسم بس من غير رقم متدرب — مابتتحسبش في سجل حد لحد ما تأكد المطابقة هنا. التأكيد بيتكتب على المحاولة على السيرفر، فبيبان على أي جهاز.</div></div>';
     }
 
     html += '<div class="card tr-block"><div class="tr-bh">المتدربون (' + data.trainees.length + ')</div>';
@@ -924,7 +924,23 @@ window.IPCTraining = (function () {
         if (!tid) { toast('اختار المتدرب الأول، وبعدين دوس «أكّد»'); return; }
         data.manualLinks = data.manualLinks || {};
         data.manualLinks[aid] = tid;
-        save(); render(); toast('اتأكدت المطابقة — المحاولة بقت في سجل المتدرب');
+        save();
+        var tn = '';
+        data.trainees.forEach(function (y) { if (y.id === tid) tn = y.name; });
+        var CC = window.IPCCloud;
+        if (CC && CC.setAttemptStaff) {
+          CC.setAttemptStaff(aid, tid, tn).then(function () {
+            try { delete data.manualLinks[aid]; } catch (e) {}
+            save(); cloudAtt = null; loadCloudAtt(); render();
+            toast('اتأكدت المطابقة على السيرفر — بتظهر في سجل المتدرب على أي جهاز');
+          }).catch(function () {
+            render();
+            toast('اتحفظت على الجهاز ده بس — مفيش صلاحية تحديث المحاولة على السيرفر');
+          });
+        } else {
+          render();
+          toast('اتحفظت على الجهاز ده بس');
+        }
         return;
       }
 

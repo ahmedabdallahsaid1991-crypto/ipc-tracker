@@ -506,6 +506,19 @@ import {
       .then(function (snap) { return snap.docs.map(function (d) { var x = d.data() || {}; x.id = d.id; return x; }); })
       .catch(function () { return []; });
   }
+  /* تأكيد مطابقة محاولة قديمة: بيكتب رقم المتدرب واسمه على المحاولة نفسها بس
+     (مش باقي الحقول) — عشان المطابقة تبقى على السيرفر مش على الجهاز. */
+  function setAttemptStaff(id, staffId, staffName) {
+    if (!db || !user) return Promise.reject(new Error('مفيش اتصال'));
+    if (!id || !staffId) return Promise.reject(new Error('بيانات ناقصة'));
+    return updateDoc(doc(db, 'attempts', String(id)), {
+      staffId: String(staffId),
+      staffName: String(staffName || ''),
+      linkedName: String(staffName || ''),
+      linkedAt: serverTimestamp(),
+      linkedBy: (user && user.email) || ''
+    });
+  }
   function setAttemptLink(id, staffName) {
     if (!db || !user) return Promise.reject(new Error('مفيش اتصال'));
     return setDoc(doc(db, 'attempts', String(id)), {
@@ -582,6 +595,7 @@ import {
   api.myAttempts = myAttempts;
   api.listAttempts = listAttempts;
   api.setAttemptLink = setAttemptLink;
+  api.setAttemptStaff = setAttemptStaff;
 
   api.pushQuestion = pushQuestion;
   api.myQuestions = myQuestions;
