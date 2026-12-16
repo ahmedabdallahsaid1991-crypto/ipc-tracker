@@ -437,6 +437,67 @@ import {
   api.saveAbx = saveAbx;
   api.loadAbx = loadAbx;
   api.canReadTexts = canReadTexts;
+  /* ===== المسح الميداني (نظافة الأيدي) على السيرفر =====
+     مستند لكل صفحة، ومعرّفه ثابت (facilityId + pageId) عشان الرفع يتكرر من غير نسخ مكررة. */
+  function fieldDocId(facilityId, pageId) { return String(facilityId) + '__' + String(pageId); }
+
+  function pushFieldPages(pages) {
+    if (!db || !user) return Promise.reject(new Error('مفيش اتصال'));
+    if (!member || member.status !== 'active' || !member.facilityId) return Promise.reject(new Error('مش عضو معتمد'));
+    var list = (pages || []).filter(function (p) { return p && p.id && !p.demo; });
+    if (!list.length) return Promise.resolve(0);
+    var fid = String(member.facilityId), gv = String(member.facilityGov || ''), gid = govKey(gv);
+    var chunks = [], size = 200;
+    for (var i = 0; i < list.length; i += size) chunks.push(list.slice(i, i + size));
+    var sent = 0;
+    return chunks.reduce(function (chain, part) {
+      return chain.then(function () {
+        var batch = writeBatch(db);
+        part.forEach(function (p) {
+          batch.set(doc(db, 'field', fieldDocId(fid, p.id)), {
+            facilityId: fid, facilityGov: gv, govId: gid, kind: 'hygiene',
+            pageId: String(p.id), dept: String(p.dept || ''), date: String(p.date || ''),
+            cat: String(p.cat || ''), catOther: String(p.catOther || ''),
+            assessor: String(p.assessor || ''), rows: Array.isArray(p.rows) ? p.rows.slice(0, 80) : [],
+            localTs: Number(p.createdAt || Date.now()), uid: user.uid, updatedAt: serverTimestamp()
+          }, { merge: true });
+        });
+        return batch.commit().then(function () { sent += part.length; });
+      });
+    }, Promise.resolve()).then(function () { return sent; });
+  }
+
+  function loadFieldPages() {
+    if (!db || !user) return Promise.reject(new Error('مفيش اتصال'));
+    var q;
+    if (isGov()) {
+      var gid = String(myGovId() || '');
+      if (!gid) return Promise.reject(new Error('حسابك مالوش govId'));
+      q = query(collection(db, 'field'), where('govId', '==', gid));
+    } else if (member && member.status === 'active' && member.facilityId) {
+      q = query(collection(db, 'field'), where('facilityId', '==', String(member.facilityId)));
+    } else {
+      return Promise.reject(new Error('مش عضو معتمد'));
+    }
+    return getDocs(q).then(function (snap) {
+      var out = [];
+      snap.forEach(function (d) {
+        var x = d.data() || {};
+        out.push({
+          id: String(x.pageId || d.id), dept: x.dept || '', date: x.date || '', assessor: x.assessor || '',
+          cat: x.cat || '', catOther: x.catOther || '',
+          rows: Array.isArray(x.rows) ? x.rows : [], createdAt: Number(x.localTs || 0),
+          facilityId: x.facilityId || '', fromCloud: true
+        });
+      });
+      out.sort(function (a2, b2) { return Number(a2.createdAt || 0) - Number(b2.createdAt || 0); });
+      return out;
+    });
+  }
+  api.memberInfo = function () { return member ? Object.assign({}, member) : null; };
+  api.pushFieldPages = pushFieldPages;
+  api.loadFieldPages = loadFieldPages;
+
   /* لوحة المحافظة: كل مستندات المحافظة اللي govId بتاعها مطابق لحساب المديرية */
   function loadGovDashboard() {
     if (!db || !user) return Promise.reject(new Error('مفيش اتصال'));

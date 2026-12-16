@@ -69,8 +69,47 @@ window.IPCHygiene = (function () {
   /* الصفحات اللي بتتحسب دلوقتي: الحقيقية دايمًا، والتجريبية بس لو المشرف فعّل عرضها */
   /* الصفحات الحقيقية بس — دي الأساس الوحيد لأي رقم بيتحسب أو بيتصدّر.
      البيانات التجريبية ليها مسار منفصل تمامًا (demoObs) وعمرها ما بتدخل هنا. */
+  /* لما السحابة تكون محمّلة، الأرقام بتتحسب من صفحات السيرفر (ممرضتين × تليفونين = رقم واحد).
+     لو مفيش اتصال أو لسه بيحمّل، بنرجع للمحلي. الديمو عمره ما بيدخل هنا. */
+  var cloud = { pages: null, loaded: false, busy: false, err: '', pushed: 0 };
   function allPages() {
+    if (cloud.loaded && Array.isArray(cloud.pages)) return cloud.pages;
     return data.pages;
+  }
+  function cloudState() { return cloud; }
+
+  function pushPages(list) {
+    var C = window.IPCCloud;
+    if (!C || !C.pushFieldPages) return Promise.resolve(0);
+    var real = (list || []).filter(function (p) { return p && p.id && !p.demo; });
+    if (!real.length) return Promise.resolve(0);
+    return C.pushFieldPages(real).then(function (n) { cloud.pushed += Number(n || 0); return n; }).catch(function () { return 0; });
+  }
+
+  /* أول فتح: رفع الصفحات المحلية القديمة مرة واحدة، بعلامة في الجهاز، وبمعرّفات ثابتة فمفيش تكرار */
+  function syncOnOpen() {
+    var C = window.IPCCloud;
+    if (!C || !C.loadFieldPages || cloud.busy) return;
+    var m = (C.memberInfo ? C.memberInfo() : null);
+    if (!m || m.status !== 'active' || !m.facilityId) return;
+    cloud.busy = true;
+    var migrated = false;
+    try { migrated = localStorage.getItem('hyFieldMigrated_v1') === '1'; } catch (e) {}
+    var first = Promise.resolve(0);
+    if (!migrated && data.pages.length) {
+      first = pushPages(data.pages).then(function (n) {
+        try { localStorage.setItem('hyFieldMigrated_v1', '1'); } catch (e) {}
+        return n;
+      });
+    }
+    first.then(function () { return C.loadFieldPages(); }).then(function (list) {
+      cloud.pages = Array.isArray(list) ? list : [];
+      cloud.loaded = true; cloud.busy = false; cloud.err = '';
+      try { render(); } catch (e) {}
+    }).catch(function (e) {
+      cloud.busy = false; cloud.err = String((e && e.message) || '');
+      try { render(); } catch (e2) {}
+    });
   }
   function demoPages() {
     return Array.isArray(data.demoPages) ? data.demoPages : [];
@@ -227,12 +266,15 @@ window.IPCHygiene = (function () {
       '<div class="rn-hint" style="margin-bottom:8px">كل صفحة = قسم واحد + فئة مهنية واحدة + تاريخ. 16 فرصة، وتزيد صفوف لو احتجت.</div>' +
       '<button class="btn btn-primary" type="button" data-hy-newpage="1" style="width:100%">صفحة جديدة</button></div>';
     var n = obs().length, a = obs().filter(function (o) { return o.done; }).length;
-    html += '<div class="card rn-block rn-sum"><div><b>' + data.pages.length + '</b><small>صفحات</small></div>' +
+    var pagesNow = allPages();
+    var cloudOn = !!(cloud.loaded && Array.isArray(cloud.pages));
+    html += '<div class="card rn-block rn-sum"><div><b>' + pagesNow.length + '</b><small>صفحات</small></div>' +
       '<div><b>' + n + '</b><small>فرص</small></div><div><b>' + a + '</b><small>إجراءات</small></div>' +
       '<div><b>' + fmt(rate(a, n)) + '</b><small>المعدل</small></div></div>';
     html += '<div class="card rn-block"><div class="rn-bh">الصفحات المحفوظة</div>';
-    if (!data.pages.length) html += '<div class="hint">مفيش صفحة لسه.</div>';
-    data.pages.slice().reverse().forEach(function (p) {
+    if (!pagesNow.length) html += '<div class="hint">مفيش صفحة لسه.</div>';
+    if (cloudOn) html += '<div class="rn-hint" style="margin-bottom:6px">الأرقام دي محسوبة من السيرفر — صفحات كل الممرضين في المستشفى.' + (cloud.err ? ' (تعذر تحديث السيرفر: ' + esc(cloud.err) + ')' : '') + '</div>';
+    pagesNow.slice().reverse().forEach(function (p) {
       var filled = (p.rows || []).filter(function (r) { return r && r.m; }).length;
       var acts = (p.rows || []).filter(function (r) { return r && r.m && r.a && r.a !== 'none'; }).length;
       html += '<div class="rn-row"><div class="rn-r1"><b>' + esc(p.dept || 'بدون قسم') + ' · ' + esc(catLabel(p.cat, p.catOther)) + '</b>' +
@@ -694,6 +736,7 @@ window.IPCHygiene = (function () {
         if (found >= 0) bucket[found] = p3; else bucket.push(p3);
         data.header = { gov: p3.gov || data.header.gov, hosp: p3.hosp || data.header.hosp };
         save(); state.page = null; state.view = 'form1'; render(); toast('الصفحة اتحفظت');
+        if (!p3.demo) pushPages([p3]).then(function (n) { if (n) { cloud.pages = null; cloud.loaded = false; syncOnOpen(); } });
         return;
       }
       if (t.hasAttribute('data-hy-cfyes')) {
@@ -834,7 +877,7 @@ window.IPCHygiene = (function () {
 
   return {
     exportXlsx: exportXlsx,
-    open: function () { css(); load(); bind(); render(); },
+    open: function () { css(); load(); bind(); render(); syncOnOpen(); },
     demo: demo,
     obs: obs
   };
