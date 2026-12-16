@@ -98,18 +98,8 @@
   }
   function toast(m) { try { if (window.toast) window.toast(m); } catch (e) {} }
 
-  var bankTries = 0;
-  function signedIn() {
-    try { return !!(window.IPCCloud && window.IPCCloud.member && window.IPCCloud.member()); } catch (e) { return false; }
-  }
-  function reloadBanks() {
-    if (bankTries >= 3) { loadErr = 'بنك الأسئلة مش بيوصل من السيرفر. جرّب تحدّث الصفحة.'; return Promise.resolve(); }
-    bankTries++;
-    bank = null; structure = null; bankIpc = null; loading = null;
-    return loadData();
-  }
   function loadData() {
-    if (bank && bank.length && structure) return Promise.resolve();
+    if (bank && structure) return Promise.resolve();
     if (loading) return loading;
     function filesMed() {
       return Promise.all([
@@ -180,7 +170,7 @@
       });
       structure = res[1] || {};
       loading = null;
-      if (!bankIpc || !bankIpc.length) {
+      if (bankIpc === null) {
         bankIpc = [];
         (function () {
           if (!bankServer()) return fetch('./bank-ipc.json', { cache: 'default' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
@@ -497,11 +487,10 @@
     if (state.run) return nav + timerCard() + runHTML();
     if (state.result) return nav + resultHTML();
     if (state.hist) return nav + histHTML();
-    var emptyBank = (!bank || !bank.length) || (state.track === 'ipc' && (!bankIpc || !bankIpc.length));
-    if (emptyBank) {
-      if (!signedIn()) return nav + '<div class="empty">سجّل دخولك عشان تشوف بنك الأسئلة.</div>';
-      if (!loadErr && bankTries < 3 && !loading) { reloadBanks().then(function () { render(); }); return nav + '<div class="empty">بيحمّل بنك الأسئلة…</div>'; }
-      return nav + '<div class="empty">' + (loadErr ? ('مش قادر أحمّل بنك الأسئلة: ' + esc(loadErr)) : 'بنك الأسئلة فاضي. جرّب تحدّث الصفحة.') + '</div>';
+    if (!bank) {
+      if (loadErr) return nav + '<div class="empty">مش قادر أحمّل بنك الأسئلة: ' + esc(loadErr) + '</div>';
+      loadData().then(function () { render(); });
+      return nav + '<div class="empty">بيحمّل بنك الأسئلة…</div>';
     }
     return nav + trackTabs() + durCard() + bankAdminCard() + formHTML();
   }
@@ -974,8 +963,5 @@
     /* لأجل الاختبار من بره */
     sample: function (cfg) { if (cfg) { state.cfg = Object.assign({}, state.cfg, cfg); if (!state.cfg.sections) state.cfg.sections = sectionsFor(state.cfg.dept); } generate(); return state.exams; }
   };
-  window.addEventListener('ipc-auth', function () {
-    if (!bank || !bank.length) { bankTries = 0; loadErr = ''; reloadBanks().then(function () { try { render(); } catch (e) {} }); }
-  });
   load();
 })();
