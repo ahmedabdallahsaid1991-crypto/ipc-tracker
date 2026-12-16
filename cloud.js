@@ -7,7 +7,7 @@ import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/
 import {
   initializeFirestore, persistentLocalCache, persistentMultipleTabManager,
   doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc,
-  collection, query, where, writeBatch, serverTimestamp
+  collection, query, where, writeBatch, serverTimestamp, deleteField
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
 (function () {
@@ -218,6 +218,7 @@ import {
             name: String(p.name || '').trim(), job: p.job || '', dept: p.spec || '',
             ward: p.ward || '', cat: p.cat || 'غير محدد', status: p.status || 'غير محدد', statusRaw: p.statusRaw || '',
             qual: p.qual || '', sex: p.sex || '', grade: p.grade || '', hired: p.hired || '', started: p.started || '',
+            phone: deleteField(),
             t: p.t || { a: false, b: false, c: false }, updatedAt: serverTimestamp()
           }, { merge: true });
           if (p.phone) {
