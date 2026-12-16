@@ -14,7 +14,10 @@
   var DEPT_UNIT = { 'العمليات': 'u11', 'التعقيم': 'u12', 'العناية المركزة': 'u13', 'المعمل': 'u14', 'بنك الدم': 'u15',
     'الكلى الصناعي': 'u17', 'الأطفال المبتسرين': 'u18', 'طب الأسنان': 'u19', 'المغسلة': 'u20', 'الأشعة': 'u21', 'الأطفال': 'u22' };
   function unitSecId(u) { return 'u:' + u; }
-  var LAUNDRY_UNIT = 'u20'; /* وحدة المغسلة — كل امتحان قسم لازم يضم سؤال منها */
+  var LAUNDRY_UNIT = 'u20';
+  /* الاحتياطات القياسية التسعة وأقل حجم امتحان: ٩ + ٦ عامة */
+  var SP_KEYS = ['hh', 'pp', 'ppe', 'inj', 'dev', 'tex', 'env', 'wst', 'resp'];
+  var SP_MIN = 15; /* وحدة المغسلة — كل امتحان قسم لازم يضم سؤال منها */
   var GEN = ['truefalse', 'mcq', 'gen-sp', 'gen-surv', 'gen-bun', 'sec-iso', 'ext-inj', 'ext-linen', 'ext-env', 'ext-clean2', 'ext-waste', 'ext-defs', 'ext-reviewed'];
   var DEPT_SEC = {
     'الكلى الصناعي': ['u:u17'],
@@ -47,7 +50,7 @@
 
   var bank = null, structure = null, loading = null, loadErr = '';
   var data = { cats: {}, diff: {}, last: null, attempts: [] };
-  var state = { cfg: { dept: '', cat: 'nur', count: 2, size: 10, diff: 'mix', mode: 'paper', sections: null }, exams: null, warn: '', panel: '', run: null, result: null, hist: null, pick: null, whoQ: '' };
+  var state = { cfg: { dept: '', cat: 'nur', count: 2, size: 15, diff: 'mix', mode: 'paper', sections: null }, exams: null, warn: '', panel: '', run: null, result: null, hist: null, pick: null, whoQ: '' };
 
   function $(id) { return document.getElementById(id); }
   function navBar() { try { return (window.IPCTrainingNav && window.IPCTrainingNav()) || ''; } catch (e) { return ''; } }
@@ -96,7 +99,7 @@
           id: s.id, title: s.title || s.id, type: s.type || '',
           items: (s.items || []).map(function (it) {
             return {
-              id: it.id, n: it.global_number || it.number || 0, unit: it.unit || '',
+              id: it.id, n: it.global_number || it.number || 0, unit: it.unit || '', sp: it.sp || '',
               also: Array.isArray(it.also) ? it.also : [],
               q: it.question || it.term || '', options: it.options || [],
               answer: (it.correct_index == null ? null : it.correct_index),
@@ -167,6 +170,7 @@
   function generate() {
     var cfg = state.cfg;
     if (!bank) return;
+    if (!cfg.size || cfg.size < SP_MIN) cfg.size = SP_MIN;
     var pool = poolFor(cfg);
     if (!pool.length) { state.warn = 'مفيش أسئلة في النطاق ده — جرّب فئة تانية أو أقسام تانية.'; state.exams = null; return; }
     var usage = {};
@@ -196,10 +200,44 @@
         });
       }
       if (picked.length < cfg.size) takeFrom(cand, cfg.size - picked.length);
-      picked = shuffle(picked).slice(0, cfg.size);
+      /* تكوين الامتحان: سؤال من كل احتياطي من التسعة + ٦ أسئلة عامة (أقل امتحان 15) */
+      if (cfg.size >= SP_MIN) {
+        var keep = [];
+        function pickReq(filter) {
+          var c = cand.filter(function (p) { return filter(p) && !inExam[p.it.id] && keep.indexOf(p) < 0; });
+          return c.length ? c[0] : null;
+        }
+        function takePicked(filter) {
+          for (var i = 0; i < picked.length; i++) if (filter(picked[i]) && keep.indexOf(picked[i]) < 0) return picked[i];
+          return null;
+        }
+        SP_KEYS.forEach(function (k) {
+          var p = null;
+          if (k === 'tex') p = takePicked(function (x) { return x.it.unit === LAUNDRY_UNIT; });
+          if (k === 'tex' && !p) p = pickReq(function (x) { return x.it.unit === LAUNDRY_UNIT; });
+          if (!p) p = takePicked(function (x) { return x.it.sp === k; });
+          if (!p) p = pickReq(function (x) { return x.it.sp === k; });
+          if (p) { keep.push(p); inExam[p.it.id] = 1; }
+        });
+        var genHave = picked.filter(function (x) { return !x.it.sp; });
+        for (var gj = 0; gj < genHave.length && gj < 6; gj++) keep.push(genHave[gj]);
+        for (var gi = Math.min(genHave.length, 6); gi < 6; gi++) {
+          var gp = pickReq(function (x) { return !x.it.sp; });
+          if (!gp) break;
+          keep.push(gp); inExam[gp.it.id] = 1;
+        }
+        var rest = picked.filter(function (p) { return keep.indexOf(p) < 0; });
+        var final = keep.concat(rest).slice(0, cfg.size);
+        picked.forEach(function (p) {
+          if (final.indexOf(p) < 0) { usage[p.it.id] = Math.max(0, usage[p.it.id] - 1); inExam[p.it.id] = 0; }
+        });
+        keep.forEach(function (p) { usage[p.it.id] = (usage[p.it.id] || 0) + 1; });
+        picked = final;
+      }
+      picked = shuffle(picked);
       /* ضمان سؤال مغسلة واحد على الأقل في كل امتحان قسم */
       var hasL = picked.some(function (q) { return q.it.unit === LAUNDRY_UNIT; });
-      if (!hasL && cfg.size > 0) {
+      if (cfg.size < SP_MIN && !hasL && cfg.size > 0) {
         var candL = cand.filter(function (q) { return q.it.unit === LAUNDRY_UNIT && !inExam[q.it.id]; });
         if (candL.length) {
           if (picked.length >= cfg.size && picked.length) {
@@ -216,7 +254,7 @@
         no: e + 1,
         qs: picked.map(function (p, i) {
           return {
-            n: i + 1, id: p.it.id, secId: p.sec.id, secTitle: p.sec.title, type: p.sec.type,
+            n: i + 1, id: p.it.id, secId: p.sec.id, secTitle: p.sec.title, type: p.sec.type, sp: p.it.sp || '',
             q: p.it.q, options: p.it.options, answer: p.it.answer, model: p.it.model, rat: p.it.rat, lv: p.lv,
             src: p.it.source_label || '', srcUrl: p.it.source_url || '',
             answerText: p.it.answer != null && p.it.options.length ? (p.it.options[p.it.answer] || '') : p.it.model
@@ -252,7 +290,7 @@
       CATS.map(function (c) { return '<option value="' + c.id + '"' + (c.id === cfg.cat ? ' selected' : '') + '>' + c.t + '</option>'; }).join('') + '</select></div>' +
       '<div class="tr-two" style="margin-top:10px;align-items:end">' +
       '<div class="fld"><label>عدد الامتحانات</label><select data-ex-set="count">' + opts(['1', '2', '3', '4', '5', '6', '8', '10'], String(cfg.count)) + '</select></div>' +
-      '<div class="fld"><label>عدد الأسئلة في الامتحان</label><select data-ex-set="size">' + opts(['5', '10', '15', '20', '25', '30', '40', '50', '60'], String(cfg.size)) + '</select></div>' +
+      '<div class="fld"><label>عدد الأسئلة في الامتحان</label><select data-ex-set="size">' + opts(['15', '20', '25', '30', '40', '50', '60'], String(cfg.size)) + '</select></div>' +
       '</div>' +
       '<div class="fld" style="margin-top:10px"><label>الصعوبة</label><select data-ex-set="diff">' +
       [['mix', 'مزيج (سهل + متوسط + صعب)'], ['1', 'سهل فقط'], ['2', 'متوسط فقط'], ['3', 'صعب فقط']].map(function (o) {

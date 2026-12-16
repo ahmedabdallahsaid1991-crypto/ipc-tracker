@@ -325,6 +325,13 @@
    "lang": "en",
    "label": "WHO — Basic Laboratory Procedures in Clinical Bacteriology (2nd edition, 2003)",
    "url": "https://www.who.int/publications/i/item/9241545453"
+  },
+  {
+   "id": "ar-ipc-part1",
+   "lang": "ar",
+   "label": "الدليل القومي المصري لمكافحة العدوى (2020) — الجزء الأول: الاحتياطات القياسية",
+   "label_en": "Egyptian National IPC Guideline (2020), Part One: standard precautions",
+   "url": ""
   }
  ]
 }

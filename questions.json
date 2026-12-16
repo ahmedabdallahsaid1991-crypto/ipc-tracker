@@ -105,7 +105,8 @@
     ],
     "source": "programme",
     "source_label": "بنك أسئلة البرنامج التدريبي للمستشفى (النسخة الأصلية)",
-    "source_url": ""
+    "source_url": "",
+    "sp": "hh"
    },
    {
     "id": "tf-06",
@@ -125,7 +126,8 @@
     ],
     "source": "programme",
     "source_label": "بنك أسئلة البرنامج التدريبي للمستشفى (النسخة الأصلية)",
-    "source_url": ""
+    "source_url": "",
+    "sp": "dev"
    },
    {
     "id": "tf-07",
@@ -146,7 +148,8 @@
     ],
     "source": "programme",
     "source_label": "بنك أسئلة البرنامج التدريبي للمستشفى (النسخة الأصلية)",
-    "source_url": ""
+    "source_url": "",
+    "sp": "ppe"
    },
    {
     "id": "tf-08",
@@ -167,7 +170,8 @@
     ],
     "source": "programme",
     "source_label": "بنك أسئلة البرنامج التدريبي للمستشفى (النسخة الأصلية)",
-    "source_url": ""
+    "source_url": "",
+    "sp": "ppe"
    },
    {
     "id": "tf-09",
@@ -187,7 +191,8 @@
     ],
     "source": "programme",
     "source_label": "بنك أسئلة البرنامج التدريبي للمستشفى (النسخة الأصلية)",
-    "source_url": ""
+    "source_url": "",
+    "sp": "hh"
    },
    {
     "id": "tf-10",
@@ -208,7 +213,8 @@
     ],
     "source": "programme",
     "source_label": "بنك أسئلة البرنامج التدريبي للمستشفى (النسخة الأصلية)",
-    "source_url": ""
+    "source_url": "",
+    "sp": "dev"
    },
    {
     "id": "tf-11",
@@ -310,7 +316,8 @@
     ],
     "source": "programme",
     "source_label": "بنك أسئلة البرنامج التدريبي للمستشفى (النسخة الأصلية)",
-    "source_url": ""
+    "source_url": "",
+    "sp": "ppe"
    },
    {
     "id": "tf-16",
@@ -330,7 +337,8 @@
     ],
     "source": "programme",
     "source_label": "بنك أسئلة البرنامج التدريبي للمستشفى (النسخة الأصلية)",
-    "source_url": ""
+    "source_url": "",
+    "sp": "ppe"
    },
    {
     "id": "tf-17",
@@ -411,7 +419,8 @@
     "source_locator": "clauses 4.5.1-4.5.2 — temperature control and monitoring in storage",
     "source_label": "WHO — Model Guidance for the Storage and Transport of Time- and Temperature-Sensitive Pharmaceutical Products (WHO TRS 961, Annex 9)",
     "source_url": "https://cdn.who.int/media/docs/default-source/medicines/norms-and-standards/guidelines/inspections/trs961-annex9-modelguidanceforstoragetransport.pdf",
-    "origin": "held batch item n=573 (verified against WHO — Model Guidance for the Storage and Transport of Time- and Temperature-Sensitive Pharmaceutical Products (WHO TRS 961, Annex 9))"
+    "origin": "held batch item n=573 (verified against WHO — Model Guidance for the Storage and Transport of Time- and Temperature-Sensitive Pharmaceutical Products (WHO TRS 961, Annex 9))",
+    "sp": "dev"
    },
    {
     "id": "hb-028",
@@ -441,7 +450,8 @@
     "source_locator": "Temperature excursion procedure; Storage unit doors",
     "source_label": "CDC — Vaccine Storage and Handling Toolkit (July 2026)",
     "source_url": "https://www.cdc.gov/vaccines/hcp/downloads/storage-handling-toolkit.pdf",
-    "origin": "held batch item n=574 (verified against CDC — Vaccine Storage and Handling Toolkit (July 2026))"
+    "origin": "held batch item n=574 (verified against CDC — Vaccine Storage and Handling Toolkit (July 2026))",
+    "sp": "dev"
    }
   ],
   "source_ids": [
@@ -626,7 +636,8 @@
     ],
     "source": "programme",
     "source_label": "بنك أسئلة البرنامج التدريبي للمستشفى (النسخة الأصلية)",
-    "source_url": ""
+    "source_url": "",
+    "sp": "resp"
    },
    {
     "id": "mcq-08",
@@ -726,7 +737,8 @@
     "model_answer": "المخلفات التشريحية الآدمية من النفايات الخطرة، وتُجمع في أكياس حمراء موسومة؛ والنفايات العادية في أكياس سوداء.",
     "model_answer_en": "Human anatomical waste is hazardous waste and is collected in labelled red bags; ordinary waste goes in black bags.",
     "source_label": "وزارة البيئة المصرية — إدارة نفايات الرعاية الصحية في مصر، دليل إرشادي 2015",
-    "source_url": "https://edaegypt.gov.eg/media/qbfk2zun/%D8%A7%D9%84%D8%AF%D9%84%D9%8A%D9%84-%D8%A7%D9%84%D8%AE%D8%A7%D8%B5-%D8%A8%D8%A7%D8%AF%D8%A7%D8%B1%D8%A9-%D8%A7%D9%84%D9%86%D9%81%D8%A7%D9%8A%D8%A7%D8%AA.pdf"
+    "source_url": "https://edaegypt.gov.eg/media/qbfk2zun/%D8%A7%D9%84%D8%AF%D9%84%D9%8A%D9%84-%D8%A7%D9%84%D8%AE%D8%A7%D8%B5-%D8%A8%D8%A7%D8%AF%D8%A7%D8%B1%D8%A9-%D8%A7%D9%84%D9%86%D9%81%D8%A7%D9%8A%D8%A7%D8%AA.pdf",
+    "sp": "wst"
    },
    {
     "id": "mcq-12",
@@ -774,7 +786,8 @@
     ],
     "source": "programme",
     "source_label": "بنك أسئلة البرنامج التدريبي للمستشفى (النسخة الأصلية)",
-    "source_url": ""
+    "source_url": "",
+    "sp": "wst"
    },
    {
     "id": "mcq-14",
@@ -823,7 +836,8 @@
     ],
     "source": "programme",
     "source_label": "بنك أسئلة البرنامج التدريبي للمستشفى (النسخة الأصلية)",
-    "source_url": ""
+    "source_url": "",
+    "sp": "hh"
    },
    {
     "id": "mcq-16",
@@ -847,7 +861,8 @@
     ],
     "source": "programme",
     "source_label": "بنك أسئلة البرنامج التدريبي للمستشفى (النسخة الأصلية)",
-    "source_url": ""
+    "source_url": "",
+    "sp": "resp"
    },
    {
     "id": "mcq-17",
@@ -896,7 +911,8 @@
     ],
     "source": "programme",
     "source_label": "بنك أسئلة البرنامج التدريبي للمستشفى (النسخة الأصلية)",
-    "source_url": ""
+    "source_url": "",
+    "sp": "dev"
    },
    {
     "id": "mcq-19",
@@ -944,7 +960,8 @@
     ],
     "source": "programme",
     "source_label": "بنك أسئلة البرنامج التدريبي للمستشفى (النسخة الأصلية)",
-    "source_url": ""
+    "source_url": "",
+    "sp": "dev"
    },
    {
     "id": "mcq-21",
@@ -996,7 +1013,8 @@
     ],
     "source": "programme",
     "source_label": "بنك أسئلة البرنامج التدريبي للمستشفى (النسخة الأصلية)",
-    "source_url": ""
+    "source_url": "",
+    "sp": "resp"
    },
    {
     "id": "mcq-23",
@@ -1069,7 +1087,8 @@
     ],
     "source": "programme",
     "source_label": "بنك أسئلة البرنامج التدريبي للمستشفى (النسخة الأصلية)",
-    "source_url": ""
+    "source_url": "",
+    "sp": "resp"
    },
    {
     "id": "mcq-26",
@@ -1118,7 +1137,8 @@
     ],
     "source": "programme",
     "source_label": "بنك أسئلة البرنامج التدريبي للمستشفى (النسخة الأصلية)",
-    "source_url": ""
+    "source_url": "",
+    "sp": "resp"
    },
    {
     "id": "mcq-28",
@@ -1169,7 +1189,8 @@
     ],
     "source": "programme",
     "source_label": "بنك أسئلة البرنامج التدريبي للمستشفى (النسخة الأصلية)",
-    "source_url": ""
+    "source_url": "",
+    "sp": "dev"
    },
    {
     "id": "mcq-30",
@@ -1193,7 +1214,8 @@
     ],
     "source": "programme",
     "source_label": "بنك أسئلة البرنامج التدريبي للمستشفى (النسخة الأصلية)",
-    "source_url": ""
+    "source_url": "",
+    "sp": "resp"
    },
    {
     "id": "mcq-31",
@@ -1241,7 +1263,8 @@
     ],
     "source": "programme",
     "source_label": "بنك أسئلة البرنامج التدريبي للمستشفى (النسخة الأصلية)",
-    "source_url": ""
+    "source_url": "",
+    "sp": "dev"
    },
    {
     "id": "mcq-33",
@@ -1265,7 +1288,8 @@
     ],
     "source": "programme",
     "source_label": "بنك أسئلة البرنامج التدريبي للمستشفى (النسخة الأصلية)",
-    "source_url": ""
+    "source_url": "",
+    "sp": "wst"
    },
    {
     "id": "mcq-34",
@@ -1289,7 +1313,8 @@
     ],
     "source": "programme",
     "source_label": "بنك أسئلة البرنامج التدريبي للمستشفى (النسخة الأصلية)",
-    "source_url": ""
+    "source_url": "",
+    "sp": "ppe"
    },
    {
     "id": "mcq-35",
@@ -1314,7 +1339,8 @@
     ],
     "source": "programme",
     "source_label": "بنك أسئلة البرنامج التدريبي للمستشفى (النسخة الأصلية)",
-    "source_url": ""
+    "source_url": "",
+    "sp": "ppe"
    },
    {
     "id": "mcq-36",
@@ -1340,7 +1366,8 @@
     "model_answer": "التهاب اللوزتين بالمكورات العقدية قد يؤدي إلى الحمى وتضخم العقد الليمفاوية، ومضاعفاته المتأخرة تشمل الحمى الروماتيزمية والتهاب الكلى، فكل الاختيارات صحيحة.",
     "model_answer_en": "Streptococcal tonsillitis can cause fever and enlarged lymph nodes, and its late complications include rheumatic fever and kidney inflammation, so all the options are correct.",
     "source_label": "بنك أسئلة البرنامج التدريبي للمستشفى (النسخة الأصلية)",
-    "source_url": ""
+    "source_url": "",
+    "sp": "resp"
    },
    {
     "id": "mcq-37",
@@ -1367,7 +1394,8 @@
     "model_answer": "مبادئ الأسلوب المعقم عند الحقن تشمل: إبرة وسرنجة معقمتان، وعدم إعادة استخدام الفيال أحادي الجرعة لأكثر من مريض، وفحص الفيال قبل السحب للتأكد من سلامته.",
     "model_answer_en": "Aseptic principles for injections include a sterile needle and syringe, not reusing a single-dose vial for more than one patient, and inspecting the vial before drawing to confirm it is intact.",
     "source_label": "بنك أسئلة البرنامج التدريبي للمستشفى (النسخة الأصلية)",
-    "source_url": ""
+    "source_url": "",
+    "sp": "inj"
    },
    {
     "id": "mcq-38",
@@ -1391,7 +1419,8 @@
     ],
     "source": "programme",
     "source_label": "بنك أسئلة البرنامج التدريبي للمستشفى (النسخة الأصلية)",
-    "source_url": ""
+    "source_url": "",
+    "sp": "ppe"
    },
    {
     "id": "mcq-39",
@@ -1416,7 +1445,8 @@
     ],
     "source": "programme",
     "source_label": "بنك أسئلة البرنامج التدريبي للمستشفى (النسخة الأصلية)",
-    "source_url": ""
+    "source_url": "",
+    "sp": "hh"
    },
    {
     "id": "mcq-40",
@@ -1591,7 +1621,8 @@
     "source_locator": "pp. 30-31 — Spaulding classification table, laryngoscope blades",
     "source_label": "AANA — Infection Prevention and Control Guidelines for Anesthesia Care (2025)",
     "source_url": "https://www.aana.com/practice/professional-practice-manual/infection-prevention-and-control-guidelines-for-anesthesia-care/",
-    "origin": "held batch item n=160 (verified against AANA — Infection Prevention and Control Guidelines for Anesthesia Care (2025))"
+    "origin": "held batch item n=160 (verified against AANA — Infection Prevention and Control Guidelines for Anesthesia Care (2025))",
+    "sp": "dev"
    },
    {
     "id": "hb-012",
@@ -1681,7 +1712,8 @@
     "source_locator": "p. 62 — neonatal unit cleaning schedule",
     "source_label": "CDC — Best Practices for Environmental Cleaning in Healthcare Facilities in Resource-Limited Settings",
     "source_url": "https://www.cdc.gov/healthcare-associated-infections/hcp/cleaning-global/procedures.html",
-    "origin": "held batch item n=258 (verified against CDC — Best Practices for Environmental Cleaning in Healthcare Facilities in Resource-Limited Settings)"
+    "origin": "held batch item n=258 (verified against CDC — Best Practices for Environmental Cleaning in Healthcare Facilities in Resource-Limited Settings)",
+    "sp": "env"
    },
    {
     "id": "hb-021",
@@ -1865,7 +1897,8 @@
    "en-cdc-std",
    "en-who-hh",
    "en-who-inj",
-   "en-who-waste"
+   "en-who-waste",
+   "ar-ipc-part1"
   ],
   "items": [
    {
@@ -1894,7 +1927,8 @@
     "source": "ar-who-hh",
     "source_locator": "",
     "source_label": "منظمة الصحة العالمية — اللحظات الخمس لنظافة اليدين، دليل العامل الصحي (نسخة عربية)",
-    "source_url": "http://applications.emro.who.int/docs/hhd_2018/EMROPUB_2018_17023_AR.pdf"
+    "source_url": "http://applications.emro.who.int/docs/hhd_2018/EMROPUB_2018_17023_AR.pdf",
+    "sp": "hh"
    },
    {
     "id": "sp-02",
@@ -1922,7 +1956,8 @@
     "source": "en-who-hh",
     "source_locator": "",
     "source_label": "WHO — Guidelines on Hand Hygiene in Health Care (2009)",
-    "source_url": "https://www.who.int/publications/i/item/9789241597906"
+    "source_url": "https://www.who.int/publications/i/item/9789241597906",
+    "sp": "hh"
    },
    {
     "id": "sp-03",
@@ -1950,7 +1985,8 @@
     "source": "en-who-hh",
     "source_locator": "",
     "source_label": "WHO — Guidelines on Hand Hygiene in Health Care (2009)",
-    "source_url": "https://www.who.int/publications/i/item/9789241597906"
+    "source_url": "https://www.who.int/publications/i/item/9789241597906",
+    "sp": "hh"
    },
    {
     "id": "sp-04",
@@ -1978,7 +2014,8 @@
     "source": "en-cdc-std",
     "source_locator": "",
     "source_label": "CDC — Standard Precautions for All Patient Care",
-    "source_url": "https://www.cdc.gov/infection-control/hcp/basics/standard-precautions.html"
+    "source_url": "https://www.cdc.gov/infection-control/hcp/basics/standard-precautions.html",
+    "sp": "ppe"
    },
    {
     "id": "sp-05",
@@ -2006,7 +2043,8 @@
     "source": "en-cdc-std",
     "source_locator": "",
     "source_label": "CDC — Standard Precautions for All Patient Care",
-    "source_url": "https://www.cdc.gov/infection-control/hcp/basics/standard-precautions.html"
+    "source_url": "https://www.cdc.gov/infection-control/hcp/basics/standard-precautions.html",
+    "sp": "hh"
    },
    {
     "id": "sp-06",
@@ -2034,7 +2072,8 @@
     "source": "en-cdc-std",
     "source_locator": "",
     "source_label": "CDC — Standard Precautions for All Patient Care",
-    "source_url": "https://www.cdc.gov/infection-control/hcp/basics/standard-precautions.html"
+    "source_url": "https://www.cdc.gov/infection-control/hcp/basics/standard-precautions.html",
+    "sp": "ppe"
    },
    {
     "id": "sp-07",
@@ -2062,7 +2101,8 @@
     "source": "en-cdc-std",
     "source_locator": "",
     "source_label": "CDC — Standard Precautions for All Patient Care",
-    "source_url": "https://www.cdc.gov/infection-control/hcp/basics/standard-precautions.html"
+    "source_url": "https://www.cdc.gov/infection-control/hcp/basics/standard-precautions.html",
+    "sp": "ppe"
    },
    {
     "id": "sp-08",
@@ -2090,7 +2130,8 @@
     "source": "en-who-inj",
     "source_locator": "",
     "source_label": "WHO — Best Practices for Injections and Related Procedures Toolkit",
-    "source_url": "https://www.who.int/publications/i/item/9789241599252"
+    "source_url": "https://www.who.int/publications/i/item/9789241599252",
+    "sp": "inj"
    },
    {
     "id": "sp-09",
@@ -2118,7 +2159,8 @@
     "source": "ar-sa-waste",
     "source_locator": "",
     "source_label": "وزارة الصحة السعودية — إدارة نفايات الرعاية الصحية الخطرة والحادة",
-    "source_url": "https://www.moh.gov.sa/Ministry/Rules/Documents/Medical-waste-classification.pdf"
+    "source_url": "https://www.moh.gov.sa/Ministry/Rules/Documents/Medical-waste-classification.pdf",
+    "sp": "inj"
    },
    {
     "id": "sp-10",
@@ -2146,7 +2188,8 @@
     "source": "en-cdc-env",
     "source_locator": "",
     "source_label": "CDC — Guidelines for Environmental Infection Control in Health-Care Facilities",
-    "source_url": "https://www.cdc.gov/infection-control/hcp/environmental-control/index.html"
+    "source_url": "https://www.cdc.gov/infection-control/hcp/environmental-control/index.html",
+    "sp": "env"
    },
    {
     "id": "sp-11",
@@ -2174,7 +2217,8 @@
     "source": "en-cdc-ds",
     "source_locator": "",
     "source_label": "CDC — Guideline for Disinfection and Sterilization in Healthcare Facilities",
-    "source_url": "https://www.cdc.gov/infection-control/hcp/disinfection-and-sterilization/"
+    "source_url": "https://www.cdc.gov/infection-control/hcp/disinfection-and-sterilization/",
+    "sp": "dev"
    },
    {
     "id": "sp-12",
@@ -2202,7 +2246,8 @@
     "source": "en-cdc-ds",
     "source_locator": "",
     "source_label": "CDC — Guideline for Disinfection and Sterilization in Healthcare Facilities",
-    "source_url": "https://www.cdc.gov/infection-control/hcp/disinfection-and-sterilization/"
+    "source_url": "https://www.cdc.gov/infection-control/hcp/disinfection-and-sterilization/",
+    "sp": "dev"
    },
    {
     "id": "sp-13",
@@ -2230,7 +2275,8 @@
     "source": "en-cdc-ds",
     "source_locator": "",
     "source_label": "CDC — Guideline for Disinfection and Sterilization in Healthcare Facilities",
-    "source_url": "https://www.cdc.gov/infection-control/hcp/disinfection-and-sterilization/"
+    "source_url": "https://www.cdc.gov/infection-control/hcp/disinfection-and-sterilization/",
+    "sp": "dev"
    },
    {
     "id": "sp-14",
@@ -2258,7 +2304,8 @@
     "source": "en-cdc-ds",
     "source_locator": "",
     "source_label": "CDC — Guideline for Disinfection and Sterilization in Healthcare Facilities",
-    "source_url": "https://www.cdc.gov/infection-control/hcp/disinfection-and-sterilization/"
+    "source_url": "https://www.cdc.gov/infection-control/hcp/disinfection-and-sterilization/",
+    "sp": "env"
    },
    {
     "id": "sp-15",
@@ -2286,7 +2333,8 @@
     "source": "ar-ipc-part2",
     "source_locator": "",
     "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
-    "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf"
+    "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf",
+    "sp": "tex"
    },
    {
     "id": "sp-16",
@@ -2314,7 +2362,8 @@
     "source": "en-cdc-std",
     "source_locator": "",
     "source_label": "CDC — Standard Precautions for All Patient Care",
-    "source_url": "https://www.cdc.gov/infection-control/hcp/basics/standard-precautions.html"
+    "source_url": "https://www.cdc.gov/infection-control/hcp/basics/standard-precautions.html",
+    "sp": "resp"
    },
    {
     "id": "sp-17",
@@ -2342,7 +2391,8 @@
     "source": "en-cdc-std",
     "source_locator": "",
     "source_label": "CDC — Standard Precautions for All Patient Care",
-    "source_url": "https://www.cdc.gov/infection-control/hcp/basics/standard-precautions.html"
+    "source_url": "https://www.cdc.gov/infection-control/hcp/basics/standard-precautions.html",
+    "sp": "ppe"
    },
    {
     "id": "sp-18",
@@ -2370,7 +2420,8 @@
     "source": "en-cdc-ds",
     "source_locator": "",
     "source_label": "CDC — Guideline for Disinfection and Sterilization in Healthcare Facilities",
-    "source_url": "https://www.cdc.gov/infection-control/hcp/disinfection-and-sterilization/"
+    "source_url": "https://www.cdc.gov/infection-control/hcp/disinfection-and-sterilization/",
+    "sp": "dev"
    },
    {
     "id": "sp-19",
@@ -2398,7 +2449,8 @@
     "source": "en-who-inj",
     "source_locator": "",
     "source_label": "WHO — Best Practices for Injections and Related Procedures Toolkit",
-    "source_url": "https://www.who.int/publications/i/item/9789241599252"
+    "source_url": "https://www.who.int/publications/i/item/9789241599252",
+    "sp": "inj"
    },
    {
     "id": "sp-20",
@@ -2426,7 +2478,8 @@
     "source": "en-who-inj",
     "source_locator": "",
     "source_label": "WHO — Best Practices for Injections and Related Procedures Toolkit",
-    "source_url": "https://www.who.int/publications/i/item/9789241599252"
+    "source_url": "https://www.who.int/publications/i/item/9789241599252",
+    "sp": "inj"
    },
    {
     "id": "sp-21",
@@ -2454,7 +2507,8 @@
     "source": "en-who-waste",
     "source_locator": "",
     "source_label": "WHO — Safe Management of Wastes from Health-Care Activities, 2nd ed. (2014)",
-    "source_url": "https://www.who.int/publications/i/item/9789241548564"
+    "source_url": "https://www.who.int/publications/i/item/9789241548564",
+    "sp": "wst"
    },
    {
     "id": "sp-22",
@@ -2482,7 +2536,8 @@
     "source": "ar-sa-waste",
     "source_locator": "",
     "source_label": "وزارة الصحة السعودية — إدارة نفايات الرعاية الصحية الخطرة والحادة",
-    "source_url": "https://www.moh.gov.sa/Ministry/Rules/Documents/Medical-waste-classification.pdf"
+    "source_url": "https://www.moh.gov.sa/Ministry/Rules/Documents/Medical-waste-classification.pdf",
+    "sp": "wst"
    },
    {
     "id": "sp-23",
@@ -2510,7 +2565,8 @@
     "source": "ar-who-hh",
     "source_locator": "",
     "source_label": "منظمة الصحة العالمية — اللحظات الخمس لنظافة اليدين، دليل العامل الصحي (نسخة عربية)",
-    "source_url": "http://applications.emro.who.int/docs/hhd_2018/EMROPUB_2018_17023_AR.pdf"
+    "source_url": "http://applications.emro.who.int/docs/hhd_2018/EMROPUB_2018_17023_AR.pdf",
+    "sp": "hh"
    },
    {
     "id": "sp-24",
@@ -2538,7 +2594,8 @@
     "source": "ar-who-hh",
     "source_locator": "",
     "source_label": "منظمة الصحة العالمية — اللحظات الخمس لنظافة اليدين، دليل العامل الصحي (نسخة عربية)",
-    "source_url": "http://applications.emro.who.int/docs/hhd_2018/EMROPUB_2018_17023_AR.pdf"
+    "source_url": "http://applications.emro.who.int/docs/hhd_2018/EMROPUB_2018_17023_AR.pdf",
+    "sp": "hh"
    },
    {
     "id": "sp-25",
@@ -2566,7 +2623,8 @@
     "source": "en-cdc-std",
     "source_locator": "",
     "source_label": "CDC — Standard Precautions for All Patient Care",
-    "source_url": "https://www.cdc.gov/infection-control/hcp/basics/standard-precautions.html"
+    "source_url": "https://www.cdc.gov/infection-control/hcp/basics/standard-precautions.html",
+    "sp": "hh"
    },
    {
     "id": "sp-26",
@@ -2594,7 +2652,8 @@
     "source": "en-who-hh",
     "source_locator": "",
     "source_label": "WHO — Guidelines on Hand Hygiene in Health Care (2009)",
-    "source_url": "https://www.who.int/publications/i/item/9789241597906"
+    "source_url": "https://www.who.int/publications/i/item/9789241597906",
+    "sp": "hh"
    },
    {
     "id": "sp-27",
@@ -2650,7 +2709,8 @@
     "source": "en-who-inj",
     "source_locator": "",
     "source_label": "WHO — Best Practices for Injections and Related Procedures Toolkit",
-    "source_url": "https://www.who.int/publications/i/item/9789241599252"
+    "source_url": "https://www.who.int/publications/i/item/9789241599252",
+    "sp": "inj"
    },
    {
     "id": "sp-29",
@@ -2706,7 +2766,8 @@
     "source": "en-cdc-env",
     "source_locator": "",
     "source_label": "CDC — Guidelines for Environmental Infection Control in Health-Care Facilities",
-    "source_url": "https://www.cdc.gov/infection-control/hcp/environmental-control/index.html"
+    "source_url": "https://www.cdc.gov/infection-control/hcp/environmental-control/index.html",
+    "sp": "env"
    },
    {
     "id": "sp-31",
@@ -2734,7 +2795,8 @@
     "source": "en-cdc-env",
     "source_locator": "",
     "source_label": "CDC — Guidelines for Environmental Infection Control in Health-Care Facilities",
-    "source_url": "https://www.cdc.gov/infection-control/hcp/environmental-control/index.html"
+    "source_url": "https://www.cdc.gov/infection-control/hcp/environmental-control/index.html",
+    "sp": "env"
    },
    {
     "id": "sp-32",
@@ -2762,7 +2824,8 @@
     "source": "en-cdc-env",
     "source_locator": "",
     "source_label": "CDC — Guidelines for Environmental Infection Control in Health-Care Facilities",
-    "source_url": "https://www.cdc.gov/infection-control/hcp/environmental-control/index.html"
+    "source_url": "https://www.cdc.gov/infection-control/hcp/environmental-control/index.html",
+    "sp": "env"
    },
    {
     "id": "sp-33",
@@ -2790,7 +2853,8 @@
     "source": "ar-ipc-part2",
     "source_locator": "",
     "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
-    "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf"
+    "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf",
+    "sp": "tex"
    },
    {
     "id": "sp-34",
@@ -2818,7 +2882,8 @@
     "source": "ar-ipc-part2",
     "source_locator": "",
     "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
-    "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf"
+    "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf",
+    "sp": "tex"
    },
    {
     "id": "sp-35",
@@ -2846,7 +2911,8 @@
     "source": "ar-sa-waste",
     "source_locator": "",
     "source_label": "وزارة الصحة السعودية — إدارة نفايات الرعاية الصحية الخطرة والحادة",
-    "source_url": "https://www.moh.gov.sa/Ministry/Rules/Documents/Medical-waste-classification.pdf"
+    "source_url": "https://www.moh.gov.sa/Ministry/Rules/Documents/Medical-waste-classification.pdf",
+    "sp": "wst"
    },
    {
     "id": "sp-36",
@@ -2874,7 +2940,8 @@
     "source": "en-who-waste",
     "source_locator": "",
     "source_label": "WHO — Safe Management of Wastes from Health-Care Activities, 2nd ed. (2014)",
-    "source_url": "https://www.who.int/publications/i/item/9789241548564"
+    "source_url": "https://www.who.int/publications/i/item/9789241548564",
+    "sp": "wst"
    },
    {
     "id": "sp-37",
@@ -2902,7 +2969,535 @@
     "source": "ar-eg-waste",
     "source_locator": "",
     "source_label": "وزارة البيئة المصرية — إدارة نفايات الرعاية الصحية في مصر، دليل إرشادي 2015",
-    "source_url": "https://edaegypt.gov.eg/media/qbfk2zun/%D8%A7%D9%84%D8%AF%D9%84%D9%8A%D9%84-%D8%A7%D9%84%D8%AE%D8%A7%D8%B5-%D8%A8%D8%A7%D8%AF%D8%A7%D8%B1%D8%A9-%D8%A7%D9%84%D9%86%D9%81%D8%A7%D9%8A%D8%A7%D8%AA.pdf"
+    "source_url": "https://edaegypt.gov.eg/media/qbfk2zun/%D8%A7%D9%84%D8%AF%D9%84%D9%8A%D9%84-%D8%A7%D9%84%D8%AE%D8%A7%D8%B5-%D8%A8%D8%A7%D8%AF%D8%A7%D8%B1%D8%A9-%D8%A7%D9%84%D9%86%D9%81%D8%A7%D9%8A%D8%A7%D8%AA.pdf",
+    "sp": "wst"
+   },
+   {
+    "id": "pp-01",
+    "sp": "pp",
+    "unit": "",
+    "question": "مريض وصل الطوارئ ويشتبه في إصابته بمرض معدي. ما الإجراء الصحيح بشأن مكان إقامته أثناء انتظار تقديم الخدمة الطبية؟",
+    "question_en": "A patient arrives at the emergency department with suspected infectious disease. What is the correct action regarding where the patient stays while waiting for care?",
+    "options": [
+     "وضعه في غرفة عزل فردية حتى تقديم الخدمة الطبية له وإعطائه الأولوية في ذلك",
+     "تركه في صالة الانتظار العامة مع باقي المرضى",
+     "وضعه في غرفة العزل الجماعي مع أي مريض آخر معزول",
+     "إرساله إلى المنزل وإعادة تقييمه في العيادة الخارجية"
+    ],
+    "options_en": [
+     "Place in a single isolation room until care is given, and give him priority",
+     "Leave in the general waiting area with other patients",
+     "Place in the cohort room with any other isolated patient",
+     "Send home and reassess in the outpatient clinic"
+    ],
+    "correct_index": 0,
+    "model_answer": "وضعه في غرفة عزل فردية حتى تقديم الخدمة الطبية له وإعطائه الأولوية في ذلك",
+    "model_answer_en": "Place in a single isolation room until care is given, and give him priority",
+    "rationale": "الدليل القومي ينص صراحة على أنه في حال وجود مريض مؤكد أو مشتبه إصابته بمرض معدٍ يجب وضعه في غرفة عزل فردية (سالبة الضغط في حالات عزل الهواء إن أمكن) لحين تقديم الخدمة الطبية له وإعطائه الأولوية لذلك.",
+    "rationale_en": "The national guideline states that a patient with confirmed or suspected infectious disease must be placed in a single isolation room (negative pressure where airborne isolation applies, if available) until care is given, and given priority.",
+    "source": "ar-ipc-part1",
+    "source_locator": "الجزء الأول — فصل مكان إقامة المرضى بالمنشآت الصحية، ص 222–223، بند 5",
+    "source_label": "الدليل القومي المصري لمكافحة العدوى (2020) — الجزء الأول",
+    "source_url": "",
+    "origin": "new — patient placement gap, written from the national guide Part 1 p.222–223",
+    "global_number": 751,
+    "number": 751
+   },
+   {
+    "id": "pp-02",
+    "sp": "pp",
+    "unit": "",
+    "question": "لم تتوفر غرف عزل فردية بعدد كافٍ في قسم الاستقبال. أي الحالات التالية له الأولوية في الحصول على غرفة العزل الفردية؟",
+    "question_en": "There are not enough single isolation rooms in the receiving department. Which of the following cases has priority for a single room?",
+    "options": [
+     "حالة عزل التلامس بعدوى جلدية مقاومة للمضادات",
+     "حالة عزل الهواء مثل الحصبة أو الجديري المائي أو الدرن الرئوي",
+     "حالة عزل الرذاذ بالإنفلونزا",
+     "لا فرق بين الحالات، تُخصص الغرفة للأقرب وصولًا"
+    ],
+    "options_en": [
+     "A contact-isolation case with a resistant skin infection",
+     "An airborne-isolation case such as measles, varicella or pulmonary tuberculosis",
+     "A droplet-isolation influenza case",
+     "No difference; the room goes to whoever arrived first"
+    ],
+    "correct_index": 1,
+    "model_answer": "حالة عزل الهواء مثل الحصبة أو الجديري المائي أو الدرن الرئوي",
+    "model_answer_en": "An airborne-isolation case such as measles, varicella or pulmonary tuberculosis",
+    "rationale": "عند تعذر توفير غرف عزل فردية بأعداد كافية، يعطي الدليل الأولوية لحالات عزل الهواء مثل الحصبة والجديري المائي والدرن الرئوي، مع تخصيص أماكن انتظار بعيدة مترًا على الأقل عن أماكن انتظار المرضى الآخرين.",
+    "rationale_en": "When single rooms are insufficient, the guideline gives priority to airborne-isolation cases (measles, varicella, pulmonary TB), and requires a separate waiting area at least one metre from other patients' waiting places.",
+    "source": "ar-ipc-part1",
+    "source_locator": "الجزء الأول — ص 223، بند «في حال تعذر توفير غرف عزل فردية بأعداد كافية»",
+    "source_label": "الدليل القومي المصري لمكافحة العدوى (2020) — الجزء الأول",
+    "source_url": "",
+    "origin": "new — patient placement gap",
+    "global_number": 752,
+    "number": 752
+   },
+   {
+    "id": "pp-03",
+    "sp": "pp",
+    "unit": "",
+    "question": "في حالة تعذر توفير غرف عزل فردية، ما المسافة الواجب مراعاتها بين أماكن انتظار المرضى المعديين وأماكن انتظار المرضى الآخرين؟",
+    "question_en": "When single isolation rooms are not available, what distance must be kept between the waiting places of infectious patients and those of other patients?",
+    "options": [
+     "متر واحد على الأقل",
+     "نصف متر على الأقل",
+     "ثلاثة أمتار على الأقل",
+     "لا يلزم أي مسافة إذا كان المريض يرتدي الكمامة"
+    ],
+    "options_en": [
+     "At least one metre",
+     "At least half a metre",
+     "At least three metres",
+     "No distance is needed if the patient wears a mask"
+    ],
+    "correct_index": 0,
+    "model_answer": "متر واحد على الأقل",
+    "model_answer_en": "At least one metre",
+    "rationale": "الدليل ينص على تخصيص أماكن محددة لانتظار المرضى الذين يعانون من الأمراض المعدية على أن تبعد مسافة متر على الأقل عن أماكن انتظار المرضى الآخرين، مع تطبيق الاحتياطات اللازمة.",
+    "rationale_en": "The guideline requires a designated waiting area for infectious patients at least one metre away from other patients' waiting places, with the necessary precautions applied.",
+    "source": "ar-ipc-part1",
+    "source_locator": "الجزء الأول — ص 223",
+    "source_label": "الدليل القومي المصري لمكافحة العدوى (2020) — الجزء الأول",
+    "source_url": "",
+    "origin": "new — patient placement gap",
+    "global_number": 753,
+    "number": 753
+   },
+   {
+    "id": "pp-04",
+    "sp": "pp",
+    "unit": "",
+    "question": "متى يجوز عزل مريضين أو أكثر في غرفة واحدة (العزل الجماعي)؟",
+    "question_en": "When is it acceptable to place two or more patients in one room (cohorting)?",
+    "options": [
+     "عندما تكون الإصابة مؤكدة بنفس نوع الميكروب",
+     "عندما تكون أعراض المرض متشابهة دون تأكيد الميكروب",
+     "عندما تكون الغرف الفردية مشغولة بأي مريض آخر",
+     "لا يجوز العزل الجماعي في أي حالة"
+    ],
+    "options_en": [
+     "When infection is confirmed with the same organism",
+     "When symptoms are similar without confirming the organism",
+     "Whenever single rooms are occupied by any other patient",
+     "Cohorting is never allowed"
+    ],
+    "correct_index": 0,
+    "model_answer": "عندما تكون الإصابة مؤكدة بنفس نوع الميكروب",
+    "model_answer_en": "When infection is confirmed with the same organism",
+    "rationale": "الدليل يسمح بالعزل الجماعي لحالتين أو أكثر في غرفة واحدة على أن تكون الإصابة مؤكدة بنفس نوع الميكروب، وليس لمجرد تشابه الأعراض.",
+    "rationale_en": "The guideline permits cohorting two or more patients in one room only when infection with the same organism is confirmed, not merely on similar symptoms.",
+    "source": "ar-ipc-part1",
+    "source_locator": "الجزء الأول — ص 223",
+    "source_label": "الدليل القومي المصري لمكافحة العدوى (2020) — الجزء الأول",
+    "source_url": "",
+    "origin": "new — patient placement gap",
+    "global_number": 754,
+    "number": 754
+   },
+   {
+    "id": "pp-05",
+    "sp": "pp",
+    "unit": "",
+    "question": "مريض منقوص المناعة يحضر للعيادة الخارجية. ما الإجراء الصحيح بشأن تواجده في صالة الانتظار؟",
+    "question_en": "An immunocompromised patient attends the outpatient clinic. What is the correct action regarding his presence in the waiting area?",
+    "options": [
+     "إعطاؤه أولوية تقديم الرعاية أو حثه على التواجد في الأماكن المفتوحة لحين موعد تقديم الرعاية",
+     "وضعه في صالة الانتظار الجماعية مع باقي المرضى كالمعتاد",
+     "وضعه في غرفة عزل الهواء سالبة الضغط",
+     "طلب مغادرته وإعادة تحديد موعد له بعد أسبوع"
+    ],
+    "options_en": [
+     "Give him priority for care, or ask him to wait in open areas until his appointment",
+     "Place him in the general waiting area with other patients as usual",
+     "Place him in a negative-pressure airborne isolation room",
+     "Ask him to leave and rebook him in a week"
+    ],
+    "correct_index": 0,
+    "model_answer": "إعطاؤه أولوية تقديم الرعاية أو حثه على التواجد في الأماكن المفتوحة لحين موعد تقديم الرعاية",
+    "model_answer_en": "Give him priority for care, or ask him to wait in open areas until his appointment",
+    "rationale": "الدليل ينص على إعطاء أولوية تقديم الرعاية الطبية للمرضى منقوصي المناعة للتقليل من تواجدهم بأماكن الانتظار الجماعي، أو حثهم على التواجد في الأماكن المفتوحة لحين موعد تقديم الرعاية.",
+    "rationale_en": "The guideline requires giving immunocompromised patients priority for care to reduce their time in shared waiting areas, or asking them to wait in open areas until their appointment.",
+    "source": "ar-ipc-part1",
+    "source_locator": "الجزء الأول — ص 223، بند 7",
+    "source_label": "الدليل القومي المصري لمكافحة العدوى (2020) — الجزء الأول",
+    "source_url": "",
+    "origin": "new — patient placement gap",
+    "global_number": 755,
+    "number": 755
+   },
+   {
+    "id": "pp-06",
+    "sp": "pp",
+    "unit": "",
+    "question": "أي مما يلي يُعد من عناصر التقييم الموثق للمخاطر عند وصول المريض للمنشأة الصحية؟",
+    "question_en": "Which of the following is part of the documented risk assessment on a patient's arrival at the facility?",
+    "options": [
+     "ارتفاع درجة الحرارة وأعراض الجهاز التنفسي والطفح الجلدي والقيء أو الإسهال",
+     "الوزن والطول وفصيلة الدم",
+     "الحالة الاجتماعية ومستوى التعليم",
+     "نوع التأمين الصحي ووسيلة الدفع"
+    ],
+    "options_en": [
+     "Fever, respiratory symptoms, rash, and vomiting or diarrhoea",
+     "Weight, height and blood group",
+     "Social status and education level",
+     "Insurance type and payment method"
+    ],
+    "correct_index": 0,
+    "model_answer": "ارتفاع درجة الحرارة وأعراض الجهاز التنفسي والطفح الجلدي والقيء أو الإسهال",
+    "model_answer_en": "Fever, respiratory symptoms, rash, and vomiting or diarrhoea",
+    "rationale": "الدليل يحدد عناصر التقييم الموثق عند أول نقطة دخول: ارتفاع الحرارة، أعراض عدوى الجهاز التنفسي كالسعال والعطس وزيادة إفرازات الأنف، الطفح الجلدي، القيء أو الإسهال، سابق الإصابة أو الاستعمار بميكروبات مقاومة، والأمراض المؤدية لنقص المناعة.",
+    "rationale_en": "The guideline lists the documented assessment elements at first entry: fever, respiratory symptoms (cough, sneezing, nasal discharge), rash, vomiting or diarrhoea, prior colonisation with resistant organisms, and immunocompromising disease.",
+    "source": "ar-ipc-part1",
+    "source_locator": "الجزء الأول — ص 222، بند 2",
+    "source_label": "الدليل القومي المصري لمكافحة العدوى (2020) — الجزء الأول",
+    "source_url": "",
+    "origin": "new — patient placement gap",
+    "global_number": 756,
+    "number": 756
+   },
+   {
+    "id": "hh-01",
+    "sp": "hh",
+    "unit": "u01",
+    "question": "في اللحظات الخمس لنظافة اليدين، ما الهدف من تنظيف اليدين «قبل ملامسة المريض مباشرة»؟",
+    "question_en": "In the five moments of hand hygiene, what is the aim of cleaning hands immediately before touching a patient?",
+    "options": [
+     "حماية المريض من الميكروبات التي قد تنتقل عن طريق أيدي مقدمي الخدمة الصحية",
+     "حماية مقدم الخدمة من سوائل جسم المريض",
+     "حماية البيئة المحيطة من تلوث الأسطح",
+     "حماية المريض من الفلورا الطبيعية الموجودة في جسمه"
+    ],
+    "options_en": [
+     "Protecting the patient from organisms carried on healthcare workers' hands",
+     "Protecting the worker from the patient's body fluids",
+     "Protecting the surrounding environment from surface contamination",
+     "Protecting the patient from his own natural flora"
+    ],
+    "correct_index": 0,
+    "model_answer": "حماية المريض من الميكروبات التي قد تنتقل عن طريق أيدي مقدمي الخدمة الصحية",
+    "model_answer_en": "Protecting the patient from organisms carried on healthcare workers' hands",
+    "rationale": "جدول اللحظات الخمس يحدد سبب اللحظة الأولى: حماية المرضى من الميكروبات التي قد تنتقل عن طريق أيدي مقدمي الخدمة الصحية. أما حماية المريض من فلوراه الطبيعية فهي سبب اللحظة الثانية (قبل إجراء نظيف أو اختراقي).",
+    "rationale_en": "The five-moments table gives the reason for moment one: protecting patients from organisms carried on healthcare workers' hands. Protecting the patient from his own flora is the reason for moment two.",
+    "source": "ar-ipc-part1",
+    "source_locator": "الجزء الأول — جدول (1) الخمس لحظات، ص 61",
+    "source_label": "الدليل القومي المصري لمكافحة العدوى (2020) — الجزء الأول",
+    "source_url": "",
+    "origin": "new — hand hygiene gap",
+    "global_number": 757,
+    "number": 757
+   },
+   {
+    "id": "hh-02",
+    "sp": "hh",
+    "unit": "u01",
+    "question": "ما الهدف من تنظيف اليدين «قبل القيام بإجراء نظيف أو اختراقي (غير العمليات الجراحية)»؟",
+    "question_en": "What is the aim of cleaning hands before a clean or invasive procedure (other than surgery)?",
+    "options": [
+     "حماية المريض من الميكروبات الممرضة، متضمنةً الفلورا الطبيعية للمريض نفسه، من دخول جسمه",
+     "حماية المريض من ميكروبات أيدي العاملين فقط",
+     "حماية العامل من وخز الإبرة",
+     "تنظيف اليدين ليس مطلوبًا قبل هذا الإجراء"
+    ],
+    "options_en": [
+     "Protecting the patient from pathogenic organisms, including his own natural flora, entering his body",
+     "Protecting the patient only from organisms on workers' hands",
+     "Protecting the worker from needle-stick injury",
+     "Hand cleaning is not required before this procedure"
+    ],
+    "correct_index": 0,
+    "model_answer": "حماية المريض من الميكروبات الممرضة، متضمنةً الفلورا الطبيعية للمريض نفسه، من دخول جسمه",
+    "model_answer_en": "Protecting the patient from pathogenic organisms, including his own natural flora, entering his body",
+    "rationale": "اللحظة الثانية في جدول اللحظات الخمس سببها حماية المريض من الميكروبات الممرضة (متضمنة الفلورا الطبيعية للمريض نفسه) من دخول جسم المريض.",
+    "rationale_en": "Moment two in the five-moments table exists to protect the patient from pathogenic organisms, including his own natural flora, entering the body.",
+    "source": "ar-ipc-part1",
+    "source_locator": "الجزء الأول — جدول (1) الخمس لحظات، ص 61",
+    "source_label": "الدليل القومي المصري لمكافحة العدوى (2020) — الجزء الأول",
+    "source_url": "",
+    "origin": "new — hand hygiene gap",
+    "global_number": 758,
+    "number": 758
+   },
+   {
+    "id": "hh-03",
+    "sp": "hh",
+    "unit": "u01",
+    "question": "أي المواقف التالية يجب أن يُنظَّف فيه اليدان بعد احتمالية التعرض لسوائل الجسم؟",
+    "question_en": "In which of the following must hands be cleaned after possible exposure to body fluids?",
+    "options": [
+     "بعد احتمالية التعرض لسوائل الجسم وبعد خلع القفازات",
+     "قبل ارتداء القفازات فقط",
+     "بعد خلع القفازات مباشرة دون علاقة بسوائل الجسم",
+     "لا يلزم تنظيف اليدين إذا كانت القفازات سليمة"
+    ],
+    "options_en": [
+     "After possible exposure to body fluids and after removing gloves",
+     "Only before putting gloves on",
+     "After removing gloves only, regardless of body fluids",
+     "Hand cleaning is not needed if the gloves were intact"
+    ],
+    "correct_index": 0,
+    "model_answer": "بعد احتمالية التعرض لسوائل الجسم وبعد خلع القفازات",
+    "model_answer_en": "After possible exposure to body fluids and after removing gloves",
+    "rationale": "اللحظة الثالثة في جدول اللحظات الخمس هي: بعد احتمالية التعرض لسوائل الجسم وبعد خلع القفازات، بهدف حماية مقدمي الخدمة والبيئة المحيطة.",
+    "rationale_en": "Moment three is: after possible exposure to body fluids and after glove removal, to protect healthcare workers and the surrounding environment.",
+    "source": "ar-ipc-part1",
+    "source_locator": "الجزء الأول — جدول (1) الخمس لحظات، ص 61",
+    "source_label": "الدليل القومي المصري لمكافحة العدوى (2020) — الجزء الأول",
+    "source_url": "",
+    "origin": "new — hand hygiene gap",
+    "global_number": 759,
+    "number": 759
+   },
+   {
+    "id": "hh-04",
+    "sp": "hh",
+    "unit": "u01",
+    "question": "ما الأداة التي يوصي الدليل باستخدامها لملاحظة وتقييم مدى التزام العاملين بسياسة نظافة اليدين؟",
+    "question_en": "Which tool does the guideline recommend for observing and assessing staff compliance with the hand hygiene policy?",
+    "options": [
+     "نموذج ملاحظة وتقييم نظافة اليدين الصادر من منظمة الصحة العالمية",
+     "استبيان يملأه العاملون عن أنفسهم مرة سنويًا",
+     "قياس كمية الصابون المستهلكة فقط",
+     "مراجعة سجلات المرضى"
+    ],
+    "options_en": [
+     "The WHO hand hygiene observation form",
+     "An annual self-completed staff questionnaire",
+     "Measuring soap consumption only",
+     "Reviewing patient records"
+    ],
+    "correct_index": 0,
+    "model_answer": "نموذج ملاحظة وتقييم نظافة اليدين الصادر من منظمة الصحة العالمية",
+    "model_answer_en": "The WHO hand hygiene observation form",
+    "rationale": "الدليل يذكر أن اللحظات الخمس تساعد في ملاحظة وتقييم مدى التزام العاملين بسياسة نظافة اليدين، حيث يمكن استخدام نموذج ملاحظة وتقييم نظافة اليدين الذي أصدرته منظمة الصحة العالمية لهذا الغرض.",
+    "rationale_en": "The guideline notes that the five moments support observing and assessing staff compliance, using the WHO hand hygiene observation form issued for that purpose.",
+    "source": "ar-ipc-part1",
+    "source_locator": "الجزء الأول — ص 61",
+    "source_label": "الدليل القومي المصري لمكافحة العدوى (2020) — الجزء الأول",
+    "source_url": "",
+    "origin": "new — hand hygiene gap",
+    "global_number": 760,
+    "number": 760
+   },
+   {
+    "id": "ce-01",
+    "sp": "resp",
+    "unit": "u03",
+    "question": "مريض يسعل أو يعطس. ما التصرف الصحيح لتغطية الفم والأنف؟",
+    "question_en": "A patient is coughing or sneezing. What is the correct way to cover the mouth and nose?",
+    "options": [
+     "التغطية بمنديل نظيف والتخلص منه في سلة النفايات، أو السعال أو العطس في الجزء العلوي من الكم وليس في اليد",
+     "التغطية بكف اليد ثم غسلها في نهاية اليوم",
+     "عدم التغطية إذا كان المريض يجلس بعيدًا عن الآخرين",
+     "التغطية بمنديل ثم الاحتفاظ به لإعادة الاستخدام"
+    ],
+    "options_en": [
+     "Cover with a clean tissue and discard it in the waste bin, or cough or sneeze into the upper sleeve and not the hand",
+     "Cover with the palm and wash at the end of the day",
+     "Do not cover if the patient is sitting away from others",
+     "Cover with a tissue and keep it for reuse"
+    ],
+    "correct_index": 0,
+    "model_answer": "التغطية بمنديل نظيف والتخلص منه في سلة النفايات، أو السعال أو العطس في الجزء العلوي من الكم وليس في اليد",
+    "model_answer_en": "Cover with a clean tissue and discard it in the waste bin, or cough or sneeze into the upper sleeve and not the hand",
+    "rationale": "خطوة «التغطية» في آداب السعال تنص على تغطية الفم والأنف بمنديل نظيف عند السعال أو العطس والتخلص من المناديل المستخدمة في سلة النفايات، أو السعال أو العطس في الجزء العلوي من الكم وليس اليد.",
+    "rationale_en": "The covering step of cough etiquette requires covering the mouth and nose with a clean tissue and discarding it in the waste bin, or coughing or sneezing into the upper sleeve rather than the hand.",
+    "source": "ar-ipc-part1",
+    "source_locator": "الجزء الأول — فصل الاحتياطات الصحية التنفسية وآداب السعال، ص 114–115",
+    "source_label": "الدليل القومي المصري لمكافحة العدوى (2020) — الجزء الأول",
+    "source_url": "",
+    "origin": "new — cough etiquette gap",
+    "global_number": 761,
+    "number": 761
+   },
+   {
+    "id": "ce-02",
+    "sp": "resp",
+    "unit": "u03",
+    "question": "أي المستلزمات يجب توفيرها لتطبيق الاحتياطات الصحية التنفسية وآداب السعال؟",
+    "question_en": "Which supplies must be available to apply respiratory hygiene and cough etiquette?",
+    "options": [
+     "الأقنعة الجراحية والمناديل الورقية وحاويات النفايات للتخلص من المناديل المستخدمة",
+     "الكمامات N95 فقط",
+     "القفازات المعقمة والجونلات",
+     "أجهزة شفط الإفرازات"
+    ],
+    "options_en": [
+     "Surgical masks, paper tissues and waste bins for used tissues",
+     "N95 respirators only",
+     "Sterile gloves and gowns",
+     "Suction devices"
+    ],
+    "correct_index": 0,
+    "model_answer": "الأقنعة الجراحية والمناديل الورقية وحاويات النفايات للتخلص من المناديل المستخدمة",
+    "model_answer_en": "Surgical masks, paper tissues and waste bins for used tissues",
+    "rationale": "الدليل يعدد مستلزمات تطبيق الاحتياطات الصحية التنفسية وآداب السعال: الأقنعة الجراحية والمناديل الورقية وحاويات النفايات للتخلص من المناديل المستخدمة، بالإضافة إلى توفير طعم الإنفلونزا الموسمية لمقدمي الخدمة الصحية.",
+    "rationale_en": "The guideline lists surgical masks, paper tissues and waste bins for used tissues, together with seasonal influenza vaccination for healthcare workers.",
+    "source": "ar-ipc-part1",
+    "source_locator": "الجزء الأول — ص 115",
+    "source_label": "الدليل القومي المصري لمكافحة العدوى (2020) — الجزء الأول",
+    "source_url": "",
+    "origin": "new — cough etiquette gap",
+    "global_number": 762,
+    "number": 762
+   },
+   {
+    "id": "ce-03",
+    "sp": "resp",
+    "unit": "u03",
+    "question": "كيف يجب تنظيم الزيارات للمرضى المعزولين بأمراض الجهاز التنفسي؟",
+    "question_en": "How should visits to patients isolated for respiratory diseases be organised?",
+    "options": [
+     "الحد من الزوار وتحديد مواعيد زيارات لهم",
+     "السماح بالزيارات في أي وقت دون قيود",
+     "منع الزيارات نهائيًا في كل الحالات",
+     "السماح بالزيارة فقط إذا كان الزائر يرتدي قفازات"
+    ],
+    "options_en": [
+     "Limit visitors and set fixed visiting times for them",
+     "Allow visits at any time without restriction",
+     "Ban all visits in every case",
+     "Allow a visit only if the visitor wears gloves"
+    ],
+    "correct_index": 0,
+    "model_answer": "الحد من الزوار وتحديد مواعيد زيارات لهم",
+    "model_answer_en": "Limit visitors and set fixed visiting times for them",
+    "rationale": "ضمن خطوة «الاحتواء» في آداب السعال: تنظيم تواجد الزوار والحركة داخل المستشفى والحد من الزوار للمرضى المعزولين، مع تحديد مواعيد زيارات المرضى المعزولين بأمراض الجهاز التنفسي.",
+    "rationale_en": "Within the containment step: organise visitors and movement inside the hospital, limit visitors for isolated patients, and set fixed visiting times for patients isolated with respiratory diseases.",
+    "source": "ar-ipc-part1",
+    "source_locator": "الجزء الأول — ص 115، خطوة «الاحتواء»",
+    "source_label": "الدليل القومي المصري لمكافحة العدوى (2020) — الجزء الأول",
+    "source_url": "",
+    "origin": "new — cough etiquette gap",
+    "global_number": 763,
+    "number": 763
+   },
+   {
+    "id": "pp-07",
+    "sp": "pp",
+    "unit": "",
+    "question": "متى يجب تحديد نوع احتياطات العزل للمريض (هواء / رذاذ / تلامس)؟",
+    "question_en": "When must the type of isolation precautions (airborne, droplet, contact) be decided for a patient?",
+    "options": [
+     "اعتمادًا على العلامات الإكلينيكية (الاشتباه) وعدم انتظار النتائج المعملية",
+     "بعد وصول نتيجة المزرعة مؤكدة فقط",
+     "بعد استشارة الطبيب المعالج كتابيًا فقط",
+     "بعد نقل المريض إلى قسم آخر"
+    ],
+    "options_en": [
+     "Based on clinical signs (suspicion), without waiting for laboratory results",
+     "Only after a confirmed culture result arrives",
+     "Only after written consultation with the treating doctor",
+     "After the patient is transferred to another department"
+    ],
+    "correct_index": 0,
+    "model_answer": "اعتمادًا على العلامات الإكلينيكية (الاشتباه) وعدم انتظار النتائج المعملية",
+    "model_answer_en": "Based on clinical signs (suspicion), without waiting for laboratory results",
+    "rationale": "الدليل ينص على تقييم حاجة المريض لتطبيق احتياطات العزل وتحديد نوعها (هواء / رذاذ / تلامس) اعتمادًا على العلامات الإكلينيكية (الاشتباه) وعدم انتظار النتائج المعملية.",
+    "rationale_en": "The guideline requires assessing the need for isolation and choosing its type based on clinical signs of suspicion, without waiting for laboratory results.",
+    "source": "ar-ipc-part1",
+    "source_locator": "الجزء الأول — ص 222، بند 4",
+    "source_label": "الدليل القومي المصري لمكافحة العدوى (2020) — الجزء الأول",
+    "source_url": "",
+    "origin": "new — patient placement gap",
+    "global_number": 764,
+    "number": 764
+   },
+   {
+    "id": "pp-08",
+    "sp": "pp",
+    "unit": "",
+    "question": "مريض مشتبه في إصابته بالدرن الرئوي ويحتاج غرفة عزل. ما المواصفات الصحيحة للغرفة وللمريض؟",
+    "question_en": "A patient with suspected pulmonary tuberculosis needs an isolation room. What is correct for the room and the patient?",
+    "options": [
+     "غرفة فردية سالبة الضغط إن أمكن، مع ارتداء المريض قناعًا جراحيًا",
+     "غرفة فردية عادية، ولا يلزم قناع على المريض",
+     "غرفة مشتركة مع مريض آخر بمرض تنفسي",
+     "غرفة سالبة الضغط مع منع المريض من ارتداء أي قناع"
+    ],
+    "options_en": [
+     "A single negative-pressure room where possible, with the patient wearing a surgical mask",
+     "An ordinary single room, no mask needed on the patient",
+     "A shared room with another patient with a respiratory disease",
+     "A negative-pressure room with the patient forbidden to wear any mask"
+    ],
+    "correct_index": 0,
+    "model_answer": "غرفة فردية سالبة الضغط إن أمكن، مع ارتداء المريض قناعًا جراحيًا",
+    "model_answer_en": "A single negative-pressure room where possible, with the patient wearing a surgical mask",
+    "rationale": "الدليل يوجب وضع المريض المؤكد أو المشتبه في غرفة عزل فردية (سالبة الضغط في حالات عزل الهواء إن أمكن) مع حث المريض على ارتداء القناع الجراحي في الأمراض التي تنتقل عن طريق الهواء والرذاذ.",
+    "rationale_en": "The guideline requires a single isolation room (negative pressure for airborne cases where possible) and urges the patient to wear a surgical mask for diseases spread by air and droplets.",
+    "source": "ar-ipc-part1",
+    "source_locator": "الجزء الأول — ص 222–223، بند 5",
+    "source_label": "الدليل القومي المصري لمكافحة العدوى (2020) — الجزء الأول",
+    "source_url": "",
+    "origin": "new — patient placement gap",
+    "global_number": 765,
+    "number": 765
+   },
+   {
+    "id": "pp-09",
+    "sp": "pp",
+    "unit": "",
+    "question": "ما الغرض من نشر الملصقات والعبارات الإرشادية عند مداخل المنشأة أو مكتب تسجيل المرضى؟",
+    "question_en": "What is the purpose of signs at the facility entrances or the patient registration desk?",
+    "options": [
+     "حث المريض على إعلام المختص بالمنشأة إذا كان يعاني من أي أعراض للعدوى",
+     "إعلام المرضى بمواعيد الزيارة",
+     "تعريف المرضى بأسعار الخدمات",
+     "توجيه المرضى إلى قسم الدفع"
+    ],
+    "options_en": [
+     "Asking patients to tell the facility staff if they have any symptoms of infection",
+     "Informing patients of visiting hours",
+     "Telling patients the prices of services",
+     "Directing patients to the payment desk"
+    ],
+    "correct_index": 0,
+    "model_answer": "حث المريض على إعلام المختص بالمنشأة إذا كان يعاني من أي أعراض للعدوى",
+    "model_answer_en": "Asking patients to tell the facility staff if they have any symptoms of infection",
+    "rationale": "الدليل ينص على نشر الملصقات والعلامات الإرشادية عند المداخل أو مكتب تسجيل المرضى والتي تحث المريض على إعلام المختص بالمنشأة ما إذا كان يعاني من أي أعراض للعدوى.",
+    "rationale_en": "The guideline requires signs at entrances or the registration desk prompting patients to inform staff of any infection symptoms.",
+    "source": "ar-ipc-part1",
+    "source_locator": "الجزء الأول — ص 222، بند 1",
+    "source_label": "الدليل القومي المصري لمكافحة العدوى (2020) — الجزء الأول",
+    "source_url": "",
+    "origin": "new — patient placement gap",
+    "global_number": 766,
+    "number": 766
+   },
+   {
+    "id": "pp-10",
+    "sp": "pp",
+    "unit": "",
+    "question": "أي مما يلي يزيد خطر حدوث العدوى داخل المنشأة الصحية وفق الدليل؟",
+    "question_en": "Which of the following increases the risk of infection inside the facility according to the guideline?",
+    "options": [
+     "زيادة حركة المريض داخل المنشأة وتنقله بين الأقسام المختلفة",
+     "زيادة عدد أسرة القسم",
+     "زيادة عدد الزيارات الصباحية فقط",
+     "استخدام الأقنعة الجراحية"
+    ],
+    "options_en": [
+     "Increased patient movement inside the facility and transfer between departments",
+     "Increasing the number of beds in the department",
+     "Increasing morning visits only",
+     "Using surgical masks"
+    ],
+    "correct_index": 0,
+    "model_answer": "زيادة حركة المريض داخل المنشأة وتنقله بين الأقسام المختلفة",
+    "model_answer_en": "Increased patient movement inside the facility and transfer between departments",
+    "rationale": "الدليل يذكر أن مخاطر حدوث العدوى تتزايد مع زيادة حركة المريض داخل المنشأة وتنقله بين الأقسام المختلفة، ولذلك يجب تحديد خط السير والحركة والإقامة للمرضى المعديين.",
+    "rationale_en": "The guideline states that infection risk rises with patient movement inside the facility and transfer between departments, so the route, movement and placement of infectious patients must be planned.",
+    "source": "ar-ipc-part1",
+    "source_locator": "الجزء الأول — ص 220 (مقدمة فصل مكان إقامة المرضى)",
+    "source_label": "الدليل القومي المصري لمكافحة العدوى (2020) — الجزء الأول",
+    "source_url": "",
+    "origin": "new — patient placement gap",
+    "global_number": 767,
+    "number": 767
    }
   ]
  },
@@ -3199,7 +3794,8 @@
     "source": "ar-gahar",
     "source_locator": "",
     "source_label": "هيئة الاعتماد والرقابة الصحية (GAHAR) — معايير اعتماد المستشفيات، النسخة العربية",
-    "source_url": "https://admin.gahar.gov.eg/uploads/media/the-arabic-manual-for-gahar-hospital-standards.pdf"
+    "source_url": "https://admin.gahar.gov.eg/uploads/media/the-arabic-manual-for-gahar-hospital-standards.pdf",
+    "sp": "hh"
    },
    {
     "id": "sv-11",
@@ -4065,7 +4661,8 @@
     "source": "en-cdc-ds",
     "source_locator": "",
     "source_label": "CDC — Guideline for Disinfection and Sterilization in Healthcare Facilities",
-    "source_url": "https://www.cdc.gov/infection-control/hcp/disinfection-and-sterilization/"
+    "source_url": "https://www.cdc.gov/infection-control/hcp/disinfection-and-sterilization/",
+    "sp": "ppe"
    },
    {
     "id": "or-03",
@@ -4121,7 +4718,8 @@
     "source": "ar-sa-ica",
     "source_locator": "",
     "source_label": "وزارة الصحة السعودية — معايير مكافحة العدوى في المنشآت الصحية (ICA) 2025",
-    "source_url": "https://www.moh.gov.sa/Ministry/Rules/Documents/ICA-2024.pdf"
+    "source_url": "https://www.moh.gov.sa/Ministry/Rules/Documents/ICA-2024.pdf",
+    "sp": "ppe"
    },
    {
     "id": "or-05",
@@ -4205,7 +4803,8 @@
     "source": "en-cdc-ds",
     "source_locator": "",
     "source_label": "CDC — Guideline for Disinfection and Sterilization in Healthcare Facilities",
-    "source_url": "https://www.cdc.gov/infection-control/hcp/disinfection-and-sterilization/"
+    "source_url": "https://www.cdc.gov/infection-control/hcp/disinfection-and-sterilization/",
+    "sp": "tex"
    },
    {
     "id": "or-08",
@@ -4501,7 +5100,8 @@
     "source": "en-who-decon",
     "source_locator": "",
     "source_label": "WHO — Decontamination and Reprocessing of Medical Devices for Health-Care Facilities (2016)",
-    "source_url": "https://www.who.int/publications/i/item/9789241549851"
+    "source_url": "https://www.who.int/publications/i/item/9789241549851",
+    "sp": "dev"
    },
    {
     "id": "cs-02",
@@ -4529,7 +5129,8 @@
     "source": "en-who-decon",
     "source_locator": "",
     "source_label": "WHO — Decontamination and Reprocessing of Medical Devices for Health-Care Facilities (2016)",
-    "source_url": "https://www.who.int/publications/i/item/9789241549851"
+    "source_url": "https://www.who.int/publications/i/item/9789241549851",
+    "sp": "dev"
    },
    {
     "id": "cs-03",
@@ -4557,7 +5158,8 @@
     "source": "en-who-decon",
     "source_locator": "",
     "source_label": "WHO — Decontamination and Reprocessing of Medical Devices for Health-Care Facilities (2016)",
-    "source_url": "https://www.who.int/publications/i/item/9789241549851"
+    "source_url": "https://www.who.int/publications/i/item/9789241549851",
+    "sp": "dev"
    },
    {
     "id": "cs-04",
@@ -4585,7 +5187,8 @@
     "source": "en-who-decon",
     "source_locator": "",
     "source_label": "WHO — Decontamination and Reprocessing of Medical Devices for Health-Care Facilities (2016)",
-    "source_url": "https://www.who.int/publications/i/item/9789241549851"
+    "source_url": "https://www.who.int/publications/i/item/9789241549851",
+    "sp": "dev"
    },
    {
     "id": "cs-05",
@@ -4613,7 +5216,8 @@
     "source": "en-who-decon",
     "source_locator": "",
     "source_label": "WHO — Decontamination and Reprocessing of Medical Devices for Health-Care Facilities (2016)",
-    "source_url": "https://www.who.int/publications/i/item/9789241549851"
+    "source_url": "https://www.who.int/publications/i/item/9789241549851",
+    "sp": "dev"
    },
    {
     "id": "cs-06",
@@ -4641,7 +5245,8 @@
     "source": "en-cdc-ds",
     "source_locator": "",
     "source_label": "CDC — Guideline for Disinfection and Sterilization in Healthcare Facilities",
-    "source_url": "https://www.cdc.gov/infection-control/hcp/disinfection-and-sterilization/"
+    "source_url": "https://www.cdc.gov/infection-control/hcp/disinfection-and-sterilization/",
+    "sp": "dev"
    },
    {
     "id": "cs-07",
@@ -4669,7 +5274,8 @@
     "source": "en-cdc-ds",
     "source_locator": "",
     "source_label": "CDC — Guideline for Disinfection and Sterilization in Healthcare Facilities",
-    "source_url": "https://www.cdc.gov/infection-control/hcp/disinfection-and-sterilization/"
+    "source_url": "https://www.cdc.gov/infection-control/hcp/disinfection-and-sterilization/",
+    "sp": "dev"
    },
    {
     "id": "cs-08",
@@ -4697,7 +5303,8 @@
     "source": "ar-sa-cssd",
     "source_locator": "",
     "source_label": "وزارة الصحة السعودية — معايير مكافحة العدوى في مراكز خدمات التعقيم المركزي 2025",
-    "source_url": "https://www.moh.gov.sa/Ministry/Rules/Documents/Medical-sterilization.pdf"
+    "source_url": "https://www.moh.gov.sa/Ministry/Rules/Documents/Medical-sterilization.pdf",
+    "sp": "dev"
    },
    {
     "id": "cs-09",
@@ -4725,7 +5332,8 @@
     "source": "en-cdc-ds",
     "source_locator": "",
     "source_label": "CDC — Guideline for Disinfection and Sterilization in Healthcare Facilities",
-    "source_url": "https://www.cdc.gov/infection-control/hcp/disinfection-and-sterilization/"
+    "source_url": "https://www.cdc.gov/infection-control/hcp/disinfection-and-sterilization/",
+    "sp": "dev"
    },
    {
     "id": "cs-10",
@@ -4753,7 +5361,8 @@
     "source": "ar-sa-cssd",
     "source_locator": "",
     "source_label": "وزارة الصحة السعودية — معايير مكافحة العدوى في مراكز خدمات التعقيم المركزي 2025",
-    "source_url": "https://www.moh.gov.sa/Ministry/Rules/Documents/Medical-sterilization.pdf"
+    "source_url": "https://www.moh.gov.sa/Ministry/Rules/Documents/Medical-sterilization.pdf",
+    "sp": "dev"
    },
    {
     "id": "cs-11",
@@ -4781,7 +5390,8 @@
     "source": "ar-sa-cssd",
     "source_locator": "",
     "source_label": "وزارة الصحة السعودية — معايير مكافحة العدوى في مراكز خدمات التعقيم المركزي 2025",
-    "source_url": "https://www.moh.gov.sa/Ministry/Rules/Documents/Medical-sterilization.pdf"
+    "source_url": "https://www.moh.gov.sa/Ministry/Rules/Documents/Medical-sterilization.pdf",
+    "sp": "dev"
    },
    {
     "id": "cs-12",
@@ -4809,7 +5419,8 @@
     "source": "ar-sa-cssd",
     "source_locator": "",
     "source_label": "وزارة الصحة السعودية — معايير مكافحة العدوى في مراكز خدمات التعقيم المركزي 2025",
-    "source_url": "https://www.moh.gov.sa/Ministry/Rules/Documents/Medical-sterilization.pdf"
+    "source_url": "https://www.moh.gov.sa/Ministry/Rules/Documents/Medical-sterilization.pdf",
+    "sp": "dev"
    },
    {
     "id": "cs-13",
@@ -4837,7 +5448,8 @@
     "source": "ar-sa-cssd",
     "source_locator": "",
     "source_label": "وزارة الصحة السعودية — معايير مكافحة العدوى في مراكز خدمات التعقيم المركزي 2025",
-    "source_url": "https://www.moh.gov.sa/Ministry/Rules/Documents/Medical-sterilization.pdf"
+    "source_url": "https://www.moh.gov.sa/Ministry/Rules/Documents/Medical-sterilization.pdf",
+    "sp": "dev"
    },
    {
     "id": "cs-14",
@@ -4865,7 +5477,8 @@
     "source": "ar-sa-cssd",
     "source_locator": "",
     "source_label": "وزارة الصحة السعودية — معايير مكافحة العدوى في مراكز خدمات التعقيم المركزي 2025",
-    "source_url": "https://www.moh.gov.sa/Ministry/Rules/Documents/Medical-sterilization.pdf"
+    "source_url": "https://www.moh.gov.sa/Ministry/Rules/Documents/Medical-sterilization.pdf",
+    "sp": "dev"
    },
    {
     "id": "cs-15",
@@ -4893,7 +5506,8 @@
     "source": "ar-sa-cssd",
     "source_locator": "",
     "source_label": "وزارة الصحة السعودية — معايير مكافحة العدوى في مراكز خدمات التعقيم المركزي 2025",
-    "source_url": "https://www.moh.gov.sa/Ministry/Rules/Documents/Medical-sterilization.pdf"
+    "source_url": "https://www.moh.gov.sa/Ministry/Rules/Documents/Medical-sterilization.pdf",
+    "sp": "dev"
    },
    {
     "id": "cs-16",
@@ -4921,7 +5535,8 @@
     "source": "en-cdc-ds",
     "source_locator": "",
     "source_label": "CDC — Guideline for Disinfection and Sterilization in Healthcare Facilities",
-    "source_url": "https://www.cdc.gov/infection-control/hcp/disinfection-and-sterilization/"
+    "source_url": "https://www.cdc.gov/infection-control/hcp/disinfection-and-sterilization/",
+    "sp": "dev"
    },
    {
     "id": "hb-001",
@@ -4951,7 +5566,8 @@
     "source_locator": "p. 60 — Steam Sterilization, Overview",
     "source_label": "CDC — Guideline for Disinfection and Sterilization in Healthcare Facilities (2008)",
     "source_url": "https://www.cdc.gov/infection-control/hcp/disinfection-and-sterilization/",
-    "origin": "held batch item n=104 (verified against CDC — Guideline for Disinfection and Sterilization in Healthcare Facilities (2008))"
+    "origin": "held batch item n=104 (verified against CDC — Guideline for Disinfection and Sterilization in Healthcare Facilities (2008))",
+    "sp": "dev"
    },
    {
     "id": "hb-002",
@@ -4981,7 +5597,8 @@
     "source_locator": "p. 60 — Steam Sterilization, Overview",
     "source_label": "CDC — Guideline for Disinfection and Sterilization in Healthcare Facilities (2008)",
     "source_url": "https://www.cdc.gov/infection-control/hcp/disinfection-and-sterilization/",
-    "origin": "held batch item n=110 (verified against CDC — Guideline for Disinfection and Sterilization in Healthcare Facilities (2008))"
+    "origin": "held batch item n=110 (verified against CDC — Guideline for Disinfection and Sterilization in Healthcare Facilities (2008))",
+    "sp": "dev"
    },
    {
     "id": "hb-003",
@@ -5011,7 +5628,8 @@
     "source_locator": "pp. 78 and 124 — Monitoring of Sterilizers; Table 12",
     "source_label": "CDC — Guideline for Disinfection and Sterilization in Healthcare Facilities (2008)",
     "source_url": "https://www.cdc.gov/infection-control/hcp/disinfection-and-sterilization/",
-    "origin": "held batch item n=111 (verified against CDC — Guideline for Disinfection and Sterilization in Healthcare Facilities (2008))"
+    "origin": "held batch item n=111 (verified against CDC — Guideline for Disinfection and Sterilization in Healthcare Facilities (2008))",
+    "sp": "dev"
    },
    {
     "id": "hb-004",
@@ -5041,7 +5659,8 @@
     "source_locator": "p. 20 — Quality assurance and validation",
     "source_label": "WHO — Decontamination and Reprocessing of Medical Devices for Health-care Facilities (2016)",
     "source_url": "https://www.who.int/publications/i/item/9789241549851",
-    "origin": "held batch item n=112 (verified against WHO — Decontamination and Reprocessing of Medical Devices for Health-care Facilities (2016))"
+    "origin": "held batch item n=112 (verified against WHO — Decontamination and Reprocessing of Medical Devices for Health-care Facilities (2016))",
+    "sp": "dev"
    },
    {
     "id": "hb-005",
@@ -5071,7 +5690,8 @@
     "source_locator": "pp. 18 and 20 — Validation, operational qualification",
     "source_label": "WHO — Decontamination and Reprocessing of Medical Devices for Health-care Facilities (2016)",
     "source_url": "https://www.who.int/publications/i/item/9789241549851",
-    "origin": "held batch item n=113 (verified against WHO — Decontamination and Reprocessing of Medical Devices for Health-care Facilities (2016))"
+    "origin": "held batch item n=113 (verified against WHO — Decontamination and Reprocessing of Medical Devices for Health-care Facilities (2016))",
+    "sp": "dev"
    },
    {
     "id": "hb-006",
@@ -5101,7 +5721,8 @@
     "source_locator": "p. 60 — Steam Sterilization, Overview",
     "source_label": "CDC — Guideline for Disinfection and Sterilization in Healthcare Facilities (2008)",
     "source_url": "https://www.cdc.gov/infection-control/hcp/disinfection-and-sterilization/",
-    "origin": "held batch item n=117 (verified against CDC — Guideline for Disinfection and Sterilization in Healthcare Facilities (2008))"
+    "origin": "held batch item n=117 (verified against CDC — Guideline for Disinfection and Sterilization in Healthcare Facilities (2008))",
+    "sp": "dev"
    },
    {
     "id": "hb-007",
@@ -5131,7 +5752,8 @@
     "source_locator": "p. 77 — Monitoring",
     "source_label": "CDC — Guideline for Disinfection and Sterilization in Healthcare Facilities (2008)",
     "source_url": "https://www.cdc.gov/infection-control/hcp/disinfection-and-sterilization/",
-    "origin": "held batch item n=119 (verified against CDC — Guideline for Disinfection and Sterilization in Healthcare Facilities (2008))"
+    "origin": "held batch item n=119 (verified against CDC — Guideline for Disinfection and Sterilization in Healthcare Facilities (2008))",
+    "sp": "dev"
    },
    {
     "id": "hb-008",
@@ -5161,7 +5783,8 @@
     "source_locator": "pp. 11, 14 and 15 — Spaulding classification; high-level disinfection",
     "source_label": "CDC — Guideline for Disinfection and Sterilization in Healthcare Facilities (2008)",
     "source_url": "https://www.cdc.gov/infection-control/hcp/disinfection-and-sterilization/",
-    "origin": "held batch item n=145 (verified against CDC — Guideline for Disinfection and Sterilization in Healthcare Facilities (2008))"
+    "origin": "held batch item n=145 (verified against CDC — Guideline for Disinfection and Sterilization in Healthcare Facilities (2008))",
+    "sp": "dev"
    },
    {
     "id": "hb-009",
@@ -5191,7 +5814,8 @@
     "source_locator": "pp. 34 and 89 — Principles of disinfection; recommendation 19.s",
     "source_label": "CDC — Guideline for Disinfection and Sterilization in Healthcare Facilities (2008)",
     "source_url": "https://www.cdc.gov/infection-control/hcp/disinfection-and-sterilization/",
-    "origin": "held batch item n=148 (verified against CDC — Guideline for Disinfection and Sterilization in Healthcare Facilities (2008))"
+    "origin": "held batch item n=148 (verified against CDC — Guideline for Disinfection and Sterilization in Healthcare Facilities (2008))",
+    "sp": "dev"
    }
   ]
  },
@@ -5520,7 +6144,8 @@
     "source": "en-cdc-env",
     "source_locator": "",
     "source_label": "CDC — Guidelines for Environmental Infection Control in Health-Care Facilities",
-    "source_url": "https://www.cdc.gov/infection-control/hcp/environmental-control/index.html"
+    "source_url": "https://www.cdc.gov/infection-control/hcp/environmental-control/index.html",
+    "sp": "env"
    },
    {
     "id": "ic-12",
@@ -5660,7 +6285,8 @@
     "source": "en-cdc-bsi",
     "source_locator": "hub and connector disinfection",
     "source_label": "CDC — Guidelines for the Prevention of Intravascular Catheter-Related Infections (2011)",
-    "source_url": "https://www.cdc.gov/infection-control/hcp/intravascular-catheter-related-infection/"
+    "source_url": "https://www.cdc.gov/infection-control/hcp/intravascular-catheter-related-infection/",
+    "sp": "inj"
    }
   ]
  },
@@ -5789,7 +6415,8 @@
     "source": "en-who-biosafety",
     "source_locator": "",
     "source_label": "WHO — Laboratory Biosafety Manual, 4th edition (2020)",
-    "source_url": "https://www.who.int/publications/i/item/9789240011311"
+    "source_url": "https://www.who.int/publications/i/item/9789240011311",
+    "sp": "env"
    },
    {
     "id": "lb-05",
@@ -5817,7 +6444,8 @@
     "source": "en-who-waste",
     "source_locator": "",
     "source_label": "WHO — Safe Management of Wastes from Health-Care Activities, 2nd ed. (2014)",
-    "source_url": "https://www.who.int/publications/i/item/9789241548564"
+    "source_url": "https://www.who.int/publications/i/item/9789241548564",
+    "sp": "wst"
    },
    {
     "id": "lb-06",
@@ -5845,7 +6473,8 @@
     "source": "en-who-biosafety",
     "source_locator": "",
     "source_label": "WHO — Laboratory Biosafety Manual, 4th edition (2020)",
-    "source_url": "https://www.who.int/publications/i/item/9789240011311"
+    "source_url": "https://www.who.int/publications/i/item/9789240011311",
+    "sp": "inj"
    },
    {
     "id": "lb-07",
@@ -5957,7 +6586,8 @@
     "source": "en-who-biosafety",
     "source_locator": "",
     "source_label": "WHO — Laboratory Biosafety Manual, 4th edition (2020)",
-    "source_url": "https://www.who.int/publications/i/item/9789240011311"
+    "source_url": "https://www.who.int/publications/i/item/9789240011311",
+    "sp": "ppe"
    },
    {
     "id": "lb-11",
@@ -6822,7 +7452,8 @@
     "source": "ar-ipc-part2",
     "source_locator": "سياسة المغسلة — تعليمات العاملين، ص 36",
     "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
-    "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf"
+    "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf",
+    "sp": "tex"
    },
    {
     "id": "ln-02",
@@ -6850,7 +7481,8 @@
     "source": "ar-ipc-part2",
     "source_locator": "سياسة المغسلة — تعليمات العاملين، ص 36",
     "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
-    "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf"
+    "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf",
+    "sp": "tex"
    },
    {
     "id": "ln-03",
@@ -6878,7 +7510,8 @@
     "source": "ar-ipc-part2",
     "source_locator": "سياسة المغسلة — تعليمات العاملين، ص 36",
     "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
-    "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf"
+    "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf",
+    "sp": "tex"
    },
    {
     "id": "ln-04",
@@ -6906,7 +7539,8 @@
     "source": "ar-ipc-part2",
     "source_locator": "سياسة المغسلة — شروط المغسلة، ص 36",
     "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
-    "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf"
+    "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf",
+    "sp": "tex"
    },
    {
     "id": "ln-05",
@@ -6948,7 +7582,8 @@
      "u19",
      "u21",
      "u22"
-    ]
+    ],
+    "sp": "tex"
    },
    {
     "id": "ln-06",
@@ -6990,7 +7625,8 @@
      "u19",
      "u21",
      "u22"
-    ]
+    ],
+    "sp": "tex"
    },
    {
     "id": "ln-07",
@@ -7032,7 +7668,8 @@
      "u19",
      "u21",
      "u22"
-    ]
+    ],
+    "sp": "tex"
    },
    {
     "id": "ln-08",
@@ -7074,7 +7711,8 @@
      "u19",
      "u21",
      "u22"
-    ]
+    ],
+    "sp": "tex"
    },
    {
     "id": "ln-09",
@@ -7116,7 +7754,8 @@
      "u19",
      "u21",
      "u22"
-    ]
+    ],
+    "sp": "tex"
    },
    {
     "id": "ln-10",
@@ -7144,7 +7783,8 @@
     "source": "ar-ipc-part2",
     "source_locator": "سياسة المغسلة — الغسيل والتجفيف، ص 36",
     "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
-    "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf"
+    "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf",
+    "sp": "tex"
    }
   ]
  },
@@ -7186,7 +7826,8 @@
     "source": "ar-ipc-part2",
     "source_locator": "سياسة المطهرات — الكحول 60–90%",
     "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
-    "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf"
+    "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf",
+    "sp": "inj"
    },
    {
     "id": "ij-02",
@@ -7214,7 +7855,8 @@
     "source": "ar-ipc-part2",
     "source_locator": "سياسة المطهرات — استخدامات الكحول",
     "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
-    "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf"
+    "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf",
+    "sp": "inj"
    },
    {
     "id": "ij-03",
@@ -7242,7 +7884,8 @@
     "source": "ar-ipc-part2",
     "source_locator": "سياسة المطهرات — تطهير الغطاء المطاطي",
     "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
-    "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf"
+    "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf",
+    "sp": "inj"
    },
    {
     "id": "ij-04",
@@ -7270,7 +7913,8 @@
     "source": "ar-ipc-part2",
     "source_locator": "سياسة سحب الدم والحقن الآمن",
     "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
-    "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf"
+    "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf",
+    "sp": "inj"
    },
    {
     "id": "ij-05",
@@ -7298,7 +7942,8 @@
     "source": "ar-ipc-part2",
     "source_locator": "سياسة سحب الدم — التخلص من القفازات",
     "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
-    "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf"
+    "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf",
+    "sp": "ppe"
    }
   ]
  },
@@ -7341,7 +7986,8 @@
     "source": "ar-ipc-part2",
     "source_locator": "سياسة التنظيف والتطهير — الانسكابات",
     "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
-    "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf"
+    "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf",
+    "sp": "env"
    },
    {
     "id": "ev-02",
@@ -7369,7 +8015,8 @@
     "source": "ar-ipc-part2",
     "source_locator": "سياسة النظافة — تدريب وتحصين عمال النظافة",
     "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
-    "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf"
+    "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf",
+    "sp": "env"
    },
    {
     "id": "ev-03",
@@ -7397,7 +8044,8 @@
     "source": "ar-sa-ica",
     "source_locator": "معدات الحماية الشخصية — الاحتياطات القياسية والعزل",
     "source_label": "وزارة الصحة السعودية — معايير مكافحة العدوى في المنشآت الصحية (ICA) 2025",
-    "source_url": "https://www.moh.gov.sa/Ministry/Rules/Documents/ICA-2024.pdf"
+    "source_url": "https://www.moh.gov.sa/Ministry/Rules/Documents/ICA-2024.pdf",
+    "sp": "ppe"
    }
   ]
  },
@@ -7439,7 +8087,8 @@
     "source": "ar-eg-waste",
     "source_locator": "بند 4 — التخزين المؤقت، ص 48",
     "source_label": "وزارة البيئة المصرية — إدارة نفايات الرعاية الصحية في مصر، دليل إرشادي 2015",
-    "source_url": "https://edaegypt.gov.eg/media/qbfk2zun/%D8%A7%D9%84%D8%AF%D9%84%D9%8A%D9%84-%D8%A7%D9%84%D8%AE%D8%A7%D8%B5-%D8%A8%D8%A7%D8%AF%D8%A7%D8%B1%D8%A9-%D8%A7%D9%84%D9%86%D9%81%D8%A7%D9%8A%D8%A7%D8%AA.pdf"
+    "source_url": "https://edaegypt.gov.eg/media/qbfk2zun/%D8%A7%D9%84%D8%AF%D9%84%D9%8A%D9%84-%D8%A7%D9%84%D8%AE%D8%A7%D8%B5-%D8%A8%D8%A7%D8%AF%D8%A7%D8%B1%D8%A9-%D8%A7%D9%84%D9%86%D9%81%D8%A7%D9%8A%D8%A7%D8%AA.pdf",
+    "sp": "wst"
    },
    {
     "id": "ws-02",
@@ -7467,7 +8116,8 @@
     "source": "ar-eg-waste",
     "source_locator": "بند 4 — التخزين المؤقت، ص 48",
     "source_label": "وزارة البيئة المصرية — إدارة نفايات الرعاية الصحية في مصر، دليل إرشادي 2015",
-    "source_url": "https://edaegypt.gov.eg/media/qbfk2zun/%D8%A7%D9%84%D8%AF%D9%84%D9%8A%D9%84-%D8%A7%D9%84%D8%AE%D8%A7%D8%B5-%D8%A8%D8%A7%D8%AF%D8%A7%D8%B1%D8%A9-%D8%A7%D9%84%D9%86%D9%81%D8%A7%D9%8A%D8%A7%D8%AA.pdf"
+    "source_url": "https://edaegypt.gov.eg/media/qbfk2zun/%D8%A7%D9%84%D8%AF%D9%84%D9%8A%D9%84-%D8%A7%D9%84%D8%AE%D8%A7%D8%B5-%D8%A8%D8%A7%D8%AF%D8%A7%D8%B1%D8%A9-%D8%A7%D9%84%D9%86%D9%81%D8%A7%D9%8A%D8%A7%D8%AA.pdf",
+    "sp": "wst"
    },
    {
     "id": "ws-03",
@@ -7495,7 +8145,8 @@
     "source": "ar-eg-waste",
     "source_locator": "بند 4 — التخزين المؤقت، ص 48",
     "source_label": "وزارة البيئة المصرية — إدارة نفايات الرعاية الصحية في مصر، دليل إرشادي 2015",
-    "source_url": "https://edaegypt.gov.eg/media/qbfk2zun/%D8%A7%D9%84%D8%AF%D9%84%D9%8A%D9%84-%D8%A7%D9%84%D8%AE%D8%A7%D8%B5-%D8%A8%D8%A7%D8%AF%D8%A7%D8%B1%D8%A9-%D8%A7%D9%84%D9%86%D9%81%D8%A7%D9%8A%D8%A7%D8%AA.pdf"
+    "source_url": "https://edaegypt.gov.eg/media/qbfk2zun/%D8%A7%D9%84%D8%AF%D9%84%D9%8A%D9%84-%D8%A7%D9%84%D8%AE%D8%A7%D8%B5-%D8%A8%D8%A7%D8%AF%D8%A7%D8%B1%D8%A9-%D8%A7%D9%84%D9%86%D9%81%D8%A7%D9%8A%D8%A7%D8%AA.pdf",
+    "sp": "wst"
    },
    {
     "id": "ws-04",
@@ -7523,7 +8174,8 @@
     "source": "ar-eg-waste",
     "source_locator": "بند 5 — دورة النفايات داخل المستشفى، ص 48",
     "source_label": "وزارة البيئة المصرية — إدارة نفايات الرعاية الصحية في مصر، دليل إرشادي 2015",
-    "source_url": "https://edaegypt.gov.eg/media/qbfk2zun/%D8%A7%D9%84%D8%AF%D9%84%D9%8A%D9%84-%D8%A7%D9%84%D8%AE%D8%A7%D8%B5-%D8%A8%D8%A7%D8%AF%D8%A7%D8%B1%D8%A9-%D8%A7%D9%84%D9%86%D9%81%D8%A7%D9%8A%D8%A7%D8%AA.pdf"
+    "source_url": "https://edaegypt.gov.eg/media/qbfk2zun/%D8%A7%D9%84%D8%AF%D9%84%D9%8A%D9%84-%D8%A7%D9%84%D8%AE%D8%A7%D8%B5-%D8%A8%D8%A7%D8%AF%D8%A7%D8%B1%D8%A9-%D8%A7%D9%84%D9%86%D9%81%D8%A7%D9%8A%D8%A7%D8%AA.pdf",
+    "sp": "wst"
    },
    {
     "id": "ws-05",
@@ -7551,7 +8203,8 @@
     "source": "ar-eg-waste",
     "source_locator": "بند 4 — شروط تصميم أماكن التخزين، ص 48",
     "source_label": "وزارة البيئة المصرية — إدارة نفايات الرعاية الصحية في مصر، دليل إرشادي 2015",
-    "source_url": "https://edaegypt.gov.eg/media/qbfk2zun/%D8%A7%D9%84%D8%AF%D9%84%D9%8A%D9%84-%D8%A7%D9%84%D8%AE%D8%A7%D8%B5-%D8%A8%D8%A7%D8%AF%D8%A7%D8%B1%D8%A9-%D8%A7%D9%84%D9%86%D9%81%D8%A7%D9%8A%D8%A7%D8%AA.pdf"
+    "source_url": "https://edaegypt.gov.eg/media/qbfk2zun/%D8%A7%D9%84%D8%AF%D9%84%D9%8A%D9%84-%D8%A7%D9%84%D8%AE%D8%A7%D8%B5-%D8%A8%D8%A7%D8%AF%D8%A7%D8%B1%D8%A9-%D8%A7%D9%84%D9%86%D9%81%D8%A7%D9%8A%D8%A7%D8%AA.pdf",
+    "sp": "wst"
    },
    {
     "id": "ws-06",
@@ -7579,7 +8232,8 @@
     "source": "ar-eg-waste",
     "source_locator": "بند 5 — دورة النفايات داخل المستشفى، ص 48",
     "source_label": "وزارة البيئة المصرية — إدارة نفايات الرعاية الصحية في مصر، دليل إرشادي 2015",
-    "source_url": "https://edaegypt.gov.eg/media/qbfk2zun/%D8%A7%D9%84%D8%AF%D9%84%D9%8A%D9%84-%D8%A7%D9%84%D8%AE%D8%A7%D8%B5-%D8%A8%D8%A7%D8%AF%D8%A7%D8%B1%D8%A9-%D8%A7%D9%84%D9%86%D9%81%D8%A7%D9%8A%D8%A7%D8%AA.pdf"
+    "source_url": "https://edaegypt.gov.eg/media/qbfk2zun/%D8%A7%D9%84%D8%AF%D9%84%D9%8A%D9%84-%D8%A7%D9%84%D8%AE%D8%A7%D8%B5-%D8%A8%D8%A7%D8%AF%D8%A7%D8%B1%D8%A9-%D8%A7%D9%84%D9%86%D9%81%D8%A7%D9%8A%D8%A7%D8%AA.pdf",
+    "sp": "wst"
    },
    {
     "id": "ws-07",
@@ -7607,7 +8261,8 @@
     "source": "ar-eg-waste",
     "source_locator": "بند 4 — التخزين المؤقت، ص 48",
     "source_label": "وزارة البيئة المصرية — إدارة نفايات الرعاية الصحية في مصر، دليل إرشادي 2015",
-    "source_url": "https://edaegypt.gov.eg/media/qbfk2zun/%D8%A7%D9%84%D8%AF%D9%84%D9%8A%D9%84-%D8%A7%D9%84%D8%AE%D8%A7%D8%B5-%D8%A8%D8%A7%D8%AF%D8%A7%D8%B1%D8%A9-%D8%A7%D9%84%D9%86%D9%81%D8%A7%D9%8A%D8%A7%D8%AA.pdf"
+    "source_url": "https://edaegypt.gov.eg/media/qbfk2zun/%D8%A7%D9%84%D8%AF%D9%84%D9%8A%D9%84-%D8%A7%D9%84%D8%AE%D8%A7%D8%B5-%D8%A8%D8%A7%D8%AF%D8%A7%D8%B1%D8%A9-%D8%A7%D9%84%D9%86%D9%81%D8%A7%D9%8A%D8%A7%D8%AA.pdf",
+    "sp": "wst"
    }
   ]
  },
@@ -7649,7 +8304,8 @@
     "source": "ar-ipc-part2",
     "source_locator": "سياسة تنظيف وتطهير البيئة IPC 12، ص 29",
     "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
-    "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf"
+    "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf",
+    "sp": "env"
    },
    {
     "id": "cv-02",
@@ -7677,7 +8333,8 @@
     "source": "ar-ipc-part2",
     "source_locator": "سياسة تنظيف وتطهير البيئة IPC 12، ص 29",
     "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
-    "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf"
+    "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf",
+    "sp": "env"
    },
    {
     "id": "cv-03",
@@ -7705,7 +8362,8 @@
     "source": "ar-ipc-part2",
     "source_locator": "سياسة تنظيف وتطهير البيئة IPC 12، ص 29",
     "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
-    "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf"
+    "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf",
+    "sp": "env"
    },
    {
     "id": "cv-04",
@@ -7733,7 +8391,8 @@
     "source": "ar-ipc-part2",
     "source_locator": "سياسة تنظيف وتطهير البيئة IPC 12، ص 29",
     "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
-    "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf"
+    "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf",
+    "sp": "env"
    },
    {
     "id": "cv-05",
@@ -7761,7 +8420,8 @@
     "source": "ar-ipc-part2",
     "source_locator": "سياسة تنظيف وتطهير البيئة IPC 12، ص 29",
     "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
-    "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf"
+    "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf",
+    "sp": "env"
    },
    {
     "id": "cv-06",
@@ -7789,7 +8449,8 @@
     "source": "ar-ipc-part2",
     "source_locator": "سياسة تنظيف وتطهير البيئة IPC 12، ص 29",
     "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
-    "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf"
+    "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf",
+    "sp": "env"
    },
    {
     "id": "cv-07",
@@ -7817,7 +8478,8 @@
     "source": "ar-ipc-part2",
     "source_locator": "سياسة تنظيف وتطهير البيئة IPC 12، ص 29",
     "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
-    "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf"
+    "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf",
+    "sp": "env"
    },
    {
     "id": "cv-08",
@@ -7845,7 +8507,8 @@
     "source": "ar-ipc-part2",
     "source_locator": "سياسة تنظيف وتطهير البيئة IPC 12 — أدوات النظافة، ص 30",
     "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
-    "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf"
+    "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf",
+    "sp": "env"
    },
    {
     "id": "cv-09",
@@ -7873,7 +8536,8 @@
     "source": "ar-ipc-part2",
     "source_locator": "سياسة تنظيف وتطهير البيئة IPC 12 — طاقم النظافة، ص 29",
     "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
-    "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf"
+    "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf",
+    "sp": "env"
    },
    {
     "id": "cv-10",
@@ -7901,7 +8565,8 @@
     "source": "ar-ipc-part2",
     "source_locator": "سياسة تنظيف وتطهير البيئة IPC 12 — الواقيات الشخصية، ص 30",
     "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
-    "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf"
+    "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf",
+    "sp": "ppe"
    },
    {
     "id": "cv-11",
@@ -7929,7 +8594,8 @@
     "source": "ar-ipc-part2",
     "source_locator": "سياسة تنظيف وتطهير البيئة IPC 12 — الواقيات الشخصية، ص 30",
     "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
-    "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf"
+    "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf",
+    "sp": "ppe"
    },
    {
     "id": "cv-12",
@@ -7957,7 +8623,8 @@
     "source": "ar-ipc-part2",
     "source_locator": "سياسة تنظيف وتطهير البيئة IPC 12 — ملاحظات الواقيات، ص 30",
     "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
-    "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf"
+    "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf",
+    "sp": "ppe"
    }
   ]
  },
@@ -8293,7 +8960,8 @@
     "source": "ar-ipc-part2",
     "source_locator": "سياسة مصرف الدم IPC 16 — توصيات عامة، ص 51",
     "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
-    "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf"
+    "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf",
+    "sp": "env"
    }
   ]
  },
@@ -8363,7 +9031,8 @@
     "source": "programme",
     "source_locator": "",
     "source_label": "بنك أسئلة البرنامج التدريبي للمستشفى (النسخة الأصلية)",
-    "source_url": ""
+    "source_url": "",
+    "sp": "dev"
    },
    {
     "id": "dfm-03",
@@ -8391,7 +9060,8 @@
     "source": "programme",
     "source_locator": "",
     "source_label": "بنك أسئلة البرنامج التدريبي للمستشفى (النسخة الأصلية)",
-    "source_url": ""
+    "source_url": "",
+    "sp": "dev"
    },
    {
     "id": "dfm-04",
@@ -8471,7 +9141,8 @@
     "source": "programme",
     "source_locator": "",
     "source_label": "بنك أسئلة البرنامج التدريبي للمستشفى (النسخة الأصلية)",
-    "source_url": ""
+    "source_url": "",
+    "sp": "resp"
    },
    {
     "id": "dfm-07",
@@ -8571,7 +9242,8 @@
     "source": "programme",
     "source_locator": "",
     "source_label": "بنك أسئلة البرنامج التدريبي للمستشفى (النسخة الأصلية)",
-    "source_url": ""
+    "source_url": "",
+    "sp": "dev"
    },
    {
     "id": "dfm-11",

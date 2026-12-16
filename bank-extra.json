@@ -72,7 +72,8 @@
      "source_locator": "My 5 Moments for Hand Hygiene",
      "source_label": "WHO — Guidelines on Hand Hygiene in Health Care (2009)",
      "source_url": "https://www.who.int/publications/i/item/9789241597906",
-     "origin": "gpt-shared bank item n=4"
+     "origin": "gpt-shared bank item n=4",
+     "sp": "hh"
     },
     {
      "id": "g1-002",
@@ -102,7 +103,8 @@
      "source_locator": "Standard precautions — glove use",
      "source_label": "CDC — Standard Precautions for All Patient Care",
      "source_url": "https://www.cdc.gov/infection-control/hcp/basics/standard-precautions.html",
-     "origin": "gpt-shared bank item n=5"
+     "origin": "gpt-shared bank item n=5",
+     "sp": "ppe"
     },
     {
      "id": "g1-003",
@@ -132,7 +134,8 @@
      "source_locator": "Standard precautions — PPE",
      "source_label": "CDC — Standard Precautions for All Patient Care",
      "source_url": "https://www.cdc.gov/infection-control/hcp/basics/standard-precautions.html",
-     "origin": "gpt-shared bank item n=6"
+     "origin": "gpt-shared bank item n=6",
+     "sp": "ppe"
     },
     {
      "id": "g1-004",
@@ -162,7 +165,8 @@
      "source_locator": "Multi-dose vials — one needle and syringe per entry",
      "source_label": "WHO — Best Practices for Injections and Related Procedures Toolkit",
      "source_url": "https://www.who.int/publications/i/item/9789241599252",
-     "origin": "gpt-shared bank item n=11"
+     "origin": "gpt-shared bank item n=11",
+     "sp": "inj"
     },
     {
      "id": "g1-005",
@@ -192,7 +196,8 @@
      "source_locator": "Environmental cleaning and disinfection",
      "source_label": "CDC — Core Infection Prevention and Control Practices for Safe Healthcare Delivery",
      "source_url": "https://www.cdc.gov/infection-control/hcp/core-practices/",
-     "origin": "gpt-shared bank item n=12"
+     "origin": "gpt-shared bank item n=12",
+     "sp": "env"
     },
     {
      "id": "g1-006",
@@ -222,7 +227,8 @@
      "source_locator": "Reprocessing of reusable medical devices",
      "source_label": "CDC — Core Infection Prevention and Control Practices for Safe Healthcare Delivery",
      "source_url": "https://www.cdc.gov/infection-control/hcp/core-practices/",
-     "origin": "gpt-shared bank item n=13"
+     "origin": "gpt-shared bank item n=13",
+     "sp": "dev"
     },
     {
      "id": "g1-007",
@@ -252,7 +258,8 @@
      "source_locator": "Standard precautions — risk-based PPE selection",
      "source_label": "CDC — Standard Precautions for All Patient Care",
      "source_url": "https://www.cdc.gov/infection-control/hcp/basics/standard-precautions.html",
-     "origin": "gpt-shared bank item n=20"
+     "origin": "gpt-shared bank item n=20",
+     "sp": "ppe"
     },
     {
      "id": "g1-008",
@@ -402,7 +409,8 @@
      "source_locator": "Droplet precautions — definition",
      "source_label": "CDC — Guideline for Isolation Precautions in Healthcare Settings",
      "source_url": "https://www.cdc.gov/infection-control/hcp/isolation-precautions/index.html",
-     "origin": "gpt-shared bank item n=29"
+     "origin": "gpt-shared bank item n=29",
+     "sp": "resp"
     },
     {
      "id": "g1-013",
@@ -672,7 +680,8 @@
      "source_locator": "Multimodal strategy — feedback and reminders",
      "source_label": "WHO — Guidelines on Core Components of Infection Prevention and Control Programmes (2016)",
      "source_url": "https://www.who.int/publications/i/item/9789241549929",
-     "origin": "gpt-shared bank item n=49"
+     "origin": "gpt-shared bank item n=49",
+     "sp": "hh"
     },
     {
      "id": "g1-022",
@@ -732,7 +741,8 @@
      "source_locator": "Reprocessing cycle — overview",
      "source_label": "WHO — Decontamination and Reprocessing of Medical Devices for Health-Care Facilities (2016)",
      "source_url": "https://www.who.int/publications/i/item/9789241549851",
-     "origin": "gpt-shared bank item n=51"
+     "origin": "gpt-shared bank item n=51",
+     "sp": "dev"
     },
     {
      "id": "g1-024",
@@ -762,7 +772,8 @@
      "source_locator": "Spaulding classification",
      "source_label": "CDC — Guideline for Disinfection and Sterilization in Healthcare Facilities",
      "source_url": "https://www.cdc.gov/infection-control/hcp/disinfection-and-sterilization/",
-     "origin": "gpt-shared bank item n=53"
+     "origin": "gpt-shared bank item n=53",
+     "sp": "dev"
     },
     {
      "id": "g1-025",
@@ -792,7 +803,8 @@
      "source_locator": "Levels of disinfection — high-level",
      "source_label": "CDC — Guideline for Disinfection and Sterilization in Healthcare Facilities",
      "source_url": "https://www.cdc.gov/infection-control/hcp/disinfection-and-sterilization/",
-     "origin": "gpt-shared bank item n=60"
+     "origin": "gpt-shared bank item n=60",
+     "sp": "dev"
     },
     {
      "id": "g1-026",
@@ -822,7 +834,8 @@
      "source_locator": "Cleaning — enzymatic detergents",
      "source_label": "CDC — Guideline for Disinfection and Sterilization in Healthcare Facilities",
      "source_url": "https://www.cdc.gov/infection-control/hcp/disinfection-and-sterilization/",
-     "origin": "gpt-shared bank item n=66"
+     "origin": "gpt-shared bank item n=66",
+     "sp": "dev"
     },
     {
      "id": "g1-027",
@@ -852,7 +865,8 @@
      "source_locator": "Cleaning versus disinfection and sterilization",
      "source_label": "CDC — Guideline for Disinfection and Sterilization in Healthcare Facilities",
      "source_url": "https://www.cdc.gov/infection-control/hcp/disinfection-and-sterilization/",
-     "origin": "gpt-shared bank item n=67"
+     "origin": "gpt-shared bank item n=67",
+     "sp": "dev"
     },
     {
      "id": "g1-028",
@@ -882,7 +896,8 @@
      "source_locator": "Cleaning — rinsing",
      "source_label": "WHO — Decontamination and Reprocessing of Medical Devices for Health-Care Facilities (2016)",
      "source_url": "https://www.who.int/publications/i/item/9789241549851",
-     "origin": "gpt-shared bank item n=70"
+     "origin": "gpt-shared bank item n=70",
+     "sp": "dev"
     },
     {
      "id": "g1-029",
@@ -912,7 +927,8 @@
      "source_locator": "Packaging — moisture and dry packs",
      "source_label": "CDC — Guideline for Disinfection and Sterilization in Healthcare Facilities",
      "source_url": "https://www.cdc.gov/infection-control/hcp/disinfection-and-sterilization/",
-     "origin": "gpt-shared bank item n=71"
+     "origin": "gpt-shared bank item n=71",
+     "sp": "dev"
     },
     {
      "id": "g1-030",
@@ -942,7 +958,8 @@
      "source_locator": "Inspection and maintenance of devices",
      "source_label": "WHO — Decontamination and Reprocessing of Medical Devices for Health-Care Facilities (2016)",
      "source_url": "https://www.who.int/publications/i/item/9789241549851",
-     "origin": "gpt-shared bank item n=73"
+     "origin": "gpt-shared bank item n=73",
+     "sp": "dev"
     },
     {
      "id": "g1-031",
@@ -972,7 +989,8 @@
      "source_locator": "Sterilization monitoring — chemical indicators",
      "source_label": "CDC — Guideline for Disinfection and Sterilization in Healthcare Facilities",
      "source_url": "https://www.cdc.gov/infection-control/hcp/disinfection-and-sterilization/",
-     "origin": "gpt-shared bank item n=76"
+     "origin": "gpt-shared bank item n=76",
+     "sp": "dev"
     },
     {
      "id": "g1-032",
@@ -1002,7 +1020,8 @@
      "source_locator": "Sterilization monitoring — internal indicators",
      "source_label": "CDC — Guideline for Disinfection and Sterilization in Healthcare Facilities",
      "source_url": "https://www.cdc.gov/infection-control/hcp/disinfection-and-sterilization/",
-     "origin": "gpt-shared bank item n=77"
+     "origin": "gpt-shared bank item n=77",
+     "sp": "dev"
     },
     {
      "id": "g1-033",
@@ -1032,7 +1051,8 @@
      "source_locator": "Sterilization monitoring — biological indicators",
      "source_label": "CDC — Guideline for Disinfection and Sterilization in Healthcare Facilities",
      "source_url": "https://www.cdc.gov/infection-control/hcp/disinfection-and-sterilization/",
-     "origin": "gpt-shared bank item n=78"
+     "origin": "gpt-shared bank item n=78",
+     "sp": "dev"
     },
     {
      "id": "g1-034",
@@ -1062,7 +1082,8 @@
      "source_locator": "Sterilization monitoring — overview",
      "source_label": "CDC — Guideline for Disinfection and Sterilization in Healthcare Facilities",
      "source_url": "https://www.cdc.gov/infection-control/hcp/disinfection-and-sterilization/",
-     "origin": "gpt-shared bank item n=79"
+     "origin": "gpt-shared bank item n=79",
+     "sp": "dev"
     },
     {
      "id": "g1-035",
@@ -1092,7 +1113,8 @@
      "source_locator": "Sterilization monitoring — failed indicators",
      "source_label": "CDC — Guideline for Disinfection and Sterilization in Healthcare Facilities",
      "source_url": "https://www.cdc.gov/infection-control/hcp/disinfection-and-sterilization/",
-     "origin": "gpt-shared bank item n=81"
+     "origin": "gpt-shared bank item n=81",
+     "sp": "dev"
     },
     {
      "id": "g1-036",
@@ -1122,7 +1144,8 @@
      "source_locator": "Bowie-Dick test — air removal",
      "source_label": "CDC — Guideline for Disinfection and Sterilization in Healthcare Facilities",
      "source_url": "https://www.cdc.gov/infection-control/hcp/disinfection-and-sterilization/",
-     "origin": "gpt-shared bank item n=82"
+     "origin": "gpt-shared bank item n=82",
+     "sp": "dev"
     },
     {
      "id": "g1-037",
@@ -1152,7 +1175,8 @@
      "source_locator": "Bowie-Dick test — failure response",
      "source_label": "CDC — Guideline for Disinfection and Sterilization in Healthcare Facilities",
      "source_url": "https://www.cdc.gov/infection-control/hcp/disinfection-and-sterilization/",
-     "origin": "gpt-shared bank item n=84"
+     "origin": "gpt-shared bank item n=84",
+     "sp": "dev"
     },
     {
      "id": "g1-038",
@@ -1182,7 +1206,8 @@
      "source_locator": "Sterilization load and release",
      "source_label": "WHO — Decontamination and Reprocessing of Medical Devices for Health-Care Facilities (2016)",
      "source_url": "https://www.who.int/publications/i/item/9789241549851",
-     "origin": "gpt-shared bank item n=86"
+     "origin": "gpt-shared bank item n=86",
+     "sp": "dev"
     },
     {
      "id": "g1-039",
@@ -1212,7 +1237,8 @@
      "source_locator": "Traceability and documentation",
      "source_label": "WHO — Decontamination and Reprocessing of Medical Devices for Health-Care Facilities (2016)",
      "source_url": "https://www.who.int/publications/i/item/9789241549851",
-     "origin": "gpt-shared bank item n=88"
+     "origin": "gpt-shared bank item n=88",
+     "sp": "dev"
     },
     {
      "id": "g1-040",
@@ -1242,7 +1268,8 @@
      "source_locator": "Packaging — wet packs",
      "source_label": "CDC — Guideline for Disinfection and Sterilization in Healthcare Facilities",
      "source_url": "https://www.cdc.gov/infection-control/hcp/disinfection-and-sterilization/",
-     "origin": "gpt-shared bank item n=90"
+     "origin": "gpt-shared bank item n=90",
+     "sp": "dev"
     },
     {
      "id": "g1-041",
@@ -1272,7 +1299,8 @@
      "source_locator": "Storage and handling of sterile packs",
      "source_label": "CDC — Guideline for Disinfection and Sterilization in Healthcare Facilities",
      "source_url": "https://www.cdc.gov/infection-control/hcp/disinfection-and-sterilization/",
-     "origin": "gpt-shared bank item n=92"
+     "origin": "gpt-shared bank item n=92",
+     "sp": "dev"
     },
     {
      "id": "g1-042",
@@ -1302,7 +1330,8 @@
      "source_locator": "Cleaning — lumened devices",
      "source_label": "CDC — Guideline for Disinfection and Sterilization in Healthcare Facilities",
      "source_url": "https://www.cdc.gov/infection-control/hcp/disinfection-and-sterilization/",
-     "origin": "gpt-shared bank item n=97"
+     "origin": "gpt-shared bank item n=97",
+     "sp": "dev"
     },
     {
      "id": "g1-043",
@@ -1332,7 +1361,8 @@
      "source_locator": "Water quality in reprocessing",
      "source_label": "WHO — Decontamination and Reprocessing of Medical Devices for Health-Care Facilities (2016)",
      "source_url": "https://www.who.int/publications/i/item/9789241549851",
-     "origin": "gpt-shared bank item n=98"
+     "origin": "gpt-shared bank item n=98",
+     "sp": "dev"
     },
     {
      "id": "g1-044",
@@ -1362,7 +1392,8 @@
      "source_locator": "High-level disinfectants — reuse life",
      "source_label": "CDC — Guideline for Disinfection and Sterilization in Healthcare Facilities",
      "source_url": "https://www.cdc.gov/infection-control/hcp/disinfection-and-sterilization/",
-     "origin": "gpt-shared bank item n=99"
+     "origin": "gpt-shared bank item n=99",
+     "sp": "dev"
     },
     {
      "id": "g1-045",
@@ -1392,7 +1423,8 @@
      "source_locator": "Chemical disinfectants — use conditions",
      "source_label": "CDC — Guideline for Disinfection and Sterilization in Healthcare Facilities",
      "source_url": "https://www.cdc.gov/infection-control/hcp/disinfection-and-sterilization/",
-     "origin": "gpt-shared bank item n=100"
+     "origin": "gpt-shared bank item n=100",
+     "sp": "dev"
     },
     {
      "id": "g2-001",
@@ -1422,7 +1454,8 @@
      "source_locator": "الجزء الثاني — سياسة التعقيم المركزي IPC 11، بند 4.6 (تعريف التعقيم)، ص19",
      "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
      "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf",
-     "origin": "gpt-shared bank item n=101"
+     "origin": "gpt-shared bank item n=101",
+     "sp": "dev"
     },
     {
      "id": "g2-002",
@@ -1452,7 +1485,8 @@
      "source_locator": "الجزء الثاني — IPC 11، بند 4.6.1 (التعقيم بالبخار المضغوط)، ص19",
      "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
      "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf",
-     "origin": "gpt-shared bank item n=102"
+     "origin": "gpt-shared bank item n=102",
+     "sp": "dev"
     },
     {
      "id": "g2-003",
@@ -1482,7 +1516,8 @@
      "source_locator": "الجزء الثاني — IPC 11، بند 4.6.1 والجدول 1 (تأثير البخار على الميكروبات)، ص19 و26",
      "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
      "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf",
-     "origin": "gpt-shared bank item n=103"
+     "origin": "gpt-shared bank item n=103",
+     "sp": "dev"
     },
     {
      "id": "g2-004",
@@ -1512,7 +1547,8 @@
      "source_locator": "الجزء الثاني — IPC 11، بند 4.6.3 (التعقيم الحراري السريع Flash)، ص19",
      "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
      "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf",
-     "origin": "gpt-shared bank item n=108"
+     "origin": "gpt-shared bank item n=108",
+     "sp": "dev"
     },
     {
      "id": "g2-005",
@@ -1542,7 +1578,8 @@
      "source_locator": "الجزء الثاني — IPC 11، بند 4.6.3، ص19",
      "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
      "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf",
-     "origin": "gpt-shared bank item n=109"
+     "origin": "gpt-shared bank item n=109",
+     "sp": "dev"
     },
     {
      "id": "g2-006",
@@ -1572,7 +1609,8 @@
      "source_locator": "الجزء الثاني — IPC 11، بند 4.7 (مؤشرات التعقيم)، ص19",
      "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
      "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf",
-     "origin": "gpt-shared bank item n=114"
+     "origin": "gpt-shared bank item n=114",
+     "sp": "dev"
     },
     {
      "id": "g2-007",
@@ -1602,7 +1640,8 @@
      "source_locator": "الجزء الثاني — IPC 11، بند 5.5.3 (إعادة الأدوات غير النظيفة إلى منطقة إزالة التلوث)، ص25",
      "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
      "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf",
-     "origin": "gpt-shared bank item n=120"
+     "origin": "gpt-shared bank item n=120",
+     "sp": "dev"
     },
     {
      "id": "g2-008",
@@ -1632,7 +1671,8 @@
      "source_locator": "الجزء الثاني — IPC 11، بند 5.4.2 (مواصفات منطقة التخزين المعقم)، ص23",
      "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
      "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf",
-     "origin": "gpt-shared bank item n=121"
+     "origin": "gpt-shared bank item n=121",
+     "sp": "dev"
     },
     {
      "id": "g2-009",
@@ -1662,7 +1702,8 @@
      "source_locator": "الجزء الثاني — IPC 11، بند 5.5.3 (تحديد تاريخ الانتهاء حسب نوع التغليف)، ص25",
      "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
      "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf",
-     "origin": "gpt-shared bank item n=122"
+     "origin": "gpt-shared bank item n=122",
+     "sp": "dev"
     },
     {
      "id": "g2-010",
@@ -1692,7 +1733,8 @@
      "source_locator": "الجزء الثاني — IPC 11، بند 5.5.3 (تفقد الصلاحية والنظافة والثقوب والجفاف)، ص25",
      "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
      "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf",
-     "origin": "gpt-shared bank item n=124"
+     "origin": "gpt-shared bank item n=124",
+     "sp": "dev"
     },
     {
      "id": "g2-011",
@@ -1722,7 +1764,8 @@
      "source_locator": "الجزء الثاني — IPC 11، بند 5.5.3 (تسجيل تاريخ التعقيم واسم الفني)، ص25",
      "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
      "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf",
-     "origin": "gpt-shared bank item n=125"
+     "origin": "gpt-shared bank item n=125",
+     "sp": "dev"
     },
     {
      "id": "g2-012",
@@ -1752,7 +1795,8 @@
      "source_locator": "WHO — Core Components of IPC Programmes (2016), Component 3: IPC education and training",
      "source_label": "WHO — Guidelines on Core Components of Infection Prevention and Control Programmes (2016)",
      "source_url": "https://www.who.int/publications/i/item/9789241549929",
-     "origin": "gpt-shared bank item n=126"
+     "origin": "gpt-shared bank item n=126",
+     "sp": "dev"
     },
     {
      "id": "g2-013",
@@ -1782,7 +1826,8 @@
      "source_locator": "الجزء الثاني — IPC 11، بند 5.3.5 (التهوية)، ص21",
      "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
      "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf",
-     "origin": "gpt-shared bank item n=128"
+     "origin": "gpt-shared bank item n=128",
+     "sp": "dev"
     },
     {
      "id": "g2-014",
@@ -1812,7 +1857,8 @@
      "source_locator": "HICPAC Essential Elements (2016), p.2 — Step 1: Pre-cleaning",
      "source_label": "CDC/HICPAC — العناصر الأساسية لبرنامج إعادة معالجة المناظير المرنة",
      "source_url": "https://www.cdc.gov/hicpac/media/pdfs/essential-elements-508.pdf",
-     "origin": "gpt-shared bank item n=131"
+     "origin": "gpt-shared bank item n=131",
+     "sp": "dev"
     },
     {
      "id": "g2-015",
@@ -1842,7 +1888,8 @@
      "source_locator": "HICPAC Essential Elements (2016), p.2 — Step 2: Leak testing",
      "source_label": "CDC/HICPAC — العناصر الأساسية لبرنامج إعادة معالجة المناظير المرنة",
      "source_url": "https://www.cdc.gov/hicpac/media/pdfs/essential-elements-508.pdf",
-     "origin": "gpt-shared bank item n=133"
+     "origin": "gpt-shared bank item n=133",
+     "sp": "dev"
     },
     {
      "id": "g2-016",
@@ -1872,7 +1919,8 @@
      "source_locator": "HICPAC Essential Elements (2016), p.2 — Step 2: Leak testing",
      "source_label": "CDC/HICPAC — العناصر الأساسية لبرنامج إعادة معالجة المناظير المرنة",
      "source_url": "https://www.cdc.gov/hicpac/media/pdfs/essential-elements-508.pdf",
-     "origin": "gpt-shared bank item n=134"
+     "origin": "gpt-shared bank item n=134",
+     "sp": "dev"
     },
     {
      "id": "g2-017",
@@ -1902,7 +1950,8 @@
      "source_locator": "HICPAC Essential Elements (2016), p.2 — Step 3: Manual cleaning (most critical step)",
      "source_label": "CDC/HICPAC — العناصر الأساسية لبرنامج إعادة معالجة المناظير المرنة",
      "source_url": "https://www.cdc.gov/hicpac/media/pdfs/essential-elements-508.pdf",
-     "origin": "gpt-shared bank item n=135"
+     "origin": "gpt-shared bank item n=135",
+     "sp": "dev"
     },
     {
      "id": "g2-018",
@@ -1932,7 +1981,8 @@
      "source_locator": "HICPAC Essential Elements (2016), p.2 — Step 3: Manual cleaning (brushing and flushing channels)",
      "source_label": "CDC/HICPAC — العناصر الأساسية لبرنامج إعادة معالجة المناظير المرنة",
      "source_url": "https://www.cdc.gov/hicpac/media/pdfs/essential-elements-508.pdf",
-     "origin": "gpt-shared bank item n=136"
+     "origin": "gpt-shared bank item n=136",
+     "sp": "dev"
     },
     {
      "id": "g2-019",
@@ -1962,7 +2012,8 @@
      "source_locator": "HICPAC Essential Elements (2016), p.2 — Step 3: Manual cleaning per manufacturer IFU",
      "source_label": "CDC/HICPAC — العناصر الأساسية لبرنامج إعادة معالجة المناظير المرنة",
      "source_url": "https://www.cdc.gov/hicpac/media/pdfs/essential-elements-508.pdf",
-     "origin": "gpt-shared bank item n=138"
+     "origin": "gpt-shared bank item n=138",
+     "sp": "dev"
     },
     {
      "id": "g2-020",
@@ -1992,7 +2043,8 @@
      "source_locator": "HICPAC Essential Elements (2016), p.2 — Step 3: Manual cleaning per manufacturer IFU",
      "source_label": "CDC/HICPAC — العناصر الأساسية لبرنامج إعادة معالجة المناظير المرنة",
      "source_url": "https://www.cdc.gov/hicpac/media/pdfs/essential-elements-508.pdf",
-     "origin": "gpt-shared bank item n=139"
+     "origin": "gpt-shared bank item n=139",
+     "sp": "dev"
     },
     {
      "id": "g2-021",
@@ -2022,7 +2074,8 @@
      "source_locator": "HICPAC Essential Elements (2016), p.2 — Step 4: Visual inspection",
      "source_label": "CDC/HICPAC — العناصر الأساسية لبرنامج إعادة معالجة المناظير المرنة",
      "source_url": "https://www.cdc.gov/hicpac/media/pdfs/essential-elements-508.pdf",
-     "origin": "gpt-shared bank item n=140"
+     "origin": "gpt-shared bank item n=140",
+     "sp": "dev"
     },
     {
      "id": "g2-022",
@@ -2052,7 +2105,8 @@
      "source_locator": "الجزء الثاني — IPC 11، بند 4.5.3 (مستوى التطهير العالي)، ص19",
      "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
      "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf",
-     "origin": "gpt-shared bank item n=143"
+     "origin": "gpt-shared bank item n=143",
+     "sp": "dev"
     },
     {
      "id": "g2-023",
@@ -2082,7 +2136,8 @@
      "source_locator": "HICPAC Essential Elements (2016), p.2 — Step 5: follow the IFU for the chemical, the endoscope and the reprocessing equipment",
      "source_label": "CDC/HICPAC — العناصر الأساسية لبرنامج إعادة معالجة المناظير المرنة",
      "source_url": "https://www.cdc.gov/hicpac/media/pdfs/essential-elements-508.pdf",
-     "origin": "gpt-shared bank item n=144"
+     "origin": "gpt-shared bank item n=144",
+     "sp": "dev"
     },
     {
      "id": "g2-024",
@@ -2112,7 +2167,8 @@
      "source_locator": "HICPAC Essential Elements (2016), p.5 — Documentation: testing effective concentrations of the disinfectant",
      "source_label": "CDC/HICPAC — العناصر الأساسية لبرنامج إعادة معالجة المناظير المرنة",
      "source_url": "https://www.cdc.gov/hicpac/media/pdfs/essential-elements-508.pdf",
-     "origin": "gpt-shared bank item n=146"
+     "origin": "gpt-shared bank item n=146",
+     "sp": "dev"
     },
     {
      "id": "g2-025",
@@ -2142,7 +2198,8 @@
      "source_locator": "HICPAC Essential Elements (2016), p.2 Step 5 وp.5 (AER ضمن معدات إعادة المعالجة)",
      "source_label": "CDC/HICPAC — العناصر الأساسية لبرنامج إعادة معالجة المناظير المرنة",
      "source_url": "https://www.cdc.gov/hicpac/media/pdfs/essential-elements-508.pdf",
-     "origin": "gpt-shared bank item n=149"
+     "origin": "gpt-shared bank item n=149",
+     "sp": "dev"
     },
     {
      "id": "g2-026",
@@ -2172,7 +2229,8 @@
      "source_locator": "HICPAC Essential Elements (2016), p.5 — investigation of process and equipment failures",
      "source_label": "CDC/HICPAC — العناصر الأساسية لبرنامج إعادة معالجة المناظير المرنة",
      "source_url": "https://www.cdc.gov/hicpac/media/pdfs/essential-elements-508.pdf",
-     "origin": "gpt-shared bank item n=150"
+     "origin": "gpt-shared bank item n=150",
+     "sp": "dev"
     },
     {
      "id": "g2-027",
@@ -2202,7 +2260,8 @@
      "source_locator": "CDC — Guideline for Disinfection and Sterilization: endoscope HLD and rinse step per manufacturer instructions",
      "source_label": "CDC — Guideline for Disinfection and Sterilization in Healthcare Facilities",
      "source_url": "https://www.cdc.gov/infection-control/hcp/disinfection-and-sterilization/",
-     "origin": "gpt-shared bank item n=151"
+     "origin": "gpt-shared bank item n=151",
+     "sp": "dev"
     },
     {
      "id": "g2-028",
@@ -2232,7 +2291,8 @@
      "source_locator": "HICPAC Essential Elements (2016), p.2 — Step 6: Storage (promotes drying, prevents recontamination)",
      "source_label": "CDC/HICPAC — العناصر الأساسية لبرنامج إعادة معالجة المناظير المرنة",
      "source_url": "https://www.cdc.gov/hicpac/media/pdfs/essential-elements-508.pdf",
-     "origin": "gpt-shared bank item n=152"
+     "origin": "gpt-shared bank item n=152",
+     "sp": "dev"
     },
     {
      "id": "g2-029",
@@ -2262,7 +2322,8 @@
      "source_locator": "HICPAC Essential Elements (2016), p.2 — Step 6: Storage (drying) وp.5 (following manufacturer IFU)",
      "source_label": "CDC/HICPAC — العناصر الأساسية لبرنامج إعادة معالجة المناظير المرنة",
      "source_url": "https://www.cdc.gov/hicpac/media/pdfs/essential-elements-508.pdf",
-     "origin": "gpt-shared bank item n=153"
+     "origin": "gpt-shared bank item n=153",
+     "sp": "dev"
     },
     {
      "id": "g2-030",
@@ -2292,7 +2353,8 @@
      "source_locator": "HICPAC Essential Elements (2016), p.2 — Step 6: Storage",
      "source_label": "CDC/HICPAC — العناصر الأساسية لبرنامج إعادة معالجة المناظير المرنة",
      "source_url": "https://www.cdc.gov/hicpac/media/pdfs/essential-elements-508.pdf",
-     "origin": "gpt-shared bank item n=154"
+     "origin": "gpt-shared bank item n=154",
+     "sp": "dev"
     },
     {
      "id": "g2-031",
@@ -2322,7 +2384,8 @@
      "source_locator": "HICPAC Essential Elements (2016), p.2 — Step 6: Storage (preventing recontamination)",
      "source_label": "CDC/HICPAC — العناصر الأساسية لبرنامج إعادة معالجة المناظير المرنة",
      "source_url": "https://www.cdc.gov/hicpac/media/pdfs/essential-elements-508.pdf",
-     "origin": "gpt-shared bank item n=155"
+     "origin": "gpt-shared bank item n=155",
+     "sp": "dev"
     },
     {
      "id": "g2-032",
@@ -2352,7 +2415,8 @@
      "source_locator": "CDC — Guideline for Disinfection and Sterilization: critical items (Spaulding) require sterilization",
      "source_label": "CDC — Guideline for Disinfection and Sterilization in Healthcare Facilities",
      "source_url": "https://www.cdc.gov/infection-control/hcp/disinfection-and-sterilization/",
-     "origin": "gpt-shared bank item n=156"
+     "origin": "gpt-shared bank item n=156",
+     "sp": "dev"
     },
     {
      "id": "g2-033",
@@ -2382,7 +2446,8 @@
      "source_locator": "HICPAC Essential Elements (2016), p.5 — Documentation and record retention",
      "source_label": "CDC/HICPAC — العناصر الأساسية لبرنامج إعادة معالجة المناظير المرنة",
      "source_url": "https://www.cdc.gov/hicpac/media/pdfs/essential-elements-508.pdf",
-     "origin": "gpt-shared bank item n=158"
+     "origin": "gpt-shared bank item n=158",
+     "sp": "dev"
     },
     {
      "id": "g2-034",
@@ -2412,7 +2477,8 @@
      "source_locator": "HICPAC Essential Elements (2016), p.5 — Investigation of critical or potentially critical events",
      "source_label": "CDC/HICPAC — العناصر الأساسية لبرنامج إعادة معالجة المناظير المرنة",
      "source_url": "https://www.cdc.gov/hicpac/media/pdfs/essential-elements-508.pdf",
-     "origin": "gpt-shared bank item n=159"
+     "origin": "gpt-shared bank item n=159",
+     "sp": "dev"
     },
     {
      "id": "g2-035",
@@ -2532,7 +2598,8 @@
      "source_locator": "CDC — Standard Precautions: glove integrity and changing gloves during patient care",
      "source_label": "CDC — Standard Precautions for All Patient Care",
      "source_url": "https://www.cdc.gov/infection-control/hcp/basics/standard-precautions.html",
-     "origin": "gpt-shared bank item n=166"
+     "origin": "gpt-shared bank item n=166",
+     "sp": "ppe"
     },
     {
      "id": "g2-039",
@@ -2562,7 +2629,8 @@
      "source_locator": "WHO — Global Guidelines for the Prevention of Surgical Site Infection (2016): glove use in the OR",
      "source_label": "WHO — Global Guidelines for the Prevention of Surgical Site Infection (2018)",
      "source_url": "https://www.who.int/publications/i/item/9789241550475",
-     "origin": "gpt-shared bank item n=167"
+     "origin": "gpt-shared bank item n=167",
+     "sp": "ppe"
     },
     {
      "id": "g2-040",
@@ -2592,7 +2660,8 @@
      "source_locator": "CDC — Guidelines for Environmental Infection Control: cleaning and decontaminating spills of blood and body fluids",
      "source_label": "CDC — Guidelines for Environmental Infection Control in Health-Care Facilities",
      "source_url": "https://www.cdc.gov/infection-control/hcp/environmental-control/index.html",
-     "origin": "gpt-shared bank item n=169"
+     "origin": "gpt-shared bank item n=169",
+     "sp": "env"
     },
     {
      "id": "g2-041",
@@ -2802,7 +2871,8 @@
      "source_locator": "CDC — Standard Precautions: sharps injury prevention and post-exposure follow-up",
      "source_label": "CDC — Standard Precautions for All Patient Care",
      "source_url": "https://www.cdc.gov/infection-control/hcp/basics/standard-precautions.html",
-     "origin": "gpt-shared bank item n=186"
+     "origin": "gpt-shared bank item n=186",
+     "sp": "inj"
     },
     {
      "id": "g2-048",
@@ -3792,7 +3862,8 @@
      "source_locator": "CDC — Core Infection Prevention and Control Practices: glove use and hand hygiene",
      "source_label": "CDC — Core Infection Prevention and Control Practices for Safe Healthcare Delivery",
      "source_url": "https://www.cdc.gov/infection-control/hcp/core-practices/",
-     "origin": "gpt-shared bank item n=253"
+     "origin": "gpt-shared bank item n=253",
+     "sp": "ppe"
     },
     {
      "id": "g3-029",
@@ -4362,7 +4433,8 @@
      "source_locator": "WHO — Core Components of IPC Programmes: multimodal improvement and monitoring with feedback",
      "source_label": "WHO — Guidelines on Core Components of Infection Prevention and Control Programmes (2016)",
      "source_url": "https://www.who.int/publications/i/item/9789241549929",
-     "origin": "gpt-shared bank item n=279"
+     "origin": "gpt-shared bank item n=279",
+     "sp": "hh"
     },
     {
      "id": "g3-048",
@@ -4542,7 +4614,8 @@
      "source_locator": "CDC — Guideline for Isolation Precautions: respiratory hygiene / cough etiquette",
      "source_label": "CDC — Guideline for Isolation Precautions in Healthcare Settings",
      "source_url": "https://www.cdc.gov/infection-control/hcp/isolation-precautions/index.html",
-     "origin": "gpt-shared bank item n=287"
+     "origin": "gpt-shared bank item n=287",
+     "sp": "resp"
     },
     {
      "id": "g3-054",
@@ -4752,7 +4825,8 @@
      "source_locator": "CDC — Guidelines for Environmental Infection Control: noncritical patient-care equipment between patients",
      "source_label": "CDC — Guidelines for Environmental Infection Control in Health-Care Facilities",
      "source_url": "https://www.cdc.gov/infection-control/hcp/environmental-control/index.html",
-     "origin": "gpt-shared bank item n=296"
+     "origin": "gpt-shared bank item n=296",
+     "sp": "env"
     },
     {
      "id": "g3-061",
@@ -4782,7 +4856,8 @@
      "source_locator": "CDC — Guidelines for Environmental Infection Control: cleaning and disinfection of patient beds between occupants",
      "source_label": "CDC — Guidelines for Environmental Infection Control in Health-Care Facilities",
      "source_url": "https://www.cdc.gov/infection-control/hcp/environmental-control/index.html",
-     "origin": "gpt-shared bank item n=297"
+     "origin": "gpt-shared bank item n=297",
+     "sp": "env"
     },
     {
      "id": "g4-001",
@@ -4812,7 +4887,8 @@
      "source_locator": "WHO — Safe Management of Wastes from Health-Care Activities: segregation at the point of generation",
      "source_label": "WHO — Safe Management of Wastes from Health-Care Activities, 2nd ed. (2014)",
      "source_url": "https://www.who.int/publications/i/item/9789241548564",
-     "origin": "gpt-shared bank item n=301"
+     "origin": "gpt-shared bank item n=301",
+     "sp": "wst"
     },
     {
      "id": "g4-002",
@@ -5082,7 +5158,8 @@
      "source_locator": "CDC — Dental Infection Control: Sterilization and Disinfection (reusable attachments)",
      "source_label": "CDC — ملخص مكافحة العدوى في طب الأسنان: التعقيم والتطهير",
      "source_url": "https://www.cdc.gov/dental-infection-control/hcp/summary/sterilization-disinfection.html",
-     "origin": "gpt-shared bank item n=317"
+     "origin": "gpt-shared bank item n=317",
+     "sp": "inj"
     },
     {
      "id": "g4-011",
@@ -5172,7 +5249,8 @@
      "source_locator": "CDC — Guidelines for Environmental Infection Control: high-touch surfaces in patient-care areas",
      "source_label": "CDC — Guidelines for Environmental Infection Control in Health-Care Facilities",
      "source_url": "https://www.cdc.gov/infection-control/hcp/environmental-control/index.html",
-     "origin": "gpt-shared bank item n=325"
+     "origin": "gpt-shared bank item n=325",
+     "sp": "env"
     },
     {
      "id": "g4-014",
@@ -5202,7 +5280,8 @@
      "source_locator": "CDC — Guidelines for Environmental Infection Control: barrier protection of clinical surfaces",
      "source_label": "CDC — Guidelines for Environmental Infection Control in Health-Care Facilities",
      "source_url": "https://www.cdc.gov/infection-control/hcp/environmental-control/index.html",
-     "origin": "gpt-shared bank item n=326"
+     "origin": "gpt-shared bank item n=326",
+     "sp": "env"
     },
     {
      "id": "g4-015",
@@ -5232,7 +5311,8 @@
      "source_locator": "CDC — Guidelines for Environmental Infection Control: using disinfectants at label concentration and contact time",
      "source_label": "CDC — Guidelines for Environmental Infection Control in Health-Care Facilities",
      "source_url": "https://www.cdc.gov/infection-control/hcp/environmental-control/index.html",
-     "origin": "gpt-shared bank item n=328"
+     "origin": "gpt-shared bank item n=328",
+     "sp": "env"
     },
     {
      "id": "g4-016",
@@ -5292,7 +5372,8 @@
      "source_locator": "CDC — Dental Infection Control: Sterilization and Disinfection (reusable syringes)",
      "source_label": "CDC — ملخص مكافحة العدوى في طب الأسنان: التعقيم والتطهير",
      "source_url": "https://www.cdc.gov/dental-infection-control/hcp/summary/sterilization-disinfection.html",
-     "origin": "gpt-shared bank item n=331"
+     "origin": "gpt-shared bank item n=331",
+     "sp": "inj"
     },
     {
      "id": "g4-018",
@@ -5562,7 +5643,8 @@
      "source_locator": "WHO — Laboratory Biosafety Manual, 4th ed.: safe handling of specimens and aerosol avoidance",
      "source_label": "WHO — Laboratory Biosafety Manual, 4th edition (2020)",
      "source_url": "https://www.who.int/publications/i/item/9789240011311",
-     "origin": "gpt-shared bank item n=343"
+     "origin": "gpt-shared bank item n=343",
+     "sp": "resp"
     },
     {
      "id": "g4-027",
@@ -5682,7 +5764,8 @@
      "source_locator": "WHO — Laboratory Biosafety Manual, 4th ed.: spills inside the biological safety cabinet",
      "source_label": "WHO — Laboratory Biosafety Manual, 4th edition (2020)",
      "source_url": "https://www.who.int/publications/i/item/9789240011311",
-     "origin": "gpt-shared bank item n=348"
+     "origin": "gpt-shared bank item n=348",
+     "sp": "env"
     },
     {
      "id": "g4-031",
@@ -5772,7 +5855,8 @@
      "source_locator": "CDC — Standard Precautions: management of blood exposure to mucous membranes",
      "source_label": "CDC — Standard Precautions for All Patient Care",
      "source_url": "https://www.cdc.gov/infection-control/hcp/basics/standard-precautions.html",
-     "origin": "gpt-shared bank item n=352"
+     "origin": "gpt-shared bank item n=352",
+     "sp": "resp"
     },
     {
      "id": "g4-034",
@@ -5892,7 +5976,8 @@
      "source_locator": "CDC — Core Infection Prevention and Control Practices: glove use and hand hygiene",
      "source_label": "CDC — Core Infection Prevention and Control Practices for Safe Healthcare Delivery",
      "source_url": "https://www.cdc.gov/infection-control/hcp/core-practices/",
-     "origin": "gpt-shared bank item n=358"
+     "origin": "gpt-shared bank item n=358",
+     "sp": "ppe"
     },
     {
      "id": "g4-038",
@@ -6102,7 +6187,8 @@
      "source_locator": "WHO — Safe Management of Wastes from Health-Care Activities: microbiological waste",
      "source_label": "WHO — Safe Management of Wastes from Health-Care Activities, 2nd ed. (2014)",
      "source_url": "https://www.who.int/publications/i/item/9789241548564",
-     "origin": "gpt-shared bank item n=368"
+     "origin": "gpt-shared bank item n=368",
+     "sp": "wst"
     },
     {
      "id": "g4-045",
@@ -6252,7 +6338,8 @@
      "source_locator": "CDC — Standard Precautions: sharps container fill level and replacement",
      "source_label": "CDC — Standard Precautions for All Patient Care",
      "source_url": "https://www.cdc.gov/infection-control/hcp/basics/standard-precautions.html",
-     "origin": "gpt-shared bank item n=390"
+     "origin": "gpt-shared bank item n=390",
+     "sp": "inj"
     },
     {
      "id": "g4-050",
@@ -6552,7 +6639,8 @@
      "source_locator": "CDC — Guidelines for Environmental Infection Control: handling contaminated linen",
      "source_label": "CDC — Guidelines for Environmental Infection Control in Health-Care Facilities",
      "source_url": "https://www.cdc.gov/infection-control/hcp/environmental-control/index.html",
-     "origin": "gpt-shared bank item n=429"
+     "origin": "gpt-shared bank item n=429",
+     "sp": "tex"
     },
     {
      "id": "g5-010",
@@ -6702,7 +6790,8 @@
      "source_locator": "CDC — Core Infection Prevention and Control Practices: hand hygiene and equipment cleaning",
      "source_label": "CDC — Core Infection Prevention and Control Practices for Safe Healthcare Delivery",
      "source_url": "https://www.cdc.gov/infection-control/hcp/core-practices/",
-     "origin": "gpt-shared bank item n=436"
+     "origin": "gpt-shared bank item n=436",
+     "sp": "pp"
     },
     {
      "id": "g5-015",
@@ -7242,7 +7331,8 @@
      "source_locator": "CDC — Guideline for Disinfection and Sterilization: probe covers do not replace required reprocessing",
      "source_label": "CDC — Guideline for Disinfection and Sterilization in Healthcare Facilities",
      "source_url": "https://www.cdc.gov/infection-control/hcp/disinfection-and-sterilization/",
-     "origin": "gpt-shared bank item n=494"
+     "origin": "gpt-shared bank item n=494",
+     "sp": "dev"
     },
     {
      "id": "g5-033",
@@ -7452,7 +7542,8 @@
      "source_locator": "WHO — Best Practices for Injections: single-use supplies for each patient",
      "source_label": "WHO — Best Practices for Injections and Related Procedures Toolkit",
      "source_url": "https://www.who.int/publications/i/item/9789241599252",
-     "origin": "gpt-shared bank item n=504"
+     "origin": "gpt-shared bank item n=504",
+     "sp": "inj"
     },
     {
      "id": "g6-002",
@@ -7632,7 +7723,8 @@
      "source_locator": "CDC — Guidelines for Environmental Infection Control: blood spill decontamination",
      "source_label": "CDC — Guidelines for Environmental Infection Control in Health-Care Facilities",
      "source_url": "https://www.cdc.gov/infection-control/hcp/environmental-control/index.html",
-     "origin": "gpt-shared bank item n=542"
+     "origin": "gpt-shared bank item n=542",
+     "sp": "env"
     },
     {
      "id": "g6-008",
@@ -7662,7 +7754,8 @@
      "source_locator": "CDC — Core Infection Prevention and Control Practices: glove removal, hand hygiene and surface cleaning",
      "source_label": "CDC — Core Infection Prevention and Control Practices for Safe Healthcare Delivery",
      "source_url": "https://www.cdc.gov/infection-control/hcp/core-practices/",
-     "origin": "gpt-shared bank item n=543"
+     "origin": "gpt-shared bank item n=543",
+     "sp": "ppe"
     },
     {
      "id": "g6-009",
@@ -7752,7 +7845,8 @@
      "source_locator": "WHO — Best Practices for Injections: designated clean preparation area",
      "source_label": "WHO — Best Practices for Injections and Related Procedures Toolkit",
      "source_url": "https://www.who.int/publications/i/item/9789241599252",
-     "origin": "gpt-shared bank item n=552"
+     "origin": "gpt-shared bank item n=552",
+     "sp": "dev"
     },
     {
      "id": "g6-012",
@@ -7782,7 +7876,8 @@
      "source_locator": "WHO — Best Practices for Injections: clean preparation away from contamination sources",
      "source_label": "WHO — Best Practices for Injections and Related Procedures Toolkit",
      "source_url": "https://www.who.int/publications/i/item/9789241599252",
-     "origin": "gpt-shared bank item n=554"
+     "origin": "gpt-shared bank item n=554",
+     "sp": "dev"
     },
     {
      "id": "g6-013",
@@ -7812,7 +7907,8 @@
      "source_locator": "WHO — Best Practices for Injections: storage of multi-dose vials",
      "source_label": "WHO — Best Practices for Injections and Related Procedures Toolkit",
      "source_url": "https://www.who.int/publications/i/item/9789241599252",
-     "origin": "gpt-shared bank item n=558"
+     "origin": "gpt-shared bank item n=558",
+     "sp": "dev"
     },
     {
      "id": "g6-014",
@@ -7842,7 +7938,8 @@
      "source_locator": "WHO — Best Practices for Injections: expiry of opened multi-dose vials",
      "source_label": "WHO — Best Practices for Injections and Related Procedures Toolkit",
      "source_url": "https://www.who.int/publications/i/item/9789241599252",
-     "origin": "gpt-shared bank item n=559"
+     "origin": "gpt-shared bank item n=559",
+     "sp": "dev"
     },
     {
      "id": "g6-015",
@@ -7872,7 +7969,8 @@
      "source_locator": "WHO — Best Practices for Injections: single-dose vials are for one patient only",
      "source_label": "WHO — Best Practices for Injections and Related Procedures Toolkit",
      "source_url": "https://www.who.int/publications/i/item/9789241599252",
-     "origin": "gpt-shared bank item n=560"
+     "origin": "gpt-shared bank item n=560",
+     "sp": "dev"
     },
     {
      "id": "g6-016",
@@ -7902,7 +8000,8 @@
      "source_locator": "WHO — Best Practices for Injections: check solutions before use and discard if abnormal",
      "source_label": "WHO — Best Practices for Injections and Related Procedures Toolkit",
      "source_url": "https://www.who.int/publications/i/item/9789241599252",
-     "origin": "gpt-shared bank item n=562"
+     "origin": "gpt-shared bank item n=562",
+     "sp": "dev"
     },
     {
      "id": "g6-017",
@@ -7932,7 +8031,8 @@
      "source_locator": "WHO — Best Practices for Injections: discard leaking or damaged fluid containers",
      "source_label": "WHO — Best Practices for Injections and Related Procedures Toolkit",
      "source_url": "https://www.who.int/publications/i/item/9789241599252",
-     "origin": "gpt-shared bank item n=563"
+     "origin": "gpt-shared bank item n=563",
+     "sp": "dev"
     },
     {
      "id": "g6-018",
@@ -7962,7 +8062,8 @@
      "source_locator": "WHO — Best Practices for Injections: sterile single-use administration sets",
      "source_label": "WHO — Best Practices for Injections and Related Procedures Toolkit",
      "source_url": "https://www.who.int/publications/i/item/9789241599252",
-     "origin": "gpt-shared bank item n=564"
+     "origin": "gpt-shared bank item n=564",
+     "sp": "dev"
     },
     {
      "id": "g6-019",
@@ -7992,7 +8093,8 @@
      "source_locator": "WHO — Best Practices for Injections: managing contaminated or disconnected connections",
      "source_label": "WHO — Best Practices for Injections and Related Procedures Toolkit",
      "source_url": "https://www.who.int/publications/i/item/9789241599252",
-     "origin": "gpt-shared bank item n=567"
+     "origin": "gpt-shared bank item n=567",
+     "sp": "dev"
     },
     {
      "id": "g6-020",
@@ -8022,7 +8124,8 @@
      "source_locator": "WHO — Best Practices for Injections: expired medicines must not be used",
      "source_label": "WHO — Best Practices for Injections and Related Procedures Toolkit",
      "source_url": "https://www.who.int/publications/i/item/9789241599252",
-     "origin": "gpt-shared bank item n=575"
+     "origin": "gpt-shared bank item n=575",
+     "sp": "dev"
     },
     {
      "id": "g6-021",
@@ -8052,7 +8155,8 @@
      "source_locator": "WHO — Core Components of IPC Programmes: documentation and traceability",
      "source_label": "WHO — Guidelines on Core Components of Infection Prevention and Control Programmes (2016)",
      "source_url": "https://www.who.int/publications/i/item/9789241549929",
-     "origin": "gpt-shared bank item n=576"
+     "origin": "gpt-shared bank item n=576",
+     "sp": "dev"
     },
     {
      "id": "g6-022",
@@ -8082,7 +8186,8 @@
      "source_locator": "CDC — Guidelines for Environmental Infection Control: cleaning work surfaces before reuse",
      "source_label": "CDC — Guidelines for Environmental Infection Control in Health-Care Facilities",
      "source_url": "https://www.cdc.gov/infection-control/hcp/environmental-control/index.html",
-     "origin": "gpt-shared bank item n=578"
+     "origin": "gpt-shared bank item n=578",
+     "sp": "dev"
     },
     {
      "id": "g6-023",
@@ -8622,7 +8727,8 @@
      "source_locator": "الجزء الثاني — سياسة المطبخ IPC 14 (إدارة النفايات)",
      "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
      "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf",
-     "origin": "gpt-shared bank item n=606"
+     "origin": "gpt-shared bank item n=606",
+     "sp": "wst"
     },
     {
      "id": "g7-007",
@@ -8726,7 +8832,8 @@
       "u19",
       "u21",
       "u22"
-     ]
+     ],
+     "sp": "tex"
     },
     {
      "id": "g7-010",
@@ -8770,7 +8877,8 @@
       "u19",
       "u21",
       "u22"
-     ]
+     ],
+     "sp": "tex"
     },
     {
      "id": "g7-011",
@@ -8814,7 +8922,8 @@
       "u19",
       "u21",
       "u22"
-     ]
+     ],
+     "sp": "tex"
     },
     {
      "id": "g7-012",
@@ -8858,7 +8967,8 @@
       "u19",
       "u21",
       "u22"
-     ]
+     ],
+     "sp": "tex"
     },
     {
      "id": "g7-013",
@@ -8888,7 +8998,8 @@
      "source_locator": "الجزء الثاني — سياسة المغسلة IPC 13 (هدف الغسل)",
      "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
      "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf",
-     "origin": "gpt-shared bank item n=622"
+     "origin": "gpt-shared bank item n=622",
+     "sp": "tex"
     },
     {
      "id": "g7-014",
@@ -8918,7 +9029,8 @@
      "source_locator": "الجزء الثاني — سياسة المغسلة IPC 13 (فعالية دورة الغسل)",
      "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
      "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf",
-     "origin": "gpt-shared bank item n=623"
+     "origin": "gpt-shared bank item n=623",
+     "sp": "tex"
     },
     {
      "id": "g7-015",
@@ -8948,7 +9060,8 @@
      "source_locator": "الجزء الثاني — سياسة المغسلة IPC 13 (استخدام المطهرات)",
      "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
      "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf",
-     "origin": "gpt-shared bank item n=624"
+     "origin": "gpt-shared bank item n=624",
+     "sp": "tex"
     },
     {
      "id": "g7-016",
@@ -8978,7 +9091,8 @@
      "source_locator": "الجزء الثاني — سياسة المغسلة IPC 13 (التجفيف قبل التخزين)",
      "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
      "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf",
-     "origin": "gpt-shared bank item n=625"
+     "origin": "gpt-shared bank item n=625",
+     "sp": "tex"
     },
     {
      "id": "g7-017",
@@ -9008,7 +9122,8 @@
      "source_locator": "الجزء الثاني — سياسة المغسلة IPC 13 (المفروشات التالفة)",
      "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
      "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf",
-     "origin": "gpt-shared bank item n=626"
+     "origin": "gpt-shared bank item n=626",
+     "sp": "tex"
     },
     {
      "id": "g7-018",
@@ -9052,7 +9167,8 @@
       "u19",
       "u21",
       "u22"
-     ]
+     ],
+     "sp": "tex"
     },
     {
      "id": "g7-019",
@@ -9082,7 +9198,8 @@
      "source_locator": "الجزء الثاني — سياسة المغسلة IPC 13 (المفروشات الملوثة كيميائيًا)",
      "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
      "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf",
-     "origin": "gpt-shared bank item n=630"
+     "origin": "gpt-shared bank item n=630",
+     "sp": "tex"
     },
     {
      "id": "g7-020",
@@ -9112,7 +9229,8 @@
      "source_locator": "الجزء الثاني — سياسة المغسلة IPC 13 (مخزن المفروشات النظيفة)",
      "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
      "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf",
-     "origin": "gpt-shared bank item n=631"
+     "origin": "gpt-shared bank item n=631",
+     "sp": "tex"
     },
     {
      "id": "g7-021",
@@ -9142,7 +9260,8 @@
      "source_locator": "الجزء الثاني — سياسة المغسلة IPC 13 (فحص المخزون)",
      "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
      "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf",
-     "origin": "gpt-shared bank item n=632"
+     "origin": "gpt-shared bank item n=632",
+     "sp": "tex"
     },
     {
      "id": "g7-022",
@@ -9172,7 +9291,8 @@
      "source_locator": "الجزء الثاني — سياسة المغسلة IPC 13 (ترتيب التخزين)",
      "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
      "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf",
-     "origin": "gpt-shared bank item n=633"
+     "origin": "gpt-shared bank item n=633",
+     "sp": "tex"
     },
     {
      "id": "g7-023",
@@ -9216,7 +9336,8 @@
       "u19",
       "u21",
       "u22"
-     ]
+     ],
+     "sp": "tex"
     },
     {
      "id": "g7-024",
@@ -9246,7 +9367,8 @@
      "source_locator": "الجزء الثاني — سياسة المغسلة IPC 13 (التوثيق)",
      "source_label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
      "source_url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf",
-     "origin": "gpt-shared bank item n=638"
+     "origin": "gpt-shared bank item n=638",
+     "sp": "tex"
     },
     {
      "id": "g7-025",
@@ -9876,7 +9998,8 @@
      "source_locator": "WHO — Safe Management of Wastes from Health-Care Activities: segregation and disposal",
      "source_label": "WHO — Safe Management of Wastes from Health-Care Activities, 2nd ed. (2014)",
      "source_url": "https://www.who.int/publications/i/item/9789241548564",
-     "origin": "gpt-shared bank item n=754"
+     "origin": "gpt-shared bank item n=754",
+     "sp": "wst"
     },
     {
      "id": "g8-015",
@@ -9996,7 +10119,8 @@
      "source_locator": "WHO — Best Practices for Injections: maintaining sterility of injection equipment",
      "source_label": "WHO — Best Practices for Injections and Related Procedures Toolkit",
      "source_url": "https://www.who.int/publications/i/item/9789241599252",
-     "origin": "gpt-shared bank item n=765"
+     "origin": "gpt-shared bank item n=765",
+     "sp": "dev"
     },
     {
      "id": "g8-019",
@@ -10026,7 +10150,8 @@
      "source_locator": "CDC — Guideline for Disinfection and Sterilization: sterile instruments for invasive procedures",
      "source_label": "CDC — Guideline for Disinfection and Sterilization in Healthcare Facilities",
      "source_url": "https://www.cdc.gov/infection-control/hcp/disinfection-and-sterilization/",
-     "origin": "gpt-shared bank item n=772"
+     "origin": "gpt-shared bank item n=772",
+     "sp": "dev"
     },
     {
      "id": "g8-020",
@@ -10056,7 +10181,8 @@
      "source_locator": "CDC — Guidelines for Environmental Infection Control: bloodborne pathogen risk from shared lancing devices",
      "source_label": "CDC — Guidelines for Environmental Infection Control in Health-Care Facilities",
      "source_url": "https://www.cdc.gov/infection-control/hcp/environmental-control/index.html",
-     "origin": "gpt-shared bank item n=777"
+     "origin": "gpt-shared bank item n=777",
+     "sp": "dev"
     },
     {
      "id": "g8-021",
@@ -10086,7 +10212,8 @@
      "source_locator": "WHO — Safe Management of Wastes from Health-Care Activities: waste segregation",
      "source_label": "WHO — Safe Management of Wastes from Health-Care Activities, 2nd ed. (2014)",
      "source_url": "https://www.who.int/publications/i/item/9789241548564",
-     "origin": "gpt-shared bank item n=791"
+     "origin": "gpt-shared bank item n=791",
+     "sp": "wst"
     },
     {
      "id": "g8-022",
@@ -10116,7 +10243,8 @@
      "source_locator": "WHO — Safe Management of Wastes from Health-Care Activities: mixed waste is managed as hazardous",
      "source_label": "WHO — Safe Management of Wastes from Health-Care Activities, 2nd ed. (2014)",
      "source_url": "https://www.who.int/publications/i/item/9789241548564",
-     "origin": "gpt-shared bank item n=795"
+     "origin": "gpt-shared bank item n=795",
+     "sp": "wst"
     },
     {
      "id": "g8-023",
@@ -10146,7 +10274,8 @@
      "source_locator": "WHO — Safe Management of Wastes from Health-Care Activities: bag sealing and handling",
      "source_label": "WHO — Safe Management of Wastes from Health-Care Activities, 2nd ed. (2014)",
      "source_url": "https://www.who.int/publications/i/item/9789241548564",
-     "origin": "gpt-shared bank item n=796"
+     "origin": "gpt-shared bank item n=796",
+     "sp": "wst"
     },
     {
      "id": "g8-024",
@@ -10176,7 +10305,8 @@
      "source_locator": "WHO — Safe Management of Wastes from Health-Care Activities: waste transport equipment",
      "source_label": "WHO — Safe Management of Wastes from Health-Care Activities, 2nd ed. (2014)",
      "source_url": "https://www.who.int/publications/i/item/9789241548564",
-     "origin": "gpt-shared bank item n=797"
+     "origin": "gpt-shared bank item n=797",
+     "sp": "wst"
     },
     {
      "id": "g8-025",
@@ -10206,7 +10336,8 @@
      "source_locator": "WHO — Safe Management of Wastes from Health-Care Activities: spill of waste in transit",
      "source_label": "WHO — Safe Management of Wastes from Health-Care Activities, 2nd ed. (2014)",
      "source_url": "https://www.who.int/publications/i/item/9789241548564",
-     "origin": "gpt-shared bank item n=798"
+     "origin": "gpt-shared bank item n=798",
+     "sp": "wst"
     },
     {
      "id": "g8-026",
@@ -10236,7 +10367,8 @@
      "source_locator": "WHO — Safe Management of Wastes from Health-Care Activities: separation of waste and clean routes",
      "source_label": "WHO — Safe Management of Wastes from Health-Care Activities, 2nd ed. (2014)",
      "source_url": "https://www.who.int/publications/i/item/9789241548564",
-     "origin": "gpt-shared bank item n=799"
+     "origin": "gpt-shared bank item n=799",
+     "sp": "wst"
     },
     {
      "id": "g8-027",
@@ -10266,7 +10398,8 @@
      "source_locator": "WHO — Safe Management of Wastes from Health-Care Activities: dedicated waste routes",
      "source_label": "WHO — Safe Management of Wastes from Health-Care Activities, 2nd ed. (2014)",
      "source_url": "https://www.who.int/publications/i/item/9789241548564",
-     "origin": "gpt-shared bank item n=800"
+     "origin": "gpt-shared bank item n=800",
+     "sp": "wst"
     },
     {
      "id": "g9-001",
@@ -10296,7 +10429,8 @@
      "source_locator": "WHO — Safe Management of Wastes from Health-Care Activities: leaks and spills in storage",
      "source_label": "WHO — Safe Management of Wastes from Health-Care Activities, 2nd ed. (2014)",
      "source_url": "https://www.who.int/publications/i/item/9789241548564",
-     "origin": "gpt-shared bank item n=803"
+     "origin": "gpt-shared bank item n=803",
+     "sp": "wst"
     },
     {
      "id": "g9-002",
@@ -10326,7 +10460,8 @@
      "source_locator": "WHO — Safe Management of Wastes from Health-Care Activities: chemical safety information",
      "source_label": "WHO — Safe Management of Wastes from Health-Care Activities, 2nd ed. (2014)",
      "source_url": "https://www.who.int/publications/i/item/9789241548564",
-     "origin": "gpt-shared bank item n=806"
+     "origin": "gpt-shared bank item n=806",
+     "sp": "wst"
     },
     {
      "id": "g9-003",
@@ -10356,7 +10491,8 @@
      "source_locator": "WHO — Safe Management of Wastes from Health-Care Activities: pharmaceutical waste",
      "source_label": "WHO — Safe Management of Wastes from Health-Care Activities, 2nd ed. (2014)",
      "source_url": "https://www.who.int/publications/i/item/9789241548564",
-     "origin": "gpt-shared bank item n=807"
+     "origin": "gpt-shared bank item n=807",
+     "sp": "wst"
     },
     {
      "id": "g9-004",
@@ -10386,7 +10522,8 @@
      "source_locator": "WHO — Safe Management of Wastes from Health-Care Activities: cytotoxic waste",
      "source_label": "WHO — Safe Management of Wastes from Health-Care Activities, 2nd ed. (2014)",
      "source_url": "https://www.who.int/publications/i/item/9789241548564",
-     "origin": "gpt-shared bank item n=809"
+     "origin": "gpt-shared bank item n=809",
+     "sp": "wst"
     },
     {
      "id": "g9-005",
@@ -10416,7 +10553,8 @@
      "source_locator": "WHO — Safe Management of Wastes from Health-Care Activities: anatomical waste",
      "source_label": "WHO — Safe Management of Wastes from Health-Care Activities, 2nd ed. (2014)",
      "source_url": "https://www.who.int/publications/i/item/9789241548564",
-     "origin": "gpt-shared bank item n=811"
+     "origin": "gpt-shared bank item n=811",
+     "sp": "wst"
     },
     {
      "id": "g9-006",
@@ -10446,7 +10584,8 @@
      "source_locator": "WHO — Safe Management of Wastes from Health-Care Activities: radioactive waste",
      "source_label": "WHO — Safe Management of Wastes from Health-Care Activities, 2nd ed. (2014)",
      "source_url": "https://www.who.int/publications/i/item/9789241548564",
-     "origin": "gpt-shared bank item n=813"
+     "origin": "gpt-shared bank item n=813",
+     "sp": "wst"
     },
     {
      "id": "g9-007",
@@ -10476,7 +10615,8 @@
      "source_locator": "WHO — Safe Management of Wastes from Health-Care Activities: sharps in the wrong waste stream",
      "source_label": "WHO — Safe Management of Wastes from Health-Care Activities, 2nd ed. (2014)",
      "source_url": "https://www.who.int/publications/i/item/9789241548564",
-     "origin": "gpt-shared bank item n=814"
+     "origin": "gpt-shared bank item n=814",
+     "sp": "wst"
     },
     {
      "id": "g9-008",
@@ -10506,7 +10646,8 @@
      "source_locator": "WHO — Safe Management of Wastes from Health-Care Activities: monitoring segregation compliance",
      "source_label": "WHO — Safe Management of Wastes from Health-Care Activities, 2nd ed. (2014)",
      "source_url": "https://www.who.int/publications/i/item/9789241548564",
-     "origin": "gpt-shared bank item n=819"
+     "origin": "gpt-shared bank item n=819",
+     "sp": "wst"
     },
     {
      "id": "g9-009",
@@ -10716,7 +10857,8 @@
      "source_locator": "CDC — Standard Precautions: factors in needlestick transmission risk",
      "source_label": "CDC — Standard Precautions for All Patient Care",
      "source_url": "https://www.cdc.gov/infection-control/hcp/basics/standard-precautions.html",
-     "origin": "gpt-shared bank item n=832"
+     "origin": "gpt-shared bank item n=832",
+     "sp": "inj"
     },
     {
      "id": "g9-016",
@@ -10746,7 +10888,8 @@
      "source_locator": "CDC — Standard Precautions: never recap used needles; immediate sharps disposal",
      "source_label": "CDC — Standard Precautions for All Patient Care",
      "source_url": "https://www.cdc.gov/infection-control/hcp/basics/standard-precautions.html",
-     "origin": "gpt-shared bank item n=833"
+     "origin": "gpt-shared bank item n=833",
+     "sp": "inj"
     },
     {
      "id": "g9-017",
@@ -10866,7 +11009,8 @@
      "source_locator": "CDC — Guideline for Isolation Precautions: respirator fit testing",
      "source_label": "CDC — Guideline for Isolation Precautions in Healthcare Settings",
      "source_url": "https://www.cdc.gov/infection-control/hcp/isolation-precautions/index.html",
-     "origin": "gpt-shared bank item n=838"
+     "origin": "gpt-shared bank item n=838",
+     "sp": "ppe"
     },
     {
      "id": "g9-021",
@@ -10986,7 +11130,8 @@
      "source_locator": "CDC — Guidelines for Environmental Infection Control: water safety and waterborne transmission",
      "source_label": "CDC — Guidelines for Environmental Infection Control in Health-Care Facilities",
      "source_url": "https://www.cdc.gov/infection-control/hcp/environmental-control/index.html",
-     "origin": "gpt-shared bank item n=851"
+     "origin": "gpt-shared bank item n=851",
+     "sp": "env"
     },
     {
      "id": "g9-025",
@@ -11016,7 +11161,8 @@
      "source_locator": "CDC — Guidelines for Environmental Infection Control: stagnant water and microbial growth",
      "source_label": "CDC — Guidelines for Environmental Infection Control in Health-Care Facilities",
      "source_url": "https://www.cdc.gov/infection-control/hcp/environmental-control/index.html",
-     "origin": "gpt-shared bank item n=853"
+     "origin": "gpt-shared bank item n=853",
+     "sp": "env"
     },
     {
      "id": "g9-026",
@@ -11046,7 +11192,8 @@
      "source_locator": "CDC — Guidelines for Environmental Infection Control: biofilm in water systems",
      "source_label": "CDC — Guidelines for Environmental Infection Control in Health-Care Facilities",
      "source_url": "https://www.cdc.gov/infection-control/hcp/environmental-control/index.html",
-     "origin": "gpt-shared bank item n=854"
+     "origin": "gpt-shared bank item n=854",
+     "sp": "env"
     },
     {
      "id": "g9-027",
@@ -11076,7 +11223,8 @@
      "source_locator": "CDC — Guidelines for Environmental Infection Control: Legionella and Legionnaires' disease",
      "source_label": "CDC — Guidelines for Environmental Infection Control in Health-Care Facilities",
      "source_url": "https://www.cdc.gov/infection-control/hcp/environmental-control/index.html",
-     "origin": "gpt-shared bank item n=855"
+     "origin": "gpt-shared bank item n=855",
+     "sp": "env"
     },
     {
      "id": "g9-028",
@@ -11106,7 +11254,8 @@
      "source_locator": "CDC — Guidelines for Environmental Infection Control: Legionella transmission by aerosol",
      "source_label": "CDC — Guidelines for Environmental Infection Control in Health-Care Facilities",
      "source_url": "https://www.cdc.gov/infection-control/hcp/environmental-control/index.html",
-     "origin": "gpt-shared bank item n=856"
+     "origin": "gpt-shared bank item n=856",
+     "sp": "env"
     },
     {
      "id": "g9-029",
@@ -11136,7 +11285,8 @@
      "source_locator": "CDC — Guidelines for Environmental Infection Control: Legionella water management programme",
      "source_label": "CDC — Guidelines for Environmental Infection Control in Health-Care Facilities",
      "source_url": "https://www.cdc.gov/infection-control/hcp/environmental-control/index.html",
-     "origin": "gpt-shared bank item n=858"
+     "origin": "gpt-shared bank item n=858",
+     "sp": "env"
     },
     {
      "id": "g9-030",
@@ -11166,7 +11316,8 @@
      "source_locator": "CDC — Guidelines for Environmental Infection Control: responding to positive water samples",
      "source_label": "CDC — Guidelines for Environmental Infection Control in Health-Care Facilities",
      "source_url": "https://www.cdc.gov/infection-control/hcp/environmental-control/index.html",
-     "origin": "gpt-shared bank item n=859"
+     "origin": "gpt-shared bank item n=859",
+     "sp": "env"
     },
     {
      "id": "g9-031",
@@ -11196,7 +11347,8 @@
      "source_locator": "CDC — Guidelines for Environmental Infection Control: investigating water quality complaints",
      "source_label": "CDC — Guidelines for Environmental Infection Control in Health-Care Facilities",
      "source_url": "https://www.cdc.gov/infection-control/hcp/environmental-control/index.html",
-     "origin": "gpt-shared bank item n=862"
+     "origin": "gpt-shared bank item n=862",
+     "sp": "env"
     },
     {
      "id": "g9-032",
@@ -11226,7 +11378,8 @@
      "source_locator": "CDC — Guidelines for Environmental Infection Control: water supply interruption contingency plans",
      "source_label": "CDC — Guidelines for Environmental Infection Control in Health-Care Facilities",
      "source_url": "https://www.cdc.gov/infection-control/hcp/environmental-control/index.html",
-     "origin": "gpt-shared bank item n=863"
+     "origin": "gpt-shared bank item n=863",
+     "sp": "env"
     },
     {
      "id": "g9-033",
@@ -11256,7 +11409,8 @@
      "source_locator": "CDC — Guidelines for Environmental Infection Control: sewage backup response",
      "source_label": "CDC — Guidelines for Environmental Infection Control in Health-Care Facilities",
      "source_url": "https://www.cdc.gov/infection-control/hcp/environmental-control/index.html",
-     "origin": "gpt-shared bank item n=866"
+     "origin": "gpt-shared bank item n=866",
+     "sp": "env"
     },
     {
      "id": "g9-034",
@@ -11286,7 +11440,8 @@
      "source_locator": "CDC — Guidelines for Environmental Infection Control: P-traps and sewer gas control",
      "source_label": "CDC — Guidelines for Environmental Infection Control in Health-Care Facilities",
      "source_url": "https://www.cdc.gov/infection-control/hcp/environmental-control/index.html",
-     "origin": "gpt-shared bank item n=867"
+     "origin": "gpt-shared bank item n=867",
+     "sp": "env"
     },
     {
      "id": "g9-035",
@@ -11316,7 +11471,8 @@
      "source_locator": "CDC — Guidelines for Environmental Infection Control: avoid routine chemical disinfection of drains without assessment",
      "source_label": "CDC — Guidelines for Environmental Infection Control in Health-Care Facilities",
      "source_url": "https://www.cdc.gov/infection-control/hcp/environmental-control/index.html",
-     "origin": "gpt-shared bank item n=869"
+     "origin": "gpt-shared bank item n=869",
+     "sp": "env"
     },
     {
      "id": "g9-036",
@@ -11346,7 +11502,8 @@
      "source_locator": "CDC — Guidelines for Environmental Infection Control: negative-pressure airborne isolation rooms",
      "source_label": "CDC — Guidelines for Environmental Infection Control in Health-Care Facilities",
      "source_url": "https://www.cdc.gov/infection-control/hcp/environmental-control/index.html",
-     "origin": "gpt-shared bank item n=871"
+     "origin": "gpt-shared bank item n=871",
+     "sp": "env"
     },
     {
      "id": "g9-037",
@@ -11376,7 +11533,8 @@
      "source_locator": "CDC — Guidelines for Environmental Infection Control: air changes per hour",
      "source_label": "CDC — Guidelines for Environmental Infection Control in Health-Care Facilities",
      "source_url": "https://www.cdc.gov/infection-control/hcp/environmental-control/index.html",
-     "origin": "gpt-shared bank item n=873"
+     "origin": "gpt-shared bank item n=873",
+     "sp": "env"
     },
     {
      "id": "g9-038",
@@ -11406,7 +11564,8 @@
      "source_locator": "CDC — Guidelines for Environmental Infection Control: HEPA filtration",
      "source_label": "CDC — Guidelines for Environmental Infection Control in Health-Care Facilities",
      "source_url": "https://www.cdc.gov/infection-control/hcp/environmental-control/index.html",
-     "origin": "gpt-shared bank item n=874"
+     "origin": "gpt-shared bank item n=874",
+     "sp": "env"
     },
     {
      "id": "g9-039",
@@ -11436,7 +11595,8 @@
      "source_locator": "CDC — Guidelines for Environmental Infection Control: moisture and mould growth",
      "source_label": "CDC — Guidelines for Environmental Infection Control in Health-Care Facilities",
      "source_url": "https://www.cdc.gov/infection-control/hcp/environmental-control/index.html",
-     "origin": "gpt-shared bank item n=876"
+     "origin": "gpt-shared bank item n=876",
+     "sp": "env"
     },
     {
      "id": "g9-040",
@@ -11466,7 +11626,8 @@
      "source_locator": "CDC — Guidelines for Environmental Infection Control: pest control and integrated pest management",
      "source_label": "CDC — Guidelines for Environmental Infection Control in Health-Care Facilities",
      "source_url": "https://www.cdc.gov/infection-control/hcp/environmental-control/index.html",
-     "origin": "gpt-shared bank item n=881"
+     "origin": "gpt-shared bank item n=881",
+     "sp": "env"
     },
     {
      "id": "g9-041",
@@ -11496,7 +11657,8 @@
      "source_locator": "CDC — Guidelines for Environmental Infection Control: integrated pest management",
      "source_label": "CDC — Guidelines for Environmental Infection Control in Health-Care Facilities",
      "source_url": "https://www.cdc.gov/infection-control/hcp/environmental-control/index.html",
-     "origin": "gpt-shared bank item n=882"
+     "origin": "gpt-shared bank item n=882",
+     "sp": "env"
     },
     {
      "id": "g9-042",
@@ -11526,7 +11688,8 @@
      "source_locator": "CDC — Guidelines for Environmental Infection Control: standing water and vector breeding",
      "source_label": "CDC — Guidelines for Environmental Infection Control in Health-Care Facilities",
      "source_url": "https://www.cdc.gov/infection-control/hcp/environmental-control/index.html",
-     "origin": "gpt-shared bank item n=884"
+     "origin": "gpt-shared bank item n=884",
+     "sp": "env"
     },
     {
      "id": "g9-043",
@@ -11556,7 +11719,8 @@
      "source_locator": "CDC — Guidelines for Environmental Infection Control: approved pesticides and safe application",
      "source_label": "CDC — Guidelines for Environmental Infection Control in Health-Care Facilities",
      "source_url": "https://www.cdc.gov/infection-control/hcp/environmental-control/index.html",
-     "origin": "gpt-shared bank item n=891"
+     "origin": "gpt-shared bank item n=891",
+     "sp": "env"
     },
     {
      "id": "g9-044",
@@ -11586,7 +11750,8 @@
      "source_locator": "CDC — Guidelines for Environmental Infection Control: pesticide application in occupied areas",
      "source_label": "CDC — Guidelines for Environmental Infection Control in Health-Care Facilities",
      "source_url": "https://www.cdc.gov/infection-control/hcp/environmental-control/index.html",
-     "origin": "gpt-shared bank item n=892"
+     "origin": "gpt-shared bank item n=892",
+     "sp": "env"
     },
     {
      "id": "g9-045",
@@ -11616,7 +11781,8 @@
      "source_locator": "CDC — Guidelines for Environmental Infection Control: removing food sources for pests",
      "source_label": "CDC — Guidelines for Environmental Infection Control in Health-Care Facilities",
      "source_url": "https://www.cdc.gov/infection-control/hcp/environmental-control/index.html",
-     "origin": "gpt-shared bank item n=896"
+     "origin": "gpt-shared bank item n=896",
+     "sp": "env"
     },
     {
      "id": "g10-001",
@@ -11646,7 +11812,8 @@
      "source_locator": "CDC — Guidelines for Environmental Infection Control: investigating persistent pest infestation",
      "source_label": "CDC — Guidelines for Environmental Infection Control in Health-Care Facilities",
      "source_url": "https://www.cdc.gov/infection-control/hcp/environmental-control/index.html",
-     "origin": "gpt-shared bank item n=902"
+     "origin": "gpt-shared bank item n=902",
+     "sp": "env"
     },
     {
      "id": "g10-002",
@@ -11676,7 +11843,8 @@
      "source_locator": "CDC — Guidelines for Environmental Infection Control: contractor competence and documentation",
      "source_label": "CDC — Guidelines for Environmental Infection Control in Health-Care Facilities",
      "source_url": "https://www.cdc.gov/infection-control/hcp/environmental-control/index.html",
-     "origin": "gpt-shared bank item n=904"
+     "origin": "gpt-shared bank item n=904",
+     "sp": "env"
     },
     {
      "id": "g10-003",
@@ -11706,7 +11874,8 @@
      "source_locator": "CDC — Guidelines for Environmental Infection Control: pest monitoring indicators",
      "source_label": "CDC — Guidelines for Environmental Infection Control in Health-Care Facilities",
      "source_url": "https://www.cdc.gov/infection-control/hcp/environmental-control/index.html",
-     "origin": "gpt-shared bank item n=905"
+     "origin": "gpt-shared bank item n=905",
+     "sp": "env"
     },
     {
      "id": "g10-004",
@@ -11736,7 +11905,8 @@
      "source_locator": "CDC — Guidelines for Environmental Infection Control: pest control in medication areas",
      "source_label": "CDC — Guidelines for Environmental Infection Control in Health-Care Facilities",
      "source_url": "https://www.cdc.gov/infection-control/hcp/environmental-control/index.html",
-     "origin": "gpt-shared bank item n=906"
+     "origin": "gpt-shared bank item n=906",
+     "sp": "env"
     },
     {
      "id": "g10-005",
@@ -11766,7 +11936,8 @@
      "source_locator": "CDC — Guidelines for Environmental Infection Control: safe removal of dead pests",
      "source_label": "CDC — Guidelines for Environmental Infection Control in Health-Care Facilities",
      "source_url": "https://www.cdc.gov/infection-control/hcp/environmental-control/index.html",
-     "origin": "gpt-shared bank item n=908"
+     "origin": "gpt-shared bank item n=908",
+     "sp": "env"
     },
     {
      "id": "g10-006",
@@ -11796,7 +11967,8 @@
      "source_locator": "CDC — Guidelines for Environmental Infection Control: infection control risk assessment for construction",
      "source_label": "CDC — Guidelines for Environmental Infection Control in Health-Care Facilities",
      "source_url": "https://www.cdc.gov/infection-control/hcp/environmental-control/index.html",
-     "origin": "gpt-shared bank item n=912"
+     "origin": "gpt-shared bank item n=912",
+     "sp": "env"
     },
     {
      "id": "g10-007",
@@ -11826,7 +11998,8 @@
      "source_locator": "CDC — Guidelines for Environmental Infection Control: timing of the construction risk assessment",
      "source_label": "CDC — Guidelines for Environmental Infection Control in Health-Care Facilities",
      "source_url": "https://www.cdc.gov/infection-control/hcp/environmental-control/index.html",
-     "origin": "gpt-shared bank item n=913"
+     "origin": "gpt-shared bank item n=913",
+     "sp": "env"
     },
     {
      "id": "g10-008",
@@ -11856,7 +12029,8 @@
      "source_locator": "CDC — Guidelines for Environmental Infection Control: high-risk patients and construction dust",
      "source_label": "CDC — Guidelines for Environmental Infection Control in Health-Care Facilities",
      "source_url": "https://www.cdc.gov/infection-control/hcp/environmental-control/index.html",
-     "origin": "gpt-shared bank item n=915"
+     "origin": "gpt-shared bank item n=915",
+     "sp": "env"
     },
     {
      "id": "g10-009",
@@ -11886,7 +12060,8 @@
      "source_locator": "CDC — Guidelines for Environmental Infection Control: construction barriers",
      "source_label": "CDC — Guidelines for Environmental Infection Control in Health-Care Facilities",
      "source_url": "https://www.cdc.gov/infection-control/hcp/environmental-control/index.html",
-     "origin": "gpt-shared bank item n=916"
+     "origin": "gpt-shared bank item n=916",
+     "sp": "env"
     },
     {
      "id": "g10-010",
@@ -11916,7 +12091,8 @@
      "source_locator": "CDC — Guidelines for Environmental Infection Control: negative pressure in construction zones",
      "source_label": "CDC — Guidelines for Environmental Infection Control in Health-Care Facilities",
      "source_url": "https://www.cdc.gov/infection-control/hcp/environmental-control/index.html",
-     "origin": "gpt-shared bank item n=918"
+     "origin": "gpt-shared bank item n=918",
+     "sp": "env"
     },
     {
      "id": "g10-011",
@@ -11946,7 +12122,8 @@
      "source_locator": "CDC — Guidelines for Environmental Infection Control: HEPA air scrubbers in construction",
      "source_label": "CDC — Guidelines for Environmental Infection Control in Health-Care Facilities",
      "source_url": "https://www.cdc.gov/infection-control/hcp/environmental-control/index.html",
-     "origin": "gpt-shared bank item n=919"
+     "origin": "gpt-shared bank item n=919",
+     "sp": "env"
     },
     {
      "id": "g10-012",
@@ -11976,7 +12153,8 @@
      "source_locator": "CDC — Guidelines for Environmental Infection Control: transport of construction debris",
      "source_label": "CDC — Guidelines for Environmental Infection Control in Health-Care Facilities",
      "source_url": "https://www.cdc.gov/infection-control/hcp/environmental-control/index.html",
-     "origin": "gpt-shared bank item n=920"
+     "origin": "gpt-shared bank item n=920",
+     "sp": "env"
     },
     {
      "id": "g10-013",
@@ -12006,7 +12184,8 @@
      "source_locator": "CDC — Guidelines for Environmental Infection Control: worker movement between construction and care areas",
      "source_label": "CDC — Guidelines for Environmental Infection Control in Health-Care Facilities",
      "source_url": "https://www.cdc.gov/infection-control/hcp/environmental-control/index.html",
-     "origin": "gpt-shared bank item n=923"
+     "origin": "gpt-shared bank item n=923",
+     "sp": "env"
     },
     {
      "id": "g10-014",
@@ -12036,7 +12215,8 @@
      "source_locator": "CDC — Guidelines for Environmental Infection Control: patient exposure to construction dust",
      "source_label": "CDC — Guidelines for Environmental Infection Control in Health-Care Facilities",
      "source_url": "https://www.cdc.gov/infection-control/hcp/environmental-control/index.html",
-     "origin": "gpt-shared bank item n=924"
+     "origin": "gpt-shared bank item n=924",
+     "sp": "env"
     },
     {
      "id": "g10-015",
@@ -12066,7 +12246,8 @@
      "source_locator": "CDC — Guidelines for Environmental Infection Control: protecting positive-pressure rooms during maintenance",
      "source_label": "CDC — Guidelines for Environmental Infection Control in Health-Care Facilities",
      "source_url": "https://www.cdc.gov/infection-control/hcp/environmental-control/index.html",
-     "origin": "gpt-shared bank item n=925"
+     "origin": "gpt-shared bank item n=925",
+     "sp": "env"
     },
     {
      "id": "g10-016",
@@ -12096,7 +12277,8 @@
      "source_locator": "CDC — Guidelines for Environmental Infection Control: mould in ventilation systems",
      "source_label": "CDC — Guidelines for Environmental Infection Control in Health-Care Facilities",
      "source_url": "https://www.cdc.gov/infection-control/hcp/environmental-control/index.html",
-     "origin": "gpt-shared bank item n=930"
+     "origin": "gpt-shared bank item n=930",
+     "sp": "env"
     },
     {
      "id": "g10-017",
@@ -12126,7 +12308,8 @@
      "source_locator": "CDC — Guidelines for Environmental Infection Control: terminal cleaning after construction",
      "source_label": "CDC — Guidelines for Environmental Infection Control in Health-Care Facilities",
      "source_url": "https://www.cdc.gov/infection-control/hcp/environmental-control/index.html",
-     "origin": "gpt-shared bank item n=931"
+     "origin": "gpt-shared bank item n=931",
+     "sp": "env"
     },
     {
      "id": "g10-018",
@@ -12156,7 +12339,8 @@
      "source_locator": "CDC — Guidelines for Environmental Infection Control: cleaning sequence after construction",
      "source_label": "CDC — Guidelines for Environmental Infection Control in Health-Care Facilities",
      "source_url": "https://www.cdc.gov/infection-control/hcp/environmental-control/index.html",
-     "origin": "gpt-shared bank item n=932"
+     "origin": "gpt-shared bank item n=932",
+     "sp": "env"
     },
     {
      "id": "g10-019",
@@ -12186,7 +12370,8 @@
      "source_locator": "CDC — Guidelines for Environmental Infection Control: cleaning before disinfection",
      "source_label": "CDC — Guidelines for Environmental Infection Control in Health-Care Facilities",
      "source_url": "https://www.cdc.gov/infection-control/hcp/environmental-control/index.html",
-     "origin": "gpt-shared bank item n=933"
+     "origin": "gpt-shared bank item n=933",
+     "sp": "env"
     },
     {
      "id": "g10-020",
@@ -12216,7 +12401,8 @@
      "source_locator": "CDC — Guidelines for Environmental Infection Control: reopening an area after renovation",
      "source_label": "CDC — Guidelines for Environmental Infection Control in Health-Care Facilities",
      "source_url": "https://www.cdc.gov/infection-control/hcp/environmental-control/index.html",
-     "origin": "gpt-shared bank item n=934"
+     "origin": "gpt-shared bank item n=934",
+     "sp": "env"
     },
     {
      "id": "g10-021",
@@ -12246,7 +12432,8 @@
      "source_locator": "CDC — Guidelines for Environmental Infection Control: reassessment when the scope changes",
      "source_label": "CDC — Guidelines for Environmental Infection Control in Health-Care Facilities",
      "source_url": "https://www.cdc.gov/infection-control/hcp/environmental-control/index.html",
-     "origin": "gpt-shared bank item n=938"
+     "origin": "gpt-shared bank item n=938",
+     "sp": "env"
     },
     {
      "id": "g10-022",
@@ -12576,7 +12763,8 @@
      "source_locator": "WHO — Core Components of IPC Programmes: PPE supply contingency planning",
      "source_label": "WHO — Guidelines on Core Components of Infection Prevention and Control Programmes (2016)",
      "source_url": "https://www.who.int/publications/i/item/9789241549929",
-     "origin": "gpt-shared bank item n=965"
+     "origin": "gpt-shared bank item n=965",
+     "sp": "ppe"
     },
     {
      "id": "g10-033",
@@ -13026,7 +13214,8 @@
      "source_locator": "WHO — Core Components of IPC Programmes: multimodal improvement cycles",
      "source_label": "WHO — Guidelines on Core Components of Infection Prevention and Control Programmes (2016)",
      "source_url": "https://www.who.int/publications/i/item/9789241549929",
-     "origin": "gpt-shared bank item n=993"
+     "origin": "gpt-shared bank item n=993",
+     "sp": "hh"
     },
     {
      "id": "g10-048",
