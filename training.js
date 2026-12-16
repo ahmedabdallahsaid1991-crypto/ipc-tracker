@@ -124,10 +124,10 @@ window.IPCTraining = (function () {
       items: (s.items || []).map(function (it) {
         return {
           id: it.id, n: it.global_number || it.number || 0,
-          q: it.question || it.term || '', term_en: it.term_en || '',
+          q: (it.question || it.term || it.q || it.text || it.prompt || ''), term_en: it.term_en || '',
           q_en: it.question_en || it.term_en || '',
-          options: it.options || [], options_en: it.options_en || [],
-          answer: (it.correct_index == null ? null : it.correct_index),
+          options: (it.options || it.opts || it.choices || []), options_en: it.options_en || [],
+          answer: (it.correct_index != null ? it.correct_index : (it.answer_index != null ? it.answer_index : (it.answer != null ? it.answer : null))),
           model: it.model_answer || '', model_en: it.model_answer_en || '',
           flag: it.flag || '', type: s.type || '', reviewer_note: it.reviewer_note || '',
           unit: it.unit || '', unitOk: !!it.unitOk, also: Array.isArray(it.also) ? it.also : [], fixed: !!it.fixed,

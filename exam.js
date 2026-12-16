@@ -99,6 +99,25 @@
   function toast(m) { try { if (window.toast) window.toast(m); } catch (e) {} }
 
   var bankTries = 0;
+  /* نص السؤال والإجابة: البنك على السيرفر ممكن يكون مخزّن بمفاتيح مختلفة، فبنجرب كل الأشكال
+     بدل ما السؤال يطلع فاضي وتظهر الاختيارات لوحدها. */
+  function qText(it) {
+    if (!it) return '';
+    var v = it.question || it.term || it.q || it.text || it.prompt || it.question_ar || it.title || '';
+    return String(v || '').trim();
+  }
+  function qOptions(it) {
+    if (!it) return [];
+    var o = it.options || it.opts || it.choices || it.answers_list || [];
+    return Array.isArray(o) ? o : [];
+  }
+  function qAnswer(it) {
+    if (!it) return null;
+    var k = (it.correct_index != null) ? it.correct_index : ((it.answer_index != null) ? it.answer_index : ((it.answer != null) ? it.answer : ((it.correct != null) ? it.correct : null)));
+    if (k == null) return null;
+    var n = Number(k);
+    return isFinite(n) ? n : null;
+  }
   function signedIn() {
     try {
       var m = (window.IPCCloud && window.IPCCloud.member) ? window.IPCCloud.member() : null;
@@ -154,8 +173,8 @@
             return {
               id: it.id, n: it.global_number || it.number || 0, unit: it.unit || '', sp: it.sp || '',
               also: Array.isArray(it.also) ? it.also : [], fixed: !!it.fixed,
-              q: it.question || it.term || '', options: it.options || [],
-              answer: (it.correct_index == null ? null : it.correct_index),
+              q: qText(it), options: qOptions(it),
+              answer: qAnswer(it),
               model: it.model_answer || '', rat: it.rationale || '',
               source: it.source || '', source_label: it.source_label || '', source_url: it.source_url || ''
             };
@@ -200,7 +219,7 @@
           var list = (Array.isArray(x) ? x : (x.sections || [])).map(function (s2) {
             return { id: s2.id, title: s2.title || s2.id, type: s2.type || '', items: (s2.items || []).map(function (it) {
               return { id: it.id, n: it.global_number || it.number || 0, unit: it.unit || '', sp: it.sp || '', also: [], fixed: !!it.fixed,
-                q: it.question || it.term || '', options: it.options || [], answer: (it.correct_index == null ? null : it.correct_index),
+                q: qText(it), options: qOptions(it), answer: qAnswer(it),
                 model: it.model_answer || '', rat: it.rationale || '', source: it.source || '', source_label: it.source_label || '', source_url: it.source_url || '' };
             }) };
           });
@@ -591,7 +610,7 @@
       '<div class="hint">جاوبت ' + answered + ' من ' + ex.qs.length + '</div></div>';
     h += '<div class="card tr-block"><div class="tr-q" style="border:0;padding:0">' +
       '<div class="tr-qh"><span class="tr-gn">' + (i + 1) + '</span><span class="tr-pend">' + esc(q.type) + '</span></div>' +
-      '<p style="font-size:15px;line-height:1.75;margin:6px 0 10px">' + esc(q.q) + '</p>';
+      '<p style="font-size:15px;line-height:1.75;margin:6px 0 10px">' + (q.q ? esc(q.q) : '<span style="color:#a33">⚠ نص السؤال مش موجود في البنك — السؤال رقم ' + (i + 1) + ' (راجع البنك أو أعد رفعه)</span>') + '</p>';
     ordOf(q).forEach(function (oi, pos) {
       var on = run.ans[i] === oi;
       h += '<button class="btn' + (on ? ' btn-primary' : '') + '" type="button" data-ex-ans="' + oi + '" style="width:100%;margin-top:8px;text-align:right;min-height:52px;line-height:1.5">' +
