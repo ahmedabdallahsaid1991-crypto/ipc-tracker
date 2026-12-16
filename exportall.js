@@ -159,17 +159,20 @@ window.IPCExportAll = (function () {
     var box = $('expFullOut');
     if (!box) return;
     var bad = rows.filter(function (r) { return r.json !== r.sheet; }).length;
-    var h = '<div class="card"><b style="font-size:13px">مطابقة التصدير</b>' +
-      '<div class="small muted" style="margin:4px 0 8px">' + esc(meta.facility || 'بدون منشأة') + ' · ' + esc(meta.build || '') + ' · ' + esc(meta.stamp) + '</div>' +
-      '<div class="small" style="margin-bottom:8px;font-weight:700;color:' + (bad ? '#a33' : '#0f5f66') + '">' +
-      (bad ? (bad + ' مخزن فيه فرق بين الملفين') : 'كل المخازن متطابقة: نفس العدد في JSON وفي الإكسل') + '</div>' +
-      '<div class="ad-tbl"><div class="ad-tr ad-th"><span>المخزن</span><span>في JSON</span><span>في الإكسل</span><span></span></div>';
+    var h = '<div style="border:1px solid var(--line);border-radius:12px;padding:10px 11px;background:#fff">' +
+      '<b style="font-size:13px">مطابقة التصدير</b>' +
+      '<div class="small muted" style="margin:3px 0 6px">' + esc(meta.facility || 'بدون منشأة') + ' · ' + esc(meta.build || '') + ' · ' + esc(meta.stamp) + '</div>' +
+      '<div style="font-size:12.5px;font-weight:800;margin-bottom:4px;color:' + (bad ? '#a33' : '#0f7a52') + '">' +
+      (bad ? (bad + ' مخزن فيه فرق بين الملفين') : 'كل المخازن متطابقة: نفس العدد في JSON وفي الإكسل') + '</div>';
     rows.forEach(function (r) {
       var ok = r.json === r.sheet;
-      h += '<div class="ad-tr"><span>' + esc(r.t) + '</span><span>' + r.json + '</span><span>' + r.sheet + '</span>' +
-        '<span style="color:' + (ok ? '#0f7a52' : '#a33') + ';font-weight:800">' + (ok ? '✓' : '✗') + '</span></div>';
+      h += '<div style="display:flex;align-items:center;gap:6px;border-top:1px solid #eef1f0;padding:6px 0;font-size:12.5px">' +
+        '<span style="flex:1;min-width:0">' + esc(r.t) + '</span>' +
+        '<span class="muted">JSON <b>' + r.json + '</b></span>' +
+        '<span class="muted">إكسل <b>' + r.sheet + '</b></span>' +
+        '<span style="font-weight:900;color:' + (ok ? '#0f7a52' : '#a33') + '">' + (ok ? '\u2713' : '\u2717') + '</span></div>';
     });
-    h += '</div><div class="small muted" style="margin-top:8px">الملفان نزلوا على جهازك: JSON للقراءة والأرشفة، والإكسل للعرض والطباعة.</div></div>';
+    h += '<div class="small muted" style="margin-top:8px">الملفان نزلوا على جهازك: JSON للقراءة والأرشفة، والإكسل للعرض والطباعة.</div></div>';
     box.innerHTML = h;
   }
 
@@ -197,7 +200,6 @@ window.IPCExportAll = (function () {
     download(new Blob([jsonText], { type: 'application/json' }), base + '.json');
     download(blob, base + '.xlsx');
     renderCheck(rows, meta);
-    try { if (window.toast) window.toast('التصدير الكامل نزل'); } catch (e) {}
     return { ok: true, rows: rows, jsonBytes: jsonText.length, xlsxBytes: blob.size, meta: meta };
   }
 
