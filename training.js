@@ -129,7 +129,9 @@ window.IPCTraining = (function () {
           answer: (it.correct_index == null ? null : it.correct_index),
           model: it.model_answer || '', model_en: it.model_answer_en || '',
           flag: it.flag || '', type: s.type || '', reviewer_note: it.reviewer_note || '',
-          unit: it.unit || '', unitOk: false, also: Array.isArray(it.also) ? it.also : [], fixed: !!it.fixed,
+          unit: it.unit || '', unitOk: !!it.unitOk, also: Array.isArray(it.also) ? it.also : [], fixed: !!it.fixed,
+          approved: !!it.approved, noguide: !!it.noguide, corrected: !!it.corrected,
+          guidePage: it.guidePage || '', review: it.review || null,
           source: it.source || '', source_label: it.source_label || '', source_url: it.source_url || ''
         };
       })
