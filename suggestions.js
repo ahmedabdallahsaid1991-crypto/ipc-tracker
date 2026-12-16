@@ -80,9 +80,37 @@ window.IPCSugg = (function () {
   function codeNum(x) { var m = /(\d+)/.exec(String(x || '')); return m ? Number(m[1]) : 9999; }
   function polStatus(num) { return base.statusBy[String(num)] || null; }
   function priRank(p) { return p === 'عالية' ? 0 : (p === 'متوسطة' ? 1 : (p === 'منخفضة' ? 2 : 3)); }
+  /* ترتيب الاقتراحات بيمشي مع ترتيب السياسات اللي المستخدم اختاره في تاب «السياسات» */
+  function polOrder() {
+    var pol = getPol();
+    var o = (pol && pol.order) || 'pri';
+    var meta = {};
+    (pol.items || []).forEach(function (x) {
+      if (x && x.num != null) meta[String(x.num)] = x;
+    });
+    function lastEdit(x) {
+      var best = '';
+      (x.versions || []).forEach(function (v) { if (v && v.at && String(v.at) > best) best = String(v.at); });
+      if (!best && x.updatedAt) best = String(x.updatedAt);
+      return best;
+    }
+    function rankOf(sg) {
+      var m = meta[String(codeNum(sg.policy_code))] || {};
+      if (o === 'num') return codeNum(sg.policy_code);
+      if (o === 'name') return String(m.title || sg.policy_name || '');
+      if (o === 'edit') return lastEdit(m) || '';
+      return priRank(m.priority || sg.priority);
+    }
+    return { o: o, rankOf: rankOf };
+  }
   function sortList(arr) {
+    var po = polOrder();
     return arr.slice().sort(function (a, b) {
-      var d = priRank(a.priority) - priRank(b.priority);
+      var ra = po.rankOf(a), rb = po.rankOf(b);
+      var d;
+      if (typeof ra === 'string' || typeof rb === 'string') d = String(ra).localeCompare(String(rb), 'ar');
+      else d = ra - rb;
+      if (po.o === 'edit') d = -d;              /* آخر تعديل: الأحدث فوق */
       if (d) return d;
       return codeNum(a.policy_code) - codeNum(b.policy_code);
     });
