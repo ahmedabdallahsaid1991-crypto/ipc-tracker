@@ -67,7 +67,7 @@ window.IPCTraining = (function () {
 
   var state = { view: 'units', unitId: null, traineeId: null,
     bq: { q: '', sec: '', unit: '', flag: false, ng: false, ans: '', group: 'section', open: {} },
-    kq: { q: '', secs: [], ng: false, open: {} } };
+    kq: { q: '', secs: [], ng: false, open: {} }, regTab: 'people', regQ: '', regDept: '', regCat: '' };
   window.IPCTrainingView = { get: function () { return state.view; } };
   window.IPCTrainingNav = function () { try { return nav(); } catch (e) { return ''; } };
   var bank = { sections: [] };
@@ -828,9 +828,127 @@ window.IPCTraining = (function () {
     return 'بنك ' + p.correct + '/' + p.scorable + (ap === tot && tot ? '' : ' مبدئي');
   }
 
-  function registerView() {
-    loadCloudAtt();
-    var cov = coverage(), t = cur(), html = '';
+  /* ===== السجل: شرائح ===== */
+  var CATMAP = [['تمريض', 'تمريض'], ['طبيب أسنان', 'طبيب أسنان'], ['أسنان', 'طبيب أسنان'], ['طبيب', 'طبيب بشري'],
+    ['صيدل', 'صيدلي'], ['علاج طبيعي', 'علاج طبيعي'], ['فني', 'فني'], ['عمال', 'عمال'], ['عامل', 'عمال']];
+  function mapCat(c) {
+    var v = normAr(c || '');
+    for (var i = 0; i < CATMAP.length; i++) if (v.indexOf(normAr(CATMAP[i][0])) >= 0) return CATMAP[i][1];
+    return 'فئات أخرى';
+  }
+  function importStaff() {
+    if (!window.IPCCloud || !IPCCloud.loadStaff) return Promise.resolve(0);
+    var fac = myFac();
+    if (!fac) return Promise.resolve(0);
+    return IPCCloud.loadStaff(fac).then(function (rows) {
+      if (!rows || !rows.length) return 0;
+      var byId = {};
+      data.trainees.forEach(function (t) { byId[t.id] = t; });
+      var n = 0;
+      rows.forEach(function (r) {
+        var sid = String(r.staffId || r.id || '').trim();
+        if (!sid) return;
+        var id = 'st:' + sid;
+        var rec = byId[id];
+        if (!rec) { rec = { id: id, marks: {}, deptMark: {}, createdAt: Date.now(), fromStaff: true }; data.trainees.push(rec); byId[id] = rec; }
+        rec.fromStaff = true; rec.staffId = sid;
+        rec.name = r.name || rec.name || '';
+        rec.dept = (r.spec || r.ward || rec.dept || '');
+        rec.category = mapCat(r.cat || r.job || '');
+        rec.job = r.job || rec.job || '';
+        n++;
+      });
+      data.staffSyncedAt = Date.now();
+      save();
+      return n;
+    }).catch(function () { return 0; });
+  }
+  function regTab() { return state.regTab || (state.regTab = 'people'); }
+  function regBar() {
+    var v = regTab();
+    function b(k, t) { return '<button class="chip-btn' + (v === k ? ' on' : '') + '" type="button" data-reg-tab="' + k + '">' + t + '</button>'; }
+    return '<div class="chips" style="margin-bottom:9px">' + b('people', 'المتدربون') + b('board', 'لوحة المدرب') + b('analysis', 'تحليل المستوى') + b('attempts', 'سجل المحاولات') + b('coverage', 'التغطية (نموذج ٤)') + '</div>';
+  }
+  function rosterRows() {
+    var q = normAr(state.regQ || ''), dq = normAr(state.regDept || ''), cq = state.regCat || '';
+    return data.trainees.filter(function (x) {
+      if (cq && x.category !== cq) return false;
+      if (dq && normAr(x.dept || '').indexOf(dq) < 0) return false;
+      if (q && normAr((x.name || '') + ' ' + (x.dept || '') + ' ' + (x.job || '')).indexOf(q) < 0) return false;
+      return true;
+    });
+  }
+  function regPeople() {
+    var list = rosterRows(), t = cur(), html = '';
+    var staffN = data.trainees.filter(function (x) { return x.fromStaff; }).length;
+    html += '<div class="card tr-block"><div class="tr-bh">المتدربون (' + list.length + (list.length !== data.trainees.length ? ' من ' + data.trainees.length : '') + ')</div>';
+    html += '<div class="hint" style="margin-bottom:8px">' + (staffN ? (staffN + ' اسم من القوى البشرية' + (data.staffSyncedAt ? (' · آخر مزامنة ' + new Date(data.staffSyncedAt).toLocaleDateString('ar-EG')) : '')) : 'مفيش أسماء متصلة بالقوى البشرية — سجّل دخول بحساب عضو معتمد عشان تنزل قايمة الموظفين') + '</div>';
+    html += '<div class="tr-two" style="margin-bottom:8px"><div class="fld"><label>بحث بالاسم</label><input type="search" data-reg-q="1" value="' + esc(state.regQ || '') + '" autocomplete="off"></div>' +
+      '<div class="fld"><label>القسم</label><input type="text" data-reg-dept="1" value="' + esc(state.regDept || '') + '" autocomplete="off"></div></div>';
+    html += '<div class="chips" style="margin-bottom:9px"><button class="chip-btn' + (!state.regCat ? ' on' : '') + '" type="button" data-reg-cat="">كل الفئات</button>' +
+      CATS.map(function (c) { return '<button class="chip-btn' + (state.regCat === c ? ' on' : '') + '" type="button" data-reg-cat="' + esc(c) + '">' + esc(c) + '</button>'; }).join('') + '</div>';
+    if (!list.length) html += '<div class="hint">مفيش حد مطابق للفلتر.</div>';
+    list.forEach(function (x) {
+      var ov = traineeOverall(x), done = allDone(x);
+      html += '<div class="tr-trainee' + (t && t.id === x.id ? ' on' : '') + '">' +
+        '<button class="tr-pick" type="button" data-tr-pick="' + x.id + '"><b>' + esc(x.name) + '</b><small>' + esc(x.category) + (x.dept ? ' · ' + esc(x.dept) : '') + (x.fromStaff ? ' · من القوى البشرية' : '') + '</small></button>' +
+        '<span class="tr-ov">' + pctTxt(ov) + '</span>' +
+        '<span class="tr-ov" style="font-size:10px">' + bankScoreTxt(x) + '</span>' +
+        (examSummary(x) ? '<span class="tr-ov" style="font-size:10px">' + esc(examSummary(x)) + '</span>' : '') +
+        (cloudSummary(x) ? '<span class="tr-ov" style="font-size:10px;color:#0f5f66">' + esc(cloudSummary(x)) + '</span>' : '') +
+        '<span class="tr-done ' + (done ? 'ok' : '') + '">' + (done ? 'أتم' : 'ناقص') + '</span>' +
+        (deptUnit(x.dept) ? (function () {
+          var dp = deptProgress(x);
+          return '<button class="tr-deptmark' + (dp.done ? ' ok' : '') + '" type="button" data-tr-deptdone="' + x.id + '"' + (dp.done ? ' disabled' : '') + '>' + (dp.done ? '✓ تدريب ' + esc(x.dept) + ' تم' : 'علّم تدريب ' + esc(x.dept)) + '</button>';
+        })() : '') +
+        (x.fromStaff ? '' : '<button class="tr-x" type="button" data-tr-del="' + x.id + '" aria-label="امسح">✕</button>') + '</div>';
+      if (t && t.id === x.id) html += traineeDetail(x);
+    });
+    html += '</div>';
+    html += '<div class="card tr-block"><div class="tr-bh">ضيف متدرب (زيادة يدوية)</div>' +
+      '<div class="fld"><label>الاسم</label><input id="nt-name" type="text" autocomplete="off"></div>' +
+      '<div class="tr-two"><div class="fld"><label>الفئة</label><select id="nt-cat">' + CATS.map(function (c) { return '<option>' + esc(c) + '</option>'; }).join('') + '</select></div>' +
+      '<div class="fld"><label>القسم</label><input id="nt-dept" type="text" list="dl-dept" autocomplete="off"></div></div>' +
+      '<div class="fld"><label>الوظيفة (اختياري)</label><input id="nt-role" type="text" autocomplete="off"></div>' +
+      '<div class="hint" style="margin-top:8px">الأصل هو قايمة القوى البشرية؛ الإضافة اليدوية للحالات اللي مش في الملف.</div>' +
+      '<div class="tr-err" id="nt-err"></div>' +
+      '<button class="btn btn-primary" type="button" data-tr-add="1" style="margin-top:10px">ضيف المتدرب</button></div>';
+    return html;
+  }
+  function regBoard() {
+    if (!isAdmin()) return '<div class="empty">لوحة المدرب للمشرف بس.</div>';
+    var trk = (window.IPCDash && IPCDash.trainerHTML) ? IPCDash.trainerHTML() : '';
+    return trk || '<div class="empty">مفيش متدربين في السجل لسه.</div>';
+  }
+  function regAnalysis() {
+    var t = cur();
+    if (!t) return '<div class="card tr-block"><div class="tr-bh">تحليل المستوى</div><div class="hint">اختار متدرب من شريحة «المتدربون» الأول.</div></div>';
+    return '<div class="card tr-block"><div class="tr-bh">' + esc(t.name) + (t.dept ? ' · ' + esc(t.dept) : '') + '</div><div class="hint">تحليل إجابات المتدرب من المحاولات المسجلة.</div></div>' +
+      ((window.IPCDash && IPCDash.forTrainee) ? IPCDash.forTrainee(t.id) : '<div class="empty">التحليل مش متاح.</div>');
+  }
+  function allAttempts() {
+    var out = [];
+    try { (window.IPCExam && IPCExam._attempts ? IPCExam._attempts() : []).forEach(function (a) { out.push(a); }); } catch (e) {}
+    data.trainees.forEach(function (x) { (x.exams || []).forEach(function (a) { out.push({ at: a.at, no: a.no, score: a.score, total: a.total, pct: a.pct, traineeName: x.name }); }); });
+    (cloudAtt || []).forEach(function (a) {
+      out.push({ at: a.createdAt || Number(a.localTs) || 0, no: a.no || '', score: a.correct, total: a.size, pct: a.pct, traineeName: a.staffName || a.linkedName || a.name || '', cloud: true });
+    });
+    out.sort(function (a, b) { return (Number(b.at) || 0) - (Number(a.at) || 0); });
+    return out;
+  }
+  function regAttempts() {
+    var list = allAttempts(), html = '<div class="card tr-block"><div class="tr-bh">سجل المحاولات (' + list.length + ')</div>';
+    if (!list.length) return html + '<div class="hint">مفيش محاولات لسه.</div></div>';
+    list.slice(0, 60).forEach(function (a) {
+      var d = a.at ? new Date(Number(a.at) || a.at) : null;
+      html += '<div class="tr-mrow"><span>' + (d && !isNaN(d) ? esc(whenShort(d.getTime())) : '') + ' · امتحان ' + esc(String(a.no || '')) + (a.traineeName ? ' · ' + esc(a.traineeName) : ' · من غير ربط') + (a.cloud ? ' · من السيرفر' : '') + '</span>' +
+        '<span class="' + (Number(a.pct) >= 50 ? 'ok' : '') + '">' + Number(a.score || 0) + '/' + Number(a.total || 0) + ' · ' + pctTxt(Number(a.pct)) + '</span></div>';
+    });
+    html += '<div class="hint" style="margin-top:8px">المحاولات المربوطة بمتدرب بتظهر في تحليل مستواه.</div></div>';
+    return html;
+  }
+  function regCoverage() {
+    var cov = coverage(), html = '';
     html += '<div class="card tr-block"><div class="tr-bh">نسبة التغطية (نموذج ٤)</div>';
     html += '<div class="tr-cov"><div><b>' + pctTxt(cov.pct) + '</b><small>التغطية الإجمالية</small></div>' +
       '<div><b>' + cov.done + '</b><small>أتموا التدريب</small></div>' +
@@ -841,56 +959,30 @@ window.IPCTraining = (function () {
         '<span><input class="tr-hc" type="number" inputmode="numeric" min="0" data-tr-head="' + esc(r.cat) + '" value="' + (r.head || '') + '" placeholder="0"></span>' +
         '<span>' + r.done + '</span><span>' + pctTxt(r.pct) + '</span></div>';
     });
-    html += '<div class="tr-tr tr-total"><span class="tr-cat">الإجمالي<small>' + cov.reg + ' مسجل</small></span><span>' + cov.head + '</span><span>' + cov.done + '</span><span>' + pctTxt(cov.pct) + '</span></div></div>';
-    html += '<div class="hint" style="margin-top:10px">' + esc(DEF) + '</div>';
-    html += '</div>';
-
+    html += '<div class="tr-tr tr-total"><span class="tr-cat">الإجمالي<small>' + cov.reg + ' مسجل</small></span><span>' + cov.head + '</span><span>' + cov.done + '</span><span>' + pctTxt(cov.pct) + '</span></div>';
+    html += '<div class="hint" style="margin-top:10px">' + esc(DEF) + '</div></div>';
     var un = cloudUnmatched();
     if (un.length) {
       html += '<div class="card tr-block"><div class="tr-bh">محتاجة مطابقة يدوية (' + un.length + ')</div>';
       un.slice(0, 20).forEach(function (a) {
-        html += '<div class="tr-modtbl"><div class="tr-mrow"><span>' + esc(attDate(a)) + (a.track ? (' · ' + esc(a.track === 'ipc' ? 'مكافحة العدوى' : 'طبّي')) : '') + ' · ' + esc(String(a.linkedName || a.staffName || '')) + '</span>' +
+        html += '<div class="tr-modtbl"><div class="tr-mrow"><span>' + esc(attDate(a)) + (a.track ? (' · ' + esc(a.track === 'ipc' ? 'مكافحة العدوى' : 'طبّي')) : '') + '</span>' +
           '<span class="' + (Number(a.pct) >= 50 ? 'ok' : '') + '">' + Number(a.correct || 0) + '/' + Number(a.size || 0) + ' · ' + pctTxt(Number(a.pct)) + '</span></div>' +
           '<div class="tr-mrow"><span><select class="tr-msel" data-tr-mselect="' + esc(a.id) + '"><option value="">اختار المتدرب…</option>' +
           data.trainees.map(function (y) { return '<option value="' + esc(y.id) + '">' + esc(y.name) + (y.dept ? (' · ' + esc(y.dept)) : '') + '</option>'; }).join('') +
           '</select></span><span><button class="btn tr-mbtn" type="button" data-tr-match="' + esc(a.id) + '">أكّد</button></span></div></div>';
       });
-      html += '<div class="hint">دي محاولات اتربطت بالاسم بس من غير رقم متدرب — مابتتحسبش في سجل حد لحد ما تأكد المطابقة هنا. التأكيد بيتكتب على المحاولة على السيرفر، فبيبان على أي جهاز.</div></div>';
+      html += '<div class="hint">دي محاولات اتربطت بالاسم بس من غير رقم متدرب — مابتتحسبش في سجل حد لحد ما تأكد المطابقة هنا.</div></div>';
     }
-
-    if (isAdmin() && window.IPCDash && IPCDash.trainerHTML) {
-      var trk = IPCDash.trainerHTML();
-      if (trk) html += trk;
-    }
-    html += '<div class="card tr-block"><div class="tr-bh">المتدربون (' + data.trainees.length + ')</div>';
-    if (!data.trainees.length) html += '<div class="hint">مفيش متدربين مسجلين. ضيف أول واحد من تحت.</div>';
-    data.trainees.forEach(function (x) {
-      var ov = traineeOverall(x), done = allDone(x);
-      html += '<div class="tr-trainee' + (t && t.id === x.id ? ' on' : '') + '">' +
-        '<button class="tr-pick" type="button" data-tr-pick="' + x.id + '"><b>' + esc(x.name) + '</b><small>' + esc(x.category) + (x.dept ? ' · ' + esc(x.dept) : '') + '</small></button>' +
-        '<span class="tr-ov">' + pctTxt(ov) + '</span>' +
-        '<span class="tr-ov" style="font-size:10px">' + bankScoreTxt(x) + '</span>' +
-        (examSummary(x) ? '<span class="tr-ov" style="font-size:10px">' + esc(examSummary(x)) + '</span>' : '') +
-        (cloudSummary(x) ? '<span class="tr-ov" style="font-size:10px;color:#0f5f66">' + esc(cloudSummary(x)) + '</span>' : '') +
-        '<span class="tr-done ' + (done ? 'ok' : '') + '">' + (done ? 'أتم' : 'ناقص') + '</span>' +
-        (deptUnit(x.dept) ? (function () {
-          var dp = deptProgress(x);
-          return '<button class="tr-deptmark' + (dp.done ? ' ok' : '') + '" type="button" data-tr-deptdone="' + x.id + '"' + (dp.done ? ' disabled' : '') + '>' + (dp.done ? '✓ تدريب ' + esc(x.dept) + ' تم' : 'علّم تدريب ' + esc(x.dept)) + '</button>';
-        })() : '') +
-        '<button class="tr-x" type="button" data-tr-del="' + x.id + '" aria-label="امسح">✕</button></div>';
-      if (t && t.id === x.id) html += traineeDetail(x);
-    });
-    html += '</div>';
-
-    html += '<div class="card tr-block"><div class="tr-bh">ضيف متدرب</div>' +
-      '<div class="fld"><label>الاسم</label><input id="nt-name" type="text" autocomplete="off"></div>' +
-      '<div class="tr-two"><div class="fld"><label>الفئة</label><select id="nt-cat">' + CATS.map(function (c) { return '<option>' + c + '</option>'; }).join('') + '</select></div>' +
-      '<div class="fld"><label>القسم</label><input id="nt-dept" type="text" list="dl-dept" autocomplete="off"></div></div>' +
-      '<div class="fld"><label>الوظيفة (اختياري)</label><input id="nt-role" type="text" autocomplete="off"></div>' +
-      '<div class="hint" style="margin-top:8px">مش محتاج ترفع إكسل: اكتب الاسم والقسم ودوس «ضيف». الفئة بتتحدد من القايمة.</div>' +
-      '<div class="tr-err" id="nt-err"></div>' +
-      '<button class="btn btn-primary" type="button" data-tr-add="1" style="margin-top:10px">ضيف المتدرب</button></div>';
     return html;
+  }
+  function registerView() {
+    loadCloudAtt();
+    var k = regTab();
+    if (k === 'board') return regBar() + regBoard();
+    if (k === 'analysis') return regBar() + regAnalysis();
+    if (k === 'attempts') return regBar() + regAttempts();
+    if (k === 'coverage') return regBar() + regCoverage();
+    return regBar() + regPeople();
   }
 
   function traineeDetail(x) {
@@ -1110,7 +1202,7 @@ window.IPCTraining = (function () {
     root._bound = true;
 
     root.addEventListener('click', function (e) {
-      var el = e.target.closest('[data-tr-nav],[data-tr-unit],[data-tr-pick],[data-tr-del],[data-tr-add],[data-tr-ans],[data-tr-reveal],[data-tr-link],[data-tr-done],[data-tr-deptdone],[data-tr-setyt],[data-tr-clear],[data-tr-up],[data-tr-open],[data-key-set],[data-key-approve],[data-key-unit],[data-key-unitall],[data-tr-lang],[data-tr-match],[data-tr-bflag],[data-tr-bng],[data-tr-bans],[data-tr-bgroup],[data-tr-btoggle],[data-tr-bprint],[data-tr-bxls],[data-kng],[data-ktoggle],[data-ksec],[data-bq-mode]');
+      var el = e.target.closest('[data-tr-nav],[data-tr-unit],[data-tr-pick],[data-tr-del],[data-tr-add],[data-tr-ans],[data-tr-reveal],[data-tr-link],[data-tr-done],[data-tr-deptdone],[data-tr-setyt],[data-tr-clear],[data-tr-up],[data-tr-open],[data-key-set],[data-key-approve],[data-key-unit],[data-key-unitall],[data-tr-lang],[data-tr-match],[data-tr-bflag],[data-tr-bng],[data-tr-bans],[data-tr-bgroup],[data-tr-btoggle],[data-tr-bprint],[data-tr-bxls],[data-kng],[data-ktoggle],[data-ksec],[data-bq-mode],[data-reg-tab],[data-reg-cat]');
       if (!el) return;
       var t = cur();
       var f0 = bq();
@@ -1139,6 +1231,8 @@ window.IPCTraining = (function () {
         data.lang = (lang() === 'en' ? 'ar' : 'en');
         save(); render(); return;
       }
+      if (el.hasAttribute('data-reg-tab')) { state.regTab = el.getAttribute('data-reg-tab'); render(); window.scrollTo(0, 0); return; }
+      if (el.hasAttribute('data-reg-cat')) { state.regCat = el.getAttribute('data-reg-cat'); render(); return; }
       if (el.hasAttribute('data-bq-mode')) { state.bq.mode = el.getAttribute('data-bq-mode'); render(); return; }
       if (el.hasAttribute('data-kng')) { kq().ng = !kq().ng; render(); return; }
       if (el.hasAttribute('data-ksec')) {
@@ -1328,6 +1422,19 @@ window.IPCTraining = (function () {
     });
     root.addEventListener('input', function (e) {
       var tgt = e.target;
+      if (tgt.hasAttribute && tgt.hasAttribute('data-reg-q')) {
+        state.regQ = tgt.value;
+        var keepQ = true; render();
+        var nq = document.querySelector('[data-reg-q]');
+        if (nq) { nq.focus(); try { nq.setSelectionRange(nq.value.length, nq.value.length); } catch (e) {} }
+        return;
+      }
+      if (tgt.hasAttribute && tgt.hasAttribute('data-reg-dept')) {
+        state.regDept = tgt.value; render();
+        var nd = document.querySelector('[data-reg-dept]');
+        if (nd) { nd.focus(); try { nd.setSelectionRange(nd.value.length, nd.value.length); } catch (e) {} }
+        return;
+      }
       if (tgt.hasAttribute && tgt.hasAttribute('data-kq')) {
         kq().q = tgt.value;
         var kbox = document.getElementById('kqList');
@@ -1414,6 +1521,7 @@ window.IPCTraining = (function () {
       loadSources().then(function () { if (state.view === 'sources') render(); });
       loadBank().then(function () { render(); });
       pullContent().then(function (n) { if (n) render(); });
+      importStaff().then(function (n) { if (n) render(); });
     },
     openUnit: function (id) { if (!unitOf(id)) return; state.view = 'unit'; state.unitId = id; render(); window.scrollTo(0, 0); },
     openKeys: function () { state.view = 'keys'; render(); window.scrollTo(0, 0); },
