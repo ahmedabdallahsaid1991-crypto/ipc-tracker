@@ -173,6 +173,8 @@
             return {
               id: it.id, n: it.global_number || it.number || 0, unit: it.unit || '', sp: it.sp || '',
               also: Array.isArray(it.also) ? it.also : [], fixed: !!it.fixed,
+              /* أعلام المراجعة لازم تتعدّى هنا، وإلا الفلتر مش هيلاقيها (الخريطة دي بتشيل أي حقل مش مذكور) */
+              approved: it.approved === true, noguide: !!it.noguide, needsOptions: !!it.needsOptions, unitOk: it.unitOk !== false,
               q: qText(it), options: qOptions(it),
               answer: qAnswer(it),
               model: it.model_answer || '', rat: it.rationale || '',
@@ -266,6 +268,11 @@
       var w = catW(s.id)[ci] || 0;
       if (!w) return;
       s.items.forEach(function (it) {
+        /* الامتحان الرسمي بيسحب الأسئلة المعتمدة بس:
+           مش المعتمد، ولا اللي «مش في الدليل القومي»، ولا اللي محتاج ضبط اختيارات، ولا اللي من غير وحدة. */
+        if (it.approved !== true) return;
+        if (it.noguide || it.needsOptions) return;
+        if (!String(it.unit || '').trim()) return;
         var pu = (it.unit && UNIT_SEC[it.unit]) ? unitSecId(it.unit) : null;
         var du = DEPT_UNIT[cfg.dept] || '';
         var shared = (it.also || []).length > 0 && (!du || (it.also || []).indexOf(du) >= 0);
