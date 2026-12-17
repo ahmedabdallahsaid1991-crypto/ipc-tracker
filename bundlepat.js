@@ -6,7 +6,7 @@ window.IPCBundlePat = (function () {
 
   var DAYS = 31, D = null, loadErr = '';
   var data = { recs: [] };
-  var state = { view: 'list', type: 'ssi', rec: null, day: 1 };
+  var state = { view: 'list', type: 'cvc-insert', rec: null, day: 1 };
   var root = null, bound = false;
 
   function $(id) { return document.getElementById(id); }
@@ -28,6 +28,7 @@ window.IPCBundlePat = (function () {
     ((D && D.types) || []).forEach(function (t) { if (t.id === id) out = t; });
     return out;
   }
+  function kindOf(id) { var t = typeDef(id); return t && t.kind ? t.kind : 'ins'; }
   /* قائمة المعايير مسطحة مع اسم الكتلة (البولي له كتلتين) */
   function critList(t) {
     var out = [];
@@ -79,14 +80,16 @@ window.IPCBundlePat = (function () {
   }
   function startField(t) {
     if (!t) return '';
-    if (t.id === 'ssi') return 'opDate';
-    if (t.id === 'cauti') return 'insertDate';
+    if (t.kind === 'op') return 'opDate';
+    if (t.kind === 'vent') return 'connectDate';
+    return 'insertDate';
     return 'connectDate';
   }
   function endField(t) {
     if (!t) return '';
-    if (t.id === 'ssi') return 'dischargeDate';
-    if (t.id === 'cauti') return 'removeDate';
+    if (t.kind === 'op') return 'dischargeDate';
+    if (t.kind === 'vent') return 'dischargeDate';
+    return 'removeDate';
     return 'disconnectDate';
   }
   function dayOf(r) {
@@ -145,9 +148,9 @@ window.IPCBundlePat = (function () {
       '<div class="ip-two"><div class="fld"><label>المحافظة</label><input id="bp-gov" type="text" value="' + esc(r.gov) + '" autocomplete="off"></div>' +
       '<div class="fld"><label>المستشفى</label><input id="bp-hosp" type="text" value="' + esc(r.hosp) + '" autocomplete="off"></div></div>' +
       '<div class="ip-two"><div class="fld"><label>تاريخ دخول القسم</label><input id="bp-adm" type="text" inputmode="numeric" placeholder="يوم/شهر/سنة" value="' + esc(dmy(r.admitDate)) + '"></div>' +
-      '<div class="fld"><label>' + (r.type === 'ssi' ? 'تاريخ العملية' : (r.type === 'cauti' ? 'تاريخ التركيب' : 'تاريخ التوصيل')) + '</label>' +
+      '<div class="fld"><label>' + (kindOf(r.type) === 'op' ? 'تاريخ العملية' : (kindOf(r.type) === 'vent' ? 'تاريخ التوصيل' : 'تاريخ التركيب')) + '</label>' +
       '<input id="bp-start" type="text" inputmode="numeric" placeholder="يوم/شهر/سنة" value="' + esc(dmy(r[startField(t)])) + '"></div></div>' +
-      '<div class="ip-two"><div class="fld"><label>' + (r.type === 'ssi' ? 'تاريخ الخروج' : (r.type === 'cauti' ? 'تاريخ الإزالة' : 'تاريخ الفصل')) + '</label>' +
+      '<div class="ip-two"><div class="fld"><label>' + (kindOf(r.type) === 'op' ? 'تاريخ الخروج' : (kindOf(r.type) === 'vent' ? 'تاريخ الفصل' : 'تاريخ الإزالة')) + '</label>' +
       '<input id="bp-end" type="text" inputmode="numeric" placeholder="يوم/شهر/سنة" value="' + esc(dmy(r[endField(t)])) + '"></div>' +
       '<div class="fld"><label>حدوث عدوى</label><div class="bp-inf">' +
       '<button type="button" class="bp-infb' + (r.infection === 'y' ? ' on' : '') + '" data-bp-inf="y">نعم</button>' +
