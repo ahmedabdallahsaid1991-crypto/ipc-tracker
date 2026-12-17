@@ -483,10 +483,16 @@ window.IPCAdd = (function () {
   loadLocal();
   injectCSS();
   bind();
+  function acceptedTotal() {
+    if (!data) return 0;
+    var t = 0;
+    (data.policies || []).forEach(function (p) { t += countsOf(p.num).accepted; });
+    return t;
+  }
   return {
     ensure: ensure, policyBlock: policyBlock, badge: badge, acceptedView: acceptedView,
     mergedFor: mergedFor, mergeInfo: mergeInfo, mergedText: mergedText, mergeBanner: mergeBanner,
-    importCard: importCard, counts: countsOf,
+    importCard: importCard, counts: countsOf, acceptedTotal: acceptedTotal,
     _data: function () { return data; }, _stateOf: stateOf, _copy: copyText
   };
 })();

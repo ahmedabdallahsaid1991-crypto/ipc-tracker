@@ -108,6 +108,9 @@ h3{font-size:13px;color:var(--muted);font-weight:700;margin:20px 2px 8px}
 .act.no{background:#fdeceb;color:var(--red)}
 .opp .del{border:0;background:transparent;color:#a9bcc6;font-size:17px;width:34px;height:38px;border-radius:10px;flex:none}
 .opp .del:active{background:#f4f8fa}
+.cmp-sel{display:flex;gap:8px;margin:0 0 10px}
+.cmp-sel label{flex:1;display:block;font-size:11.5px;font-weight:800;color:var(--muted);margin:0}
+.cmp-sel select{width:100%;min-height:48px;margin-top:5px;border:1px solid var(--line);border-radius:11px;padding:0 10px;font-family:inherit;font-size:13px;font-weight:700;background:#fff;color:var(--ink)}
 .empty{padding:22px 16px;text-align:center;color:var(--muted);border:1px dashed #c9d8e0;border-radius:14px;font-size:13px;background:#f9fcfd}
 
 /* ===== الدوك السفلي ===== */
@@ -696,6 +699,14 @@ body.gs-lock{overflow:hidden}
       <div class="kpi"><b id="kpiRecs">0</b><small>ملاحظة</small></div>
     </div>
     <div class="chips" id="periodSeg"></div>
+    <h3>مقارنة شهرين</h3>
+    <div class="cmp" id="cmpBox">
+      <div class="cmp-sel">
+        <label for="cmpA">الشهر الأول<select id="cmpA" onchange="window.__ipcCmpChange && window.__ipcCmpChange()"></select></label>
+        <label for="cmpB">الشهر التاني<select id="cmpB" onchange="window.__ipcCmpChange && window.__ipcCmpChange()"></select></label>
+      </div>
+      <div id="cmpOut"></div>
+    </div>
     <h3>حسب القسم</h3><div id="byDept"></div>
     <h3 id="hRole">حسب الوظيفة</h3><div id="byRole"></div>
     <h3>حسب الشهر</h3><div id="byMonth"></div>
@@ -766,53 +777,53 @@ body.gs-lock{overflow:hidden}
 <div class="upd" id="upd"><span>فيه نسخة جديدة من التطبيق</span><button type="button" id="updBtn">تحديث</button></div>
 
 <script>
-window.__IPC_BUILD_ID = '202612172005';
-window.__IPC_VERSION = "3.19.62";
+window.__IPC_BUILD_ID = '202612172310';
+window.__IPC_VERSION = "3.19.63";
 /* مصدر بنوك الأسئلة: false = الملفات (الوضع الحالي)، true = السيرفر (بيتحول في نفس الكوميت اللي بيشيل الملفين) */
 window.IPC_BANK_SERVER = true;
 </script>
-<script src="./store.js?v=202612172005"></script>
-<script src="./qa.js?v=202612172005"></script>
-<script src="./open.js?v=202612172005"></script>
-<script src="./additions.js?v=202612172005"></script>
-<script src="./dash.js?v=202612172005"></script>
-<script src="./training.js?v=202612172005"></script>
-<script src="./exam.js?v=202612172005"></script>
-<script src="./structure.js?v=202612172005"></script>
-<script src="./orientation.js?v=202612172005"></script>
-<script src="./surveillance.js?v=202612172005"></script>
-<script src="./jobs.js?v=202612172005"></script>
-<script src="./plans.js?v=202612172005"></script>
-<script src="./library.js?v=202612172005"></script>
-<script src="./actions.js?v=202612172005"></script>
-<script src="./gov.js?v=202612172005"></script>
-<script src="./status.js?v=202612172005"></script>
-<script src="./policies.js?v=202612172005"></script>
-<script src="./suggestions.js?v=202612172005"></script>
-<script src="./abx.js?v=202612172005"></script>
-<script src="./delete.js?v=202612172005"></script>
-<script src="./xlsx.js?v=202612172005"></script>
-<script src="./xlsxw.js?v=202612172005"></script>
-<script src="./register.js?v=202612172005"></script>
-<script src="./legacy.js?v=202612172005"></script>
-<script src="./handeval.js?v=202612172005"></script>
-<script src="./isoassess.js?v=202612172005"></script>
-<script src="./isopat.js?v=202612172005"></script>
-<script src="./bundlepat.js?v=202612172005"></script>
-<script src="./rounds.js?v=202612172005"></script>
-<script src="./hygiene.js?v=202612172005"></script>
-<script src="./care.js?v=202612172005"></script>
-<script src="./iso.js?v=202612172005"></script>
-<script src="./admin.js?v=202612172005"></script>
-<script src="./monthly.js?v=202612172005"></script>
-<script src="./formd.js?v=202612172005"></script>
-<script src="./packfrombundle.js?v=202612172005"></script>
-<script src="./serology.js?v=202612172005"></script>
-<script src="./globalsearch.js?v=202612172005"></script>
-<script src="./headteam-icms.js?v=202612172005"></script>
-<script src="./headteam-data.js?v=202612172005"></script>
-<script src="./headteam.js?v=202612172005"></script>
-<script src="./exportall.js?v=202612172005"></script>
+<script src="./store.js?v=202612172310"></script>
+<script src="./qa.js?v=202612172310"></script>
+<script src="./open.js?v=202612172310"></script>
+<script src="./additions.js?v=202612172310"></script>
+<script src="./dash.js?v=202612172310"></script>
+<script src="./training.js?v=202612172310"></script>
+<script src="./exam.js?v=202612172310"></script>
+<script src="./structure.js?v=202612172310"></script>
+<script src="./orientation.js?v=202612172310"></script>
+<script src="./surveillance.js?v=202612172310"></script>
+<script src="./jobs.js?v=202612172310"></script>
+<script src="./plans.js?v=202612172310"></script>
+<script src="./library.js?v=202612172310"></script>
+<script src="./actions.js?v=202612172310"></script>
+<script src="./gov.js?v=202612172310"></script>
+<script src="./status.js?v=202612172310"></script>
+<script src="./policies.js?v=202612172310"></script>
+<script src="./suggestions.js?v=202612172310"></script>
+<script src="./abx.js?v=202612172310"></script>
+<script src="./delete.js?v=202612172310"></script>
+<script src="./xlsx.js?v=202612172310"></script>
+<script src="./xlsxw.js?v=202612172310"></script>
+<script src="./register.js?v=202612172310"></script>
+<script src="./legacy.js?v=202612172310"></script>
+<script src="./handeval.js?v=202612172310"></script>
+<script src="./isoassess.js?v=202612172310"></script>
+<script src="./isopat.js?v=202612172310"></script>
+<script src="./bundlepat.js?v=202612172310"></script>
+<script src="./rounds.js?v=202612172310"></script>
+<script src="./hygiene.js?v=202612172310"></script>
+<script src="./care.js?v=202612172310"></script>
+<script src="./iso.js?v=202612172310"></script>
+<script src="./admin.js?v=202612172310"></script>
+<script src="./monthly.js?v=202612172310"></script>
+<script src="./formd.js?v=202612172310"></script>
+<script src="./packfrombundle.js?v=202612172310"></script>
+<script src="./serology.js?v=202612172310"></script>
+<script src="./globalsearch.js?v=202612172310"></script>
+<script src="./headteam-icms.js?v=202612172310"></script>
+<script src="./headteam-data.js?v=202612172310"></script>
+<script src="./headteam.js?v=202612172310"></script>
+<script src="./exportall.js?v=202612172310"></script>
 <script>
 (function () {
   'use strict';
@@ -1101,6 +1112,7 @@ window.IPC_BANK_SERVER = true;
       m = [total, ok, total - ok];
     }
     var pct = total ? (ok / total) * 100 : null;
+    if (k === 'si' && !answered) pct = null;   /* مفيش إجابة = «—» مش ٠٪ */
     return { ok: ok, total: total, pct: pct, m: m };
   }
 
@@ -1690,6 +1702,56 @@ window.IPC_BANK_SERVER = true;
     }).join('');
   }
 
+  /* ===== مقارنة شهرين ===== */
+  var cmpA = '', cmpB = '';
+  function cmpMonthPct(recs, key) {
+    var ok = 0, total = 0;
+    recs.forEach(function (r) {
+      if (String(r.date || '').slice(0, 7) !== key) return;
+      var s = compute(r); ok += s.ok; total += s.total;
+    });
+    return total ? (ok / total) * 100 : null;
+  }
+  function cmpRender() {
+    var all = IPCStore.list(), m = {};
+    all.forEach(function (r) { if (r.date) m[String(r.date).slice(0, 7)] = 1; });
+    var keys = Object.keys(m).sort().reverse();
+    if (!keys.length) {
+      $('cmpA').innerHTML = ''; $('cmpB').innerHTML = '';
+      $('cmpOut').innerHTML = '<div class="empty">مفيش بيانات لسه — أول ما تسجّل ملاحظة، الشهور هتظهر هنا.</div>';
+      return;
+    }
+    if (keys.indexOf(cmpA) < 0) cmpA = keys[0];
+    if (keys.indexOf(cmpB) < 0) cmpB = keys[1] || keys[0];
+    function opts(sel) {
+      return keys.map(function (k) {
+        return '<option value="' + esc(k) + '"' + (k === sel ? ' selected' : '') + '>' + esc(monthLabel(k)) + '</option>';
+      }).join('');
+    }
+    $('cmpA').innerHTML = opts(cmpA);
+    $('cmpB').innerHTML = opts(cmpB);
+    var h = '';
+    Object.keys(KIND).forEach(function (k) {
+      var recs = all.filter(function (r) { return r.kind === k; });
+      var p1 = cmpMonthPct(recs, cmpA), p2 = cmpMonthPct(recs, cmpB);
+      var diff = (p1 == null || p2 == null) ? null : (p2 - p1);
+      var dtxt = '—';
+      if (diff != null) {
+        var sign = diff > 0 ? '+' : (diff < 0 ? '−' : '');
+        dtxt = sign + Math.abs(diff).toFixed(1).replace(/\.0$/, '') + ' نقطة';
+      }
+      h += '<div class="arow"><div class="arow-top"><b>' + esc(KIND[k].label) + '</b>' +
+        '<span>' + iso(pctNum(p1)) + ' ← ' + iso(pctNum(p2)) + '</span></div>' +
+        '<div class="arow-top" style="margin-top:3px"><span>' + esc(monthLabel(cmpA)) + ' ← ' + esc(monthLabel(cmpB)) + '</span>' +
+        '<span><b>' + dtxt + '</b></span></div></div>';
+    });
+    $('cmpOut').innerHTML = h +
+      '<p class="note" style="margin:8px 0 0">الفرق بنقاط مئوية بين الشهرين لكل مسح. «—» يعني مفيش بيانات كفاية في واحد من الشهرين.</p>';
+  }
+  window.__ipcCmpChange = function () {
+    cmpA = $('cmpA').value; cmpB = $('cmpB').value; cmpRender();
+  };
+
   function renderSummary() {
     var all = IPCStore.list();
     var kindChips = Object.keys(KIND).map(function (k) {
@@ -1721,6 +1783,7 @@ window.IPC_BANK_SERVER = true;
     $('byRole').style.display = hasRole ? '' : 'none';
     if (hasRole) $('byRole').innerHTML = rowsHTML(agg(recs, function (r) { return r.role || 'بدون وظيفة'; }), 'مفيش بيانات للفترة دي');
     $('byMonth').innerHTML = rowsHTML(agg(ofKind, function (r) { return monthLabel(String(r.date || '').slice(0, 7)); }), 'مفيش بيانات لسه');
+    cmpRender();
   }
 
   /* ================= مساعدات ================= */
@@ -2181,9 +2244,9 @@ window.IPC_BANK_SERVER = true;
   go('hh');
 })();
 </script>
-<script src="./firebase-config.js?v=202612172005"></script>
-<script type="module" src="./auth.js?v=202612172005"></script>
-<script type="module" src="./cloud.js?v=202612172005"></script>
+<script src="./firebase-config.js?v=202612172310"></script>
+<script type="module" src="./auth.js?v=202612172310"></script>
+<script type="module" src="./cloud.js?v=202612172310"></script>
 <script>
 (function () {
   var gate = document.getElementById('authGate');
