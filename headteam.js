@@ -8,7 +8,7 @@ window.IPCHeadTeam = (function () {
   var D = window.HT_DATA || { chapters: [], forms: [], programme: { days: [], assessment: [], followup: [], project: { steps: [] } }, references: [] };
   var BLOB = 'headteam';
   var SEC = { rounds: [1, 4], surveillance: [2, 3], actions: [5, 6, 7], records: [9, 10, 12], status: [8], training: [11] };
-  var state = { tab: 'guide', ch: -1, form: 0, tid: '', busy: false };
+  var state = { tab: 'icms', ch: -1, form: 0, tid: '', busy: false };
   var hosp = '';
   var saveT = null;
 
@@ -142,7 +142,7 @@ window.IPCHeadTeam = (function () {
   }
   function tabs() {
     function b(k, t) { return '<button class="chip-btn' + (state.tab === k ? ' on' : '') + '" type="button" data-ht-tab="' + k + '">' + t + '</button>'; }
-    return '<div class="chips" style="margin-bottom:10px">' + b('guide', 'الدليل') + b('forms', 'النماذج') + b('prog', 'تأهيل رئيس الفريق') + b('icms', 'ملحق ICMS') + '</div>';
+    return '<div class="chips" style="margin-bottom:10px">' + b('icms', 'ملحق ICMS') + b('guide', 'الدليل') + b('forms', 'النماذج') + b('prog', 'تأهيل رئيس الفريق') + '</div>';
   }
 
   /* ===== الدليل ===== */
