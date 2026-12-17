@@ -273,10 +273,9 @@ window.IPCMonthly = (function () {
   function listView() {
     var html = '<div class="card rn-block"><div class="rn-bh">المرور الشهري</div>' +
       '<div class="rn-two"><button class="btn btn-primary" type="button" data-mn-new="monthly_d">نموذج د (1426)</button>' +
-      '<button class="btn" type="button" data-mn-new="monthly_h">نموذج هـ (1597)</button></div>' +
-      '<button class="btn" type="button" data-mn-new="monthly_units" style="width:100%;margin-top:7px">مرور الوحدة الصحية — الشهري (484)</button>';
+      '<button class="btn" type="button" data-mn-new="monthly_h">نموذج هـ (1597)</button></div>';
     if (D) {
-      ['monthly_d', 'monthly_h', 'monthly_units'].forEach(function (k) {
+      ['monthly_d', 'monthly_h'].forEach(function (k) {
         var f = form(k), n = 0;
         if (!f) return;
         (f.sections || []).forEach(function (s) { n += s.items.length; });
