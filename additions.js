@@ -254,12 +254,13 @@ window.IPCAdd = (function () {
     var at = m.map(function (x) { return x.at; }).filter(Boolean).sort().pop() || '';
     return { n: m.length, ids: m.map(function (x) { return x.id; }), at: at, ver: '٢٫١', items: m };
   }
+  function arNum(n) { return String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
   function mergedText(num) {
     var info = mergeInfo(num);
     if (!info) return '';
     var out = '\n\n──────────────────────────────\n';
     out += 'بنود معتمدة ومدموجة في نص السياسة — نسخة ' + info.ver + (info.at ? (' — اعتماد ' + dmy(info.at)) : '') + '\n';
-    out += '(' + info.n + ' بند: ' + info.ids.join(' · ') + ')\n';
+    out += '(' + arNum(info.n) + ' بند: ' + info.ids.join(' · ') + ')\n';
     info.items.forEach(function (x) {
       out += '\n[' + x.id + '] ' + x.title + '\n' + x.text + '\n';
     });
