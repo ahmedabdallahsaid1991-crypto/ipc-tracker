@@ -117,6 +117,7 @@ window.IPCBundlePat = (function () {
 
   function listView() {
     var h = '<div class="card"><h3 style="margin:0 0 6px">تقييم الحزم الوقائية — سجل لكل مريض</h3>' +
+      '<div class="ad-note" style="margin-bottom:10px"><b>دي استمارة التقييم لكل مريض</b> (٣١ يوم · درجات لكل يوم · ٦ حزم فيها العمليات). استمارة المسح الميداني المختصر (٥ حزم · نعم/لا) في تاب «الحزم (مسح ميداني)».</div>' +
       '<div class="ad-note" style="margin-bottom:10px">اختار نوع الحزمة، وبعدها سجل لكل مريض. النسبة = مجموع الالتزام ÷ (أيام المتابعة × عدد معايير الحزمة) × 100.</div>' +
       '<div class="bp-types">' + ((D && D.types) || []).map(function (t) {
         return '<button type="button" class="bp-type' + (state.type === t.id ? ' on' : '') + '" data-bp-type="' + t.id + '">' + esc(t.t) + '</button>';
