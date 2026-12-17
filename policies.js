@@ -319,6 +319,7 @@ window.IPCPolicies = (function () {
         data.items.forEach(function (x) { if (x.kind === 'policy' && IPCAdd.counts) accN += (IPCAdd.counts(x.num) || {}).accepted || 0; });
         /* الزائر مش شايف نصوص السياسات (بتيجي من السيرفر)، فالعدد يتحسب من ملف المقترحات نفسه */
         if (!accN && IPCAdd.acceptedTotal) { try { accN = IPCAdd.acceptedTotal() || 0; } catch (e) {} }
+        accN = String(accN).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; });
         h += '<button class="btn" type="button" data-pl="accepted" style="width:100%;margin-bottom:10px">المقترحات المقبولة (' + accN + ')</button>';
       } catch (e) {}
     }
