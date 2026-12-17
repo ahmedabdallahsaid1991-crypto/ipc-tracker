@@ -507,11 +507,11 @@ body.gs-lock{overflow:hidden}
       <button type="button" data-screen="si">الحقن الآمن</button>
       <button type="button" data-screen="at">الأساليب</button>
       <button type="button" data-screen="isoassess">تقييم عزل التلامس</button>
-      <button type="button" data-screen="bpat">الحزم الوقائية</button>
+      <button type="button" data-screen="bpat">تقييم الحزمة الوقائية</button>
     </div>
     <div class="chips" id="bundleNav" style="display:none;margin:8px 2px 0">
-      <button class="chip-btn on" type="button" data-screen="bpat">الحزم الوقائية</button>
-      <button class="chip-btn" type="button" data-screen="bd">الحزم</button>
+      <button class="chip-btn on" type="button" data-screen="bpat">تقييم الحزمة الوقائية</button>
+      <button class="chip-btn" type="button" data-screen="bd">الحزم (مسح ميداني)</button>
       <button class="chip-btn" type="button" data-screen="pack">نسب الحزم</button>
     </div>
     <div class="chips" id="isoNav" style="display:none;margin:8px 2px 0">
@@ -628,14 +628,14 @@ body.gs-lock{overflow:hidden}
         </div>
       </div>
       <div class="bar"><i id="bar-bd"></i></div>
-      <div class="score-foot"><span>النسبة من البنود اللي اتقيّمت بس</span><span class="num" id="frc-bd"></span></div>
+      <div class="score-foot"><span>نعم ÷ البنود المقيمة × 100 (استمارة المسح الميداني)</span><span class="num" id="frc-bd"></span></div>
     </div>
     <details class="card hdr" id="hdrBox-bd" open>
-      <summary><b>بيانات المريض</b><span class="who" id="who-bd">لسه فاضي</span><span class="caret">▾</span></summary>
+      <summary><b>بيانات المسح</b><span class="who" id="who-bd">لسه فاضي</span><span class="caret">▾</span></summary>
       <div class="hdr-body" id="fields-bd"></div>
     </details>
-    <h3 style="margin-top:14px">الحزم الوقائية</h3>
-    <div class="hint">الحزمة اللي مش منطبقة على المريض علّم عليها «مش منطبقة» — مش بتتحسب.</div>
+    <h3 style="margin-top:14px">استمارة المسح الميداني المختصر — ٥ حزم</h3>
+    <div class="hint">الحزم: مركزي تركيب ٥ · مركزي عناية ٥ · بولي تركيب ٥ · بولي عناية ٦ · تنفس صناعي ٧. كل بند نعم/لا، والحزمة اللي مش منطبقة علّم عليها «مش منطبقة» — مش بتتحسب. العمليات ليها تاب «تقييم الحزمة الوقائية».</div>
     <div id="body-bd"></div>
   </section>
 
@@ -764,53 +764,53 @@ body.gs-lock{overflow:hidden}
 <div class="upd" id="upd"><span>فيه نسخة جديدة من التطبيق</span><button type="button" id="updBtn">تحديث</button></div>
 
 <script>
-window.__IPC_BUILD_ID = '202612171310';
-window.__IPC_VERSION = "3.19.47";
+window.__IPC_BUILD_ID = '202612171355';
+window.__IPC_VERSION = "3.19.48";
 /* مصدر بنوك الأسئلة: false = الملفات (الوضع الحالي)، true = السيرفر (بيتحول في نفس الكوميت اللي بيشيل الملفين) */
 window.IPC_BANK_SERVER = true;
 </script>
-<script src="./store.js?v=202612171310"></script>
-<script src="./qa.js?v=202612171310"></script>
-<script src="./open.js?v=202612171310"></script>
-<script src="./additions.js?v=202612171310"></script>
-<script src="./dash.js?v=202612171310"></script>
-<script src="./training.js?v=202612171310"></script>
-<script src="./exam.js?v=202612171310"></script>
-<script src="./structure.js?v=202612171310"></script>
-<script src="./orientation.js?v=202612171310"></script>
-<script src="./surveillance.js?v=202612171310"></script>
-<script src="./jobs.js?v=202612171310"></script>
-<script src="./plans.js?v=202612171310"></script>
-<script src="./library.js?v=202612171310"></script>
-<script src="./actions.js?v=202612171310"></script>
-<script src="./gov.js?v=202612171310"></script>
-<script src="./status.js?v=202612171310"></script>
-<script src="./policies.js?v=202612171310"></script>
-<script src="./suggestions.js?v=202612171310"></script>
-<script src="./abx.js?v=202612171310"></script>
-<script src="./delete.js?v=202612171310"></script>
-<script src="./xlsx.js?v=202612171310"></script>
-<script src="./xlsxw.js?v=202612171310"></script>
-<script src="./register.js?v=202612171310"></script>
+<script src="./store.js?v=202612171355"></script>
+<script src="./qa.js?v=202612171355"></script>
+<script src="./open.js?v=202612171355"></script>
+<script src="./additions.js?v=202612171355"></script>
+<script src="./dash.js?v=202612171355"></script>
+<script src="./training.js?v=202612171355"></script>
+<script src="./exam.js?v=202612171355"></script>
+<script src="./structure.js?v=202612171355"></script>
+<script src="./orientation.js?v=202612171355"></script>
+<script src="./surveillance.js?v=202612171355"></script>
+<script src="./jobs.js?v=202612171355"></script>
+<script src="./plans.js?v=202612171355"></script>
+<script src="./library.js?v=202612171355"></script>
+<script src="./actions.js?v=202612171355"></script>
+<script src="./gov.js?v=202612171355"></script>
+<script src="./status.js?v=202612171355"></script>
+<script src="./policies.js?v=202612171355"></script>
+<script src="./suggestions.js?v=202612171355"></script>
+<script src="./abx.js?v=202612171355"></script>
+<script src="./delete.js?v=202612171355"></script>
+<script src="./xlsx.js?v=202612171355"></script>
+<script src="./xlsxw.js?v=202612171355"></script>
+<script src="./register.js?v=202612171355"></script>
 <script src="./legacy.js?v=202612132230"></script>
-<script src="./handeval.js?v=202612171310"></script>
-<script src="./isoassess.js?v=202612171310"></script>
-<script src="./isopat.js?v=202612171310"></script>
-<script src="./bundlepat.js?v=202612171310"></script>
-<script src="./rounds.js?v=202612171310"></script>
-<script src="./hygiene.js?v=202612171310"></script>
-<script src="./care.js?v=202612171310"></script>
-<script src="./iso.js?v=202612171310"></script>
-<script src="./admin.js?v=202612171310"></script>
-<script src="./monthly.js?v=202612171310"></script>
-<script src="./packrates.js?v=202612171310"></script>
-<script src="./packfrombundle.js?v=202612171310"></script>
-<script src="./serology.js?v=202612171310"></script>
-<script src="./globalsearch.js?v=202612171310"></script>
-<script src="./headteam-icms.js?v=202612171310"></script>
-<script src="./headteam-data.js?v=202612171310"></script>
-<script src="./headteam.js?v=202612171310"></script>
-<script src="./exportall.js?v=202612171310"></script>
+<script src="./handeval.js?v=202612171355"></script>
+<script src="./isoassess.js?v=202612171355"></script>
+<script src="./isopat.js?v=202612171355"></script>
+<script src="./bundlepat.js?v=202612171355"></script>
+<script src="./rounds.js?v=202612171355"></script>
+<script src="./hygiene.js?v=202612171355"></script>
+<script src="./care.js?v=202612171355"></script>
+<script src="./iso.js?v=202612171355"></script>
+<script src="./admin.js?v=202612171355"></script>
+<script src="./monthly.js?v=202612171355"></script>
+<script src="./packrates.js?v=202612171355"></script>
+<script src="./packfrombundle.js?v=202612171355"></script>
+<script src="./serology.js?v=202612171355"></script>
+<script src="./globalsearch.js?v=202612171355"></script>
+<script src="./headteam-icms.js?v=202612171355"></script>
+<script src="./headteam-data.js?v=202612171355"></script>
+<script src="./headteam.js?v=202612171355"></script>
+<script src="./exportall.js?v=202612171355"></script>
 <script>
 (function () {
   'use strict';
@@ -931,7 +931,10 @@ window.IPC_BANK_SERVER = true;
       "الحفاظ على مستوى الجلوكوز في الدم بعد العملية (لمدة يومين) 110–150 mg/dL"
     ] }
   ];
-  window.BD_BUNDLES = BD_BUNDLES;   /* بتستخدمها شاشة نسب الحزم لأسماء العناصر */
+  window.BD_BUNDLES = BD_BUNDLES;   /* الست حزم — بتستخدمها شاشة تقييم الحزمة الوقائية (لكل مريض) ونسب الحزم */
+  /* استمارة المسح الميداني المختصر = ٥ حزم بس (من غير العمليات، ليها استمارتها) */
+  var BD_SURVEY = BD_BUNDLES.filter(function (b) { return b.id !== 'surg-site'; });
+  window.BD_SURVEY = BD_SURVEY;
 
   var DEPTS = ['العناية', 'الحضانة', 'العمليات', 'كشك النسا', 'الداخلي', 'الرعاية الوسطية', 'الكلى', 'الاستقبال', 'العيادات', 'التعقيم', 'عناية الأطفال'];
 
@@ -1014,7 +1017,7 @@ window.IPC_BANK_SERVER = true;
     };
     if (kind === 'bd') {
       base.patientName = ''; base.fileNo = ''; base.insertDate = '';
-      base.bundles = BD_BUNDLES.map(function (b) {
+      base.bundles = BD_SURVEY.map(function (b) {
         return { id: b.id, included: true, items: b.items.map(function () { return null; }) };
       });
       return base;
@@ -1038,7 +1041,7 @@ window.IPC_BANK_SERVER = true;
     }
     if (kind === 'bd') {
       if (!Array.isArray(d.bundles) || !d.bundles.length) {
-        d.bundles = BD_BUNDLES.map(function (b) {
+        d.bundles = BD_SURVEY.map(function (b) {
           return { id: b.id, included: true, items: b.items.map(function () { return null; }) };
         });
       }
@@ -1110,11 +1113,10 @@ window.IPC_BANK_SERVER = true;
     var out = [{ k: 'hospital', l: 'المستشفى', type: 'text', full: true }];
     if (kind === 'bd') {
       out.push({ k: 'department', l: 'القسم', type: 'dept', full: true });
-      out.push({ k: 'date', l: 'التاريخ', type: 'date' });
+      out.push({ k: 'date', l: 'تاريخ المسح', type: 'date' });
       out.push({ k: 'patientName', l: 'اسم المريض', type: 'text' });
-      out.push({ k: 'fileNo', l: 'رقم الملف', type: 'text' });
       out.push({ k: 'insertDate', l: 'تاريخ التثبيت', type: 'date' });
-      out.push({ k: 'observer', l: 'القائم بالملاحظة', type: 'text', full: true });
+      out.push({ k: 'observer', l: 'القائم بالمسح', type: 'text', full: true });
       return out;
     }
     out.push({ k: 'department', l: 'القسم', type: 'dept', full: true });
@@ -1179,7 +1181,6 @@ window.IPC_BANK_SERVER = true;
     if (kind === 'bd') {
       if (d.patientName) bits.push(d.patientName);
       if (d.department) bits.push(d.department);
-      if (d.fileNo) bits.push('ملف ' + d.fileNo);
     } else {
       if (d.department) bits.push(d.department);
       if (d.role) bits.push(d.role);
@@ -1303,7 +1304,7 @@ window.IPC_BANK_SERVER = true;
   }
 
   function renderBD() {
-    $('body-bd').innerHTML = BD_BUNDLES.map(function (b, bi) {
+    $('body-bd').innerHTML = BD_SURVEY.map(function (b, bi) {
       var st = D.bd.bundles[bi] || { included: true, items: [] };
       var inc = st.included !== false, yes = 0, ans = 0;
       (st.items || []).forEach(function (v) { if (v === true) { yes++; ans++; } else if (v === false) { ans++; } });
@@ -1483,7 +1484,6 @@ window.IPC_BANK_SERVER = true;
     if (!d.date) return 'التاريخ مطلوب';
     if (kind === 'bd') {
       if (!d.patientName || !String(d.patientName).trim()) return 'اكتب اسم المريض';
-      if (!d.fileNo || !String(d.fileNo).trim()) return 'اكتب رقم الملف';
       var s = compute(d);
       if (!s.total) return 'قيّم بند واحد على الأقل';
       return '';
@@ -1573,7 +1573,6 @@ window.IPC_BANK_SERVER = true;
     row('القسم', esc(r.department || '—'));
     if (r.kind === 'bd') {
       row('اسم المريض', esc(r.patientName || '—'));
-      row('رقم الملف', esc(r.fileNo || '—'));
       if (r.insertDate) row('تاريخ التثبيت', esc(fmtDate(r.insertDate)));
     } else {
       row('الوظيفة', esc(r.role || '—'));
@@ -2164,9 +2163,9 @@ window.IPC_BANK_SERVER = true;
   go('hh');
 })();
 </script>
-<script src="./firebase-config.js?v=202612171310"></script>
-<script type="module" src="./auth.js?v=202612171310"></script>
-<script type="module" src="./cloud.js?v=202612171310"></script>
+<script src="./firebase-config.js?v=202612171355"></script>
+<script type="module" src="./auth.js?v=202612171355"></script>
+<script type="module" src="./cloud.js?v=202612171355"></script>
 <script>
 (function () {
   var gate = document.getElementById('authGate');
