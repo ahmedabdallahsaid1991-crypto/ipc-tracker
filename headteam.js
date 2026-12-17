@@ -158,6 +158,7 @@ window.IPCHeadTeam = (function () {
       h += '<button type="button" class="ht-ch" data-ht-ch="' + i + '"><span class="n">' + (i + 1) + '</span>' +
         '<span class="t"><b>' + esc(c.title.replace(/^الفصل [^:]+:\s*/, '')) + '</b><small>' + esc(String(first).slice(0, 90)) + (String(first).length > 90 ? '…' : '') + '</small></span></button>';
     });
+    h += '<button type="button" class="btn" data-ht-printguide="1" style="width:100%;margin:10px 0;min-height:48px">طباعة / تصدير الدليل كله</button>';
     if (D.references && D.references.length) {
       h += '<div class="ht-sec"><h3>المراجع اللي النص ذكرها</h3><div class="ht-note">دي الروابط اللي الملف نفسه ذكرها. مش كلها اتفتحت وقت المراجعة، ومفيش بند واحد في الدليل ده منقول منها بنصه.</div>';
       D.references.forEach(function (r) {
@@ -185,7 +186,154 @@ window.IPCHeadTeam = (function () {
           b.rows.map(function (r) { return '<tr>' + r.map(function (x) { return '<td>' + inline(x) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table>';
       }
     });
+    h += chapterActions(i);
+    h += srcBlock(i);
     if (i + 1 < D.chapters.length) h += '<button type="button" class="ht-back" data-ht-ch="' + (i + 1) + '" style="margin-top:8px">الفصل اللي بعده ←</button>';
+    return h;
+  }
+
+  /* ===== أدوات الدليل: مصادر الفصول · CAPA · التقرير الشهري · طباعة الدليل ===== */
+  function gsrc() { var b = blob(); return b.guideSrc || (b.guideSrc = {}); }
+  function capaList() { var b = blob(); return b.capa || (b.capa = []); }
+  function saveBlob() { try { save(blob()); } catch (e) {} }
+  function goScreen(id) { try { if (window.__ipcGo) { window.__ipcGo(id); window.scrollTo(0, 0); return true; } } catch (e) {} return false; }
+  function srcBlock(i) {
+    var s = gsrc()[i] || {};
+    return '<div class="ht-sec"><h3>مصدر الفصل من الدليل الوطني</h3>' +
+      '<div class="ht-note">اكتب المرجع والصفحة اللي الفصل ده متبني عليه. الفصل مالوش مصدر لحد ما يتكتب هنا.</div>' +
+      '<input class="ht-sel" id="htSrcLbl" placeholder="مثال: الدليل القومي لمكافحة العدوى 2020 — الجزء الأول، ص 12" value="' + esc(s.label || '') + '">' +
+      '<input class="ht-sel" id="htSrcUrl" placeholder="رابط (اختياري)" value="' + esc(s.url || '') + '" style="margin-top:6px">' +
+      '<button type="button" class="btn" data-ht-src="' + i + '" style="width:100%;margin-top:8px;min-height:46px">حفظ المصدر</button>' +
+      (s.label ? '<div class="ht-note" style="margin-top:6px">المصدر الحالي: ' + esc(s.label) + '</div>' : '<div class="ht-note" style="margin-top:6px;color:#8a5b06">مفيش مصدر متسجل للفصل ده.</div>') +
+      '</div>';
+  }
+  function capaForm(refLabel) {
+    return '<div class="ht-sec"><h3>خطة تصحيحية (CAPA)</h3>' +
+      '<div class="ht-note">' + (refLabel ? ('مرتبطة بـ: ' + esc(refLabel)) : 'مش مرتبطة بمرور — اكتب المرجع في الخانة.') + '</div>' +
+      '<input class="ht-sel" id="capaRef" placeholder="مرجع (رقم المرور أو التاريخ)" value="' + esc(refLabel || '') + '">' +
+      '<input class="ht-sel" id="capaProblem" placeholder="المشكلة اللي اتلقطت" style="margin-top:6px">' +
+      '<input class="ht-sel" id="capaAction" placeholder="الإجراء التصحيحي" style="margin-top:6px">' +
+      '<input class="ht-sel" id="capaOwner" placeholder="المسؤول" style="margin-top:6px">' +
+      '<input class="ht-sel" id="capaDue" type="date" style="margin-top:6px">' +
+      '<button type="button" class="btn btn-primary" data-ht-capa="1" style="width:100%;margin-top:8px;min-height:46px">أضف الخطة</button></div>';
+  }
+  function capaRows() {
+    var list = capaList();
+    if (!list.length) return '<div class="ht-note">مفيش خطط تصحيحية مسجلة.</div>';
+    var h = '';
+    list.slice().reverse().forEach(function (c) {
+      h += '<div class="ht-day' + (c.closed ? ' done' : '') + '">' +
+        '<span class="d"><b>' + esc(c.problem || 'بدون وصف') + '</b><small>' + esc(c.action || '') +
+        (c.owner ? ' · ' + esc(c.owner) : '') + (c.due ? ' · يستحق ' + esc(c.due) : '') + (c.ref ? ' · مرجع ' + esc(c.ref) : '') + '</small></span>' +
+        '<button type="button" class="btn small" data-ht-capaclose="' + esc(c.id) + '" style="min-height:40px">' + (c.closed ? 'أعد فتحها' : 'اقفلها') + '</button></div>';
+    });
+    return h;
+  }
+  /* تقرير الشهر: بيتجمع من اللي على الجهاز — مرورات · تدريب · محاولات امتحانات */
+  function monthData() {
+    function blobOf(k) { try { return (window.IPCStore && IPCStore.getBlob) ? IPCStore.getBlob(k) : null; } catch (e) { return null; } }
+    var out = { rounds: 0, roundsAvg: null, trainees: 0, done: 0, attempts: 0, attemptsAvg: null, capa: 0, capaOpen: 0 };
+    try {
+      var r = blobOf('rounds') || {};
+      var rl = Array.isArray(r.rounds) ? r.rounds : (Array.isArray(r.list) ? r.list : []);
+      out.rounds = rl.length;
+      var ps = rl.map(function (x) { return typeof x.pct === 'number' ? x.pct : null; }).filter(function (x) { return x != null; });
+      if (ps.length) out.roundsAvg = Math.round(ps.reduce(function (a, b) { return a + b; }, 0) / ps.length * 10) / 10;
+    } catch (e) {}
+    try {
+      var t = blobOf('training') || {};
+      var tr = Array.isArray(t.trainees) ? t.trainees : [];
+      out.trainees = tr.length;
+      out.done = tr.filter(function (x) { return x && x.t && x.t.a && x.t.b && x.t.c; }).length;
+    } catch (e) {}
+    try {
+      var e2 = blobOf('exam') || {};
+      var at = Array.isArray(e2.attempts) ? e2.attempts : [];
+      out.attempts = at.length;
+      var ap = at.map(function (x) { return typeof x.pct === 'number' ? x.pct : null; }).filter(function (x) { return x != null; });
+      if (ap.length) out.attemptsAvg = Math.round(ap.reduce(function (a, b) { return a + b; }, 0) / ap.length * 10) / 10;
+    } catch (e) {}
+    var cl = capaList();
+    out.capa = cl.length; out.capaOpen = cl.filter(function (c) { return !c.closed; }).length;
+    return out;
+  }
+  function printMonthly() {
+    var m = monthData();
+    var d = new Date();
+    var html = '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>التقرير الشهري — مكافحة العدوى</title>' +
+      '<style>@page{size:A4;margin:14mm}body{font-family:Tahoma,Arial,sans-serif;color:#111}h1{font-size:16px;text-align:center}' +
+      'table{width:100%;border-collapse:collapse;font-size:12px;margin-top:10px}th,td{border:1px solid #444;padding:6px}th{background:#eee;text-align:right}' +
+      '.n{font-weight:800}.f{margin-top:16px;font-size:11px;color:#444}</style></head><body>' +
+      '<h1>التقرير الشهري لمكافحة العدوى — ' + (d.getMonth() + 1) + '/' + d.getFullYear() + '</h1>' +
+      '<table><thead><tr><th>البند</th><th>القيمة</th></tr></thead><tbody>' +
+      '<tr><td>عدد المرورات المسجلة</td><td class="n">' + m.rounds + '</td></tr>' +
+      '<tr><td>متوسط نسبة الالتزام في المرورات</td><td class="n">' + (m.roundsAvg == null ? '—' : m.roundsAvg + '٪') + '</td></tr>' +
+      '<tr><td>عدد المتدربين في السجل</td><td class="n">' + m.trainees + '</td></tr>' +
+      '<tr><td>اللي أتموا التدريب</td><td class="n">' + m.done + '</td></tr>' +
+      '<tr><td>محاولات الامتحانات</td><td class="n">' + m.attempts + '</td></tr>' +
+      '<tr><td>متوسط نتائج الامتحانات</td><td class="n">' + (m.attemptsAvg == null ? '—' : m.attemptsAvg + '٪') + '</td></tr>' +
+      '<tr><td>خطط CAPA (مفتوحة / الكل)</td><td class="n">' + m.capaOpen + ' / ' + m.capa + '</td></tr>' +
+      '</tbody></table>' +
+      '<div class="f">التقرير ده متولّد من بيانات التطبيق على الجهاز. اللي مالهوش بيانات مكتوب عنده «—» ومش صفر.</div>' +
+      '</body></html>';
+    var w = window.open('', '_blank');
+    if (!w) { alert('المتصفح منع فتح نافذة الطباعة.'); return; }
+    w.document.open(); w.document.write(html); w.document.close();
+    setTimeout(function () { try { w.focus(); w.print(); } catch (e) {} }, 350);
+  }
+  function printGuide() {
+    var src = gsrc();
+    var html = '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>دليل رئيس فريق مكافحة العدوى</title>' +
+      '<style>@page{size:A4;margin:14mm}body{font-family:Tahoma,Arial,sans-serif;color:#111;font-size:12px;line-height:1.7}' +
+      'h1{font-size:17px;text-align:center}h2{font-size:14px;margin:14px 0 6px;border-bottom:1px solid #999;padding-bottom:3px}' +
+      'h3{font-size:12.5px;margin:8px 0 3px}p{margin:4px 0}ul,ol{margin:4px 18px;padding:0}' +
+      'table{width:100%;border-collapse:collapse;font-size:11px;margin:6px 0}th,td{border:1px solid #555;padding:4px}' +
+      '.draft{border:1px solid #b8860b;background:#fffbe8;padding:6px;font-size:11px;margin-bottom:10px}' +
+      '.src{font-size:10.5px;color:#444;margin:2px 0 8px}</style></head><body>' +
+      '<div class="draft">مسودة عمل داخلية — غير مُتحقَّق منها. راجعها مع لجنة مكافحة العدوى قبل الاعتماد.</div>' +
+      '<h1>دليل رئيس فريق مكافحة العدوى</h1>';
+    (D.chapters || []).forEach(function (c, ci) {
+      html += '<h2>' + esc(c.title) + '</h2>';
+      var s = src[ci] || {};
+      html += '<div class="src">المصدر: ' + esc(s.label || 'مش متسجل') + '</div>';
+      (c.blocks || []).forEach(function (b) {
+        if (b.t === 'h3') html += '<h3>' + esc(b.x) + '</h3>';
+        else if (b.t === 'p' || b.t === 'b') html += '<p>' + esc(b.x) + '</p>';
+        else if (b.t === 'formula') html += '<p><b>' + esc(b.x) + '</b></p>';
+        else if (b.t === 'ul') html += '<ul>' + b.items.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>';
+        else if (b.t === 'ol') html += '<ol>' + b.items.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ol>';
+        else if (b.t === 'table') html += '<table><thead><tr>' + b.head.map(function (x) { return '<th>' + esc(x) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+          b.rows.map(function (r) { return '<tr>' + r.map(function (x) { return '<td>' + esc(x) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table>';
+      });
+    });
+    html += '</body></html>';
+    var w = window.open('', '_blank');
+    if (!w) { alert('المتصفح منع فتح النافذة.'); return; }
+    w.document.open(); w.document.write(html); w.document.close();
+    setTimeout(function () { try { w.focus(); w.print(); } catch (e) {} }, 350);
+  }
+  /* أزرار الفصل: كل فصل بيوصّل للتاب اللي بيخصه */
+  function chapterActions(i) {
+    var h = '<div class="ht-sec"><h3>تنفيذ من هنا</h3>';
+    if (i === 3) {
+      h += '<button type="button" class="btn btn-primary" data-ht-go="rounds" style="width:100%;min-height:48px">ابدأ مرور</button>' +
+        '<div class="ht-note" style="margin-top:6px">بيفتح شاشة المرورات ويسجّل النتيجة هناك — نفس بيانات المرور اللي التقرير الشهري بيقراها.</div>' +
+        '<button type="button" class="btn" data-ht-capaopen="1" style="width:100%;margin-top:8px;min-height:46px">سجّل خطة تصحيحية من المرور</button>';
+    } else if (i === 4) {
+      h += '<button type="button" class="btn btn-primary" data-ht-go="surveillance" style="width:100%;min-height:48px">افتح شاشة الترصد</button>' +
+        '<div class="ht-note" style="margin-top:6px">الترصد وتسجيل الحالات واستهلاك المضادات في تاب «المتابعة والنتائج».</div>';
+    } else if (i === 5) {
+      h += '<button type="button" class="btn btn-primary" data-ht-go="surveillance" style="width:100%;min-height:48px">افتح الترصد والتحقيقات</button>' +
+        '<button type="button" class="btn" data-ht-capaopen="1" style="width:100%;margin-top:8px;min-height:46px">سجّل خطة تصحيحية للتفشي</button>';
+    } else if (i === 6) {
+      h += capaForm('') + '<div style="margin-top:8px">' + capaRows() + '</div>';
+    } else if (i === 7) {
+      h += '<button type="button" class="btn btn-primary" data-ht-monthly="1" style="width:100%;min-height:48px">توليد التقرير الشهري</button>' +
+        '<div class="ht-note" style="margin-top:6px">بيتولّد من بيانات الجهاز: المرورات · المتدربين واللي أتموا · محاولات الامتحانات · خطط CAPA. اللي مالهوش بيانات بيتكتب «—».</div>';
+    } else {
+      h += '<div class="ht-note">مفيش إجراء تنفيذي في الفصل ده — المرجع والمحتوى بس.</div>';
+    }
+    h += '</div>';
     return h;
   }
 
@@ -492,6 +640,39 @@ window.IPCHeadTeam = (function () {
   function onClick(e) {
     var t = e.target;
     if (!t || !t.closest) return;
+    var goBtn = t.closest('[data-ht-go]');
+    if (goBtn) { goScreen(goBtn.getAttribute('data-ht-go')); return; }
+    var pg = t.closest('[data-ht-printguide]');
+    if (pg) { printGuide(); return; }
+    var mo = t.closest('[data-ht-monthly]');
+    if (mo) { printMonthly(); return; }
+    var co = t.closest('[data-ht-capaopen]');
+    if (co) { state.capaOpen = !state.capaOpen; render(); return; }
+    var cadd = t.closest('[data-ht-capa]');
+    if (cadd) {
+      var v = function (id) { var e = document.getElementById(id); return e ? String(e.value || '').trim() : ''; };
+      var prob = v('capaProblem');
+      if (!prob) { alert('اكتب المشكلة الأول.'); return; }
+      var bca = blob(); if (!bca.capa) bca.capa = [];
+      bca.capa.push({ id: 'c' + Date.now().toString(36), at: Date.now(), ref: v('capaRef'), problem: prob,
+        action: v('capaAction'), owner: v('capaOwner'), due: v('capaDue'), closed: false });
+      save(bca); render(); return;
+    }
+    var ccl = t.closest('[data-ht-capaclose]');
+    if (ccl) {
+      var cid = ccl.getAttribute('data-ht-capaclose');
+      var bcl = blob(); if (!bcl.capa) bcl.capa = [];
+      bcl.capa.forEach(function (c) { if (c.id === cid) c.closed = !c.closed; });
+      save(bcl); render(); return;
+    }
+    var srcBtn = t.closest('[data-ht-src]');
+    if (srcBtn) {
+      var si = srcBtn.getAttribute('data-ht-src');
+      var l = document.getElementById('htSrcLbl'), u = document.getElementById('htSrcUrl');
+      var bsr = blob(); if (!bsr.guideSrc) bsr.guideSrc = {};
+      bsr.guideSrc[si] = { label: l ? l.value.trim() : '', url: u ? u.value.trim() : '' };
+      save(bsr); render(); return;
+    }
     var tab = t.closest('[data-ht-tab]');
     if (tab) { setTab(tab.getAttribute('data-ht-tab')); window.scrollTo(0, 0); return; }
     var ch = t.closest('[data-ht-ch]');
