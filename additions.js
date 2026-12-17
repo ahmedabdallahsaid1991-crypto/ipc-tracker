@@ -484,10 +484,11 @@ window.IPCAdd = (function () {
   injectCSS();
   bind();
   function acceptedTotal() {
-    if (!data) return 0;
+    var shipped = Object.keys(APPROVED).length;   /* الـ١٢ المعتمدين المضمّنين في الملف العلني */
+    if (!data) return shipped;
     var t = 0;
     (data.policies || []).forEach(function (p) { t += countsOf(p.num).accepted; });
-    return t;
+    return Math.max(t, shipped);
   }
   return {
     ensure: ensure, policyBlock: policyBlock, badge: badge, acceptedView: acceptedView,
