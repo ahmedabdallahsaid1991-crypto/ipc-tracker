@@ -511,11 +511,11 @@ window.IPCHeadTeam = (function () {
       20: { k: 'form', f: 3, t: 'Line List' },
       22: { k: 'form', f: 9, t: 'سجل التعرض المهني' },
       23: { k: 'form', f: 5, t: 'RCA' },
-      24: { k: 'form', f: 6, t: 'CAPA' },
+      24: { k: 'form', f: 6, t: 'CAPA', more: [{ f: 4, t: 'تقرير مخالفة جسيمة' }] },
       25: { k: 'form', f: 12, t: 'متابعة استدعاء' },
-      27: { k: 'form', f: 10, t: 'محضر اجتماع' },
+      27: { k: 'form', f: 10, t: 'محضر اجتماع', more: [{ f: 7, t: 'متابعة توصيات' }] },
       29: { k: 'project', t: 'خطوات المشروع' },
-      30: { k: 'final', t: 'الامتحان النهائي + المشروع' }
+      30: { k: 'final', t: 'الامتحان النهائي + المشروع', more: [{ f: 11, t: 'تقييم التدريب والكفاءة' }] }
     };
     function formDone(n) {
       var b = blob(), r = b.forms && b.forms['f' + n];
@@ -604,6 +604,9 @@ window.IPCHeadTeam = (function () {
           btn = '<button type="button" class="btn small" data-ht-goto="myexam" style="margin-top:6px;min-height:40px">الامتحان النهائي</button>' +
                 '<button type="button" class="btn small" data-ht-goto="training" style="margin-top:6px;min-height:40px">خطوات المشروع</button>';
         }
+        if (dest.more) dest.more.forEach(function (m) {
+          btn += '<button type="button" class="btn small" data-ht-form="' + m.f + '" style="margin-top:6px;min-height:40px">نموذج ' + m.f + ' · ' + esc(m.t) + '</button>';
+        });
         h += '<div class="ht-day' + (dn ? ' done' : '') + '">' +
           '<span class="d"><b>يوم ' + d.d + ' · ' + esc(d.topic) + '</b><small>' + esc(d.task) + extra + '</small>' + btn + '</span>' +
           '<em style="font-weight:800">' + (dn ? '✓ خلص' : 'ناقص') + '</em></div>';
