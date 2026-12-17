@@ -284,7 +284,8 @@ window.IPCMonthly = (function () {
       });
     }
     html += '</div>';
-    var vs = data.visits;
+    /* مرورات «الوحدة الصحية» اتلغت من التاب — بنخفيها من القايمة من غير ما نمسح أي بيانات من الجهاز */
+    var vs = (data.visits || []).filter(function (v) { return v.kind !== 'monthly_units'; });
     html += '<div class="card rn-block"><div class="rn-bh">المرورات الشهرية المحفوظة (' + vs.length + ')</div>';
     if (!vs.length) html += '<div class="hint">مفيش مرور شهري محفوظ لسه.</div>';
     vs.slice().reverse().forEach(function (v) {

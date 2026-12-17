@@ -537,6 +537,25 @@ window.IPCTraining = (function () {
     }).catch(function () { return 0; });
   }
   function contentOf(unitId) { return data.content[unitId] || null; }
+  /* محتوى الوحدات المنقول من الدليل القومي (ملف ثابت في التطبيق) — بيظهر لو المشرف محطّش محتوى */
+  var UCDEF = null;
+  function loadUnitContent() {
+    if (UCDEF) return Promise.resolve();
+    return fetch('./unit-content.json?t=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
+      .then(function (j) { UCDEF = (j && typeof j === 'object') ? j : {}; })
+      .catch(function () { UCDEF = {}; });
+  }
+  function unitContentHTML(uc) {
+    var h = '<div class="uc-src">' + esc(uc.src || '') + '</div>';
+    (uc.blocks || []).forEach(function (b) {
+      h += '<div class="uc-h">' + esc(b.h || '') + (b.p ? ' <span class="uc-p">' + esc(b.p) + '</span>' : '') + '</div>';
+      if (b.intro) h += '<div class="uc-i">' + esc(b.intro) + '</div>';
+      h += '<ul class="uc-l">' + (b.items || []).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>';
+    });
+    if (uc.foot) h += '<div class="uc-note">' + esc(uc.foot) + '</div>';
+    return h;
+  }
   function ytId(url) {
     var m = String(url || '').match(/(?:youtu\.be\/|v=|embed\/)([A-Za-z0-9_-]{6,})/);
     return m ? m[1] : '';
@@ -570,7 +589,17 @@ window.IPCTraining = (function () {
     if (c && (c.updatedBy || c.updatedAt)) {
       html += '<div class="hint" style="margin-bottom:6px">آخر تعديل: ' + esc(String(c.updatedAt || '').slice(0, 10)) + (c.updatedBy ? ' — بواسطة ' + esc(c.updatedBy) : '') + (c.cloud ? ' · محفوظ على سيرفر المستشفى' : ' · على الجهاز بس') + '</div>';
     }
-    if (c) {
+    var uc = (!c && UCDEF) ? UCDEF[u.id] : null;
+    if (uc) {
+      html += unitContentHTML(uc);
+      if (adm) {
+        html += '<div class="hint" style="margin-top:12px">لو عايز تستبدل المحتوى ده بمحتوى خاص بالمنشأة:</div>' +
+          '<div class="fld"><label>رابط يوتيوب</label><input id="yt-' + u.id + '" type="url" placeholder="https://youtu.be/..." inputmode="url"></div>' +
+          '<div class="tr-two"><button class="btn" type="button" data-tr-setyt="' + u.id + '">حفظ الرابط</button>' +
+          '<button class="btn" type="button" data-tr-up="' + u.id + '">ارفع عرض</button></div>' +
+          '<input type="file" id="file-' + u.id + '" class="hide" accept=".pdf,.ppt,.pptx,.doc,.docx,video/*">';
+      }
+    } else if (c) {
       if (c.type === 'youtube' && ytId(c.url)) {
         html += '<div class="tr-video"><iframe src="https://www.youtube.com/embed/' + ytId(c.url) + '" title="' + esc(u.t) + '" allowfullscreen loading="lazy"></iframe></div>';
       } else if (c.type === 'file') {
@@ -1263,6 +1292,14 @@ window.IPCTraining = (function () {
       '.tr-head b{display:block;font-size:15px}',
       '.tr-head small{display:block;font-size:11px;color:var(--muted);margin-top:3px}',
       '.tr-block{padding:13px 14px;margin-bottom:10px}',
+      '.uc-src{font-size:10.5px;color:var(--muted);border-right:3px solid var(--teal);padding:2px 8px;margin-bottom:10px;line-height:1.5}',
+      '.uc-h{font-size:12.5px;font-weight:800;color:var(--teal-d);margin:12px 0 5px;line-height:1.5}',
+      '.uc-h:first-of-type{margin-top:2px}',
+      '.uc-p{font-weight:700;font-size:10.5px;color:#fff;background:var(--teal);border-radius:99px;padding:1px 7px;margin-right:4px;white-space:nowrap}',
+      '.uc-i{font-size:12px;color:#3b525d;margin:0 0 5px;line-height:1.65}',
+      '.uc-l{margin:0;padding-right:16px}',
+      '.uc-l li{font-size:12.5px;line-height:1.75;margin-bottom:6px}',
+      '.uc-note{font-size:11px;color:#5b6f78;background:#f4f7f8;border-radius:8px;padding:8px 10px;margin-top:12px;line-height:1.6}',
       '.tr-bh{font-size:12px;font-weight:800;color:var(--teal-d);margin-bottom:9px}',
       '.tr-msel{width:100%;min-height:42px;border:1px solid var(--line);border-radius:10px;background:#fff;font:inherit;font-size:12px;padding:6px 8px}',
       '.tr-mbtn{min-height:42px;padding:0 12px;font-size:12px}',
@@ -1825,6 +1862,7 @@ window.IPCTraining = (function () {
       render();
       loadSources().then(function () { if (state.view === 'sources') render(); });
       loadBank().then(function () { render(); });
+      loadUnitContent().then(function () { if (state.view === 'unit') render(); });
       pullContent().then(function (n) { if (n) render(); });
       importStaff().then(function (n) { if (n) render(); });
     },
