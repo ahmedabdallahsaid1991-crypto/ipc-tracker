@@ -292,7 +292,9 @@ window.IPCAdd = (function () {
 
   /* المقترحات المقبولة — للنقل لملفات السياسات */
   function acceptedView() {
-    if (!data) return '<div class="card rn-block"><div class="rn-hint">المقترحات مش متحمّلة.</div></div>';
+    if (!data) return '<button class="back" type="button" data-pl="back" style="padding:6px 0">→ رجوع للسياسات</button>' +
+      '<div class="card rn-block" style="padding:12px 13px"><div class="rn-bh">المقترحات المقبولة (' + arNum(Object.keys(APPROVED).length) + ')</div>' +
+      '<div class="rn-hint">البنود المعتمدة محفوظة على سيرفر المستشفى، وتفاصيلها (النص والمكان والمرجع) بتظهر لحساب مفعّل في المنشأة. اللي ظاهر من غير تسجيل دخول هو العدد.</div></div>';
     var order = [];
     try {
       var pol = IPCStore.getBlob ? IPCStore.getBlob('policies') : null;
