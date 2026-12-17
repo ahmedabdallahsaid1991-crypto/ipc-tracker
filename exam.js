@@ -48,7 +48,7 @@
   };
   var SCEN = ['أثناء', 'عند', 'إذا', 'مريض', 'حالة', 'انسكاب', 'حدث', 'أصيب', 'قبل إدخال'];
 
-  var bank = null, structure = null, loading = null, loadErr = '';
+  var bank = null, structure = null, loading = null, loadErr = '', APPR = 0;
   var data = { cats: {}, diff: {}, last: null, attempts: [] };
   function defCfg() { return { dept: '', cat: 'nur', count: 2, size: 15, diff: 'mix', mode: 'paper', sections: null }; }
   var state = { track: 'med', cfg: defCfg(), cfgByTrack: {}, exams: null, examsByTrack: {}, warn: '', panel: '', run: null, result: null, hist: null, pick: null, whoQ: '' };
@@ -192,6 +192,14 @@
       });
       var dn = 0;
       bank.forEach(function (s) { s.items.forEach(function (it) { it.dn = ++dn; }); });
+      /* عدد الأسئلة اللي الامتحان الرسمي بيسحبها فعلًا (نفس شرط poolFor) — بيظهر على ورقة الامتحان */
+      var ap = 0;
+      bank.forEach(function (s) {
+        s.items.forEach(function (it) {
+          if (it.approved === true && !it.noguide && !it.needsOptions && String(it.unit || '').trim()) ap++;
+        });
+      });
+      APPR = ap;
       var byUnit = {};
       bank.forEach(function (s) {
         s.items.forEach(function (it) {
@@ -396,7 +404,7 @@
         no: e + 1,
         qs: picked.map(function (p, i) {
           return {
-            n: i + 1, id: p.it.id, secId: p.sec.id, secTitle: p.sec.title, type: p.sec.type, sp: p.it.sp || '', unit: p.it.unit || '', fixed: !!p.it.fixed,
+            n: i + 1, bn: p.it.n || 0, id: p.it.id, secId: p.sec.id, secTitle: p.sec.title, type: p.sec.type, sp: p.it.sp || '', unit: p.it.unit || '', fixed: !!p.it.fixed,
             q: p.it.q, options: p.it.options, answer: p.it.answer, model: p.it.model, rat: p.it.rat, lv: p.lv,
             src: p.it.source_label || '', srcUrl: p.it.source_url || '',
             answerText: p.it.answer != null && p.it.options.length ? (p.it.options[p.it.answer] || '') : p.it.model
@@ -835,6 +843,7 @@
       'th,td{border:1px solid #9fb3bd;padding:1.2mm 2mm;font-size:9pt;text-align:right}' +
       'th{background:#eef3f5}' +
       '.num{width:12mm;text-align:center;font-weight:700}' +
+      '.src{font-size:7pt;color:#5b6f78;margin-top:0.5mm}' +
       '.foot{font-size:7.5pt;color:#5b6f78;text-align:center;margin-top:4mm}';
   }
   function headBlock(cfg, ex, total, answers) {
@@ -846,7 +855,8 @@
   function examPage(cfg, ex, total) {
     var h = '<div class="p">' + headBlock(cfg, ex, total, false) +
       '<div class="fields"><span>الاسم: ..................................</span><span>التاريخ: .................</span><span>الدرجة: ......... من ' + ex.qs.length + '</span></div>' +
-      '<div class="ins">أجب عن كل الأسئلة. اختر إجابة واحدة في أسئلة الاختيار من متعدد، وضع علامة أمام العبارة في أسئلة صح وغلط.</div>';
+      '<div class="ins">أجب عن كل الأسئلة. اختر إجابة واحدة في أسئلة الاختيار من متعدد، وضع علامة أمام العبارة في أسئلة صح وغلط.' +
+      (APPR ? ' — كل الأسئلة مسحوبة من البنك المعتمد (' + APPR + ' سؤالًا)، وتحت كل سؤال رقمه في البنك ومصدره.' : '') + '</div>';
     ex.qs.forEach(function (q) {
       h += '<div class="q"><span class="qn">' + q.n + ')</span> <span class="qt">' + esc(q.q) + '</span>';
       if (q.type === 'تعريف') h += '<div class="tf">................................................................................................................</div>';
@@ -856,6 +866,7 @@
           return '<span>' + letter(pos) + ') ' + esc(q.options[oi]) + '</span>';
         }).join('') + '</div>';
       }
+      h += '<div class="src">بنك رقم ' + esc(q.bn || '—') + ' · المصدر: ' + esc(q.src || q.secTitle || '') + '</div>';
       h += '</div>';
     });
     h += '<div class="foot">' + esc((structure && structure.hospital) || '') + ' — ' + esc(deptLabel(cfg.dept)) + ' — ' + esc(catName(cfg.cat)) + '</div></div>';
@@ -863,11 +874,11 @@
   }
   function answerPage(cfg, ex, total) {
     var h = '<div class="p">' + headBlock(cfg, ex, total, true) +
-      '<table><thead><tr><th class="num">م</th><th>الإجابة الصحيحة</th><th style="width:38mm">القسم/النوع</th></tr></thead><tbody>';
+      '<table><thead><tr><th class="num">م</th><th class="num">بنك</th><th>الإجابة الصحيحة</th><th style="width:38mm">القسم/النوع</th></tr></thead><tbody>';
     ex.qs.forEach(function (q) {
       var txt = q.answerText || '';
       if (q.options.length && q.answer != null && q.options.length > 2) txt = letter(posOf(ordOf(q), q.answer)) + ') ' + txt;
-      h += '<tr><td class="num">' + q.n + '</td><td>' + esc(txt) + '</td><td>' + esc(q.type || '') + '</td></tr>';
+      h += '<tr><td class="num">' + q.n + '</td><td class="num">' + esc(q.bn || '—') + '</td><td>' + esc(txt) + '</td><td>' + esc(q.type || '') + '</td></tr>';
     });
     h += '</tbody></table><div class="foot">ورقة إجابة نموذجية — امتحان رقم ' + ex.no + ' — ' + esc(deptLabel(cfg.dept)) + ' / ' + esc(catName(cfg.cat)) + '</div></div>';
     return h;
