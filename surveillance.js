@@ -442,6 +442,12 @@ window.IPCSurv = (function () {
       '<div class="sv-tr"><span>حالات ميكروبها مستبعد</span><span>' + t.excluded + '</span></div>' +
       '<div class="hint" style="margin-top:6px">الحالة اللي ميكروبها من قائمة الميكروبات المستبعدة بتتسجل وتتعلم، ومبتدخلش في البسط.</div></div>';
 
+    /* المديرية: ملخص الشهر يترفع عشان مسؤول المديرية يتابع من شاشته (من غير أسماء مرضى) */
+    html += '<div class="card sv-block"><div class="sv-bh">المديرية</div>' +
+      '<div class="hint">مسؤول المديرية بيشوف من شاشته ملخص كل مستشفى في محافظته: حالات الشهر والمعدلات وأيام الأجهزة والمقامات — من غير أسماء مرضى ولا أرقام تليفونات.</div>' +
+      '<button class="btn btn-primary" type="button" data-sv-govup="1" style="width:100%;margin-top:8px">ارفع ملخص ' + esc(monthLabel(monthKey())) + (dept === '__all__' ? ' (كل الأقسام)' : ' — ' + esc(dept)) + ' للمديرية</button>' +
+      (state.govMsg ? '<div class="hint" style="margin-top:6px">' + esc(state.govMsg) + '</div>' : '') + '</div>';
+
     html += rulesCard();
     return html;
   }
@@ -614,7 +620,7 @@ window.IPCSurv = (function () {
       if (['sv-op', 'sv-opdate', 'sv-onset', 'sv-adm'].indexOf(el.id) >= 0) { collectForm(); render(); }
     });
     root.addEventListener('click', function (e) {
-      var el = e.target.closest('[data-sv-tab],[data-sv-new],[data-sv-cancel],[data-sv-save],[data-sv-del],[data-sv-abxnew],[data-sv-abxcancel],[data-sv-abxsave],[data-sv-unitsave],[data-sv-src],[data-sv-dsave],[data-sv-tsv]');
+      var el = e.target.closest('[data-sv-tab],[data-sv-new],[data-sv-cancel],[data-sv-save],[data-sv-del],[data-sv-abxnew],[data-sv-abxcancel],[data-sv-abxsave],[data-sv-unitsave],[data-sv-src],[data-sv-dsave],[data-sv-tsv],[data-sv-govup]');
       if (!el) return;
       if (el.hasAttribute('data-sv-tab')) { state.view = el.getAttribute('data-sv-tab'); state.form = null; state.abxForm = false; render(); window.scrollTo(0, 0); return; }
       if (el.hasAttribute('data-sv-new')) {
@@ -663,6 +669,27 @@ window.IPCSurv = (function () {
         return;
       }
       if (el.hasAttribute('data-sv-unitsave')) { data.unit = ($('sv-unit') || {}).value || ''; save(); toast('الوحدة اتحفظت'); return; }
+      if (el.hasAttribute('data-sv-govup')) {
+        var gd = state.dept, gden = denoms(gd), gt = tally(gd);
+        var rates = [];
+        (R && R.rates ? R.rates : []).forEach(function (r) {
+          var v = calcRate({ uti: gt.uti, cauti: gt.cauti, bsi: gt.bsi, clabsi: gt.clabsi, pneu: gt.pneu, vap: gt.vap }[r.numKey] || 0, gden[r.denKey], r.mult || 1000);
+          rates.push({ key: r.numKey, label: r.label || r.numKey, value: v == null ? null : Math.round(v * 100) / 100, den: has(gden[r.denKey]) ? gden[r.denKey] : null });
+        });
+        var util = {};
+        [['urinaryCatheterDays', 'قساطر بولية'], ['centralLineDays', 'قساطر مركزية'], ['ventilatorDays', 'تنفس صناعي']].forEach(function (u) {
+          var v2 = calcRate(gden[u[0]], gden.patientDays, 100);
+          util[u[0]] = v2 == null ? null : Math.round(v2 * 10) / 10;
+        });
+        var sum = { month: monthKey(), dept: gd === '__all__' ? '' : gd, cases: gt.all, excluded: gt.excluded,
+          den: { patientDays: has(gden.patientDays) ? gden.patientDays : null, deviceDays: { urinaryCatheterDays: has(gden.urinaryCatheterDays) ? gden.urinaryCatheterDays : null, centralLineDays: has(gden.centralLineDays) ? gden.centralLineDays : null, ventilatorDays: has(gden.ventilatorDays) ? gden.ventilatorDays : null } },
+          rates: rates, util: util, uploadedAt: new Date().toISOString() };
+        if (!window.IPCCloud || !IPCCloud.saveSurv) { state.govMsg = 'محتاج تسجيل دخول للمنشأة الأول عشان الرفع يشتغل.'; render(); return; }
+        state.govMsg = 'بيرفع…'; render();
+        IPCCloud.saveSurv(sum).then(function () { state.govMsg = 'الملخص اترفع للمديرية (' + monthLabel(monthKey()) + ').'; render(); })
+          .catch(function (er) { state.govMsg = 'الرفع ما نجحش: ' + ((er && er.message) || 'خطأ غير معروف'); render(); });
+        return;
+      }
       if (el.hasAttribute('data-sv-dsave')) {
         var row = deptRow(monthKey(), state.dept, true);
         var inputs = document.querySelectorAll('[data-sv-den]');
