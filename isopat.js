@@ -160,7 +160,8 @@ window.IPCIsolPat = (function () {
     h += '<div class="ad-note" style="margin-top:8px">دوس على العلامة عشان تبدّل بين ✓ و ✗. اليوم اللي مفيش فيه أي تسجيل مابيتحسبش في أيام المتابعة.</div></div>';
 
     h += '<div class="ip-two"><button type="button" class="btn btn-primary" data-ip-save="1">حفظ المريض</button>' +
-      '<button type="button" class="btn" data-ip-back="1">رجوع</button></div>';
+      '<button type="button" class="btn" data-ip-print="pat">طباعة السجل (A4 أفقي)</button></div>' +
+      '<div class="ip-two" style="margin-top:8px"><button type="button" class="btn" data-ip-back="1">رجوع</button></div>';
     return h;
   }
 
@@ -201,7 +202,8 @@ window.IPCIsolPat = (function () {
       '<div class="ad-note" style="margin-bottom:8px">بتتحسب من سجلات المرضى، مش بتتكتب بإيد: (أ) عدد المرضى اللي التزامهم 85٪ أو أكثر ÷ (ب) إجمالي عدد مرضى الميكروبات المقاومة × 100.</div>' +
       '<div class="ip-two"><div class="fld"><label>الشهر</label><input id="ip-r-m" type="text" inputmode="numeric" value="' + r.m + '"></div>' +
       '<div class="fld"><label>العام</label><input id="ip-r-y" type="text" inputmode="numeric" value="' + r.y + '"></div></div>' +
-      '<button type="button" class="btn" data-ip-repgo="1" style="width:100%;margin-top:8px">اعرض الشهر</button></div>';
+      '<div class="ip-two" style="margin-top:8px"><button type="button" class="btn" data-ip-repgo="1">اعرض الشهر</button>' +
+      '<button type="button" class="btn btn-primary" data-ip-print="rep">طباعة الاستمارة (A4)</button></div></div>';
 
     if (!d.rows.length) {
       h += '<div class="card"><div class="hint">مفيش سجلات مرضى في ' + esc(MNAMES[r.m] || '') + ' ' + r.y + '.</div></div>';
@@ -224,6 +226,111 @@ window.IPCIsolPat = (function () {
         esc(d.skipped.map(function (x) { return x.p.name || 'بدون اسم'; }).join('، ')) + '</div></div>';
     }
     return h;
+  }
+
+  /* ===== طباعة A4 أفقي — سجل المريض (14 معيار × 31 يوم) زي النموذج الورقي ===== */
+  function printPat() {
+    var p = state.rec; if (!p) return;
+    var s = score(p), C = crits();
+    if (!C.length) { toast('معايير العزل مش محمّلة'); return; }
+    var days = [], i;
+    for (i = 1; i <= DAYS; i++) days.push(i);
+    var h = '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>سجل عزل التلامس — ' + esc(p.name || '') + '</title><style>' +
+      '@page{size:A4 landscape;margin:8mm}' +
+      'body{font-family:"Segoe UI",Tahoma,Arial,sans-serif;color:#111;margin:0;font-size:8px}' +
+      '.h{text-align:center;font-weight:800;font-size:13px;margin:0 0 1px}' +
+      '.h2{text-align:center;font-size:9.5px;margin:0 0 6px;color:#333}' +
+      '.meta{display:flex;gap:10px;flex-wrap:wrap;font-size:9px;margin:0 0 5px}' +
+      '.meta span{white-space:nowrap;border-bottom:1px dotted #666;padding:0 3px 1px}' +
+      'table{width:100%;border-collapse:collapse;table-layout:fixed}' +
+      'th,td{border:1px solid #555;padding:1px 1px;text-align:center;overflow:hidden}' +
+      'th{background:#eee;font-weight:700;font-size:7px;line-height:1.15}' +
+      'td.n{font-weight:700;font-size:7px}' +
+      'td.c{text-align:right;font-size:7.2px;line-height:1.22;white-space:normal}' +
+      'td.m{font-size:9px;font-weight:800}' +
+      '.f{margin-top:6px;font-size:9.5px;font-weight:800;display:flex;gap:14px;justify-content:space-between;flex-wrap:wrap}' +
+      '.sig{margin-top:12px;display:flex;justify-content:space-between;font-size:9px}' +
+      '</style></head><body>';
+    h += '<div class="h">تقييم عزل التلامس — سجل لكل مريض</div>' +
+      '<div class="h2">14 معيارًا × 31 يومًا — نسبة المريض = مجموع الالتزام ÷ (أيام المتابعة × 14) × 100 — الحد 85٪</div>';
+    h += '<div class="meta"><span>المحافظة: ' + esc(p.gov || '…………') + '</span><span>المستشفى: ' + esc(p.hosp || '…………') + '</span>' +
+      '<span>القسم: ' + esc(p.dept || '…………') + '</span><span>اسم المريض: ' + esc(p.name || '…………') + '</span>' +
+      '<span>رقم الملف: ' + esc(p.fileNo || '…………') + '</span><span>تاريخ الدخول: ' + esc(dmy(p.admitDate) || '……/……/……') + '</span>' +
+      '<span>الشهر: ' + esc((p.month || '…………') + (p.year ? ' ' + p.year : '')) + '</span>' +
+      '<span>بداية العزل: ' + esc(dmy(p.isoStart) || '……/……/……') + '</span><span>نهاية العزل: ' + esc(dmy(p.isoEnd) || '……/……/……') + '</span>' +
+      '<span>المزارع: ' + esc(p.cultures || '…………') + '</span></div>';
+    h += '<table><colgroup><col style="width:6mm"><col style="width:63mm">';
+    days.forEach(function () { h += '<col>'; });
+    h += '</colgroup><thead><tr><th rowspan="2">م</th><th rowspan="2">المعيار</th>';
+    days.forEach(function (d) { h += '<th>' + d + '</th>'; });
+    h += '</tr><tr>';
+    days.forEach(function (d) { h += '<th>' + esc(dayDate(p, d) || '') + '</th>'; });
+    h += '</tr></thead><tbody>';
+    for (var c = 0; c < 14; c++) {
+      h += '<tr><td class="n">' + (c + 1) + '</td><td class="c">' + esc(C[c] || '') + '</td>';
+      days.forEach(function (d) {
+        var mk = !!(p.marks || {})[c + ':' + d];
+        var rec = ((s.byDay || {})[d] || 0) > 0;
+        var t = mk ? '✓' : (rec ? '✗' : '');
+        h += '<td class="m">' + t + '</td>';
+      });
+      h += '</tr>';
+    }
+    h += '</tbody></table>';
+    h += '<div class="f"><span>مجموع الالتزام: ' + s.sum + ' من ' + (s.days * 14) + ' (' + s.days + ' يوم متابعة × 14)</span>' +
+      '<span>نسبة المريض: ' + fmt(s.pct) + (s.pass ? ' — عدّى ٨٥٪' : (s.pct == null ? '' : ' — تحت ٨٥٪')) + '</span>' +
+      '<span>الملاحظات: …………………………………………………………………</span></div>';
+    h += '<div class="sig"><span>القائم بالتقييم: ………………………</span><span>مشرف مكافحة العدوى: ………………………</span><span>رئيس الفريق: ………………………</span></div>';
+    h += '</body></html>';
+    var w = window.open('', '_blank');
+    if (!w) { toast('المتصفح منع فتح نافذة الطباعة — اسمح بالنوافذ المنبثقة'); return; }
+    w.document.open(); w.document.write(h); w.document.close();
+    setTimeout(function () { try { w.focus(); w.print(); } catch (e) {} }, 350);
+  }
+
+  /* ===== طباعة A4 — استمارة (3) الشهرية ===== */
+  function printRep() {
+    var r = state.rep; if (!r) return;
+    var d = repData();
+    var m = (window.IPCCloud && window.IPCCloud.member) ? (window.IPCCloud.member() || {}) : {};
+    var h = '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>استمارة (3) — معدل الالتزام الشهري</title><style>' +
+      '@page{size:A4 portrait;margin:12mm}' +
+      'body{font-family:"Segoe UI",Tahoma,Arial,sans-serif;color:#111;margin:0;font-size:10.5px}' +
+      '.h{text-align:center;font-weight:800;font-size:13.5px;margin:0 0 3px}' +
+      '.h2{text-align:center;font-size:10px;margin:0 0 9px;color:#333}' +
+      '.meta{display:flex;gap:16px;flex-wrap:wrap;font-size:10.5px;margin:0 0 9px}' +
+      '.meta span{white-space:nowrap;border-bottom:1px dotted #666;padding:0 4px 1px}' +
+      'table{width:100%;border-collapse:collapse;font-size:10px}' +
+      'th,td{border:1px solid #555;padding:4px 5px;text-align:center;vertical-align:middle}' +
+      'th{background:#eee;font-weight:700;font-size:9.5px;line-height:1.25}' +
+      'td.d{text-align:right;font-weight:700}' +
+      'tr.tot td{background:#f4f4f4;font-weight:800}' +
+      '.note{margin-top:9px;font-size:9.5px;color:#333;line-height:1.5}' +
+      '.sig{margin-top:18px;display:flex;justify-content:space-between;font-size:10px}' +
+      '</style></head><body>';
+    h += '<div class="h">استمارة (3) — حساب معدل الالتزام الشهري بعزل التلامس</div>' +
+      '<div class="h2">أ: عدد المرضى الملتزمين ٨٥٪ أو أكثر · ب: إجمالي عدد مرضى الميكروبات المقاومة · المعدل = أ ÷ ب × 100</div>';
+    h += '<div class="meta"><span>المحافظة: ' + esc(m.facilityGov || '…………') + '</span><span>المستشفى: ' + esc(m.facilityName || '…………') + '</span>' +
+      '<span>الشهر: ' + esc(MNAMES[r.m] || '…………') + '</span><span>العام: ' + esc(r.y || '…………') + '</span></div>';
+    h += '<table><thead><tr><th style="width:34%">القسم</th><th>(ب) إجمالي مرضى الميكروبات المقاومة</th><th>(أ) عدد المرضى الملتزمين ٨٥٪ أو أكثر</th><th>معدل الالتزام ٪<br>أ ÷ ب × 100</th></tr></thead><tbody>';
+    d.rows.forEach(function (x) {
+      var rate = x.total ? r1(x.pass * 100 / x.total) : null;
+      h += '<tr><td class="d">' + esc(x.dept) + '</td><td>' + x.total + '</td><td>' + x.pass + '</td><td>' + (rate == null ? '—' : rate + '٪') + '</td></tr>';
+    });
+    if (d.rows.length) {
+      var tr = d.tot.total ? r1(d.tot.pass * 100 / d.tot.total) : null;
+      h += '<tr class="tot"><td class="d">الإجمالي</td><td>' + d.tot.total + '</td><td>' + d.tot.pass + '</td><td>' + (tr == null ? '—' : tr + '٪') + '</td></tr>';
+    } else {
+      h += '<tr><td class="d">مفيش سجلات في الشهر ده</td><td>—</td><td>—</td><td>—</td></tr>';
+    }
+    h += '</tbody></table>';
+    h += '<div class="note">الأرقام محسوبة من سجلات المرضى (14 معيارًا × 31 يومًا) مش مكتوبة بإيد. المريض اللي التزامه أقل من ٨٥٪ بيتحسب في (ب) ومش بيتحسب في (أ).</div>';
+    h += '<div class="sig"><span>القائم بالحساب: ………………………</span><span>رئيس فريق مكافحة العدوى: ………………………</span></div>';
+    h += '</body></html>';
+    var w = window.open('', '_blank');
+    if (!w) { toast('المتصفح منع فتح نافذة الطباعة — اسمح بالنوافذ المنبثقة'); return; }
+    w.document.open(); w.document.write(h); w.document.close();
+    setTimeout(function () { try { w.focus(); w.print(); } catch (e) {} }, 350);
   }
 
   function css() {
@@ -277,8 +384,12 @@ window.IPCIsolPat = (function () {
     if (!root || bound) return;
     bound = true;
     root.addEventListener('click', function (e) {
-      var t = e.target.closest('[data-ip-new],[data-ip-open],[data-ip-back],[data-ip-day],[data-ip-today],[data-ip-goto],[data-ip-mark],[data-ip-save],[data-ip-del],[data-ip-rep],[data-ip-repgo]');
+      var t = e.target.closest('[data-ip-new],[data-ip-open],[data-ip-back],[data-ip-day],[data-ip-today],[data-ip-goto],[data-ip-mark],[data-ip-save],[data-ip-del],[data-ip-rep],[data-ip-repgo],[data-ip-print]');
       if (!t) return;
+      if (t.hasAttribute('data-ip-print')) {
+        if (t.getAttribute('data-ip-print') === 'rep') printRep(); else printPat();
+        return;
+      }
       if (t.hasAttribute('data-ip-new')) { state.rec = newRec(); state.day = dayOf(state.rec); state.view = 'rec'; render(); window.scrollTo(0, 0); return; }
       if (t.hasAttribute('data-ip-open')) {
         var id = t.getAttribute('data-ip-open');

@@ -125,9 +125,63 @@ window.IPCIsolAssess = (function () {
     h += '<div class="card"><h3 style="margin:0 0 6px">التقييم النهائي</h3>' +
       '<div class="he-final">' + (s.total == null ? '—' : (s.ts + ' / ' + (2 * s.ta) + ' = ' + s.total + '٪')) + '</div>' +
       '<div class="ad-note">اتحسب ' + s.ta + ' بند، و ' + s.na + ' بند NA بره المقام.</div>' +
-      '<button type="button" class="btn btn-primary" id="ia-save" data-ia-save="1" style="width:100%;margin-top:10px">حفظ التقييم</button>' +
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px"><button type="button" class="btn btn-primary" id="ia-save" data-ia-save="1">حفظ التقييم</button>' +
+      '<button type="button" class="btn" data-ia-print="1">طباعة (A4)</button></div>' +
       '<div id="ia-msg" class="ad-note" style="margin-top:6px"></div></div>';
     return h;
+  }
+
+  /* ===== طباعة A4 — نفس شكل النموذج الورقي (م / المعيار / 2 / 1 / 0 / NA / ملاحظات) ===== */
+  function printDoc() {
+    var f = state.fac; if (!f) return;
+    var s = facScore(f), S = secs();
+    var h = '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>تقييم احتياطات عزل التلامس</title><style>' +
+      '@page{size:A4 portrait;margin:10mm}' +
+      'body{font-family:"Segoe UI",Tahoma,Arial,sans-serif;color:#111;margin:0;font-size:10px}' +
+      '.h{text-align:center;font-weight:800;font-size:13px;margin:0 0 2px}' +
+      '.h2{text-align:center;font-weight:700;font-size:11px;margin:0 0 8px}' +
+      '.meta{display:flex;gap:14px;flex-wrap:wrap;font-size:10px;margin:0 0 7px}' +
+      '.meta span{white-space:nowrap;border-bottom:1px dotted #666;padding:0 3px 1px}' +
+      'table{width:100%;border-collapse:collapse;font-size:9.5px}' +
+      'th,td{border:1px solid #555;padding:2px 3px;vertical-align:middle}' +
+      'th{background:#eee;text-align:center;font-size:9px;font-weight:700}' +
+      'td.n{width:20px;text-align:center;font-weight:700}' +
+      'td.t{text-align:right;line-height:1.3}' +
+      'td.b{width:20px;text-align:center;font-weight:800}' +
+      'td.no{width:105px;font-size:8.5px;color:#333}' +
+      'tr.sec td{background:#f0f0f0;font-weight:800;font-size:10px}' +
+      'tr.ev td{background:#fbfbfb;font-weight:800;font-size:9.5px}' +
+      '.fin{margin-top:8px;font-size:12px;font-weight:800;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}' +
+      '.sig{margin-top:16px;display:flex;justify-content:space-between;font-size:10px}' +
+      '</style></head><body>';
+    h += '<div class="h">نموذج تقييم احتياطات عزل التلامس للمرضى المصابين بالميكروبات المقاومة لمضادات الميكروبات</div>' +
+      '<div class="h2">طبقاً للاستراتيجية متعددة الوسائل (Multimodal Strategy)</div>';
+    h += '<div class="meta"><span>المحافظة: ' + esc(f.gov || '…………') + '</span><span>المستشفى: ' + esc(f.hosp || '…………') + '</span>' +
+      '<span>القسم: ' + esc(f.dept || '…………') + '</span><span>التاريخ: ' + esc(dmy(f.date) || '……/……/……') + '</span>' +
+      '<span>القائم بالتقييم: ' + esc(f.assessor || '…………') + '</span></div>';
+    h += '<table><thead><tr><th>م</th><th>المعيار</th><th>2</th><th>1</th><th>0</th><th>NA</th><th>ملاحظات</th></tr></thead><tbody>';
+    S.forEach(function (sec, si) {
+      var b = s.blocks[si];
+      h += '<tr class="sec"><td colspan="7">' + esc(sec.t) + '</td></tr>';
+      sec.items.forEach(function (it, ii) {
+        var k = si + ':' + ii, v = (f.answers || {})[k];
+        var cell = function (val) { return '<td class="b">' + (v === val ? '■' : '□') + '</td>'; };
+        h += '<tr><td class="n">' + esc(it.n) + '</td><td class="t">' + esc(it.t) + '</td>' +
+          cell('y') + cell('p') + cell('z') + cell('na') +
+          '<td class="no">' + esc((f.notes || {})[k] || '') + '</td></tr>';
+      });
+      h += '<tr class="ev"><td colspan="7">التقييم: ' + (b.pct == null ? '………… من ………… = ……٪' : (b.sc + ' من ' + (2 * b.ap) + ' = ' + b.pct + '٪')) +
+        (b.na ? ' (و ' + b.na + ' بند NA بره المقام)' : '') + '</td></tr>';
+    });
+    h += '</tbody></table>';
+    h += '<div class="fin"><span>الإجمالي: ' + (s.total == null ? '…………' : (s.ts + ' من ' + (2 * s.ta) + ' = ' + s.total + '٪')) + '</span>' +
+      '<span>بنود محسوبة: ' + s.ta + ' · NA: ' + s.na + '</span></div>';
+    h += '<div class="sig"><span>القائم بالتقييم: ' + esc(f.assessor || '……………………') + '</span><span>رئيس فريق مكافحة العدوى: ………………………</span></div>';
+    h += '</body></html>';
+    var w = window.open('', '_blank');
+    if (!w) { toast('المتصفح منع فتح نافذة الطباعة — اسمح بالنوافذ المنبثقة'); return; }
+    w.document.open(); w.document.write(h); w.document.close();
+    setTimeout(function () { try { w.focus(); w.print(); } catch (e) {} }, 350);
   }
 
   function css() {
@@ -152,7 +206,7 @@ window.IPCIsolAssess = (function () {
     if (!root || bound) return;
     bound = true;
     root.addEventListener('click', function (e) {
-      var t = e.target.closest('[data-ia-new],[data-ia-open],[data-ia-back],[data-ia-set],[data-ia-save],[data-ia-del]');
+      var t = e.target.closest('[data-ia-new],[data-ia-open],[data-ia-back],[data-ia-set],[data-ia-save],[data-ia-del],[data-ia-print]');
       if (!t) return;
       if (t.hasAttribute('data-ia-new')) { state.fac = newFac(); state.view = 'form'; render(); window.scrollTo(0, 0); return; }
       if (t.hasAttribute('data-ia-open')) {
@@ -181,6 +235,7 @@ window.IPCIsolAssess = (function () {
         });
         return;
       }
+      if (t.hasAttribute('data-ia-print')) { printDoc(); return; }
       if (t.hasAttribute('data-ia-save')) {
         var f3 = state.fac; if (!f3) return;
         f3.gov = (($('ia-gov') || {}).value || '').trim();
