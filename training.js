@@ -941,7 +941,7 @@ window.IPCTraining = (function () {
   function regBar() {
     var v = regTab();
     function b(k, t) { return '<button class="chip-btn' + (v === k ? ' on' : '') + '" type="button" data-reg-tab="' + k + '">' + t + '</button>'; }
-    return '<div class="chips" style="margin-bottom:9px">' + b('people', 'المتدربون') + b('board', 'لوحة المدرب') + b('analysis', 'تحليل المستوى') + b('attempts', 'سجل المحاولات') + b('coverage', 'التغطية (نموذج ٤)') + b('prep', 'تأهيل رئيس الفريق') + '</div>';
+    return '<div class="chips reg-chips" style="margin-bottom:9px">' + b('people', 'المتدربون') + b('board', 'لوحة المدرب') + b('analysis', 'تحليل المستوى') + b('attempts', 'سجل المحاولات') + b('coverage', 'التغطية (نموذج ٤)') + b('prep', 'تأهيل رئيس الفريق') + '</div>';
   }
   function rosterRows() {
     var q = normAr(state.regQ || ''), dq = normAr(state.regDept || ''), cq = state.regCat || '';
