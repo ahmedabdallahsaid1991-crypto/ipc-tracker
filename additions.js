@@ -269,7 +269,7 @@ window.IPCAdd = (function () {
   function mergeBanner(num) {
     var info = mergeInfo(num);
     if (!info) return '';
-    var h = '<div class="ad-merge"><b>نسخة السياسة ' + info.ver + '</b> — مدموج فيها ' + info.n +
+    var h = '<div class="ad-merge"><b>نسخة السياسة ' + info.ver + '</b> — مدموج فيها ' + arNum(info.n) +
       (info.n === 1 ? ' بند معتمد' : ' بنود معتمدة') + ' جوه النص (' + info.ids.join(' · ') + ')' +
       (info.at ? (' · اعتماد ' + dmy(info.at)) : '') +
       '<details class="ad-hist"><summary>سجل القرار</summary>';
