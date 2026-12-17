@@ -149,6 +149,11 @@ window.IPCPolicies = (function () {
       '.pl-hit{background:#fdeceb;color:#9b1c1c;border-bottom:2px solid #c0392b;padding:1px 2px;border-radius:3px}',
       '.pl-hitn{font-style:normal;font-size:9px;font-weight:800;color:#fff;background:#c0392b;border-radius:99px;padding:1px 5px;margin-inline-start:3px;vertical-align:super}',
       '.pl-body{white-space:pre-wrap;font-size:13.5px;line-height:2;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:13px;padding:13px 14px;overflow-wrap:anywhere}',
+      '.ad-merge{background:#eef6f4;border:1px solid #b9d8d2;border-radius:12px;padding:10px 12px;margin:0 0 9px;font-size:12px;line-height:1.7;color:#0f4a44}',
+      '.ad-merge b{font-weight:800}',
+      '.ad-merge .ad-hist{margin-top:6px}',
+      '.ad-merge .ad-hist summary{cursor:pointer;font-size:11px;font-weight:700;color:#0f4a44}',
+      '.ad-mrow{font-size:11px;padding:5px 0;border-top:1px dashed #b9d8d2}.ad-mrow small{display:block;color:#4a6b67;font-size:10px}',
       '.pl-in{width:100%;border:1px solid var(--line);border-radius:11px;padding:11px 12px;font-size:13.5px;font-family:inherit;background:#fff;color:var(--ink)}',
       '.pl-ta{width:100%;min-height:240px;border:1px solid var(--line);border-radius:12px;padding:12px;font-size:13.5px;line-height:2;font-family:inherit;background:#fff;color:var(--ink);resize:vertical}',
       '.pl-lbl{display:block;font-size:12px;font-weight:700;color:var(--teal-d);margin:10px 2px 6px}',
@@ -409,13 +414,20 @@ window.IPCPolicies = (function () {
     var emptyMsg = it.kind === 'master' ? 'مفيش نص: السجل ده موجود في الماستر بس، ومفيش ملف مستخرج ليه.'
       : (it.kind === 'other' ? 'سجل مرجعي — مفيش نص سياسة هنا.'
       : 'النص لسه مش مستورد. الملف موجود، افتحه من فوق، أو الصق النص من «تعديل».');
+    /* البنود المعتمدة بتتدمج في نص السياسة نفسها (مش في قايمة لوحدها) */
+    var mInfo = null, mTxt = '';
+    try { if (window.IPCAdd && IPCAdd.mergeInfo) { mInfo = IPCAdd.mergeInfo(it.num); mTxt = IPCAdd.mergedText(it.num) || ''; } } catch (e) { mInfo = null; mTxt = ''; }
+    var bodyFull = String(v.body || '') + mTxt;
+    if (mInfo) {
+      try { h += IPCAdd.mergeBanner(it.num); } catch (e) {}
+    }
     var red = null;
-    try { red = (window.IPCSugg && IPCSugg.red) ? IPCSugg.red(it.id, v.body || '') : null; } catch (e) { red = null; }
+    try { red = (window.IPCSugg && IPCSugg.red) ? IPCSugg.red(it.id, bodyFull) : null; } catch (e) { red = null; }
     if (red && red.total) {
       h += '<div class="pl-redline" data-sg-open="' + esc(it.id) + '">أجزاء محتاجة تعديل (' + red.total + ')' +
         (red.count ? ' — ' + red.count + ' معلّمة بالأحمر في النص تحت، دوس عليها تشوف الاقتراح' : ' — دوس تشوف الاقتراحات') + '</div>';
     }
-    h += '<div class="pl-body">' + (v.body ? ((red && red.html) ? red.html : esc(v.body)) : '<span style="color:var(--muted)">' + emptyMsg + '</span>') + '</div>';
+    h += '<div class="pl-body">' + (bodyFull ? ((red && red.html) ? red.html + esc(mTxt) : esc(bodyFull)) : '<span style="color:var(--muted)">' + emptyMsg + '</span>') + '</div>';
     if (it.compare) {
       var c = it.compare;
       h += '<div class="card rn-block" style="padding:12px 13px"><div class="rn-bh">المقارنة بالدليل القومي' +
