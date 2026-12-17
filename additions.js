@@ -236,6 +236,49 @@ window.IPCAdd = (function () {
     return h + '</div>';
   }
 
+
+  /* ===== دمج البنود المعتمدة جوه نص السياسة نفسها =====
+     البنود اللي حالتها «مقبول» بتتدمج في آخر نص السياسة، وبيظهر فوقها سطر النسخة وسجل القرار.
+     النص بيتجاب وقت العرض من بيانات المقترحات — مفيش نص سياسة بيتحفظ في ملف علني. */
+  function mergedFor(num) {
+    var p = byNum[String(num)];
+    if (!p) return [];
+    return p.items.filter(function (it) { return stateOf(it) === 'accepted'; }).map(function (it) {
+      var d = decOf(it) || {};
+      return { id: it.id, title: it.title_ar || it.title || '', text: textOf(it), at: d.at || '', by: d.by || '', state: 'accepted' };
+    });
+  }
+  function mergeInfo(num) {
+    var m = mergedFor(num);
+    if (!m.length) return null;
+    var at = m.map(function (x) { return x.at; }).filter(Boolean).sort().pop() || '';
+    return { n: m.length, ids: m.map(function (x) { return x.id; }), at: at, ver: '٢٫١', items: m };
+  }
+  function mergedText(num) {
+    var info = mergeInfo(num);
+    if (!info) return '';
+    var out = '\n\n──────────────────────────────\n';
+    out += 'بنود معتمدة ومدموجة في نص السياسة — نسخة ' + info.ver + (info.at ? (' — اعتماد ' + dmy(info.at)) : '') + '\n';
+    out += '(' + info.n + ' بند: ' + info.ids.join(' · ') + ')\n';
+    info.items.forEach(function (x) {
+      out += '\n[' + x.id + '] ' + x.title + '\n' + x.text + '\n';
+    });
+    return out;
+  }
+  function mergeBanner(num) {
+    var info = mergeInfo(num);
+    if (!info) return '';
+    var h = '<div class="ad-merge"><b>نسخة السياسة ' + info.ver + '</b> — مدموج فيها ' + info.n +
+      (info.n === 1 ? ' بند معتمد' : ' بنود معتمدة') + ' جوه النص (' + info.ids.join(' · ') + ')' +
+      (info.at ? (' · اعتماد ' + dmy(info.at)) : '') +
+      '<details class="ad-hist"><summary>سجل القرار</summary>';
+    info.items.forEach(function (x) {
+      h += '<div class="ad-mrow"><b>' + esc(x.id) + '</b> · ' + esc(x.title) + '<small>' + esc(x.at ? dmy(x.at) : '') + (x.by ? (' · ' + esc(x.by)) : '') + '</small></div>';
+    });
+    h += '</details></div>';
+    return h;
+  }
+
   function badge(num) {
     if (!data) return '';
     var p = byNum[String(num)];
@@ -441,6 +484,7 @@ window.IPCAdd = (function () {
   bind();
   return {
     ensure: ensure, policyBlock: policyBlock, badge: badge, acceptedView: acceptedView,
+    mergedFor: mergedFor, mergeInfo: mergeInfo, mergedText: mergedText, mergeBanner: mergeBanner,
     importCard: importCard, counts: countsOf,
     _data: function () { return data; }, _stateOf: stateOf, _copy: copyText
   };
