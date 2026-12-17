@@ -140,7 +140,7 @@ window.IPCHeadTeam = (function () {
   }
   function tabs() {
     function b(k, t) { return '<button class="chip-btn' + (state.tab === k ? ' on' : '') + '" type="button" data-ht-tab="' + k + '">' + t + '</button>'; }
-    return '<div class="chips" style="margin-bottom:10px">' + b('guide', 'الدليل') + b('forms', 'النماذج') + b('prog', 'البرنامج التأهيلي') + b('icms', 'ملحق ICMS') + '</div>';
+    return '<div class="chips" style="margin-bottom:10px">' + b('guide', 'الدليل') + b('forms', 'النماذج') + b('prog', 'تأهيل رئيس الفريق') + b('icms', 'ملحق ICMS') + '</div>';
   }
 
   /* ===== الدليل ===== */
@@ -270,12 +270,25 @@ window.IPCHeadTeam = (function () {
     h += '<div class="ht-lab">المتدرب</div><select class="ht-sel" id="htTid">' + a.map(function (t) {
       return '<option value="' + esc(t.id) + '"' + (t.id === tid ? ' selected' : '') + '>' + esc(t.name) + (t.dept ? ' · ' + esc(t.dept) : '') + '</option>';
     }).join('') + '</select>';
-    var done = progDone(tid), tot = (D.programme.days || []).length || 30;
+    var p = progOf(tid);
+    function info(d) {
+      try { return (window.IPCTraining && IPCTraining.prepInfo) ? IPCTraining.prepInfo(tid, d) : null; } catch (e) { return null; }
+    }
+    var days = D.programme.days || [], done = 0, linked = 0;
+    days.forEach(function (d) { var i = info(d.d); if (i && i.unit) { linked++; if (i.done) done++; } else if (p[d.d]) done++; });
+    var tot = days.length || 30;
     h += '<div class="ht-tot"><span>خلص ' + done + ' من ' + tot + ' يوم</span><span>' + pctTxt(pct(done, tot)) + '</span></div>';
     h += '<div class="ht-bar"><i style="width:' + pct(done, tot) + '%"></i></div>';
-    var p = progOf(tid);
-    h += '<div class="ht-note" style="margin-top:8px">علّم على اليوم لما يخلص موضوعه وتطبيقه العملي. التاريخ بيتسجل لوحده.</div>';
-    (D.programme.days || []).forEach(function (d) {
+    h += '<div class="ht-note" style="margin-top:8px">' + linked + ' يوم مربوط بوحدة من وحدات التدريب وبيتعلّم «خلص» لما الوحدة تخلص لوحدها. الباقي (' + (tot - linked) + ') بيتعلّم يدوي.</div>';
+    days.forEach(function (d) {
+      var i = info(d.d);
+      if (i && i.unit) {
+        h += '<div class="ht-day' + (i.done ? ' done' : '') + '">' +
+          '<span class="d"><b>يوم ' + d.d + ' · ' + esc(d.topic) + '</b><small>' + esc(d.task) + '</small>' +
+          '<button type="button" class="btn small" data-ht-unit="' + esc(i.unit) + '" style="margin-top:6px;min-height:40px">وحدة ' + esc(i.unitTitle) + '</button>' +
+          '</span><em style="font-weight:800">' + (i.done ? '✓ خلص' : 'ناقص') + '</em></div>';
+        return;
+      }
       var on = !!p[d.d];
       h += '<label class="ht-day' + (on ? ' done' : '') + '"><input type="checkbox" data-ht-day="' + d.d + '"' + (on ? ' checked' : '') + '>' +
         '<span class="d"><b>يوم ' + d.d + ' · ' + esc(d.topic) + '</b><small>' + esc(d.task) + '</small>' +
@@ -455,6 +468,11 @@ window.IPCHeadTeam = (function () {
     if (!t || !t.getAttribute) return;
     var b = blob();
     if (t.id === 'htTid') { state.tid = t.value; render(); return; }
+    var unitBtn = t.closest('[data-ht-unit]');
+    if (unitBtn) {
+      try { if (window.IPCTraining && IPCTraining.openUnit) IPCTraining.openUnit(unitBtn.getAttribute('data-ht-unit')); } catch (e) {}
+      return;
+    }
     if (t.getAttribute('data-ht-day') != null) {
       var tid = curTid(); if (!tid) return;
       var d = t.getAttribute('data-ht-day');

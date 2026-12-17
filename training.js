@@ -941,7 +941,7 @@ window.IPCTraining = (function () {
   function regBar() {
     var v = regTab();
     function b(k, t) { return '<button class="chip-btn' + (v === k ? ' on' : '') + '" type="button" data-reg-tab="' + k + '">' + t + '</button>'; }
-    return '<div class="chips reg-chips" style="margin-bottom:9px">' + b('people', 'المتدربون') + b('board', 'لوحة المدرب') + b('analysis', 'تحليل المستوى') + b('attempts', 'سجل المحاولات') + b('coverage', 'التغطية (نموذج ٤)') + b('prep', 'تأهيل رئيس الفريق') + '</div>';
+    return '<div class="chips reg-chips" style="margin-bottom:9px">' + b('people', 'المتدربون') + b('board', 'لوحة المدرب') + b('analysis', 'تحليل المستوى') + b('attempts', 'سجل المحاولات') + b('coverage', 'التغطية (نموذج ٤)') + '</div>';
   }
   function rosterRows() {
     var q = normAr(state.regQ || ''), dq = normAr(state.regDept || ''), cq = state.regCat || '';
@@ -1002,10 +1002,71 @@ window.IPCTraining = (function () {
       '<button class="btn btn-primary" type="button" data-tr-add="1" style="margin-top:10px">ضيف المتدرب</button></div>';
     return html;
   }
+  /* لوحة المدرب: حالة الإتمام + محاولات + فلاتر + ترتيب + عدّاد اللي لسه مامتحنوش */
+  function boardF() { return state.board || (state.board = { dept: '', cat: '', from: '', to: '', sort: 'avg' }); }
   function regBoard() {
     if (!isAdmin()) return '<div class="empty">لوحة المدرب للمشرف بس.</div>';
-    var trk = (window.IPCDash && IPCDash.trainerHTML) ? IPCDash.trainerHTML() : '';
-    return trk || '<div class="empty">مفيش متدربين في السجل لسه.</div>';
+    var f = boardF();
+    var all = data.trainees.slice();
+    if (!all.length) return '<div class="empty">مفيش متدربين في السجل لسه.</div>';
+    var rows = all.map(function (t) {
+      var at = (window.IPCTrainingRegister && IPCTrainingRegister.attempts) ? (IPCTrainingRegister.attempts(t.id) || []) : [];
+      var st = (function () { var dp = deptProgress(t); return { done: allDone(t), dept: dp.done }; })();
+      var avg = at.length ? Math.round(at.reduce(function (a, x) { return a + (Number(x.pct) || 0); }, 0) / at.length * 10) / 10 : null;
+      return { t: t, n: at.length, avg: avg, last: at.length ? at[0].at : null, done: st.done, deptDone: st.dept };
+    });
+    var dq = normAr(f.dept || '');
+    var list = rows.filter(function (r) {
+      if (f.cat && r.t.category !== f.cat) return false;
+      if (dq && normAr((r.t.dept || '') + ' ' + (r.t.name || '')).indexOf(dq) < 0) return false;
+      if (f.from || f.to) {
+        if (!r.last) return false;
+        var d = new Date(r.last), x = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+        if (f.from && x < f.from) return false;
+        if (f.to && x > f.to) return false;
+      }
+      return true;
+    });
+    var so = f.sort || 'avg';
+    list.sort(function (a, b) {
+      if (so === 'name') return String(a.t.name || '').localeCompare(String(b.t.name || ''), 'ar');
+      if (so === 'attempts') return b.n - a.n;
+      if (so === 'done') return (a.done === b.done) ? (a.n - b.n) : (a.done ? 1 : -1);
+      return ((a.avg == null ? 999 : a.avg) - (b.avg == null ? 999 : b.avg));
+    });
+    var doneN = rows.filter(function (r) { return r.done; }).length;
+    var noEx = rows.filter(function (r) { return !r.n; }).length;
+
+    var h = '<div class="card tr-block"><div class="tr-bh">لوحة المدرب (' + list.length + (list.length !== rows.length ? ' من ' + rows.length : '') + ')</div>';
+    h += '<div class="tr-cov"><div><b>' + rows.length + '</b><small>متدربين</small></div>' +
+      '<div><b>' + doneN + '</b><small>أتموا التدريب</small></div>' +
+      '<div><b>' + noEx + '</b><small>لسه مامتحنوش</small></div></div>';
+    h += '<div class="tr-two" style="margin-top:10px"><div class="fld"><label>القسم أو الاسم</label><input type="text" data-brd-dept="1" value="' + esc(f.dept || '') + '" autocomplete="off"></div>' +
+      '<div class="fld"><label>الفئة</label><select data-brd-cat="1"><option value="">كل الفئات</option>' +
+      CATS.map(function (c) { return '<option value="' + esc(c) + '"' + (f.cat === c ? ' selected' : '') + '>' + esc(c) + '</option>'; }).join('') + '</select></div></div>';
+    h += '<div class="tr-two"><div class="fld"><label>من تاريخ</label><input type="date" data-brd-from="1" value="' + esc(f.from || '') + '"></div>' +
+      '<div class="fld"><label>إلى تاريخ</label><input type="date" data-brd-to="1" value="' + esc(f.to || '') + '"></div></div>';
+    h += '<div class="fld"><label>الترتيب</label><select data-brd-sort="1">' +
+      [['avg', 'الأقل متوسط أولاً'], ['attempts', 'الأكتر محاولات أولاً'], ['done', 'اللي لسه ما أتمّوش أولاً'], ['name', 'بالاسم']].map(function (o) {
+        return '<option value="' + o[0] + '"' + (so === o[0] ? ' selected' : '') + '>' + o[1] + '</option>';
+      }).join('') + '</select></div>';
+    h += '<div class="tr-tbl" style="margin-top:10px"><div class="tr-th"><span>المتدرب</span><span>أتم</span><span>القسم</span><span>محاولات</span><span>متوسط</span><span>آخر محاولة</span></div>';
+    if (!list.length) h += '<div class="hint" style="padding:8px 0">مفيش حد مطابق للفلتر.</div>';
+    list.forEach(function (r) {
+      h += '<div class="tr-tr"><span class="tr-cat"><button class="btn small" type="button" data-reg-open="' + r.t.id + '" style="min-height:38px;font-size:11px">' + esc(r.t.name || 'من غير اسم') + '</button>' +
+        (r.t.dept ? '<small>' + esc(r.t.dept) + '</small>' : '') + '</span>' +
+        '<span class="' + (r.done ? 'ok' : '') + '">' + (r.done ? 'أتم' : 'ناقص') + '</span>' +
+        '<span class="' + (r.deptDone ? 'ok' : '') + '">' + (r.deptDone ? '✓' : '—') + '</span>' +
+        '<span>' + r.n + '</span><span>' + (r.avg == null ? '—' : pctTxt(r.avg)) + '</span>' +
+        '<span>' + (r.last ? esc(whenShort(r.last)) : '—') + '</span></div>';
+    });
+    h += '</div>';
+    h += '<div class="hint" style="margin-top:8px">«أتم» = احتياطات قياسية + عزل + تدريب القسم (تعريف نموذج ٤). «القسم» عمود تدريب القسم. المحاولات من الامتحانات بس.</div>';
+    if (rows.filter(function (r) { return r.n && r.n < 2; }).length) {
+      h += '<div class="tr-note">المتدربين اللي عندهم محاولة واحدة بس مكتوب عندهم المتوسط لكنه مش كفاية للحكم.</div>';
+    }
+    h += '</div>';
+    return h;
   }
   function regAnalysis() {
     var t = cur();
@@ -1122,6 +1183,16 @@ window.IPCTraining = (function () {
     return h;
   }
 
+  /* واجهة لبرنامج تأهيل رئيس الفريق — بيتعرض في «منظومة الرئيس»، والحساب من نفس بيانات الوحدة */
+  function prepInfoFor(tid, day) {
+    var t = traineeOf(tid), u = dayUnit(day), ut = u ? unitOf(u) : null;
+    return {
+      unit: u,
+      unitTitle: ut ? (ut.n + '. ' + ut.t) : '',
+      done: t ? dayDone(t, day) : false
+    };
+  }
+
   function registerView() {
     loadCloudAtt();
     loadOddStaff();
@@ -1130,7 +1201,7 @@ window.IPCTraining = (function () {
     if (k === 'analysis') return regBar() + regAnalysis();
     if (k === 'attempts') return regBar() + regAttempts();
     if (k === 'coverage') return regBar() + regCoverage();
-    if (k === 'prep') return regBar() + regPrep();
+
     return regBar() + regPeople();
   }
 
@@ -1365,7 +1436,7 @@ window.IPCTraining = (function () {
     root._bound = true;
 
     root.addEventListener('click', function (e) {
-      var el = e.target.closest('[data-tr-nav],[data-tr-unit],[data-tr-pick],[data-tr-del],[data-tr-add],[data-tr-ans],[data-tr-reveal],[data-tr-link],[data-tr-done],[data-tr-deptdone],[data-tr-setyt],[data-tr-clear],[data-tr-up],[data-tr-open],[data-key-set],[data-key-approve],[data-key-unit],[data-key-unitall],[data-tr-lang],[data-tr-match],[data-tr-bflag],[data-tr-bng],[data-tr-bans],[data-tr-bgroup],[data-tr-btoggle],[data-tr-bprint],[data-tr-bxls],[data-kng],[data-ktoggle],[data-ksec],[data-bq-mode],[data-reg-tab],[data-reg-cat],[data-tr-unmark],[data-tr-rm],[data-tr-rmall],[data-tr-rmmark],[data-tr-rmno],[data-tr-restore],[data-prep-day],[data-prep-unit]');
+      var el = e.target.closest('[data-tr-nav],[data-tr-unit],[data-tr-pick],[data-tr-del],[data-tr-add],[data-tr-ans],[data-tr-reveal],[data-tr-link],[data-tr-done],[data-tr-deptdone],[data-tr-setyt],[data-tr-clear],[data-tr-up],[data-tr-open],[data-key-set],[data-key-approve],[data-key-unit],[data-key-unitall],[data-tr-lang],[data-tr-match],[data-tr-bflag],[data-tr-bng],[data-tr-bans],[data-tr-bgroup],[data-tr-btoggle],[data-tr-bprint],[data-tr-bxls],[data-kng],[data-ktoggle],[data-ksec],[data-bq-mode],[data-reg-tab],[data-reg-cat],[data-reg-open],[data-tr-unmark],[data-tr-rm],[data-tr-rmall],[data-tr-rmmark],[data-tr-rmno],[data-tr-restore],[data-prep-day],[data-prep-unit]');
       if (!el) return;
       var t = cur();
       var f0 = bq();
@@ -1393,6 +1464,11 @@ window.IPCTraining = (function () {
       if (el.hasAttribute('data-tr-lang')) {
         data.lang = (lang() === 'en' ? 'ar' : 'en');
         save(); render(); return;
+      }
+      if (el.hasAttribute('data-reg-open')) {
+        state.traineeId = el.getAttribute('data-reg-open');
+        state.regTab = 'analysis';
+        render(); window.scrollTo(0, 0); return;
       }
       if (el.hasAttribute('data-reg-tab')) { state.regTab = el.getAttribute('data-reg-tab'); render(); window.scrollTo(0, 0); return; }
       if (el.hasAttribute('data-reg-cat')) { state.regCat = el.getAttribute('data-reg-cat'); render(); return; }
@@ -1648,6 +1724,12 @@ window.IPCTraining = (function () {
         if (nq) { nq.focus(); try { nq.setSelectionRange(nq.value.length, nq.value.length); } catch (e) {} }
         return;
       }
+      if (tgt.hasAttribute && tgt.hasAttribute('data-brd-dept')) {
+        boardF().dept = tgt.value; render();
+        var bd = document.querySelector('[data-brd-dept]');
+        if (bd) { bd.focus(); try { bd.setSelectionRange(bd.value.length, bd.value.length); } catch (e) {} }
+        return;
+      }
       if (tgt.hasAttribute && tgt.hasAttribute('data-reg-dept')) {
         state.regDept = tgt.value; render();
         var nd = document.querySelector('[data-reg-dept]');
@@ -1678,6 +1760,10 @@ window.IPCTraining = (function () {
     root.addEventListener('change', function (e) {
       var el = e.target;
 
+      if (el.hasAttribute && el.hasAttribute('data-brd-cat')) { boardF().cat = el.value; render(); return; }
+      if (el.hasAttribute && el.hasAttribute('data-brd-from')) { boardF().from = el.value; render(); return; }
+      if (el.hasAttribute && el.hasAttribute('data-brd-to')) { boardF().to = el.value; render(); return; }
+      if (el.hasAttribute && el.hasAttribute('data-brd-sort')) { boardF().sort = el.value; render(); return; }
       if (el.hasAttribute && el.hasAttribute('data-tr-bsec')) { bq().sec = el.value; render(); return; }
       if (el.hasAttribute && el.hasAttribute('data-tr-bunit')) { bq().unit = el.value; render(); return; }
       if (el.hasAttribute && el.hasAttribute('data-key-unitset')) {
@@ -1745,6 +1831,13 @@ window.IPCTraining = (function () {
     openUnit: function (id) { if (!unitOf(id)) return; state.view = 'unit'; state.unitId = id; render(); window.scrollTo(0, 0); },
     openKeys: function () { state.view = 'keys'; render(); window.scrollTo(0, 0); },
     openRegister: function () { state.view = 'register'; render(); window.scrollTo(0, 0); },
+    prepInfo: prepInfoFor,
+    traineeState: function (id) {
+      var t = traineeOf(id);
+      if (!t) return null;
+      var dp = deptProgress(t);
+      return { done: allDone(t), std: stdDone(t), iso: isoDone(t), dept: dp.done, deptName: t.dept || '', pct: traineeOverall(t) };
+    },
     searchBank: function (text) {
       state.view = 'bank';
       var f = bq();
