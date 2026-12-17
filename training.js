@@ -1183,7 +1183,7 @@ window.IPCTraining = (function () {
     return h;
   }
 
-  /* واجهة لبرنامج تأهيل رئيس الفريق — بيتعرض في «منظومة الرئيس»، والحساب من نفس بيانات الوحدة */
+  /* واجهة لبرنامج تأهيل رئيس الفريق — بيتعرض في تاب «رئيس الفريق»، والحساب من نفس بيانات الوحدة */
   function prepInfoFor(tid, day) {
     var t = traineeOf(tid), u = dayUnit(day), ut = u ? unitOf(u) : null;
     return {
@@ -1832,6 +1832,7 @@ window.IPCTraining = (function () {
     openKeys: function () { state.view = 'keys'; render(); window.scrollTo(0, 0); },
     openRegister: function () { state.view = 'register'; render(); window.scrollTo(0, 0); },
     prepInfo: prepInfoFor,
+    unitDone: function (id, u) { var tr = traineeOf(id); return tr ? unitProgress(tr, u).done : false; },
     traineeState: function (id) {
       var t = traineeOf(id);
       if (!t) return null;

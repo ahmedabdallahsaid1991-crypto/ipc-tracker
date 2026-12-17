@@ -106,6 +106,8 @@ window.IPCHeadTeam = (function () {
       '.ht-fld{margin:0 0 8px}.ht-fld label{display:block;font-size:12px;color:#4a626b;margin-bottom:4px}',
       '.ht-fld input,.ht-fld textarea{width:100%;box-sizing:border-box;border:1px solid #dfe3e0;border-radius:12px;padding:10px 11px;font:inherit;font-size:13px;background:#fff;color:#16323c;min-height:48px}',
       '.ht-fld textarea{min-height:64px;resize:vertical}',
+      '.ht-auto{border-color:#1f5d68 !important;background:#eef6f7 !important}',
+      '.ht-auto-tag{display:inline-block;margin:4px 0 0;font-size:10.5px;color:#1f5d68;background:#e3eef0;border-radius:8px;padding:2px 7px}',
       '.ht-tbl input{width:100%;box-sizing:border-box;border:0;border-bottom:1px dotted #cfd8d6;background:transparent;font:inherit;font-size:12px;padding:3px 2px;min-height:28px}',
       '.ht-row-add{min-height:44px;border:1px dashed #b9cbc9;background:#fff;border-radius:12px;padding:0 12px;font:inherit;font-size:12.5px;color:#1f5d68;width:100%;margin:0 0 10px}',
       '.ht-btns{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 4px}',
@@ -354,6 +356,61 @@ window.IPCHeadTeam = (function () {
     });
     return h;
   }
+  /* ===== ملء أوتوماتيك للنماذج من بيانات التابات ===== */
+  function autoSrc() {
+    function g(k) { try { return IPCStore.getBlob(k) || null; } catch (e) { return null; } }
+    var sv = g('surveillance'), rounds = g('rounds');
+    var cases = (sv && sv.cases) || [];
+    var visits = ((rounds && rounds.visits) || []).filter(function (v) { return !v.draft; });
+    var lastV = visits.length ? visits[visits.length - 1] : null;
+    var lastC = cases.length ? cases[cases.length - 1] : null;
+    var dept = (lastC && lastC.dept) || (lastV && (lastV.dept || lastV.unit)) || (sv && sv.unit) || '';
+    if (!dept) {
+      var tid = curTid(), a = trainees();
+      for (var i = 0; i < a.length; i++) if (a[i].id === tid && a[i].dept) dept = a[i].dept;
+    }
+    return { dept: dept, cases: cases, today: todayISO() };
+  }
+  function autoFill(n, f, rec) {
+    var S = autoSrc(), out = { fields: {}, rows: {}, notes: [] };
+    function codeOf(c, i) { return c.code || c.id || ('ح-' + (i + 1)); }
+    (f.blocks || []).forEach(function (bl, bi) {
+      if (bl.t !== 'field') return;
+      var l = String(bl.l || '');
+      var k = 'f' + bi;
+      if (rec.v[k]) return;
+      if (/^(القسم|الوحدة|المكان)$/.test(l.trim()) && S.dept) {
+        out.fields[k] = { v: S.dept, why: 'من آخر بيانات مسجلة في التابات' };
+      } else if (/تاريخ/.test(l) && /المرور|الإبلاغ|اكتشاف|الاجتماع|التقرير/.test(l)) {
+        out.fields[k] = { v: S.today, why: 'تاريخ اليوم' };
+      } else if (/كود الحالة/.test(l)) {
+        out.fields[k] = { v: 'ح-' + (S.cases.length + 1), why: 'الرقم اللي بعده في سجل الترصد' };
+      }
+    });
+    (f.blocks || []).forEach(function (bl, bi) {
+      if (bl.t !== 'table') return;
+      var ti = 't' + bi;
+      var rows = rec.tbl[ti];
+      var empty = !Array.isArray(rows) || !rows.length || rows.every(function (r) { return r.every(function (c) { return !String(c || '').trim(); }); });
+      if (!empty || !S.cases.length) return;
+      var head = bl.head || [];
+      if (head[0] && /كود الحالة/.test(head[0])) {
+        out.rows[ti] = S.cases.slice(-5).map(function (c, i) {
+          var r = [];
+          head.forEach(function (h) {
+            if (/كود/.test(h)) r.push(codeOf(c, i));
+            else if (/القسم/.test(h)) r.push(c.dept || '');
+            else if (/بداية الأعراض/.test(h)) r.push(c.onsetDate || '');
+            else r.push('');
+          });
+          return r;
+        });
+        out.notes.push('سطور قائمة الحصر اتملت من سجل الترصد (آخر ' + Math.min(5, S.cases.length) + ' حالة).');
+      }
+    });
+    return out;
+  }
+
   function formView(n) {
     var f = formByN(n);
     if (!f) return '<div class="empty">النموذج مش موجود.</div>';
@@ -362,6 +419,7 @@ window.IPCHeadTeam = (function () {
     if (!rec.v) rec.v = {};
     if (!rec.tbl) rec.tbl = {};
     var seeded = false;
+    var A = autoFill(n, f, rec), autoTouched = false;
     var h = '<button type="button" class="ht-back" data-ht-forms="1">→ كل النماذج</button>';
     h += draftBox();
     h += '<div class="ht-h">نموذج ' + n + ': ' + esc(f.title) + '</div>';
@@ -369,16 +427,19 @@ window.IPCHeadTeam = (function () {
     (f.blocks || []).forEach(function (bl, bi) {
       if (bl.t === 'label') h += '<div class="ht-lab">' + esc(bl.x) + '</div>';
       else if (bl.t === 'field') {
-        var k = 'f' + bi, val = rec.v[k] == null ? '' : rec.v[k];
+        var k = 'f' + bi, val = rec.v[k] == null ? '' : rec.v[k], auto = null;
+        if (!String(val).trim() && A.fields[k]) { val = A.fields[k].v; rec.v[k] = val; auto = A.fields[k]; autoTouched = true; }
         h += '<div class="ht-fld"><label for="ht-' + k + '">' + esc(bl.l) + '</label>' +
           (String(bl.l).length > 34 || /وصف|ملاحظ|أسباب|الإجراء المطلوب/.test(bl.l)
-            ? '<textarea id="ht-' + k + '" data-ht-f="' + k + '" placeholder="' + esc(bl.ph || '') + '">' + esc(val) + '</textarea>'
-            : '<input id="ht-' + k + '" type="text" data-ht-f="' + k + '" value="' + esc(val) + '" placeholder="' + esc(bl.ph || '') + '" autocomplete="off">') +
+            ? '<textarea id="ht-' + k + '" data-ht-f="' + k + '" class="' + (auto ? 'ht-auto' : '') + '" placeholder="' + esc(bl.ph || '') + '">' + esc(val) + '</textarea>'
+            : '<input id="ht-' + k + '" type="text" data-ht-f="' + k + '" class="' + (auto ? 'ht-auto' : '') + '" value="' + esc(val) + '" placeholder="' + esc(bl.ph || '') + '" autocomplete="off">') +
+          (auto ? '<span class="ht-auto-tag">آلي · ' + esc(auto.why) + '</span>' : '') +
           '</div>';
         fi++;
       } else if (bl.t === 'table') {
         var ti = 't' + bi;
         var rows = rec.tbl[ti];
+        if (A.rows[ti]) { rows = A.rows[ti]; rec.tbl[ti] = rows; seeded = true; autoTouched = true; }
         if (!Array.isArray(rows) || !rows.length) {
           rows = [];
           for (var r = 0; r < (bl.rows || 2); r++) { var e = []; for (var c = 0; c < bl.head.length; c++) e.push(''); rows.push(e); }
@@ -399,7 +460,10 @@ window.IPCHeadTeam = (function () {
       '<button type="button" class="btn btn-primary" data-ht-print="' + n + '">طباعة A4</button>' +
       '<button type="button" class="btn" data-ht-clear="' + n + '">تفريغ النموذج</button></div>';
     h += '<div class="ht-note">' + (rec.at ? 'آخر حفظ: ' + fmt(rec.at) + ' — بيتحفظ تلقائي على الجهاز.' : 'لسه فاضي. اللي هتكتبه بيتحفظ تلقائي على الجهاز.') + '</div>';
-    if (seeded) { b.forms['f' + n] = rec; save(b); }
+    if (autoTouched) {
+      h += '<div class="ht-note">الحقول اللي جنبها «آلي» اتملت من بيانات التابات (تاريخ اليوم، القسم، أكواد الحالات). تقدر تعدّلها. الباقي يدوي.</div>';
+    }
+    if (seeded || autoTouched) { b.forms['f' + n] = rec; save(b); }
     return h;
   }
 
@@ -422,19 +486,127 @@ window.IPCHeadTeam = (function () {
     function info(d) {
       try { return (window.IPCTraining && IPCTraining.prepInfo) ? IPCTraining.prepInfo(tid, d) : null; } catch (e) { return null; }
     }
-    var days = D.programme.days || [], done = 0, linked = 0;
-    days.forEach(function (d) { var i = info(d.d); if (i && i.unit) { linked++; if (i.done) done++; } else if (p[d.d]) done++; });
+    /* وجهة كل يوم: وحدة تدريب، نموذج، تاب، امتحان، مشروع. اللي مالوش وجهة بيتعلّم يدوي بعلامة. */
+    var DAYDEST = {
+      1: { k: 'form', f: 14, t: 'خريطة المسؤوليات' },
+      2: { k: 'units', u: ['u00'] },
+      3: { k: 'form', f: 13, t: 'سجل المخاطر' },
+      6: { k: 'units', u: ['u04'] },
+      7: { k: 'units', u: ['u01'] },
+      8: { k: 'units', u: ['u16'] },
+      9: { k: 'units', u: ['u02'] },
+      10: { k: 'units', u: ['u05'] },
+      11: { k: 'units', u: ['u07'] },
+      12: { k: 'units', u: ['u12'] },
+      13: { k: 'units', u: ['u06'] },
+      16: { k: 'units', u: ['u17'] },
+      17: { k: 'units', u: ['u10'] },
+      21: { k: 'units', u: ['u14'] },
+      4: { k: 'form', f: 15, t: 'مراجعة سياسة' },
+      5: { k: 'form', f: 1, t: 'تقرير مرور' },
+      14: { k: 'units', u: ['u11', 'u13', 'u18'] },
+      15: { k: 'exam', t: 'الامتحان' },
+      18: { k: 'form', f: 8, t: 'بطاقة مؤشر' },
+      19: { k: 'ind', t: 'المؤشرات' },
+      20: { k: 'form', f: 3, t: 'Line List' },
+      22: { k: 'form', f: 9, t: 'سجل التعرض المهني' },
+      23: { k: 'form', f: 5, t: 'RCA' },
+      24: { k: 'form', f: 6, t: 'CAPA' },
+      25: { k: 'form', f: 12, t: 'متابعة استدعاء' },
+      27: { k: 'form', f: 10, t: 'محضر اجتماع' },
+      29: { k: 'project', t: 'خطوات المشروع' },
+      30: { k: 'final', t: 'الامتحان النهائي + المشروع' }
+    };
+    function formDone(n) {
+      var b = blob(), r = b.forms && b.forms['f' + n];
+      if (!r) return false;
+      var v = r.v || {}, tb = r.tbl || {}, any = false;
+      Object.keys(v).forEach(function (k) { if (String(v[k] == null ? '' : v[k]).trim()) any = true; });
+      Object.keys(tb).forEach(function (k) { if ((tb[k] || []).length) any = true; });
+      return any;
+    }
+    function unitDone(id) {
+      try { return !!(window.IPCTraining && IPCTraining.unitDone && IPCTraining.unitDone(tid, id)); } catch (e) { return false; }
+    }
+    function policyDone() {
+      try { var d = IPCStore.getBlob('policies'); return !!(d && Array.isArray(d.items) && d.items.length); } catch (e) { return false; }
+    }
+    function examDone() {
+      try {
+        var d = IPCStore.getBlob('exam'), a = (d && d.attempts) || [];
+        for (var i = 0; i < a.length; i++) {
+          var v = a[i].pct != null ? a[i].pct : a[i].score;
+          if (v != null && +v >= 70) return true;
+        }
+        return false;
+      } catch (e) { return false; }
+    }
+    function monthsDone() {
+      try {
+        var d = IPCStore.getBlob('monthly'), v = (d && d.visits) || [], set = {};
+        v.forEach(function (x) { var m = String(x.month || x.date || '').slice(0, 7); if (m) set[m] = 1; });
+        return Object.keys(set).length >= 2;
+      } catch (e) { return false; }
+    }
+    function projectDone() {
+      var steps = (D.programme.project && D.programme.project.steps) || [];
+      if (!steps.length) return false;
+      var b = blob(), pj = (b.project && b.project[tid]) || {};
+      for (var i = 0; i < steps.length; i++) if (!pj['s' + i]) return false;
+      return true;
+    }
+    function destDone(dest) {
+      if (!dest) return false;
+      if (dest.k === 'units') {
+        if (!dest.u.length) return false;
+        for (var i = 0; i < dest.u.length; i++) if (!unitDone(dest.u[i])) return false;
+        return true;
+      }
+      if (dest.k === 'form') return formDone(dest.f);
+      if (dest.k === 'policy') return policyDone();
+      if (dest.k === 'exam') return examDone();
+      if (dest.k === 'ind') return monthsDone();
+      if (dest.k === 'project') return projectDone();
+      if (dest.k === 'final') return examDone() && projectDone();
+      return false;
+    }
+    var days = D.programme.days || [], done = 0, linked = 0, manual = 0;
+    days.forEach(function (d) {
+      var dest = DAYDEST[d.d];
+      if (dest) { linked++; if (destDone(dest)) done++; }
+      else { manual++; if (p[d.d]) done++; }
+    });
     var tot = days.length || 30;
     h += '<div class="ht-tot"><span>خلص ' + done + ' من ' + tot + ' يوم</span><span>' + pctTxt(pct(done, tot)) + '</span></div>';
     h += '<div class="ht-bar"><i style="width:' + pct(done, tot) + '%"></i></div>';
-    h += '<div class="ht-note" style="margin-top:8px">' + linked + ' يوم مربوط بوحدة من وحدات التدريب وبيتعلّم «خلص» لما الوحدة تخلص لوحدها. الباقي (' + (tot - linked) + ') بيتعلّم يدوي.</div>';
+    h += '<div class="ht-note" style="margin-top:8px">' + linked + ' يوم مربوط بوجهة (وحدة تدريب أو نموذج أو تاب) وبيتعلّم «خلص» لوحده لما الوجهة تتنفذ. ' + manual + ' أيام بتتعلّم يدوي بعلامة.</div>';
     days.forEach(function (d) {
-      var i = info(d.d);
-      if (i && i.unit) {
-        h += '<div class="ht-day' + (i.done ? ' done' : '') + '">' +
-          '<span class="d"><b>يوم ' + d.d + ' · ' + esc(d.topic) + '</b><small>' + esc(d.task) + '</small>' +
-          '<button type="button" class="btn small" data-ht-unit="' + esc(i.unit) + '" style="margin-top:6px;min-height:40px">وحدة ' + esc(i.unitTitle) + '</button>' +
-          '</span><em style="font-weight:800">' + (i.done ? '✓ خلص' : 'ناقص') + '</em></div>';
+      var dest = DAYDEST[d.d];
+      if (dest) {
+        var dn = destDone(dest), btn = '', extra = '';
+        if (dest.k === 'units') {
+          var ut = info(d.d);
+          btn = '<button type="button" class="btn small" data-ht-unit="' + esc(dest.u[0]) + '" style="margin-top:6px;min-height:40px">وحدة ' + esc((ut && ut.unitTitle) || dest.u[0]) + '</button>';
+          if (dest.u.length > 1) extra = ' · مربوط بـ' + dest.u.length + ' وحدات';
+        } else if (dest.k === 'form') {
+          btn = '<button type="button" class="btn small" data-ht-form="' + dest.f + '" style="margin-top:6px;min-height:40px">نموذج ' + dest.f + ' · ' + esc(dest.t) + '</button>';
+        } else if (dest.k === 'chapter') {
+          btn = '<button type="button" class="btn small" data-ht-ch="' + dest.ch + '" style="margin-top:6px;min-height:40px">افتح ' + esc(dest.t) + '</button>';
+        } else if (dest.k === 'policy') {
+          btn = '<button type="button" class="btn small" data-ht-goto="pol" style="margin-top:6px;min-height:40px">افتح تاب السياسات</button>';
+        } else if (dest.k === 'ind') {
+          btn = '<button type="button" class="btn small" data-ht-goto="summary" style="margin-top:6px;min-height:40px">افتح المؤشرات</button>';
+        } else if (dest.k === 'exam') {
+          btn = '<button type="button" class="btn small" data-ht-goto="myexam" style="margin-top:6px;min-height:40px">افتح الامتحان</button>';
+        } else if (dest.k === 'project') {
+          btn = '<button type="button" class="btn small" data-ht-goto="training" style="margin-top:6px;min-height:40px">خطوات المشروع</button>';
+        } else if (dest.k === 'final') {
+          btn = '<button type="button" class="btn small" data-ht-goto="myexam" style="margin-top:6px;min-height:40px">الامتحان النهائي</button>' +
+                '<button type="button" class="btn small" data-ht-goto="training" style="margin-top:6px;min-height:40px">خطوات المشروع</button>';
+        }
+        h += '<div class="ht-day' + (dn ? ' done' : '') + '">' +
+          '<span class="d"><b>يوم ' + d.d + ' · ' + esc(d.topic) + '</b><small>' + esc(d.task) + extra + '</small>' + btn + '</span>' +
+          '<em style="font-weight:800">' + (dn ? '✓ خلص' : 'ناقص') + '</em></div>';
         return;
       }
       var on = !!p[d.d];
@@ -504,6 +676,88 @@ window.IPCHeadTeam = (function () {
   }
 
   /* ===== ملحق ICMS ===== */
+  /* ===== أرقام الملحق من التابات ===== */
+  function hasForm(n) {
+    var b = blob(), r = b.forms && b.forms['f' + n];
+    if (!r) return false;
+    var v = r.v || {}, tb = r.tbl || {}, any = false;
+    Object.keys(v).forEach(function (k) { if (String(v[k] == null ? '' : v[k]).trim()) any = true; });
+    Object.keys(tb).forEach(function (k) { if ((tb[k] || []).length) any = true; });
+    return any;
+  }
+  function icmsStats() {
+    function g(k) { try { return IPCStore.getBlob(k) || null; } catch (e) { return null; } }
+    var rounds = g('rounds'), surv = g('surveillance'), act = g('actions'), tr = g('training'),
+        mon = g('monthly'), pol = g('policies'), hyg = g('hygiene'), bb = blob();
+    var rv = ((rounds && rounds.visits) || []).filter(function (v) { return !v.draft; });
+    var cases = (surv && surv.cases) || [];
+    var svMonths = Object.keys((surv && surv.months) || {});
+    var items = (act && act.items) || [];
+    var openA = items.filter(function (x) { return x.status !== 'closed'; }).length;
+    var capaOpen = (bb.capa || []).filter(function (c) { return !c.closed; }).length;
+    var trainees = (tr && tr.trainees) || [];
+    var mv = (mon && mon.visits) || [], mset = {};
+    mv.forEach(function (x) { var m = String(x.month || x.date || '').slice(0, 7); if (m) mset[m] = 1; });
+    var pols = (pol && Array.isArray(pol.items)) ? pol.items.length : 0;
+    var hhPages = ((hyg && hyg.pages) || []).length;
+    var inv = (hasForm(2) || hasForm(3));
+    var mtg = hasForm(10);
+    var monthsN = Object.keys(mset).length;
+    var units = [
+      svMonths.length ? (svMonths.length + ' شهر فيه بيانات ترصد') : 'مفيهاش بيانات بعد',
+      'مفيهاش بيانات بعد',
+      rv.length ? (rv.length + ' مرور مسجل') : 'مفيهاش بيانات بعد',
+      cases.length ? (cases.length + ' حالة مسجلة') : 'مفيهاش بيانات بعد',
+      inv ? 'فيه تحقيقات محفوظة' : 'مفيهاش بيانات بعد',
+      'مفيهاش بيانات بعد',
+      (openA + capaOpen) ? ((openA + capaOpen) + ' إجراء مفتوح') : 'مفيش إجراءات مفتوحة',
+      trainees.length ? (trainees.length + ' متدرب مسجل') : 'مفيهاش بيانات بعد',
+      mtg ? 'فيه محضر محفوظ' : 'مفيهاش بيانات بعد',
+      monthsN ? (monthsN + ' شهر فيه تقرير') : 'مفيهاش بيانات بعد'
+    ];
+    var kpis = [
+      { l: 'المرور المنفذ', v: String(rv.length), s: 'مرور مسجل في تاب المرورات', c: '#1f5d68' },
+      { l: 'حالات الترصد', v: String(cases.length), s: 'حالة مسجلة في تاب الترصد', c: '#1f5d68' },
+      { l: 'إجراءات CAPA المفتوحة', v: String(openA + capaOpen), s: (openA + capaOpen) ? 'تحتاج متابعة' : 'مفيش مفتوح', c: (openA + capaOpen) ? '#a8620a' : '#1b7a4b' },
+      { l: 'المتدربين', v: String(trainees.length), s: 'مسجلين في نصف التدريب', c: '#1f5d68' }
+    ];
+    return { units: units, kpis: kpis, hhPages: hhPages, pols: pols, monthsN: monthsN };
+  }
+  function printIcms() {
+    var M = window.HT_ICMS; if (!M) return;
+    var S = icmsStats();
+    var out = '<!doctype html><html dir="rtl"><head><meta charset="utf-8"><title>' + esc(M.title) + '</title>' +
+      '<style>@page{size:A4;margin:14mm}body{font-family:Tahoma,Arial,sans-serif;color:#111;line-height:1.7}' +
+      'h1{font-size:16px;text-align:center}h2{font-size:13.5px;margin:14px 0 6px;color:#1f5d68}' +
+      'table{width:100%;border-collapse:collapse;font-size:12px;margin:8px 0}th,td{border:1px solid #444;padding:6px;text-align:right}th{background:#eee}' +
+      'ul,ol{margin:6px 18px;padding:0}.n{color:#8a5b06;font-size:11px}</style></head><body>';
+    out += '<h1>' + esc(M.title) + '</h1>';
+    (M.intro || []).forEach(function (x) { out += '<p>' + esc(x).replace(/\{f\}/g, 'المنشأة') + '</p>'; });
+    (M.sections || []).forEach(function (sec) {
+      out += '<h2>' + esc(sec.h) + '</h2>';
+      (sec.blocks || []).forEach(function (b) {
+        if (b.t === 'p') out += '<p>' + esc(b.x).replace(/\{f\}/g, 'المنشأة') + '</p>';
+        else if (b.t === 'note') out += '<p class="n">' + esc(b.x).replace(/\{f\}/g, 'المنشأة') + '</p>';
+        else if (b.t === 'ul' || b.t === 'ol') out += '<' + b.t + '>' + b.items.map(function (it) {
+          return '<li>' + (it && it.b ? ('<b>' + esc(it.b) + ':</b> ') : '') + esc(typeof it === 'string' ? it : (it.x || '')) + '</li>';
+        }).join('') + '</' + b.t + '>';
+        else if (b.t === 'tbl') {
+          var isU = b.head && b.head[0] === 'الوحدة';
+          out += '<table><thead><tr>' + b.head.map(function (x) { return '<th>' + esc(x) + '</th>'; }).join('') + (isU ? '<th>الوضع الحالي</th>' : '') + '</tr></thead><tbody>' +
+            b.rows.map(function (r, ri) { return '<tr>' + r.map(function (c) { return '<td>' + esc(c) + '</td>'; }).join('') + (isU ? '<td>' + esc(S.units[ri] || '—') + '</td>' : '') + '</tr>'; }).join('') + '</tbody></table>';
+        }
+        else if (b.t === 'kpi') out += '<table><tbody>' + S.kpis.map(function (k) {
+          return '<tr><td>' + esc(k.l) + '</td><td><b>' + esc(k.v) + '</b></td><td>' + esc(k.s) + '</td></tr>';
+        }).join('') + '</tbody></table>';
+      });
+    });
+    out += '</body></html>';
+    var w = window.open('', '_blank');
+    if (!w) { alert('المتصفح منع فتح نافذة الطباعة.'); return; }
+    try { w.document.open(); w.document.write(out); w.document.close(); } catch (e) {}
+    try { w.focus(); setTimeout(function () { try { w.print(); } catch (e) {} }, 300); } catch (e) {}
+  }
+
   function icmsPage() {
     var M = window.HT_ICMS;
     if (!M) return '<div class="ht-note">الملحق مش محمّل.</div>';
@@ -511,6 +765,7 @@ window.IPCHeadTeam = (function () {
     function facTxt(s) { return esc(s).replace(/\{f\}/g, '<b class="ht-fac">…</b>'); }
     var h = draftBox();
     h += '<div class="ht-h">' + esc(M.title) + '</div>';
+    h += '<button type="button" class="btn" data-ht-printicms="1" style="width:100%;margin:8px 0;min-height:48px">طباعة / تصدير الملحق</button>';
     h += '<div class="ht-note">الاسم اللي تحت هو اسم المنشأة المسجّلة في التطبيق، مش الاسم اللي جوه الملف الأصلي.</div>';
     h += '<div class="ht-tot" style="justify-content:center"><span id="htIcmsFac">—</span></div>';
     (M.intro || []).forEach(function (p) { h += '<div class="ht-p">' + facTxt(p) + '</div>'; });
@@ -518,15 +773,18 @@ window.IPCHeadTeam = (function () {
       h += '<div class="ht-sec"><h3>' + esc(s.h) + '</h3>';
       (s.blocks || []).forEach(function (b) {
         if (b.t === 'p') h += '<div class="ht-p">' + facTxt(b.x) + '</div>';
-        else if (b.t === 'note') h += '<div class="ht-note">' + facTxt(b.x) + '</div>';
+        else if (b.t === 'note') h += '<div class="ht-note">' + (b.x.indexOf('أرقام افتراضية') >= 0 ? 'الأرقام تحت من بيانات التطبيق على الجهاز. أي وحدة لسه مالها بيانات مكتوب عندها «مفيهاش بيانات بعد».' : (b.x.indexOf('مؤشر الالتزام الشهري') >= 0 ? ('معدل الالتزام الشهري بيتحسب من تاب غسل الأيدى لما تبقى فيه استمارات مسجلة. المسجل حالياً: ' + icmsStats().hhPages + ' استمارة.') : facTxt(b.x))) + '</div>';
         else if (b.t === 'ul') h += '<ul class="ht-ul">' + b.items.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>';
         else if (b.t === 'ol') h += '<ol class="ht-ol">' + b.items.map(function (it) {
           return '<li>' + (it.b ? '<b>' + esc(it.b) + ':</b> ' : '') + facTxt(it.x) + '</li>';
         }).join('') + '</ol>';
-        else if (b.t === 'tbl') h += '<table class="ht-tbl"><thead><tr>' + b.head.map(function (x) { return '<th>' + esc(x) + '</th>'; }).join('') + '</tr></thead><tbody>' +
-          b.rows.map(function (r) { return '<tr>' + r.map(function (c) { return '<td>' + esc(c) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table>';
+        else if (b.t === 'tbl') {
+          var isU = b.head && b.head[0] === 'الوحدة', ST = isU ? icmsStats().units : null;
+          h += '<table class="ht-tbl"><thead><tr>' + b.head.map(function (x) { return '<th>' + esc(x) + '</th>'; }).join('') + (isU ? '<th>الوضع الحالي</th>' : '') + '</tr></thead><tbody>' +
+            b.rows.map(function (r, ri) { return '<tr>' + r.map(function (c) { return '<td>' + esc(c) + '</td>'; }).join('') + (isU ? '<td>' + esc(ST[ri] || '—') + '</td>' : '') + '</tr>'; }).join('') + '</tbody></table>';
+        }
         else if (b.t === 'kpi') h += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 10px">' +
-          b.items.map(function (k) {
+          icmsStats().kpis.map(function (k) {
             return '<div style="background:#f2f6f6;border-radius:12px;padding:10px 11px;text-align:center">' +
               '<div style="font-size:11px;color:#6b7f88">' + esc(k.l) + '</div>' +
               '<div style="font-size:22px;font-weight:800;color:' + esc(k.c || '#1f5d68') + ';line-height:1.3">' + esc(k.v) + '</div>' +
@@ -644,6 +902,7 @@ window.IPCHeadTeam = (function () {
     if (goBtn) { goScreen(goBtn.getAttribute('data-ht-go')); return; }
     var pg = t.closest('[data-ht-printguide]');
     if (pg) { printGuide(); return; }
+    if (t.closest('[data-ht-printicms]')) { printIcms(); return; }
     var mo = t.closest('[data-ht-monthly]');
     if (mo) { printMonthly(); return; }
     var co = t.closest('[data-ht-capaopen]');
