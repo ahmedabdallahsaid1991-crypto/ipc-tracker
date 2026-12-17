@@ -401,7 +401,10 @@ window.IPCLibrary = (function () {
       '<div><b>' + ((c['الدليل القومي'] || 0) + (c['السياسات'] || 0)) + '</b><small>دليل وسياسات</small></div>' +
       '<div><b>' + ((c['WHO'] || 0) + (c['CDC'] || 0)) + '</b><small>WHO / CDC</small></div></div>';
     h += '<input id="lbQ" class="lb-in" placeholder="دوّر باسم المرجع" value="' + esc(state.q) + '" autocomplete="off">';
-    h += '<div class="chips" style="margin-bottom:6px">' + GROUPS.map(function (g) {
+    /* التصنيفات الفاضية مش بتتعرض — مفيش مرجع ليه مصدر بيتشال من الشرايط */
+    var gs = GROUPS.filter(function (g) { return g === 'الكل' || (c[g] || 0) > 0; });
+    if (gs.indexOf(state.g) < 0) state.g = 'الكل';
+    h += '<div class="chips" style="margin-bottom:6px">' + gs.map(function (g) {
       var n = g === 'الكل' ? total : (c[g] || 0);
       return '<button class="chip-btn' + (state.g === g ? ' on' : '') + '" type="button" data-lb-g="' + esc(g) + '">' + esc(g) + ' (' + n + ')</button>';
     }).join('') + '</div>';
