@@ -1,0 +1,31 @@
+/* IPC tracker — كاش عشان التطبيق يفتح من غير شبكة في القسم.
+   الشبكة الأول دايمًا، والكاش بديل لما مفيش نت. */
+var CACHE = 'ipc-tracker-202612171310';
+var SHELL = ['./', './index.html', './store.js', './qa.js', './open.js', './additions.js', './dash.js', './answers.json', './training.js', './exam.js', './questions.json', './sources.json', './structure.js', './structure.json', './orientation.js', './surveillance.js', './surv.json', './surv26.json', './orgs.json', './jobs.js', './jobs.json', './plans.js', './library.js', './policies.js', './suggestions.js', './abx.js', './delete.js', './actions.js', './status.js', './gov.js', './packrates.js', './serology.js', './xlsx.js', './xlsxw.js', './register.js', './rounds.js', './handeval.js', './legacy.js', './monthly.js', './monthly.json', './rounds.json', './manifest.json', './build.json', './icon.svg', './icon-32.png', './icon-48.png', './icon-96.png', './icon-180.png', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './icon-maskable.svg', './admin.js', './auth.js', './cloud.js', './firebase-config.js', './hygiene.js', './care.js', './iso.js', './isoassess.js', './isopat.js', './bundlepat.js', './bundlepat.json', './brands.json', './globalsearch.js', './headteam.js', './headteam-icms.js', './headteam-data.js', './exportall.js', './packfrombundle.js'];
+
+self.addEventListener('install', function (e) {
+  self.skipWaiting();
+  e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(SHELL).catch(function () {}); }));
+});
+
+self.addEventListener('activate', function (e) {
+  e.waitUntil(
+    caches.keys().then(function (keys) {
+      return Promise.all(keys.filter(function (k) { return k !== CACHE; }).map(function (k) { return caches.delete(k); }));
+    }).then(function () { return self.clients.claim(); })
+  );
+});
+
+self.addEventListener('fetch', function (e) {
+  var req = e.request;
+  if (req.method !== 'GET') return;
+  e.respondWith(
+    fetch(req).then(function (res) {
+      var copy = res.clone();
+      caches.open(CACHE).then(function (c) { c.put(req, copy).catch(function () {}); }).catch(function () {});
+      return res;
+    }).catch(function () {
+      return caches.match(req).then(function (m) { return m || caches.match('./index.html'); });
+    })
+  );
+});

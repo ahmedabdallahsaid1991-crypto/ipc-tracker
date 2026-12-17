@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "updated": "2026-12-16",
+  "note": "مكتبة إجابات «اسألني». كل بند: id, q (السؤال), a (الإجابة), refs[{label,url}], answered_by, date, status (answered | escalate | pending), approved_exam (true/false), asked (عدد مرات السؤال). المكتبة فاضية لحد ما أول دفعة إجابات تتنشر.",
+  "entries": []
+}

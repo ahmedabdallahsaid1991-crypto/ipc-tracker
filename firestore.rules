@@ -1,0 +1,258 @@
+rules_version = '2';
+// IPC tracker — ملف القواعد النهائي الواحد (v3.19.28)
+// تغييرات v3.19.28: (أ) قفل المنشأة — التطبيق كله لمنشأة «مستشفى الحمام المركزي» بس،
+//   (ب) دور المديرية (gov) مقفول خالص: مفيش سجل ولا متدربين ولا تحليل ولا نتايج امتحانات ولا إحصاءات.
+// كل حاجة تانية زي v3.19.02 بالحرف.
+// بيشمل كل حاجة في ملف واحد بدل ما تترفع مرات:
+//   1) العضوية والموافقة والصلاحيات الأساسية
+//   2) فصل أرقام التليفونات (staff_contact) عن سجل العاملين (staff)
+//   3) قراءة المديرية (gov) للأسماك والمرضى والتدريب والامتحانات
+//   4) تأكيد مطابقة المحاولات القديمة (attempts)
+//   5) المسح الميداني (field)
+//   6) محتوى وحدات التدريب (unitcontent) — قراءة لكل عضو معتمد، كتابة للمشرف بس
+// الفكرة: العضوية والموافقة عليهم على السيرفر. العضو المعتمد بيقرا سجل مستشفاه بس.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function memberPath(uid) { return /databases/$(database)/documents/members/$(uid); }
+    function hasMember() { return request.auth != null && exists(memberPath(request.auth.uid)); }
+    function me() { return get(memberPath(request.auth.uid)).data; }
+    function isActive() { return hasMember() && me().status == 'active'; }
+    // العضو المفتوح (سجّل نفسه للامتحان) مش عضو كامل: مالوش وصول لسجل ولا سياسات ولا بنك.
+    function isOpenRole() { return isActive() && me().role == 'open'; }
+    // «عضو كامل» = عضو مفعّل، مش دور مفتوح، مش مديرية، وعلى منشأة الحمام المركزي.
+    // دور المديرية مش داخل هنا خالص، فكل الشاشات اللي بتقرا بسجل/تدريب/محاولات مقفولة عليه.
+    function isFull() { return isActive() && me().role != 'open' && me().role != 'gov' && atHome(); }
+    function isAdmin() { return isActive() && me().role == 'admin'; }
+    // مسؤول مديرية: الدور موجود، بس مقفول دلوقتي — مفيش أي قراءة للسجل ولا التدريب ولا المحاولات ولا الإحصاءات.
+    function isGov() { return isActive() && me().role == 'gov'; }
+    function myGov() { return isActive() ? me().govId : 'x'; }
+    function myFacility() { return isActive() ? me().facilityId : 'x'; }
+
+    // قفل المنشأة: منشأة الحمام المركزي بس (نفس المعرّف المستخدم في نصوص السياسات، أو الاسم بالحرف).
+    function homeFacility() { return 'el-hamam-markazi'; }
+    function homeFacilityName() { return 'مستشفى الحمام المركزي'; }
+    function atHome() {
+      return isActive() && (myFacility() == homeFacility() || me().facilityName == homeFacilityName());
+    }
+
+    // العضوية: كل واحد بيعمل طلبه بنفسه بحالة pending، والمشرف بس بيوافق أو يرفض.
+    match /members/{uid} {
+      allow get: if request.auth != null && (request.auth.uid == uid || isAdmin());
+      allow list: if isAdmin();
+      // عضو عادي: بيطلب الانضمام (pending) والمشرف بيوافق.
+      // عضو مفتوح: بيسجّل نفسه للامتحان بس — الدور 'open' والحالة active، والصلاحيات محدودة تحت.
+      allow create: if request.auth != null
+                    && request.auth.uid == uid
+                    && (
+                         (request.resource.data.status == 'pending'
+                          && request.resource.data.role == 'member'
+                          && request.resource.data.facilityKey is string
+                          && request.resource.data.facilityKey.size() > 0
+                          && request.resource.data.facilityName is string
+                          && request.resource.data.facilityName.size() > 0)
+                         ||
+                         (request.resource.data.status == 'pending'
+                          && request.resource.data.role == 'gov'
+                          && request.resource.data.govId is string
+                          && request.resource.data.govId.size() > 0
+                          && request.resource.data.govName is string
+                          && request.resource.data.govName.size() > 0)
+                       );
+      // مفيش تسجيل بيفعّل الحساب فورًا: كل طلب بيقعد pending لحد ما المشرف يقبله،
+      // والقبول هو اللي بيكتب المنشأة اللي العضو هيشوف بياناتها.
+      allow update: if isAdmin()
+                    && request.resource.data.diff(resource.data).affectedKeys()
+                       .hasOnly(['status', 'role', 'facilityId', 'facilityName', 'facilityGov', 'facilityKey', 'govId', 'govName', 'approvedAt', 'staffId']);
+      allow delete: if isAdmin();
+    }
+
+    // قايمة المستشفيات: أي مسجل دخول يشوفها عشان يختار مستشفاه في الطلب.
+    match /facilities/{fid} {
+      allow get: if request.auth != null;
+      allow list: if isAdmin();
+      allow create, update, delete: if isAdmin();
+    }
+
+    // السجل: العضو المعتمد بيقرا سجل مستشفاه بس، والمشرف بيقرا أي مستشفى (لوحة المشرف).
+    // سجل العاملين: الاسم والوظيفة والحالة بس — مفيش أرقام تليفونات هنا.
+    // العضو المعتمد بيقرا سجل منشأته، والمديرية بتقرا سجلات محافظتها.
+    match /staff/{sid} {
+      allow get, list: if isAdmin() || (isFull() && resource.data.facilityId == myFacility());
+      allow create: if isAdmin() && request.resource.data.facilityId == myFacility();
+      allow update: if isAdmin()
+                    && resource.data.facilityId == myFacility()
+                    && request.resource.data.facilityId == myFacility();
+      allow delete: if isAdmin() && resource.data.facilityId == myFacility();
+    }
+
+    // بيانات الاتصال (أرقام التليفونات): مجموعة منفصلة، لأعضاء المنشأة المعتمدين بس.
+    // المديرية ممنوعة هنا تمامًا — القواعد مبتخبيش حقول، فالفرق لازم يكون في مكان التخزين.
+    match /staff_contact/{sid} {
+      allow get, list: if isAdmin() || (isFull() && resource.data.facilityId == myFacility());
+      allow create, update: if isAdmin() && request.resource.data.facilityId == myFacility();
+      allow delete: if isAdmin() && resource.data.facilityId == myFacility();
+    }
+
+    // التدريب: كل عضو بيسجّل تدريبه هو بس — المستند مكتوب فيه uid صاحبه،
+    // والقواعد بتمنع أي حد يكتب مستند مش بتاعه. المشرف يقدر يعدّل جوه مستشفاه.
+    match /training/{uid} {
+      allow get: if isAdmin() || (isFull() && request.auth.uid == uid);
+      allow list: if isAdmin() || (isFull() && resource.data.facilityId == myFacility());
+      allow create: if isFull()
+                    && request.resource.data.facilityId == myFacility()
+                    && (request.resource.data.uid == request.auth.uid || isAdmin())
+                    && (request.auth.uid == uid || isAdmin());
+      allow update: if isFull()
+                    && (request.auth.uid == uid || isAdmin())
+                    && resource.data.facilityId == myFacility()
+                    && request.resource.data.uid == resource.data.uid
+                    && request.resource.data.facilityId == myFacility()
+                    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['t', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    // المرورات: العضو بيسجّل مرور منشأته، والمشرف بيقرا مرورات كل المنشآت.
+    match /rounds/{rid} {
+      allow get, list: if isAdmin() || (isFull() && resource.data.facilityId == myFacility());
+      allow create: if isFull()
+                    && request.resource.data.facilityId == myFacility()
+                    && request.resource.data.uid == request.auth.uid;
+      allow update: if isFull()
+                    && resource.data.uid == request.auth.uid
+                    && resource.data.facilityId == myFacility()
+                    && request.resource.data.uid == resource.data.uid
+                    && request.resource.data.facilityId == resource.data.facilityId;
+      // المسح: صاحب السجل أو المشرف بس.
+      allow delete: if isAdmin() || (isFull() && resource.data.uid == request.auth.uid && resource.data.facilityId == myFacility());
+    }
+
+    // نصوص السياسات والاقتراحات: قراءة لعضو مفعّل في منشأة الحمام المركزي بس، وكتابة للمشرف بس.
+    function textFacility() { return 'el-hamam-markazi'; }
+    function canReadTexts() { return isFull() && myFacility() == textFacility(); }
+    function canWriteTexts() { return isAdmin() && myFacility() == textFacility(); }
+
+    match /policies/{pid} {
+      allow get, list: if canReadTexts();
+      allow create, update, delete: if canWriteTexts();
+    }
+    match /suggestions/{sid} {
+      allow get, list: if canReadTexts();
+      allow create, update, delete: if canWriteTexts();
+    }
+    match /suggmeta/{mid} {
+      allow get, list: if canReadTexts();
+      allow write: if canWriteTexts();
+    }
+
+    // تقييم استهلاك المضادات الحيوية: بيانات مرضى — نفس بوابة نصوص السياسات
+    // (قراءة لعضو مفعّل في منشأة الحمام المركزي، كتابة لكل عضو مفعّل في المنشأة، مسح للمشرف بس).
+    match /abx/{rid} {
+      // سجلات المرضى: أعضاء المنشأة (زي الأول) + المديرية اللي govId بتاعها مطابق.
+      allow get, list: if canReadTexts();
+      allow create, update: if isFull() && myFacility() == textFacility();
+      allow delete: if isAdmin() && myFacility() == textFacility();
+    }
+
+    // أسئلة «اسألني»: كل عضو معتمد بيسأل سؤاله، وبيشوف أسئلته هو بس،
+    // والمشرف (فريق مكافحة العدوى) بيقرا الطابور كله ويحدّث حالته.
+    match /askq/{qid} {
+      allow get, list: if isAdmin() || (isFull() && resource.data.uid == request.auth.uid);
+      allow create: if isFull()
+                    && request.resource.data.uid == request.auth.uid
+                    && request.resource.data.facilityId == myFacility()
+                    && request.resource.data.status == 'pending'
+                    && request.resource.data.q is string
+                    && request.resource.data.q.size() >= 8
+                    && request.resource.data.q.size() <= 2000;
+      allow update: if isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    // بنوك الأسئلة: مستند لكل قسم. العضو الكامل بيقرا المسارين، والعضو المفتوح مسار الفريق الطبي بس،
+    // ومفيش أي قراءة مجهولة. الكتابة للمشرف بس.
+    match /banks/{bid} {
+      allow get: if isFull() || (isOpenRole() && (bid == '_index_med' || bid.matches('med-.+')));
+      allow list: if isFull();
+      allow create, update, delete: if canWriteTexts();
+    }
+
+    // مقترحات إضافات السياسات: فيها فجوات السياسات — نفس بوابة نصوص السياسات.
+    match /additions/{aid} {
+      allow get, list: if canReadTexts();
+      allow create, update, delete: if canWriteTexts();
+    }
+
+    // نتايج امتحانات الأعضاء المفتوحين: العضو بيكتب نتيجته هو بس، وبيقراها هو والمشرف،
+    // والمشرف بيربطها باسم متدرب في السجل.
+    match /attempts/{aid} {
+      // نتايج الامتحانات: العضو بيقرا نتيجته، والمشرف والعضو المعتمد بيقروا نتايج منشأتهم (عشان سجل المتدربين).
+      allow get, list: if isAdmin()
+                    || (isFull() && resource.data.facilityId == myFacility())
+                    || (isActive() && resource.data.uid == request.auth.uid);
+      allow create: if isActive()
+                    && request.resource.data.uid == request.auth.uid
+                    && request.resource.data.size is int
+                    && request.resource.data.size >= 1
+                    && request.resource.data.correct is int
+                    && request.resource.data.correct >= 0;
+      // تأكيد مطابقة محاولة قديمة (اسم من غير رقم): المشرف بس، وبيغيّر حقول الربط لوحدها.
+      // الدرجة والنوع والمنشأة وصاحب المحاولة ممنوع يتغيّروا من أي حد.
+      allow update: if isAdmin()
+                    && request.resource.data.diff(resource.data).affectedKeys()
+                       .hasOnly(['staffId', 'staffName', 'linkedName', 'linkedAt', 'linkedBy']);
+      allow delete: if isAdmin();
+    }
+
+    // بيانات آخر استيراد لكل مستشفى.
+    match /meta/{fid} {
+      allow get: if isAdmin() || (isFull() && fid == myFacility());
+      allow list: if isAdmin();
+      allow write: if isAdmin() && fid == myFacility();
+    }
+
+    // المحافظات: أي مسجل دخول يقراها عشان يختار محافظته في الطلب، والكتابة للمشرف.
+    match /govs/{gid} {
+      allow get, list: if request.auth != null;
+      allow create, update, delete: if isAdmin();
+    }
+
+
+    // ===== المسح الميداني (field) =====
+    // مستند لكل صفحة مسح. معرّف المستند = facilityId + '__' + pageId
+    // (رفع نفس الصفحة تاني بيكتب فوق نفس المستند — مفيش نسخ مكررة).
+    match /field/{fid} {
+      allow get, list: if isAdmin()
+                    || (isFull() && resource.data.facilityId == myFacility());
+      allow create, update: if isFull()
+                    && request.resource.data.facilityId == myFacility()
+                    && request.resource.data.pageId is string
+                    && request.resource.data.pageId.size() > 0;
+      allow delete: if isAdmin()
+                    || (isFull() && resource.data.uid == request.auth.uid && resource.data.facilityId == myFacility());
+    }
+
+    // ===== محتوى وحدات التدريب (unitcontent) =====
+    // مستند لكل وحدة. معرّف المستند = facilityId + '__' + unitId
+    // القراءة: كل عضو معتمد في المنشأة (كل الأجهزة تشوف نفس المحتوى) + المديرية لمحافظتها.
+    // الكتابة/التعديل/الحذف: مشرف المنشأة بس، وعلى منشأته هو.
+    // أثر التعديل: updatedAt + updatedBy + updatedByStaffId + updatedByUid بيتكتبوا مع كل تعديل.
+    match /unitcontent/{uid} {
+      allow get, list: if isAdmin()
+                    || (isFull() && resource.data.facilityId == myFacility());
+      allow create, update: if isAdmin()
+                    && request.resource.data.facilityId == myFacility()
+                    && request.resource.data.unitId is string
+                    && request.resource.data.unitId.size() > 0
+                    && request.resource.data.updatedBy is string
+                    && request.resource.data.updatedBy.size() > 0
+                    && request.resource.data.updatedAt is string;
+      allow delete: if isAdmin() && resource.data.facilityId == myFacility();
+    }
+
+    // أي حاجة تانية: ممنوعة.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

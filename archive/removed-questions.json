@@ -1,0 +1,105 @@
+{
+  "removedAt": "2026-12-16",
+  "items": [
+    {
+      "id": "tf-02",
+      "number": 2,
+      "global_number": 15,
+      "question": "تجرثم الدم (Bacteraemia) كائنات وحيدة الخلية ليس لها نواة وتوصف خلاياها بأنها بدائية النواة (Prokaryotic).",
+      "options": [
+        "صح",
+        "غلط"
+      ],
+      "correct_index": 1,
+      "unit": "u10",
+      "question_en": "Bacteraemia refers to single-celled organisms without a nucleus whose cells are described as prokaryotic.",
+      "options_en": [
+        "True",
+        "False"
+      ],
+      "source": "programme",
+      "source_label": "بنك أسئلة البرنامج التدريبي للمستشفى (النسخة الأصلية)",
+      "source_url": "",
+      "reviewer_note": "العبارة في الأصل تصف البكتيريا لا تجرثم الدم؛ يبدو أن المقصود «البكتيريا كائنات وحيدة الخلية...». بصياغتها الحالية العبارة خاطئة.",
+      "review": {
+        "verdict": "not_in_guide",
+        "page": "",
+        "at": "2026-12-16"
+      },
+      "noguide": true,
+      "approved": false,
+      "unitOk": false,
+      "_section": "truefalse",
+      "_section_title": "صح وغلط",
+      "_removedAt": "2026-12-16",
+      "_removedReason": "العبارة مشوّهة"
+    },
+    {
+      "id": "tf-09",
+      "number": 9,
+      "global_number": 22,
+      "question": "نظافة الأيدي عنصر رعاية أساسي في سلامة المريض للوقاية من العدوى المرتبطة بتقديم الخدمة الصحية.",
+      "options": [
+        "صح",
+        "غلط"
+      ],
+      "correct_index": 0,
+      "unit": "u01",
+      "question_en": "Hand hygiene is an essential element of patient safety in preventing healthcare-associated infection.",
+      "options_en": [
+        "True",
+        "False"
+      ],
+      "source": "programme",
+      "source_label": "بنك أسئلة البرنامج التدريبي للمستشفى (النسخة الأصلية)",
+      "source_url": "",
+      "sp": "hh",
+      "review": {
+        "verdict": "not_in_guide",
+        "page": "",
+        "at": "2026-12-16"
+      },
+      "noguide": true,
+      "approved": false,
+      "unitOk": false,
+      "_section": "truefalse",
+      "_section_title": "صح وغلط",
+      "_removedAt": "2026-12-16",
+      "_removedReason": "مكرر حرفيًا لـtf-05"
+    },
+    {
+      "id": "tf-10",
+      "number": 10,
+      "global_number": 23,
+      "question": "يجب استخدام المعدات القابلة لإعادة الاستخدام في رعاية مريض آخر.",
+      "options": [
+        "صح",
+        "غلط"
+      ],
+      "correct_index": 1,
+      "unit": "u06",
+      "question_en": "Reusable equipment must be used in the care of another patient.",
+      "options_en": [
+        "True",
+        "False"
+      ],
+      "source": "programme",
+      "source_label": "بنك أسئلة البرنامج التدريبي للمستشفى (النسخة الأصلية)",
+      "source_url": "",
+      "sp": "dev",
+      "reviewer_note": "العبارة غامضة: إذا كان المقصود «يجوز إعادة استخدامها بعد إعادة المعالجة» فهي صحيحة. بصياغتها الحالية (إعادة استخدام مباشرة لمريض آخر) خاطئة.",
+      "review": {
+        "verdict": "not_in_guide",
+        "page": "",
+        "at": "2026-12-16"
+      },
+      "noguide": true,
+      "approved": false,
+      "unitOk": false,
+      "_section": "truefalse",
+      "_section_title": "صح وغلط",
+      "_removedAt": "2026-12-16",
+      "_removedReason": "ملتبس"
+    }
+  ]
+}

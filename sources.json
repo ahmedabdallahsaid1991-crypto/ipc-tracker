@@ -1,0 +1,428 @@
+{
+ "version": "2.0",
+ "updated": "2026-12-15",
+ "sources": [
+  {
+   "id": "ar-gahar",
+   "lang": "ar",
+   "label": "هيئة الاعتماد والرقابة الصحية (GAHAR) — معايير اعتماد المستشفيات، النسخة العربية",
+   "label_en": "GAHAR — Egyptian Hospital Accreditation Standards (Arabic edition)",
+   "url": "https://admin.gahar.gov.eg/uploads/media/the-arabic-manual-for-gahar-hospital-standards.pdf"
+  },
+  {
+   "id": "ar-sa-ica",
+   "lang": "ar",
+   "label": "وزارة الصحة السعودية — معايير مكافحة العدوى في المنشآت الصحية (ICA) 2025",
+   "label_en": "Saudi MOH — Infection Control Standards for Healthcare Facilities (ICA), 2025",
+   "url": "https://www.moh.gov.sa/Ministry/Rules/Documents/ICA-2024.pdf"
+  },
+  {
+   "id": "ar-sa-cssd",
+   "lang": "ar",
+   "label": "وزارة الصحة السعودية — معايير مكافحة العدوى في مراكز خدمات التعقيم المركزي 2025",
+   "label_en": "Saudi MOH — Infection Control Standards for Central Sterile Services Departments, 2025",
+   "url": "https://www.moh.gov.sa/Ministry/Rules/Documents/Medical-sterilization.pdf"
+  },
+  {
+   "id": "ar-sa-waste",
+   "lang": "ar",
+   "label": "وزارة الصحة السعودية — إدارة نفايات الرعاية الصحية الخطرة والحادة",
+   "label_en": "Saudi MOH — Management of Hazardous and Sharp Healthcare Waste",
+   "url": "https://www.moh.gov.sa/Ministry/Rules/Documents/Medical-waste-classification.pdf"
+  },
+  {
+   "id": "ar-sa-blood",
+   "lang": "ar",
+   "label": "وزارة الصحة السعودية — دليل رحلة التبرع بالدم",
+   "label_en": "Saudi MOH — Blood Donation Journey Guide",
+   "url": "https://www.moh.gov.sa/Documents/blood-donation.pdf"
+  },
+  {
+   "id": "ar-emro-ipc",
+   "lang": "ar",
+   "label": "منظمة الصحة العالمية — الوقاية من العدوى ومكافحتها (المكتب الإقليمي لشرق المتوسط)",
+   "label_en": "WHO EMRO — Infection prevention and control (Arabic)",
+   "url": "https://www.emro.who.int/images/stories/csr/infection-prevention-control-arabic.pdf"
+  },
+  {
+   "id": "ar-who-hh",
+   "lang": "ar",
+   "label": "منظمة الصحة العالمية — اللحظات الخمس لنظافة اليدين، دليل العامل الصحي (نسخة عربية)",
+   "label_en": "WHO — My 5 Moments for Hand Hygiene, health-care worker guide (Arabic)",
+   "url": "http://applications.emro.who.int/docs/hhd_2018/EMROPUB_2018_17023_AR.pdf"
+  },
+  {
+   "id": "ar-ipc-part2",
+   "lang": "ar",
+   "label": "الدليل الإرشادي لمنع ومكافحة العدوى — الجزء الثاني: سياسات الخدمات",
+   "label_en": "Guideline for Infection Prevention and Control, Part Two: service policies (Arabic)",
+   "url": "https://seha.ly/media/studies/guideline-for-infection-prevention-and-control-part-two1C2dotL.pdf"
+  },
+  {
+   "id": "ar-who-ipcaf",
+   "lang": "ar",
+   "label": "منظمة الصحة العالمية — إطار تقييم الوقاية من العدوى ومكافحتها في منشآت الرعاية الصحية",
+   "label_en": "WHO — Infection Prevention and Control Assessment Framework at the facility level (Arabic)",
+   "url": "https://cdn.who.int/media/docs/default-source/integrated-health-services-(ihs)/hand-hygiene/tools/iran/ipcaf-arabic.pdf"
+  },
+  {
+   "id": "ar-eg-waste",
+   "lang": "ar",
+   "label": "وزارة البيئة المصرية — إدارة نفايات الرعاية الصحية في مصر، دليل إرشادي 2015",
+   "label_en": "Egyptian Ministry of Environment — Healthcare Waste Management in Egypt, Guidance Manual 2015",
+   "url": "https://edaegypt.gov.eg/media/qbfk2zun/%D8%A7%D9%84%D8%AF%D9%84%D9%8A%D9%84-%D8%A7%D9%84%D8%AE%D8%A7%D8%B5-%D8%A8%D8%A7%D8%AF%D8%A7%D8%B1%D8%A9-%D8%A7%D9%84%D9%86%D9%81%D8%A7%D9%8A%D8%A7%D8%AA.pdf"
+  },
+  {
+   "id": "en-who-hh",
+   "lang": "en",
+   "label": "WHO — Guidelines on Hand Hygiene in Health Care (2009)",
+   "label_en": "WHO — Guidelines on Hand Hygiene in Health Care (2009)",
+   "url": "https://www.who.int/publications/i/item/9789241597906"
+  },
+  {
+   "id": "en-cdc-core",
+   "lang": "en",
+   "label": "CDC — Core Infection Prevention and Control Practices for Safe Healthcare Delivery",
+   "label_en": "CDC — Core Infection Prevention and Control Practices for Safe Healthcare Delivery",
+   "url": "https://www.cdc.gov/infection-control/hcp/core-practices/"
+  },
+  {
+   "id": "en-cdc-std",
+   "lang": "en",
+   "label": "CDC — Standard Precautions for All Patient Care",
+   "label_en": "CDC — Standard Precautions for All Patient Care",
+   "url": "https://www.cdc.gov/infection-control/hcp/basics/standard-precautions.html"
+  },
+  {
+   "id": "en-cdc-iso",
+   "lang": "en",
+   "label": "CDC — Guideline for Isolation Precautions in Healthcare Settings",
+   "label_en": "CDC — Guideline for Isolation Precautions in Healthcare Settings",
+   "url": "https://www.cdc.gov/infection-control/hcp/isolation-precautions/index.html"
+  },
+  {
+   "id": "en-cdc-ds",
+   "lang": "en",
+   "label": "CDC — Guideline for Disinfection and Sterilization in Healthcare Facilities",
+   "label_en": "CDC — Guideline for Disinfection and Sterilization in Healthcare Facilities",
+   "url": "https://www.cdc.gov/infection-control/hcp/disinfection-and-sterilization/"
+  },
+  {
+   "id": "en-cdc-env",
+   "lang": "en",
+   "label": "CDC — Guidelines for Environmental Infection Control in Health-Care Facilities",
+   "label_en": "CDC — Guidelines for Environmental Infection Control in Health-Care Facilities",
+   "url": "https://www.cdc.gov/infection-control/hcp/environmental-control/index.html"
+  },
+  {
+   "id": "en-who-decon",
+   "lang": "en",
+   "label": "WHO — Decontamination and Reprocessing of Medical Devices for Health-Care Facilities (2016)",
+   "label_en": "WHO — Decontamination and Reprocessing of Medical Devices for Health-Care Facilities (2016)",
+   "url": "https://www.who.int/publications/i/item/9789241549851"
+  },
+  {
+   "id": "en-who-ssi",
+   "lang": "en",
+   "label": "WHO — Global Guidelines for the Prevention of Surgical Site Infection (2018)",
+   "label_en": "WHO — Global Guidelines for the Prevention of Surgical Site Infection (2018)",
+   "url": "https://www.who.int/publications/i/item/9789241550475"
+  },
+  {
+   "id": "en-who-cath",
+   "lang": "en",
+   "label": "WHO — Guidelines for the Prevention of Bloodstream Infections Associated with Intravascular Catheters (2024)",
+   "label_en": "WHO — Guidelines for the Prevention of Bloodstream Infections Associated with Intravascular Catheters (2024)",
+   "url": "https://www.who.int/publications/i/item/9789240093829"
+  },
+  {
+   "id": "en-who-waste",
+   "lang": "en",
+   "label": "WHO — Safe Management of Wastes from Health-Care Activities, 2nd ed. (2014)",
+   "label_en": "WHO — Safe Management of Wastes from Health-Care Activities, 2nd ed. (2014)",
+   "url": "https://www.who.int/publications/i/item/9789241548564"
+  },
+  {
+   "id": "en-who-biosafety",
+   "lang": "en",
+   "label": "WHO — Laboratory Biosafety Manual, 4th edition (2020)",
+   "label_en": "WHO — Laboratory Biosafety Manual, 4th edition (2020)",
+   "url": "https://www.who.int/publications/i/item/9789240011311"
+  },
+  {
+   "id": "en-who-blood",
+   "lang": "en",
+   "label": "WHO — Screening Donated Blood for Transfusion-Transmissible Infections (2009)",
+   "label_en": "WHO — Screening Donated Blood for Transfusion-Transmissible Infections (2009)",
+   "url": "https://www.who.int/publications/i/item/9789241547888"
+  },
+  {
+   "id": "en-who-inj",
+   "lang": "en",
+   "label": "WHO — Best Practices for Injections and Related Procedures Toolkit",
+   "label_en": "WHO — Best Practices for Injections and Related Procedures Toolkit",
+   "url": "https://www.who.int/publications/i/item/9789241599252"
+  },
+  {
+   "id": "en-who-core",
+   "lang": "en",
+   "label": "WHO — Guidelines on Core Components of Infection Prevention and Control Programmes (2016)",
+   "label_en": "WHO — Guidelines on Core Components of Infection Prevention and Control Programmes (2016)",
+   "url": "https://www.who.int/publications/i/item/9789241549929"
+  },
+  {
+   "id": "en-who-hai-surv",
+   "lang": "en",
+   "label": "WHO — Surveillance of Health Care-Associated Infections at National and Facility Levels (2024)",
+   "label_en": "WHO — Surveillance of Health Care-Associated Infections at National and Facility Levels (2024)",
+   "url": "https://www.who.int/publications/i/item/9789240101456"
+  },
+  {
+   "id": "en-cdc-nhsn",
+   "lang": "en",
+   "label": "CDC/NHSN — Patient Safety Component Manual",
+   "label_en": "CDC/NHSN — Patient Safety Component Manual",
+   "url": "https://www.cdc.gov/nhsn/psc/index.html"
+  },
+  {
+   "id": "programme",
+   "lang": "ar",
+   "label": "بنك أسئلة البرنامج التدريبي للمستشفى (النسخة الأصلية)",
+   "label_en": "Hospital training programme question bank (original file)",
+   "url": ""
+  },
+  {
+   "id": "en-cdc-pneu",
+   "lang": "en",
+   "label": "CDC — Guidelines for Preventing Health-Care-Associated Pneumonia (2003)",
+   "label_en": "CDC — Guidelines for Preventing Health-Care-Associated Pneumonia (2003)",
+   "url": "https://www.cdc.gov/infection-control/hcp/pneumonia-prevention/"
+  },
+  {
+   "id": "en-cdc-bsi",
+   "lang": "en",
+   "label": "CDC — Guidelines for the Prevention of Intravascular Catheter-Related Infections (2011) — الصفحة الأصلية اتشالت من CDC، والرابط بيوصل لمكتبة الإرشادات",
+   "label_en": "CDC — Guidelines for the Prevention of Intravascular Catheter-Related Infections (2011)",
+   "url": "https://www.cdc.gov/infection-control/hcp/guidance/index.html"
+  },
+  {
+   "id": "en-cdc-cauti",
+   "lang": "en",
+   "label": "CDC — Guideline for Prevention of Catheter-Associated Urinary Tract Infections (2009)",
+   "label_en": "CDC — Guideline for Prevention of Catheter-Associated Urinary Tract Infections (2009)",
+   "url": "https://www.cdc.gov/infection-control/hcp/cauti/"
+  },
+  {
+   "id": "en-cdc-endo",
+   "lang": "en",
+   "label": "CDC/HICPAC — Essential Elements of a Reprocessing Program for Flexible Endoscopes",
+   "label_en": "CDC/HICPAC — Essential Elements of a Reprocessing Program for Flexible Endoscopes",
+   "url": "https://www.cdc.gov/hicpac/media/pdfs/essential-elements-508.pdf"
+  },
+  {
+   "id": "en-cdc-dialysis-core",
+   "lang": "en",
+   "label": "CDC — Core Interventions for Dialysis Bloodstream Infection Prevention",
+   "label_en": "CDC — Core Interventions for Dialysis Bloodstream Infection (BSI) Prevention",
+   "url": "https://www.cdc.gov/dialysis-safety/hcp/clinical-safety/index.html"
+  },
+  {
+   "id": "en-cdc-dialysis-ic",
+   "lang": "en",
+   "label": "CDC — Infection Control Guidelines for Hemodialysis (Dialysis Safety)",
+   "label_en": "CDC — Infection Control Guidelines for Hemodialysis",
+   "url": "https://www.cdc.gov/dialysis-safety/hcp/infection-control/hemodialysis.html"
+  },
+  {
+   "id": "en-cdc-breastmilk",
+   "lang": "en",
+   "label": "CDC — Breast Milk Storage and Preparation",
+   "label_en": "CDC — Breast Milk Storage and Preparation",
+   "url": "https://www.cdc.gov/breastfeeding/breast-milk-preparation-and-storage/handling-breastmilk.html"
+  },
+  {
+   "id": "en-cdc-nicu-clabsi",
+   "lang": "en",
+   "label": "CDC — Recommendations for Preventing CLABSI in Neonatal Intensive Care Units",
+   "label_en": "CDC — Recommendations for Prevention of Central Line-Associated Bloodstream Infections in NICUs",
+   "url": "https://www.cdc.gov/infection-control/hcp/nicu-clabsi/recommendations.html"
+  },
+  {
+   "id": "en-cdc-dental",
+   "lang": "en",
+   "label": "CDC — Dental Infection Control: Sterilization and Disinfection Summary",
+   "label_en": "CDC — Summary of Infection Prevention Practices in Dental Settings: Sterilization and Disinfection",
+   "url": "https://www.cdc.gov/dental-infection-control/hcp/summary/sterilization-disinfection.html"
+  },
+  {
+   "id": "en-aana-ipc",
+   "lang": "en",
+   "label": "AANA — Infection Prevention and Control Guidelines for Anesthesia Care (2025)",
+   "url": "https://www.aana.com/practice/professional-practice-manual/infection-prevention-and-control-guidelines-for-anesthesia-care/"
+  },
+  {
+   "id": "en-aorn-st",
+   "lang": "en",
+   "label": "AORN — Sterile Technique in the Operating Room (AORN's published summary of the Guideline for Sterile Technique, 2024)",
+   "url": "https://www.aorn.org/article/aorn-guideline-in-focus--sterile-technique-in-the-or"
+  },
+  {
+   "id": "en-fda-fire",
+   "lang": "en",
+   "label": "FDA — Practical Advice for Preventing Surgical Fires: Safety Strategies from the Front Lines",
+   "url": "https://www.fda.gov/media/83903/download"
+  },
+  {
+   "id": "en-cdc-hd-2001",
+   "lang": "en",
+   "label": "CDC — Recommendations for Preventing Transmission of Infections Among Chronic Hemodialysis Patients (MMWR 2001;50(RR-5))",
+   "url": "https://www.cdc.gov/mmwr/preview/mmwrhtml/rr5005a1.htm"
+  },
+  {
+   "id": "en-cdc-env-rls",
+   "lang": "en",
+   "label": "CDC — Best Practices for Environmental Cleaning in Healthcare Facilities in Resource-Limited Settings",
+   "url": "https://www.cdc.gov/healthcare-associated-infections/hcp/cleaning-global/procedures.html"
+  },
+  {
+   "id": "en-who-lqms",
+   "lang": "en",
+   "label": "WHO — Laboratory Quality Management System Handbook (2011)",
+   "url": "https://www.who.int/publications/i/item/9789241548274"
+  },
+  {
+   "id": "en-who-peripartum",
+   "lang": "en",
+   "label": "WHO — Recommendations for Prevention and Treatment of Maternal Peripartum Infections (2015)",
+   "url": "https://www.who.int/publications/i/item/9789241549363"
+  },
+  {
+   "id": "en-tjc-npsg",
+   "lang": "en",
+   "label": "The Joint Commission — National Patient Safety Goals, Hospital Program (effective January 2026)",
+   "url": "https://digitalassets.jointcommission.org/api/public/content/9ca80055182b4274842a5780a94f2c82"
+  },
+  {
+   "id": "en-who-trs961",
+   "lang": "en",
+   "label": "WHO — Model Guidance for the Storage and Transport of Time- and Temperature-Sensitive Pharmaceutical Products (WHO TRS 961, Annex 9)",
+   "url": "https://cdn.who.int/media/docs/default-source/medicines/norms-and-standards/guidelines/inspections/trs961-annex9-modelguidanceforstoragetransport.pdf"
+  },
+  {
+   "id": "en-cdc-vaccine-storage",
+   "lang": "en",
+   "label": "CDC — Vaccine Storage and Handling Toolkit (July 2026)",
+   "url": "https://www.cdc.gov/vaccines/hcp/downloads/storage-handling-toolkit.pdf"
+  },
+  {
+   "id": "en-his-burns",
+   "lang": "en",
+   "label": "Healthcare Infection Society — Infection Prevention and Control in Burns Services (J Hosp Infect 2025)",
+   "url": "https://www.journalofhospitalinfection.com/article/S0195-6701(25)00181-1/pdf"
+  },
+  {
+   "id": "en-who-bact",
+   "lang": "en",
+   "label": "WHO — Basic Laboratory Procedures in Clinical Bacteriology (2nd edition, 2003)",
+   "url": "https://www.who.int/publications/i/item/9241545453"
+  },
+  {
+   "id": "ar-ipc-part1",
+   "lang": "ar",
+   "label": "الدليل القومي المصري لمكافحة العدوى (2020) — الجزء الأول: الاحتياطات القياسية",
+   "label_en": "Egyptian National IPC Guideline (2020), Part One: standard precautions",
+   "url": ""
+  },
+  {
+   "id": "facility-policy",
+   "lang": "ar",
+   "label": "سياسات وإجراءات مكافحة العدوى بالمستشفى (نسخة المنشأة)",
+   "label_en": "Facility infection prevention and control policies (facility copy)",
+   "url": ""
+  },
+  {
+   "id": "unverified",
+   "lang": "ar",
+   "label": "مصدر غير متحقق",
+   "label_en": "Unverified source",
+   "url": ""
+  },
+  {
+   "id": "en-cdc-fem",
+   "lang": "en",
+   "label": "CDC — Field Epidemiology Manual, chapter «Investigating an Outbreak»",
+   "label_en": "CDC — Field Epidemiology Manual, chapter «Investigating an Outbreak»",
+   "url": "https://www.cdc.gov/field-epi-manual/php/chapters/investigation-of-disease-outbreaks.html"
+  },
+  {
+   "id": "en-cdc-mdro",
+   "lang": "en",
+   "label": "CDC — Management of Multidrug-Resistant Organisms in Healthcare Settings",
+   "label_en": "CDC — Management of Multidrug-Resistant Organisms in Healthcare Settings",
+   "url": "https://www.cdc.gov/infection-control/hcp/mdro-management/index.html"
+  },
+  {
+   "id": "en-cdc-cdiff",
+   "lang": "en",
+   "label": "CDC — C. difficile Infection: Clinical Guidance",
+   "label_en": "CDC — C. difficile Infection: Clinical Guidance",
+   "url": "https://www.cdc.gov/c-diff/hcp/clinical-guidance/index.html"
+  },
+  {
+   "id": "en-cdc-vae",
+   "lang": "en",
+   "label": "CDC — Ventilator-Associated Events (VAE) surveillance and prevention",
+   "label_en": "CDC — Ventilator-Associated Events (VAE) surveillance and prevention",
+   "url": "https://www.cdc.gov/infection-control/hcp/vae/index.html"
+  },
+  {
+   "id": "en-cdc-wmp",
+   "lang": "en",
+   "label": "CDC — Developing a Water Management Program to Reduce Legionella Growth and Spread in Buildings",
+   "label_en": "CDC — Developing a Water Management Program to Reduce Legionella Growth and Spread in Buildings",
+   "url": "https://www.cdc.gov/legionella/wmp/index.html"
+  },
+  {
+   "id": "en-cdc-legionella",
+   "lang": "en",
+   "label": "CDC — Legionella (Legionnaires' disease) control and water management",
+   "label_en": "CDC — Legionella (Legionnaires' disease) control and water management",
+   "url": "https://www.cdc.gov/legionella/index.html"
+  },
+  {
+   "id": "en-ihi-mfi",
+   "lang": "en",
+   "label": "IHI — How to Improve: Model for Improvement and PDSA cycles",
+   "label_en": "IHI — How to Improve: Model for Improvement and PDSA cycles",
+   "url": "https://www.ihi.org/resources/how-to-improve"
+  },
+  {
+   "id": "en-who-hh-trm",
+   "lang": "en",
+   "label": "WHO — Hand Hygiene Technical Reference Manual (2009)",
+   "label_en": "WHO — Hand Hygiene Technical Reference Manual (2009)",
+   "url": "https://www.who.int/publications/i/item/9789241598606"
+  },
+  {
+   "id": "en-cdc-hcp-vacc",
+   "lang": "en",
+   "label": "CDC — Healthcare Personnel Vaccination Recommendations",
+   "label_en": "CDC — Healthcare Personnel Vaccination Recommendations",
+   "url": "https://www.cdc.gov/vaccines/hcp/imz-schedules/index.html"
+  },
+  {
+   "id": "en-osha-bbp",
+   "lang": "en",
+   "label": "OSHA — Bloodborne Pathogens Standard, 29 CFR 1910.1030",
+   "label_en": "OSHA — Bloodborne Pathogens Standard, 29 CFR 1910.1030",
+   "url": "https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.1030"
+  },
+  {
+   "id": "en-cdc-sharps",
+   "lang": "en",
+   "label": "CDC — Sharps Safety: safe handling and disposal of sharps",
+   "label_en": "CDC — Sharps Safety: safe handling and disposal of sharps",
+   "url": "https://www.cdc.gov/sharps-safety/index.html"
+  }
+ ]
+}
