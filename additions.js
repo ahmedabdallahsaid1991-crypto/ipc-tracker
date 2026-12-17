@@ -248,15 +248,17 @@ window.IPCAdd = (function () {
       return { id: it.id, title: it.title_ar || it.title || '', text: textOf(it), at: d.at || '', by: d.by || '', state: 'accepted' };
     });
   }
-  function mergeInfo(num) {
+  function arNum(n) { return String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
+  function mergeInfo(num, ver) {
     var m = mergedFor(num);
     if (!m.length) return null;
     var at = m.map(function (x) { return x.at; }).filter(Boolean).sort().pop() || '';
-    return { n: m.length, ids: m.map(function (x) { return x.id; }), at: at, ver: '٢٫١', items: m };
+    /* رقم النسخة بييجي من السياسة نفسها (نسخها المحفوظة)، ومش رقم ثابت لكل السياسات */
+    var v = (ver == null || ver === '') ? '—' : arNum(String(ver));
+    return { n: m.length, ids: m.map(function (x) { return x.id; }), at: at, ver: v, items: m };
   }
-  function arNum(n) { return String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
-  function mergedText(num) {
-    var info = mergeInfo(num);
+  function mergedText(num, ver) {
+    var info = mergeInfo(num, ver);
     if (!info) return '';
     var out = '\n\n──────────────────────────────\n';
     out += 'بنود معتمدة ومدموجة في نص السياسة — نسخة ' + info.ver + (info.at ? (' — اعتماد ' + dmy(info.at)) : '') + '\n';
@@ -266,8 +268,8 @@ window.IPCAdd = (function () {
     });
     return out;
   }
-  function mergeBanner(num) {
-    var info = mergeInfo(num);
+  function mergeBanner(num, ver) {
+    var info = mergeInfo(num, ver);
     if (!info) return '';
     var h = '<div class="ad-merge"><b>نسخة السياسة ' + info.ver + '</b> — مدموج فيها ' + arNum(info.n) +
       (info.n === 1 ? ' بند معتمد' : ' بنود معتمدة') + ' جوه النص (' + info.ids.join(' · ') + ')' +

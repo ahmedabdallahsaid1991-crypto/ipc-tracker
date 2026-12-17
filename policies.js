@@ -419,10 +419,11 @@ window.IPCPolicies = (function () {
       : 'النص لسه مش مستورد. الملف موجود، افتحه من فوق، أو الصق النص من «تعديل».');
     /* البنود المعتمدة بتتدمج في نص السياسة نفسها (مش في قايمة لوحدها) */
     var mInfo = null, mTxt = '';
-    try { if (window.IPCAdd && IPCAdd.mergeInfo) { mInfo = IPCAdd.mergeInfo(it.num); mTxt = IPCAdd.mergedText(it.num) || ''; } } catch (e) { mInfo = null; mTxt = ''; }
+    var vNum = (it.versions ? it.versions.length : 0);   /* رقم نسخة السياسة نفسها */
+    try { if (window.IPCAdd && IPCAdd.mergeInfo) { mInfo = IPCAdd.mergeInfo(it.num, vNum || null); mTxt = IPCAdd.mergedText(it.num, vNum || null) || ''; } } catch (e) { mInfo = null; mTxt = ''; }
     var bodyFull = String(v.body || '') + mTxt;
     if (mInfo) {
-      try { h += IPCAdd.mergeBanner(it.num); } catch (e) {}
+      try { h += IPCAdd.mergeBanner(it.num, vNum || null); } catch (e) {}
     }
     var red = null;
     try { red = (window.IPCSugg && IPCSugg.red) ? IPCSugg.red(it.id, bodyFull) : null; } catch (e) { red = null; }
