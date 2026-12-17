@@ -11,11 +11,11 @@ window.IPCPack = (function () {
   'use strict';
 
   var CFG0 = {
-    cvcIns: { n: 5, mode: 'dev', t: 'قساطر وريدية مركزية — التركيب', app: 'cvc-insert', src: 'استمارة 3 المطبوعة: 5 عناصر' },
-    cvcCare: { n: 6, mode: 'care', t: 'قساطر وريدية مركزية — العناية', app: 'cvc-care', src: 'استمارة 4 المطبوعة: 6 عناصر' },
-    uriIns: { n: 7, mode: 'dev', t: 'قساطر بولية — التركيب', app: 'urine-insert', src: 'استمارة 5 المطبوعة: 7 عناصر' },
-    uriCare: { n: 6, mode: 'care', t: 'قساطر بولية — العناية', app: 'urine-care', src: 'استمارة 6 المطبوعة: 6 عناصر' },
-    vent: { n: 6, mode: 'care', t: 'توصيل جهاز التنفس الصناعي', app: 'vent', src: 'استمارة 7 المطبوعة: 6 عناصر' },
+    cvcIns: { n: 5, mode: 'dev', t: 'قساطر وريدية مركزية — التركيب', app: 'cvc-insert', src: 'استمارة المسح الميداني (إكسل): ٥ بنود' },
+    cvcCare: { n: 5, mode: 'care', t: 'قساطر وريدية مركزية — العناية', app: 'cvc-care', src: 'استمارة المسح الميداني (إكسل): ٥ بنود' },
+    uriIns: { n: 5, mode: 'dev', t: 'قساطر بولية — التركيب', app: 'urine-insert', src: 'استمارة المسح الميداني (إكسل): ٥ بنود' },
+    uriCare: { n: 6, mode: 'care', t: 'قساطر بولية — العناية', app: 'urine-care', src: 'استمارة المسح الميداني (إكسل): ٦ بنود' },
+    vent: { n: 7, mode: 'care', t: 'توصيل جهاز التنفس الصناعي', app: 'vent', src: 'استمارة المسح الميداني (إكسل): ٧ بنود' },
     surg: { n: 6, mode: 'dev', t: 'عمليات جراحية', app: 'surg-site', src: 'استمارة 8 المطبوعة: 6 عناصر' }
   };
 
