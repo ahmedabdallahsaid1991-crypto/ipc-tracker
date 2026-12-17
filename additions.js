@@ -82,7 +82,26 @@ window.IPCAdd = (function () {
   }
 
   /* ===== الحالات ===== */
-  function decOf(id) { return (data && data.dec && data.dec[id]) || null; }
+  /* اعتماد د. أحمد عبدالله سعيد — رسالته على تليجرام ١٧/١٢/٢٠٢٦: «ال ١٢ بند تمام».
+     دي الدفعة الأولى (١٢ بند حرج) من خطة المقترحات (187 بند). البيانات هنا أرقام البنود وتاريخ
+     الاعتماد بس — مفيش نص سياسة في الملف العلني. البنود بتظهر «مقبول» لحد ما يتسجل قرار محلي مختلف. */
+  var APPROVED = {
+    'ADD-01': '2026-12-17', 'ADD-02': '2026-12-17', 'ADD-03': '2026-12-17', 'ADD-04': '2026-12-17',
+    'ADD-05': '2026-12-17', 'ADD-06': '2026-12-17', 'ADD-07': '2026-12-17', 'ADD-08': '2026-12-17',
+    'ADD-09': '2026-12-17', 'ADD-10': '2026-12-17', 'ADD-11': '2026-12-17', 'ADD-12': '2026-12-17'
+  };
+  function approvedOf(id) {
+    var at = APPROVED[id];
+    if (!at) return null;
+    var iso = at + 'T00:00:00.000Z';
+    return { state: 'accepted', note: 'اعتماد د. أحمد — تليجرام', at: iso, by: 'اعتماد د. أحمد',
+      hist: [{ state: 'accepted', note: 'اعتماد د. أحمد — تليجرام ١٧/١٢/٢٠٢٦', at: iso, by: 'اعتماد د. أحمد' }], shipped: true };
+  }
+  function decOf(id) {
+    var local = (data && data.dec && data.dec[id]) || null;
+    if (local) return local;
+    return approvedOf(id);
+  }
   function stateOf(it) {
     var d = decOf(it.id);
     return (d && d.state) || 'new';   /* new | accepted | rejected | revised */
