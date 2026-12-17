@@ -26,7 +26,8 @@ window.IPCTraining = (function () {
     { id: 'u19', n: 19, t: 'طب الأسنان', p: null },
     { id: 'u20', n: 20, t: 'المغسلة', p: 62, g: 'u08', d: 'الفصل المرجعي في الدليل القومي: إعادة معالجة المنسوجات (ص ٦٢) — «التعامل مع المنسوجات»' },
     { id: 'u21', n: 21, t: 'الأشعة', p: null },
-    { id: 'u22', n: 22, t: 'الأطفال', p: null }
+    { id: 'u22', n: 22, t: 'الأطفال', p: null },
+    { id: 'u23', n: 23, t: 'العيادات الخارجية', p: null }
   ];
 
   var CATS = ['طبيب بشري', 'طبيب أسنان', 'صيدلي', 'علاج طبيعي', 'تمريض', 'فني', 'عمال', 'فئات أخرى'];
@@ -45,6 +46,7 @@ window.IPCTraining = (function () {
     { u: 'u22', t: 'الأطفال', k: ['أطفال', 'اطفال', 'طفل', 'pediatric'] },
     { u: 'u20', t: 'المغسلة', k: ['مغسلة', 'بياضات', 'مفروشات', 'laundry'] },
     { u: 'u21', t: 'الأشعة', k: ['أشعة', 'اشعة', 'اشعه', 'تصوير', 'سونار', 'x-ray', 'radiolog'] },
+    { u: 'u23', t: 'العيادات الخارجية', k: ['عيادة', 'عيادات', 'خارجية', 'outpatient', 'opd'] },
     { u: 'u11', t: 'جناح العمليات', k: ['عمليات', 'جراح'] },
     { u: 'u12', t: 'المبسترين', k: ['مبستر', 'تعقيم', 'cssd'] },
     { u: 'u13', t: 'العناية المركزة', k: ['عناية مركز', 'رعايه مركز', 'icu'] },
@@ -495,7 +497,7 @@ window.IPCTraining = (function () {
   /* ===== الوحدات ===== */
   function unitsView() {
     var t = cur(), html = '';
-    html += '<div class="hint">البرنامج ١٧ وحدة من ملفه (مقدمة + ١٦ موضوع)، وزيهم ٦ وحدات إضافية للأقسام اللي اتضافت: الغسيل الكلوي، الحضانات، طب الأسنان، المغسلة، الأشعة، الأطفال. الوحدة بتتفتح كموديول: محتوى، وبعده أسئلة.</div>';
+    html += '<div class="hint">البرنامج ١٧ وحدة من ملفه (مقدمة + ١٦ موضوع)، وزيهم ٧ وحدات إضافية للأقسام اللي اتضافت: الغسيل الكلوي، الحضانات، طب الأسنان، المغسلة، الأشعة، الأطفال، العيادات الخارجية. الوحدة بتتفتح كموديول: محتوى، وبعده أسئلة.</div>';
     html += '<div class="tr-list">';
     UNITS.forEach(function (u) {
       var p = unitProgress(t, u.id), qn = itemsForUnit(u.id).length, c = contentOf(u.id);
@@ -551,7 +553,7 @@ window.IPCTraining = (function () {
     (uc.blocks || []).forEach(function (b) {
       h += '<div class="uc-h">' + esc(b.h || '') + (b.p ? ' <span class="uc-p">' + esc(b.p) + '</span>' : '') + '</div>';
       if (b.intro) h += '<div class="uc-i">' + esc(b.intro) + '</div>';
-      h += '<ul class="uc-l">' + (b.items || []).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>';
+      if ((b.items || []).length) h += '<ul class="uc-l">' + b.items.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>';
     });
     if (uc.foot) h += '<div class="uc-note">' + esc(uc.foot) + '</div>';
     return h;
