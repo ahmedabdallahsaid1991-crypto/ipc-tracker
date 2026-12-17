@@ -254,7 +254,7 @@ window.IPCHygiene = (function () {
   }
 
   function tabs() {
-    var t = [['form1', 'استمارة 1 — الرصد'], ['f2', 'استمارة 2'], ['f3', 'استمارة 3'], ['f4', 'متعدد الوسائل'], ['list', 'الصفحات']];
+    var t = [['form1', 'استمارة 1 — الرصد'], ['f2', 'استمارة 2'], ['f3', 'استمارة 3'], ['f4', 'متعدد الوسائل'], ['list', 'أرشيف استمارة ١']];
     return '<div class="chips" style="margin-bottom:10px">' + t.map(function (x) {
       return '<button class="chip-btn' + (state.view === x[0] ? ' on' : '') + '" type="button" data-hy-view="' + x[0] + '">' + x[1] + '</button>';
     }).join('') + '</div>' +
