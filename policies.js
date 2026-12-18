@@ -89,12 +89,28 @@ window.IPCPolicies = (function () {
   }
   function nrefOf(it) { return (it && (it.nationalRef || it.national_ref)) || null; }
   function irefsOf(it) { var r = it && (it.intlRefs || it.intl_refs); return (r && r.length) ? r : []; }
-  /* ملخص عربي منقول حرفياً من المقارنة الإنجليزية — مفيش أي رأي طبي مضاف أو مترجم بالتخمين */
+  /* العربي: بيقبل الشكل الجديد ar.comparison / ar.national_ref / ar.intl_refs،
+     وبيرجع للشكل القديم (gap/old/good) وبعد كده للإنجليزي لو مفيش عربي. */
   function arOf(it) {
-    if (it && it.ar) return it.ar;
-    var c = cmpOf(it);
-    if (!c) return null;
-    return { gap: c.omits, old: c.outdated, good: c.keep, fromEn: true };
+    var a = it && it.ar;
+    if (a && typeof a === 'object') {
+      if (a.comparison && typeof a.comparison === 'object') {
+        var c = a.comparison, nr = a.national_ref || null;
+        return {
+          gap: c.omits || '', old: c.outdated || '', good: c.keep || '',
+          verdict: c.verdict || '',
+          nref: (nr && (nr.part || nr.pages || nr.note)) ? nr : null,
+          irefs: (a.intl_refs && a.intl_refs.length) ? a.intl_refs : null,
+          isAr: true
+        };
+      }
+      if (a.gap || a.old || a.good) {
+        return { gap: a.gap || '', old: a.old || '', good: a.good || '', verdict: a.verdict || '', isAr: !a.fromEn, fromEn: !!a.fromEn };
+      }
+    }
+    var e = cmpOf(it);
+    if (!e) return null;
+    return { gap: e.omits, old: e.outdated, good: e.keep, verdict: e.verdict || '', fromEn: true };
   }
 
   function load() {
@@ -127,6 +143,8 @@ window.IPCPolicies = (function () {
              'comparison', 'national_ref', 'intl_refs'].forEach(function (k) {
               if (cur[k] == null && x[k] != null) cur[k] = x[k];
             });
+            /* العربي بالشكل القديم (نص إنجليزي منقول) بيتشال لو الجاي نسخة مترجمة بالشكل الجديد */
+            if (x.ar && x.ar.comparison && (!cur.ar || !cur.ar.comparison)) cur.ar = x.ar;
             if (!hasBody(cur) && x.text) {
               cur.versions = [{ at: now(), by: 'استيراد', body: x.text, imported: 'json' }];
             }
@@ -443,7 +461,7 @@ window.IPCPolicies = (function () {
     var itAr = arOf(it), itCmp = cmpOf(it);
     if (itAr) {
       h += '<div class="card rn-block" style="padding:12px 13px"><div class="rn-bh">الخلاصة' +
-        (itCmp && itCmp.verdict ? ' <span class="pl-v">' + esc(itCmp.verdict) + '</span>' : '') + '</div>' +
+        ((itAr.verdict || (itCmp && itCmp.verdict)) ? ' <span class="pl-v">' + esc(itAr.verdict || itCmp.verdict) + '</span>' : '') + '</div>' +
         '<div class="pl-ar">' +
           '<div><b>ناقص:</b> ' + esc(itAr.gap || '—') + '</div>' +
           '<div><b>قديم:</b> ' + esc(itAr.old || '—') + '</div>' +
@@ -480,12 +498,21 @@ window.IPCPolicies = (function () {
     h += '<div class="pl-body">' + (bodyFull ? ((red && red.html) ? red.html + esc(mTxt) : esc(bodyFull)) : '<span style="color:var(--muted)">' + emptyMsg + '</span>') + '</div>';
     if (itCmp) {
       var c = itCmp, itNr = nrefOf(it), itIr = irefsOf(it);
+      /* العربي لو موجود، وإلا الإنجليزي زي الأول */
+      var arNr = (itAr && itAr.isAr) ? itAr.nref : null;
+      var arIr = (itAr && itAr.isAr && itAr.irefs) ? itAr.irefs : null;
+      var nrShow = arNr || itNr;
       h += '<div class="card rn-block" style="padding:12px 13px"><div class="rn-bh">المقارنة بالدليل القومي' +
         (c.verdict ? ' <span class="pl-v">' + esc(c.verdict) + '</span>' : '') + '</div>';
-      h += '<div class="rn-hint">' + (itNr && (itNr.part || itNr.pages)
-            ? ('الدليل القومي: ' + esc(itNr.part || '') + (itNr.pages ? ' ص' + esc(itNr.pages) : '') + (itNr.note ? ' · ' + esc(itNr.note) : ''))
+      h += '<div class="rn-hint">' + (nrShow && (nrShow.part || nrShow.pages)
+            ? ('الدليل القومي: ' + esc(nrShow.part || '') + (nrShow.pages ? ' ص' + esc(nrShow.pages) : '') + (nrShow.note ? ' · ' + esc(nrShow.note) : ''))
             : 'لا يوجد قسم مقابل في الدليل') + '</div>';
-      h += '<details class="pl-det"><summary>المقارنة الكاملة (إنجليزي)</summary><div class="pl-en">';
+      if (arIr && arIr.length) {
+        h += '<div class="rn-hint" style="margin-top:6px"><b>المراجع الدولية:</b>' + arIr.map(function (u) {
+          return '<br>· ' + esc(String(u));
+        }).join('') + '</div>';
+      }
+      h += '<details class="pl-det"><summary>' + ((itAr && itAr.isAr) ? 'النص الإنجليزي الأصلي' : 'المقارنة الكاملة (إنجليزي)') + '</summary><div class="pl-en">';
       if (c.omits) h += '<div><b>ينقصها:</b> ' + esc(c.omits) + '</div>';
       if (c.outdated) h += '<div class="pl-note"><b>قديم / متعارض:</b> ' + esc(c.outdated) + '</div>';
       if (c.keep) h += '<div class="pl-note"><b>جيد — يفضل زي ما هو:</b> ' + esc(c.keep) + '</div>';
