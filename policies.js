@@ -505,10 +505,10 @@ window.IPCPolicies = (function () {
       h += '<div class="card rn-block" style="padding:12px 13px"><div class="rn-bh">المقارنة بالدليل القومي' +
         (c.verdict ? ' <span class="pl-v">' + esc(c.verdict) + '</span>' : '') + '</div>';
       h += '<div class="rn-hint">' + (nrShow && (nrShow.part || nrShow.pages)
-            ? ('الدليل القومي: ' + esc(nrShow.part || '') + (nrShow.pages ? ' ص' + esc(nrShow.pages) : '') + (nrShow.note ? ' · ' + esc(nrShow.note) : ''))
+            ? ('الدليل القومي: ' + esc(nrShow.part || '') + (nrShow.pages ? ' ص<bdi dir="ltr">' + esc(nrShow.pages) + '</bdi>' : '') + (nrShow.note ? ' · ' + esc(nrShow.note) : ''))
             : 'لا يوجد قسم مقابل في الدليل') + '</div>';
       if (arIr && arIr.length) {
-        h += '<div class="rn-hint" style="margin-top:6px"><b>المراجع الدولية:</b>' + arIr.map(function (u) {
+        h += '<div class="rn-hint" style="margin-top:6px;overflow-wrap:anywhere"><b>المراجع الدولية:</b>' + arIr.map(function (u) {
           return '<br>· ' + esc(String(u));
         }).join('') + '</div>';
       }
