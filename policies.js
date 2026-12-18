@@ -104,7 +104,7 @@ window.IPCPolicies = (function () {
             var cur = item(x.id);
             ['num', 'kind', 'master', 'dept', 'pages', 'masterPages', 'masterPage', 'files', 'read', 'textType',
              'issueNo', 'issueDate', 'reviewDate', 'nationalRef', 'intlRefs', 'compare', 'roundTab', 'priority',
-             'status', 'note', 'type', 'masterSection', 'ar'].forEach(function (k) {
+             'status', 'note', 'type', 'masterSection', 'section', 'name_fihrist', 'ar'].forEach(function (k) {
               if (cur[k] == null && x[k] != null) cur[k] = x[k];
             });
             if (!hasBody(cur) && x.text) {
