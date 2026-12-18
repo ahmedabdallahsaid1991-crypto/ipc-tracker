@@ -21,7 +21,7 @@ window.IPCFormD = (function () {
   }
   function save() { try { if (IPCStore.setBlob) IPCStore.setBlob('formd', data); } catch (e) {} }
   function blank() {
-    return { id: uid(), date: today(), hospital: '', dept: '', observer: '', beds: '', occ: '', pen: '', ans: {}, notes: {}, d8: {}, at: new Date().toISOString() };
+    return { id: uid(), date: today(), gov: '', hospital: '', dept: '', observer: '', beds: '', occ: '', pen: '', ans: {}, notes: {}, d8: {}, at: new Date().toISOString() };
   }
   function cur() {
     if (!st.id) return null;
@@ -43,37 +43,44 @@ window.IPCFormD = (function () {
     if (!D) loadDef().then(render); else render();
   }
   function secOf(n) { for (var i = 0; i < D.sections.length; i++) if (D.sections[i].n === n) return D.sections[i]; return null; }
+  /* درجة البند: من البند نفسه، وإلا درجة القسم. و«لا يمكن تطبيقه» مسموح بس في بنود الملف اللي فيها الخانة دي. */
+  function imax(it) { return typeof it.max === 'number' ? it.max : 0; }
+  function iscale(sec, it) { return it.sc || (sec && sec.scale) || []; }
 
-  /* ===== الحساب ===== */
+  /* ===== الحساب (زي معادلات الإكسل بالحرف) ===== */
   function score() {
     var r = cur() || blank();
-    var out = { secs: [], s8: [], t17: 0, t8raw: 0, depts: 0, na8: 0, total: 0, pen: 0, final: 0, pct: null, finalPct: null };
+    var out = { secs: [], s8: [], t17: 0, t8raw: 0, depts: 0, na8: 0, naMax8: 0, s8pct: null, s8contrib: 0, total: 0, pen: 0, final: 0, pct: null, finalPct: null };
     for (var s = 1; s <= 7; s++) {
-      var sec = secOf(s), got = 0, na = 0;
+      var sec = secOf(s), got = 0, na = 0, naMax = 0;
       (sec.items || []).forEach(function (it) {
         var v = r.ans[it.n];
-        if (v === 'na') na++; else if (typeof v === 'number') got += v;
+        if (v === 'na') { na++; naMax += imax(it); }
+        else if (typeof v === 'number') got += Math.min(v, imax(it));
       });
-      var den = Math.max(0, sec.den - na * (sec.max || 0));
-      out.secs.push({ n: s, t: sec.t, got: got, den: den, na: na, pct: den > 0 ? (got * 100 / den) : null });
+      var den = Math.max(0, sec.den - naMax);
+      out.secs.push({ n: s, t: sec.t, got: got, den: den, na: na, naMax: naMax, pct: den > 0 ? (got * 100 / den) : null });
       out.t17 += got;
     }
     var sec8 = secOf(8);
     Object.keys(r.d8 || {}).forEach(function (dp) {
-      var a = r.d8[dp] || {}, got = 0, na = 0, any = false;
+      var a = r.d8[dp] || {}, got = 0, na = 0, naMax = 0, any = false;
       (sec8.blocks || []).forEach(function (b) {
         b.items.forEach(function (it) {
           var v = a[it.n];
-          if (v === 'na') { na++; any = true; } else if (typeof v === 'number') { got += v; any = true; }
+          if (v === 'na') { na++; naMax += imax(it); any = true; }
+          else if (typeof v === 'number') { got += Math.min(v, imax(it)); any = true; }
         });
       });
       if (!any) return;
-      var poss = Math.max(0, sec8.perDept - 4 * na);
-      out.s8.push({ dept: dp, got: got, na: na, poss: poss, pct: poss > 0 ? (got * 100 / poss) : null });
-      out.t8raw += got; out.depts++; out.na8 += na;
+      var poss = Math.max(0, sec8.perDept - naMax);
+      out.s8.push({ dept: dp, got: got, na: na, naMax: naMax, poss: poss, pct: poss > 0 ? (got * 100 / poss) : null });
+      out.t8raw += got; out.depts++; out.na8 += na; out.naMax8 += naMax;
     });
-    var span = sec8.perDept * out.depts - 4 * out.na8;
-    out.s8contrib = out.depts ? (out.t8raw / sec8.den) * span : 0;
+    /* زي الملف: درجة بند الإجراءات = متوسط نسب الأقسام اللي اتعمل عليها المرور × ٨٩٦ */
+    var ps = out.s8.map(function (x) { return x.pct; }).filter(function (x) { return x != null; });
+    out.s8pct = ps.length ? ps.reduce(function (a, b) { return a + b; }, 0) / ps.length : null;
+    out.s8contrib = out.s8pct == null ? 0 : out.s8pct * sec8.den / 100;
     out.total = out.t17 + out.s8contrib;
     out.pen = Math.min(5, Math.max(0, Number(r.pen) || 0));
     out.penPts = out.total * out.pen / 100;
@@ -90,6 +97,7 @@ window.IPCFormD = (function () {
   }
   function headerCard() {
     return '<div class="card" style="padding:12px 13px"><div style="font-weight:800;font-size:13px;margin-bottom:8px">بيانات المرور</div>' +
+      '<div class="fld"><label>المحافظة</label><input data-fd-f="gov" type="text" value="' + esc(cur().gov || '') + '"></div>' +
       '<div class="fld"><label>المستشفى</label><input data-fd-f="hospital" type="text" value="' + esc(cur().hospital || '') + '"></div>' +
       '<div class="fld"><label>القسم / الوحدة</label><input data-fd-f="dept" type="text" value="' + esc(cur().dept || '') + '"></div>' +
       '<div class="fld"><label>التاريخ</label><input data-fd-f="date" type="date" value="' + esc(cur().date || '') + '"></div>' +
@@ -106,23 +114,29 @@ window.IPCFormD = (function () {
         '<span>' + esc(x.t.replace(/^[^:]+:\s*/, '')) + '</span><span class="num"><b>' + x.got + '</b></span><span class="num">' + x.den + '</span><span class="num">' + pctTxt(x.pct) + '</span></div>';
     });
     h += '<div style="display:grid;grid-template-columns:1fr 64px 64px 56px;gap:4px;padding:4px 0;border-top:1px solid #dfe8ec;font-size:12px">' +
-      '<span><b>الإجراءات</b> (' + s.depts + ' أقسام)</span><span class="num"><b>' + n2(s.s8contrib) + '</b></span><span class="num">' + (s.depts ? (224 * s.depts - 4 * s.na8) : 0) + '</span><span class="num">' + pctTxt(s.depts ? s.s8contrib * 100 / (224 * s.depts - 4 * s.na8 || 1) : null) + '</span></div>';
+      '<span><b>الإجراءات</b> (' + s.depts + ' أقسام)</span><span class="num"><b>' + n2(s.s8contrib) + '</b></span><span class="num">' + (s.depts ? secOf(8).den : 0) + '</span><span class="num">' + pctTxt(s.s8pct) + '</span></div>';
     h += '<div style="display:grid;grid-template-columns:1fr 64px 64px 56px;gap:4px;padding:6px 0;border-top:2px solid #cfdde3;font-size:13px"><span><b>الإجمالي</b></span><span class="num"><b>' + n2(s.total) + '</b></span><span class="num">' + D.total + '</span><span class="num"><b>' + pctTxt(s.pct) + '</b></span></div>';
     h += '<div class="fld" style="margin-top:8px"><label>نقاط الجزاء لأسباب خارج البنود (٪ — ٥ كحد أقصى)</label><input data-fd-f="pen" type="text" inputmode="decimal" value="' + esc(cur().pen || '') + '"></div>';
     h += '<div class="hint">النهائي بعد الجزاء: <b>' + n2(s.final) + '</b> من ' + D.total + ' = <b>' + pctTxt(s.finalPct) + '</b></div>';
-    if (s.depts) h += '<div class="hint">مساهمة الإجراءات = (' + s.t8raw + ' ÷ 896) × (٢٢٤ × ' + s.depts + (s.na8 ? ' − ٤ × ' + s.na8 : '') + ') = ' + n2(s.s8contrib) + '</div>';
+    if (s.depts) h += '<div class="hint">مساهمة الإجراءات = متوسط نسب الأقسام (' + pctTxt(s.s8pct) + ') × ' + secOf(8).den + ' = ' + n2(s.s8contrib) + (s.na8 ? ' · مش قابل للتطبيق: ' + s.na8 + ' بند (' + s.naMax8 + ' درجة)' : '') + '</div>';
+    if (s.depts) h += '<div class="hint">الأقسام اللي اتعمل عليها المرور: ' + s.s8.map(function (x) { return esc(x.dept) + ' ' + pctTxt(x.pct) + ' (' + x.got + '/' + x.poss + ')'; }).join(' · ') + '</div>';
     h += '</div>';
     return h;
   }
   function itemRow(sec, it, key) {
-    var r = cur(), v = key.v, na = v === 'na';
-    var boxes = (sec.scale || []).map(function (x) {
+    var r = cur(), v = key.v;
+    /* مرور قديم ممكن يكون فيه «لا يمكن تطبيقه» على بند الملف مبيسمحش بيه — بيتعرض زي ما هو ومش بيتمسح */
+    var legacyNa = (v === 'na' && !it.na);
+    var na = v === 'na';
+    var boxes = iscale(sec, it).map(function (x) {
       return '<button type="button" class="fd-box' + (v === x ? ' on' : '') + '" data-fd-set="' + key.k + '" data-fd-v="' + x + '">' + x + '</button>';
     }).join('');
     var note = r.notes[it.n] || '';
-    return '<div class="fd-item"><div class="fd-q"><b>' + it.n + '.</b> ' + esc(it.t) + '</div>' +
+    var diff = sec && typeof sec.max === 'number' && imax(it) !== sec.max;
+    return '<div class="fd-item"><div class="fd-q"><b>' + it.n + '.</b> ' + esc(it.t) + (diff ? ' <small class="fd-imax">(درجته ' + imax(it) + ')</small>' : '') +
+      (it.hint ? '<div class="fd-hint">' + esc(it.hint) + '</div>' : '') + '</div>' +
       '<div class="fd-row"><div class="fd-boxes">' + boxes +
-      '<button type="button" class="fd-box fd-na' + (na ? ' on' : '') + '" data-fd-set="' + key.k + '" data-fd-v="na">لا يمكن تطبيقه</button></div>' +
+      ((it.na || legacyNa) ? '<button type="button" class="fd-box fd-na' + (na ? ' on' : '') + '" data-fd-set="' + key.k + '" data-fd-v="na">لا يمكن تطبيقه</button>' : '') + '</div>' +
       '<input class="fd-note" data-fd-note="' + it.n + '" placeholder="ملاحظات" value="' + esc(note) + '"></div></div>';
   }
   function sectionCard(sec) {
@@ -131,14 +145,22 @@ window.IPCFormD = (function () {
     if (sec.n < 8) {
       var sc = s.secs[sec.n - 1];
       h += '<details class="card fd-sec"><summary><b>' + esc(sec.t) + '</b><span class="fd-sum">' + sc.got + ' / ' + sc.den + (sc.na ? ' · مش قابل ' + sc.na : '') + ' · ' + pctTxt(sc.pct) + '</span></summary>';
-      h += '<div class="hint">التدرج: ' + (sec.scale || []).join(' / ') + ' · كل بند درجته ' + sec.max + '</div>';
-      sec.items.forEach(function (it) { h += itemRow(sec, it, { k: 'a:' + it.n, v: r.ans[it.n] }); });
+      h += '<div class="hint">التدرج: ' + (sec.scale || []).join(' / ') + ' · كل بند درجته ' + sec.max + (sc.na ? ' · مش قابل للتطبيق: ' + sc.na + ' بند (' + sc.naMax + ' درجة)' : '') + '</div>';
+      var lastG = null;
+      sec.items.forEach(function (it) {
+        if (it.group && it.group !== lastG) {
+          lastG = it.group;
+          var g = (sec.groups || []).filter(function (x) { return x[0] === it.group; })[0] || [];
+          h += '<div class="fd-grp">' + esc(it.group) + (g[3] ? ' — ' + g[3] + ' درجة' : '') + '</div>';
+        }
+        h += itemRow(sec, it, { k: 'a:' + it.n, v: r.ans[it.n] });
+      });
       h += '</details>';
       return h;
     }
     var depts = Object.keys(r.d8 || {});
-    h += '<details class="card fd-sec"><summary><b>' + esc(sec.t) + '</b><span class="fd-sum">' + s.depts + ' أقسام · ' + n2(s.s8contrib) + ' / ' + (224 * s.depts - 4 * s.na8 || 0) + '</span></summary>';
-    h += '<div class="hint">٤٩ بند · ٢٢٤ درجة لكل قسم. اختار القسم اللي بتقيّمه، وكل قسم بيتحسب لوحده. البنود اللي مش قابلة للتطبيق بتتخصم ٤ درجات لكل بند.</div>';
+    h += '<details class="card fd-sec"><summary><b>' + esc(sec.t) + '</b><span class="fd-sum">' + s.depts + ' أقسام · ' + n2(s.s8contrib) + ' / ' + sec.den + (s.s8pct != null ? ' · ' + pctTxt(s.s8pct) : '') + '</span></summary>';
+    h += '<div class="hint">٤٩ بند · ٢٢٤ درجة لكل قسم. اختار القسم اللي بتقيّمه، وكل قسم بيتحسب لوحده. درجة البند في التقييم = متوسط نسب الأقسام × ٨٩٦. البنود اللي مش قابلة للتطبيق بتتخصم بدرجتها (٤ أو ٨).</div>';
     h += '<div class="chips" style="margin:6px 0">' + depts.map(function (d) {
       return '<button type="button" class="chip-btn' + (st.dept === d ? ' on' : '') + '" data-fd-dept="' + esc(d) + '">' + esc(d) + '</button>';
     }).join('') + '<button type="button" class="chip-btn" data-fd-newdept="1">＋ قسم جديد</button></div>';
@@ -147,7 +169,7 @@ window.IPCFormD = (function () {
     (sec.blocks || []).forEach(function (b) {
       h += '<div class="fd-block">' + esc(b.t) + ' — ' + b.items.length + ' بند × ' + b.max + ' = ' + (b.items.length * b.max) + '</div>';
       b.items.forEach(function (it) {
-        h += itemRow({ scale: b.max === 8 ? [0, 4, 8] : [0, 2, 4] }, it, { k: 'd8:' + st.dept + ':' + it.n, v: a[it.n] });
+        h += itemRow({ scale: b.max === 8 ? [0, 2, 4, 8] : [0, 1, 2, 4], max: b.max }, it, { k: 'd8:' + st.dept + ':' + it.n, v: a[it.n] });
       });
     });
     h += '</details>';
@@ -169,7 +191,7 @@ window.IPCFormD = (function () {
     if (err) { root.innerHTML = '<div class="card">' + esc(err) + '</div>'; return; }
     if (!D) { root.innerHTML = '<div class="card">بيتحمّل…</div>'; return; }
     var h = '';
-    h += '<div class="card" style="padding:12px 13px"><div style="font-weight:800;font-size:14px">نموذج (د) ٢٠٢٢ — متابعة إجراءات مكافحة العدوى</div>' +
+    h += '<div class="card" style="padding:12px 13px"><div style="font-weight:800;font-size:14px">' + esc(D.title) + '</div>' +
       '<div class="hint">١٨٩ بند · ٨ أقسام · ' + D.total + ' درجة. البنود والدرجات من نسخة الإكسل الرسمية.</div>' +
       '<div class="chips" style="margin-top:8px"><button class="chip-btn' + (st.view === 'form' ? ' on' : '') + '" type="button" data-fd-view="form">المرور الحالي</button>' +
       '<button class="chip-btn' + (st.view === 'list' ? ' on' : '') + '" type="button" data-fd-view="list">المرورات</button>' +
@@ -195,8 +217,8 @@ window.IPCFormD = (function () {
       'tr.sec td{background:#f2f2f2;font-weight:800;font-size:10px}tr.sc td{font-weight:800;background:#fafafa;font-size:9.5px}' +
       'td.notes{width:150px}.tot{margin-top:8px;font-size:11px;font-weight:800;display:flex;justify-content:space-between}' +
       '</style></head><body>';
-    h += '<div class="h">نموذج تقييم «د» — متابعة إجراءات مكافحة العدوى</div><div class="s">١٨٩ بند · ٨ أقسام · ' + D.total + ' درجة</div>';
-    h += '<div class="meta"><span>المستشفى: ' + esc(r.hospital || '…') + '</span><span>القسم: ' + esc(r.dept || '…') + '</span><span>التاريخ: ' + esc(r.date || '…') + '</span>' +
+    h += '<div class="h">' + esc(D.title) + '</div><div class="s">١٨٩ بند · ٨ أقسام · ' + D.total + ' درجة</div>';
+    h += '<div class="meta"><span>المحافظة: ' + esc(r.gov || '…') + '</span><span>المستشفى: ' + esc(r.hospital || '…') + '</span><span>القسم: ' + esc(r.dept || '…') + '</span><span>التاريخ: ' + esc(r.date || '…') + '</span>' +
       '<span>القائم بالمرور: ' + esc(r.observer || '…') + '</span><span>عدد الأسرّة: ' + esc(r.beds || '…') + '</span><span>نسبة الإشغال: ' + esc(r.occ || '…') + '</span></div>';
     h += '<table><thead><tr><th>م</th><th>البند</th><th>الدرجات</th><th>لا يمكن تطبيقه</th><th>ملاحظات</th></tr></thead><tbody>';
     D.sections.forEach(function (sec) {
@@ -204,8 +226,9 @@ window.IPCFormD = (function () {
         h += '<tr class="sec"><td colspan="5">' + esc(sec.t) + '</td></tr>';
         sec.items.forEach(function (it) {
           var v = r.ans[it.n];
-          var boxes = sec.scale.map(function (x) { return '<td class="b">' + (v === x ? '■' : '□') + ' ' + x + '</td>'; }).join('');
-          h += '<tr><td class="n">' + it.n + '</td><td>' + esc(it.t) + '</td>' + boxes + '<td class="b">' + (v === 'na' ? '■' : '□') + '</td><td class="notes">' + esc(r.notes[it.n] || '') + '</td></tr>';
+          var cells = iscale(sec, it).map(function (x) { return '<td class="b">' + (v === x ? '■' : '□') + ' ' + x + '</td>'; });
+          while (cells.length < 4) cells.push('<td class="b"></td>');
+          h += '<tr><td class="n">' + it.n + '</td><td>' + esc(it.t) + '</td>' + cells.join('') + '<td class="b">' + ((it.na || v === 'na') ? (v === 'na' ? '■' : '□') : '—') + '</td><td class="notes">' + esc(r.notes[it.n] || '') + '</td></tr>';
         });
         var sc = s.secs[sec.n - 1];
         h += '<tr class="sc"><td colspan="5">مجموع القسم: ' + sc.got + ' من ' + sc.den + ' = ' + pctTxt(sc.pct) + '</td></tr>';
@@ -220,11 +243,11 @@ window.IPCFormD = (function () {
       h += '<table><thead><tr><th>م</th><th>البند</th><th>الدرجات</th><th>لا يمكن تطبيقه</th><th>ملاحظات</th></tr></thead><tbody>';
       (secOf(8).blocks || []).forEach(function (b) {
         h += '<tr class="sec"><td colspan="5">' + esc(b.t) + ' — ' + b.items.length + ' × ' + b.max + '</td></tr>';
-        var sc8 = b.max === 8 ? [0, 4, 8] : [0, 2, 4];
+        var sc8 = b.max === 8 ? [0, 2, 4, 8] : [0, 1, 2, 4];
         b.items.forEach(function (it) {
           var v = a[it.n];
           var boxes = sc8.map(function (x) { return '<td class="b">' + (v === x ? '■' : '□') + ' ' + x + '</td>'; }).join('');
-          h += '<tr><td class="n">' + it.n + '</td><td>' + esc(it.t) + '</td>' + boxes + '<td class="b">' + (v === 'na' ? '■' : '□') + '</td><td class="notes">' + esc(r.notes[it.n] || '') + '</td></tr>';
+          h += '<tr><td class="n">' + it.n + '</td><td>' + esc(it.t) + '</td>' + boxes + '<td class="b">' + ((it.na || v === 'na') ? (v === 'na' ? '■' : '□') : '—') + '</td><td class="notes">' + esc(r.notes[it.n] || '') + '</td></tr>';
         });
       });
       h += '</tbody></table>';
@@ -297,7 +320,10 @@ window.IPCFormD = (function () {
       '.fd-na{font-size:11px;padding:0 10px}',
       '.fd-na.on{background:#a8620a;border-color:#a8620a}',
       '.fd-note{flex:1;min-width:110px;min-height:40px;border:1px solid #dfe8ec;border-radius:10px;padding:0 10px;font-family:inherit;font-size:12px}',
-      '.fd-block{background:#eef3f4;color:#2c4a52;font-weight:800;font-size:11.5px;padding:5px 8px;border-radius:8px;margin:10px 0 2px}'
+      '.fd-block{background:#eef3f4;color:#2c4a52;font-weight:800;font-size:11.5px;padding:5px 8px;border-radius:8px;margin:10px 0 2px}',
+      '.fd-hint{font-size:11px;color:#5b6b74;margin-top:3px}',
+      '.fd-imax{color:#a8620a;font-weight:800;font-size:10.5px}',
+      '.fd-grp{background:#eef3f4;color:#2c4a52;font-weight:800;font-size:11.5px;padding:5px 8px;border-radius:8px;margin:12px 0 2px}'
     ].join('');
     document.head.appendChild(st2);
   }
