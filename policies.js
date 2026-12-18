@@ -375,8 +375,31 @@ window.IPCPolicies = (function () {
       var hi = withIc.filter(function (x) { return priOf(x) === 0; }).length;
       var ordT = '';
       ORDERS.forEach(function (x) { if (x.id === orderId()) ordT = x.t; });
-      h += '<div class="pl-lbl">سياسات IC (' + withIc.length + ') — مرتبة ' + esc(ordT) + (orderId() === 'pri' ? ('، ' + hi + ' أولوية عالية') : '') + '</div>';
-      withIc.forEach(function (it) { h += row(it); });
+      var anySec = withIc.some(function (x) { return x.section != null; });
+      h += '<div class="pl-lbl">سياسات IC (' + withIc.length + ')' + (anySec ? '' : (' — مرتبة ' + esc(ordT) + (orderId() === 'pri' ? ('، ' + hi + ' أولوية عالية') : ''))) + '</div>';
+      if (!anySec) {
+        withIc.forEach(function (it) { h += row(it); });
+      } else {
+        /* تجميع الفهرست الرسمي: خمسة أقسام، والترتيب المختار بيتطبق جوه كل قسم */
+        var SEC = [
+          [1, 'الاحتياطات القياسية لمكافحة العدوى (IC 1–11)'],
+          [2, 'السياسات الخاصة بالأقسام (IC 12–25)'],
+          [3, 'السياسات الخاصة (IC 26–40)'],
+          [4, 'ترصد العدوى (IC 41–44)'],
+          [5, 'زائرون المستشفى (IC 45)']
+        ];
+        SEC.forEach(function (sd) {
+          var rows = withIc.filter(function (x) { return x.section === sd[0]; });
+          if (!rows.length) return;
+          h += '<div class="pl-lbl" style="margin-top:12px">' + esc(sd[1]) + ' — ' + rows.length + '</div>';
+          rows.forEach(function (it) { h += row(it); });
+        });
+        var rest = withIc.filter(function (x) { return x.section == null || x.section > 5; });
+        if (rest.length) {
+          h += '<div class="pl-lbl" style="margin-top:12px">من غير قسم في الفهرست — ' + rest.length + '</div>';
+          rest.forEach(function (it) { h += row(it); });
+        }
+      }
     }
     if (noIc.length) { h += '<div class="pl-lbl">في الماستر من غير كود IC (' + noIc.length + ')</div>'; noIc.forEach(function (it) { h += row(it); }); }
     if (other.length) { h += '<div class="pl-lbl">سجلات مؤسسية وبروتوكولات (' + other.length + ')</div>'; other.forEach(function (it) { h += row(it); }); }
