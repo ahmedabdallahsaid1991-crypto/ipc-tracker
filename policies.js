@@ -78,6 +78,25 @@ window.IPCPolicies = (function () {
   }
   function admin() { try { return !!(window.IPCAdmin && IPCAdmin.isAdmin && IPCAdmin.isAdmin()); } catch (e) { return false; } }
 
+  /* المقارنة بالدليل القومي: السجل بيسجلها بأسماء snake_case والتطبيق كان بيقرا camelCase */
+  function cmpOf(it) {
+    if (!it) return null;
+    var c = it.compare || it.comparison || null;
+    if (!c || typeof c !== 'object') return null;
+    var o = { verdict: c.verdict || '', omits: c.omits || '', outdated: c.outdated || '', keep: c.keep || '' };
+    if (!o.verdict && !o.omits && !o.outdated && !o.keep) return null;
+    return o;
+  }
+  function nrefOf(it) { return (it && (it.nationalRef || it.national_ref)) || null; }
+  function irefsOf(it) { var r = it && (it.intlRefs || it.intl_refs); return (r && r.length) ? r : []; }
+  /* ملخص عربي منقول حرفياً من المقارنة الإنجليزية — مفيش أي رأي طبي مضاف أو مترجم بالتخمين */
+  function arOf(it) {
+    if (it && it.ar) return it.ar;
+    var c = cmpOf(it);
+    if (!c) return null;
+    return { gap: c.omits, old: c.outdated, good: c.keep, fromEn: true };
+  }
+
   function load() {
     var d = null;
     try { d = IPCStore.getBlob ? IPCStore.getBlob('policies') : null; } catch (e) { d = null; }
@@ -104,7 +123,8 @@ window.IPCPolicies = (function () {
             var cur = item(x.id);
             ['num', 'kind', 'master', 'dept', 'pages', 'masterPages', 'masterPage', 'files', 'read', 'textType',
              'issueNo', 'issueDate', 'reviewDate', 'nationalRef', 'intlRefs', 'compare', 'roundTab', 'priority',
-             'status', 'note', 'type', 'masterSection', 'section', 'name_fihrist', 'ar'].forEach(function (k) {
+             'status', 'note', 'type', 'masterSection', 'section', 'name_fihrist', 'ar',
+             'comparison', 'national_ref', 'intl_refs'].forEach(function (k) {
               if (cur[k] == null && x[k] != null) cur[k] = x[k];
             });
             if (!hasBody(cur) && x.text) {
@@ -363,7 +383,7 @@ window.IPCPolicies = (function () {
         (it.kind === 'policy' ? '<span class="pl-pri ' + priCls(it) + '">' + priLbl(it) + '</span>' : '') +
         (it.kind === 'policy' && window.IPCAdd ? (function () { try { return IPCAdd.badge(it.num); } catch (e) { return ''; } })() : '') + '</b>' +
         '<small>' + esc(tags.join(' · ')) + (it.kind === 'policy' && orderId() === 'edit' && lastEdit(it) ? ' · آخر تعديل ' + esc(dmy(lastEdit(it))) : '') + '</small>' +
-        (it.ar ? '<div class="pl-line"><b>ناقص:</b> ' + esc(it.ar.gap) + '</div>' : '') + '</div>' +
+        ((function () { var a = arOf(it); return a && a.gap ? '<div class="pl-line"><b>ناقص:</b> ' + esc(String(a.gap).slice(0, 160)) + '</div>' : ''; })()) + '</div>' +
         '<button class="pl-btn" type="button" data-pl="view" data-id="' + esc(it.id) + '">فتح</button></div>';
     }
     var withIc = sortBy(data.items.filter(function (x) { return x.kind === 'policy' || (x.num != null); }));
@@ -420,14 +440,17 @@ window.IPCPolicies = (function () {
       (it.pages ? ' · ' + it.pages + ' صفحة' : '') +
       (it.read ? ' · القراءة: ' + esc(it.read) : '') + '</div>' +
       (it.status ? '<div class="pl-warn" style="margin:8px 0 0">' + esc(it.status) + (it.num === 42 ? ' — الملف اللي وصّل محتواه صفر، فمفيش نص يتحط هنا.' : '') + (it.note ? ' · ' + esc(it.note) : '') + '</div>' : '') + '</div>';
-    if (it.ar) {
+    var itAr = arOf(it), itCmp = cmpOf(it);
+    if (itAr) {
       h += '<div class="card rn-block" style="padding:12px 13px"><div class="rn-bh">الخلاصة' +
-        (it.compare && it.compare.verdict ? ' <span class="pl-v">' + esc(it.compare.verdict) + '</span>' : '') + '</div>' +
+        (itCmp && itCmp.verdict ? ' <span class="pl-v">' + esc(itCmp.verdict) + '</span>' : '') + '</div>' +
         '<div class="pl-ar">' +
-          '<div><b>ناقص:</b> ' + esc(it.ar.gap) + '</div>' +
-          '<div><b>قديم:</b> ' + esc(it.ar.old) + '</div>' +
-          '<div><b>سليمة في:</b> ' + esc(it.ar.good) + '</div>' +
-        '</div></div>';
+          '<div><b>ناقص:</b> ' + esc(itAr.gap || '—') + '</div>' +
+          '<div><b>قديم:</b> ' + esc(itAr.old || '—') + '</div>' +
+          '<div><b>سليمة في:</b> ' + esc(itAr.good || '—') + '</div>' +
+        '</div>' +
+        (itAr.fromEn ? '<div class="rn-hint" style="margin-top:6px">النص ده منقول من المقارنة الإنجليزية المسجلة، لحد ما تتكتب نسخة عربية.</div>' : '') +
+        '</div>';
     }
 
     if (it.files && it.files.length) {
@@ -455,19 +478,19 @@ window.IPCPolicies = (function () {
         (red.count ? ' — ' + red.count + ' معلّمة بالأحمر في النص تحت، دوس عليها تشوف الاقتراح' : ' — دوس تشوف الاقتراحات') + '</div>';
     }
     h += '<div class="pl-body">' + (bodyFull ? ((red && red.html) ? red.html + esc(mTxt) : esc(bodyFull)) : '<span style="color:var(--muted)">' + emptyMsg + '</span>') + '</div>';
-    if (it.compare) {
-      var c = it.compare;
+    if (itCmp) {
+      var c = itCmp, itNr = nrefOf(it), itIr = irefsOf(it);
       h += '<div class="card rn-block" style="padding:12px 13px"><div class="rn-bh">المقارنة بالدليل القومي' +
         (c.verdict ? ' <span class="pl-v">' + esc(c.verdict) + '</span>' : '') + '</div>';
-      h += '<div class="rn-hint">' + (it.nationalRef && (it.nationalRef.part || it.nationalRef.pages)
-            ? ('الدليل القومي: ' + esc(it.nationalRef.part || '') + (it.nationalRef.pages ? ' ص' + esc(it.nationalRef.pages) : '') + (it.nationalRef.note ? ' · ' + esc(it.nationalRef.note) : ''))
+      h += '<div class="rn-hint">' + (itNr && (itNr.part || itNr.pages)
+            ? ('الدليل القومي: ' + esc(itNr.part || '') + (itNr.pages ? ' ص' + esc(itNr.pages) : '') + (itNr.note ? ' · ' + esc(itNr.note) : ''))
             : 'لا يوجد قسم مقابل في الدليل') + '</div>';
       h += '<details class="pl-det"><summary>المقارنة الكاملة (إنجليزي)</summary><div class="pl-en">';
       if (c.omits) h += '<div><b>ينقصها:</b> ' + esc(c.omits) + '</div>';
       if (c.outdated) h += '<div class="pl-note"><b>قديم / متعارض:</b> ' + esc(c.outdated) + '</div>';
       if (c.keep) h += '<div class="pl-note"><b>جيد — يفضل زي ما هو:</b> ' + esc(c.keep) + '</div>';
-      if (it.intlRefs && it.intlRefs.length) {
-        h += '<div style="margin-top:6px"><b>المراجع الدولية:</b>' + it.intlRefs.map(function (u) {
+      if (itIr.length) {
+        h += '<div style="margin-top:6px"><b>المراجع الدولية:</b>' + itIr.map(function (u) {
           return '<br>· ' + esc(String(u).slice(0, 120));
         }).join('') + '</div>';
       }
