@@ -95,6 +95,24 @@ window.IPCFormD = (function () {
     var r = cur();
     return '<div class="fld"><label>' + esc(label) + '</label><input data-fd-f="' + k + '" type="' + (type || 'text') + '" value="' + esc(r[k] || '') + '"></div>';
   }
+  /* شيت «الأقسام» في نموذج الوزارة: ٦ أعمدة ثابتة — ٤ أقسام بتتسمّى + العيادات الخارجية + الاستقبال/الطوارئ.
+     مفيش إضافة ولا حذف؛ اللي بيتغير هو اسم الخانات الأربعة بس. */
+  var DEPT_SLOTS = ['', '', '', '', 'العيادات الخارجية', 'الاستقبال / الطوارئ'];
+  function deptsOf(r) {
+    if (!r) return DEPT_SLOTS.slice();
+    if (!Array.isArray(r.depts) || !r.depts.length) {
+      var out = [];
+      /* مرور قديم: أقسامه المحفوظة بتاخد الخانات الأولى، والباقي بيتكمّل بأسماء الخانات */
+      Object.keys(r.d8 || {}).forEach(function (d) { if (out.length < 6 && d && out.indexOf(d) < 0) out.push(d); });
+      for (var i = 0; i < 6 && out.length < 6; i++) {
+        var nm = DEPT_SLOTS[i] || ('قسم ' + (i + 1));
+        if (out.indexOf(nm) < 0) out.push(nm);
+      }
+      while (out.length < 6) out.push('قسم ' + (out.length + 1));
+      r.depts = out;   /* على الجهاز بس — بيتحفظ مع أول تعديل، مفيش كتابة من الفتح */
+    }
+    return r.depts;
+  }
   /* المرورات المحفوظة قبل تحديث معادلة قسم الإجراءات (١٨ ديسمبر ٢٠٢٦) مفيهاش calcV.
      بنعرض نتيجتها بالمعادلة القديمة جنب الجديدة، من غير ما نكتب أي حاجة على المحفوظ. */
   function isLegacy(r) { return !!(r && !r.calcV); }
@@ -198,13 +216,22 @@ window.IPCFormD = (function () {
       h += '</details>';
       return h;
     }
-    var depts = Object.keys(r.d8 || {});
+    var slots = deptsOf(r);
+    var oldDepts = Object.keys(r.d8 || {}).filter(function (d) { return slots.indexOf(d) < 0; });
     h += '<details class="card fd-sec"><summary><b>' + esc(sec.t) + '</b><span class="fd-sum">' + s.depts + ' أقسام · ' + n2(s.s8contrib) + ' / ' + sec.den + (s.s8pct != null ? ' · ' + pctTxt(s.s8pct) : '') + '</span></summary>';
-    h += '<div class="hint">٤٩ بند · ٢٢٤ درجة لكل قسم. اختار القسم اللي بتقيّمه، وكل قسم بيتحسب لوحده. درجة البند في التقييم = متوسط نسب الأقسام × ٨٩٦. البنود اللي مش قابلة للتطبيق بتتخصم بدرجتها (٤ أو ٨).</div>';
-    h += '<div class="chips" style="margin:6px 0">' + depts.map(function (d) {
+    h += '<div class="hint">٤٩ بند · ٢٢٤ درجة لكل قسم. الأقسام ٦ خانات ثابتة زي شيت «الأقسام» في النموذج — مفيش إضافة ولا حذف؛ اللي بيتغير اسم الخانات الأربعة الأولى. درجة البند في التقييم = متوسط نسب الأقسام × ٨٩٦.</div>';
+    h += '<div class="chips" style="margin:6px 0">' + slots.map(function (d, i) {
       return '<button type="button" class="chip-btn' + (st.dept === d ? ' on' : '') + '" data-fd-dept="' + esc(d) + '">' + esc(d) + '</button>';
-    }).join('') + '<button type="button" class="chip-btn" data-fd-newdept="1">＋ قسم جديد</button></div>';
-    if (!st.dept || depts.indexOf(st.dept) < 0) { h += '<div class="hint">اختار قسم أو ضيف قسم جديد عشان تقيّم بنود الإجراءات.</div></details>'; return h; }
+    }).join('') + oldDepts.map(function (d) {
+      return '<button type="button" class="chip-btn' + (st.dept === d ? ' on' : '') + '" data-fd-dept="' + esc(d) + '">' + esc(d) + ' · قديم</button>';
+    }).join('') + '</div>';
+    if (oldDepts.length) h += '<div class="hint">في ' + oldDepts.length + ' قسم محفوظ من مرور قديم بره الستة — لسه بيتحسب وبيتفتح للمراجعة، بس مش بيتضاف ولا بيتشال.</div>';
+    var selIdx = st.dept ? slots.indexOf(st.dept) : -1;
+    if (selIdx >= 0 && selIdx < 4) {
+      h += '<div class="fld" style="margin-top:6px"><label>اسم القسم في الخانة ' + (selIdx + 1) + ' من ٤</label>' +
+        '<input data-fd-rename="' + esc(st.dept) + '" value="' + esc(st.dept) + '" placeholder="اكتب اسم القسم"></div>';
+    }
+    if (!st.dept || (slots.indexOf(st.dept) < 0 && oldDepts.indexOf(st.dept) < 0)) { h += '<div class="hint">اختار قسم من الستة عشان تقيّم بنود الإجراءات.</div></details>'; return h; }
     var a = r.d8[st.dept] || {};
     (sec.blocks || []).forEach(function (b) {
       h += '<div class="fd-block">' + esc(b.t) + ' — ' + b.items.length + ' بند × ' + b.max + ' = ' + (b.items.length * b.max) + '</div>';
@@ -325,11 +352,6 @@ window.IPCFormD = (function () {
         save(); open(); return;
       }
       if (t.hasAttribute('data-fd-dept')) { st.dept = t.getAttribute('data-fd-dept'); render(); return; }
-      if (t.hasAttribute('data-fd-newdept')) {
-        var nm = prompt('اسم القسم');
-        if (nm && nm.trim()) { r.d8[nm.trim()] = r.d8[nm.trim()] || {}; st.dept = nm.trim(); save(); render(); }
-        return;
-      }
       if (t.hasAttribute('data-fd-set')) {
         var k = t.getAttribute('data-fd-set'), v = t.getAttribute('data-fd-v');
         var val = v === 'na' ? 'na' : Number(v);
@@ -337,6 +359,19 @@ window.IPCFormD = (function () {
         else { var p = k.split(':'); var dp = p[1], it = Number(p[2]); r.d8[dp] = r.d8[dp] || {}; if (r.d8[dp][it] === val) delete r.d8[dp][it]; else r.d8[dp][it] = val; }
         save(); render(); return;
       }
+    });
+    root.addEventListener('change', function (e) {
+      var r = cur();
+      if (!e.target || !e.target.hasAttribute || !e.target.hasAttribute('data-fd-rename')) return;
+      /* إعادة تسمية خانة من الأربعة: الإجابات بتتنقل مع الاسم، ومفيش إضافة ولا حذف */
+      var from = e.target.getAttribute('data-fd-rename'), to = String(e.target.value || '').trim();
+      var slots2 = deptsOf(r), ix = slots2.indexOf(from);
+      if (ix < 0 || ix > 3) return;
+      if (!to || to === from || slots2.indexOf(to) >= 0) { render(); return; }
+      if (r.d8[from]) { r.d8[to] = r.d8[from]; delete r.d8[from]; }
+      slots2[ix] = to;
+      if (st.dept === from) st.dept = to;
+      save(); render();
     });
     root.addEventListener('input', function (e) {
       var r = cur();
