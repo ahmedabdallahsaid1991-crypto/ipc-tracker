@@ -21,7 +21,7 @@ window.IPCFormD = (function () {
   }
   function save() { try { if (IPCStore.setBlob) IPCStore.setBlob('formd', data); } catch (e) {} }
   function blank() {
-    return { id: uid(), date: today(), gov: '', hospital: '', dept: '', observer: '', beds: '', occ: '', pen: '', ans: {}, notes: {}, d8: {}, at: new Date().toISOString() };
+    return { id: uid(), date: today(), gov: '', hospital: '', dept: '', observer: '', beds: '', occ: '', pen: '', ans: {}, notes: {}, d8: {}, at: new Date().toISOString(), calcV: 2 };
   }
   function cur() {
     if (!st.id) return null;
@@ -95,6 +95,45 @@ window.IPCFormD = (function () {
     var r = cur();
     return '<div class="fld"><label>' + esc(label) + '</label><input data-fd-f="' + k + '" type="' + (type || 'text') + '" value="' + esc(r[k] || '') + '"></div>';
   }
+  /* المرورات المحفوظة قبل تحديث معادلة قسم الإجراءات (١٨ ديسمبر ٢٠٢٦) مفيهاش calcV.
+     بنعرض نتيجتها بالمعادلة القديمة جنب الجديدة، من غير ما نكتب أي حاجة على المحفوظ. */
+  function isLegacy(r) { return !!(r && !r.calcV); }
+  function oldScore(r) {
+    if (!r || !D) return null;
+    var t17 = 0, s8 = secOf(8);
+    for (var s = 1; s <= 7; s++) {
+      var sec = secOf(s); if (!sec) continue;
+      (sec.items || []).forEach(function (it) {
+        var v = r.ans[it.n];
+        if (typeof v === 'number') t17 += v;
+      });
+    }
+    var t8raw = 0, depts = 0, na8 = 0;
+    Object.keys(r.d8 || {}).forEach(function (dp) {
+      var a = r.d8[dp] || {}, got = 0, na = 0, any = false;
+      (s8.blocks || []).forEach(function (b) {
+        b.items.forEach(function (it) {
+          var v = a[it.n];
+          if (v === 'na') { na++; any = true; } else if (typeof v === 'number') { got += v; any = true; }
+        });
+      });
+      if (!any) return;
+      t8raw += got; depts++; na8 += na;
+    });
+    var span = s8.perDept * depts - 4 * na8;
+    var contrib = depts ? (t8raw / s8.den) * span : 0;
+    var total = t17 + contrib;
+    var pen = Math.min(5, Math.max(0, Number(r.pen) || 0));
+    var fin = total - total * pen / 100;
+    return { total: total, pct: D.total ? total * 100 / D.total : null, final: fin, finalPct: D.total ? fin * 100 / D.total : null };
+  }
+  function legacyNote(r) {
+    if (!isLegacy(r)) return '';
+    var o = oldScore(r);
+    return 'المرور ده محفوظ قبل تحديث معادلة قسم الإجراءات (١٨ ديسمبر ٢٠٢٦). الأرقام المعروضة بالمعادلة الجديدة' +
+      (o ? ' — وبالمعادلة القديمة اللي اتسلّمت وقتها: ' + n2(o.total) + ' من ' + D.total + ' = ' + pctTxt(o.pct) + ' (النهائي ' + n2(o.final) + ' = ' + pctTxt(o.finalPct) + ')' : '') +
+      '. المرور المحفوظ زي ما هو ومفيش أي رقم اتكتب فوقه.';
+  }
   function headerCard() {
     return '<div class="card" style="padding:12px 13px"><div style="font-weight:800;font-size:13px;margin-bottom:8px">بيانات المرور</div>' +
       '<div class="fld"><label>المحافظة</label><input data-fd-f="gov" type="text" value="' + esc(cur().gov || '') + '"></div>' +
@@ -119,6 +158,7 @@ window.IPCFormD = (function () {
     h += '<div class="fld" style="margin-top:8px"><label>نقاط الجزاء لأسباب خارج البنود (٪ — ٥ كحد أقصى)</label><input data-fd-f="pen" type="text" inputmode="decimal" value="' + esc(cur().pen || '') + '"></div>';
     h += '<div class="hint">النهائي بعد الجزاء: <b>' + n2(s.final) + '</b> من ' + D.total + ' = <b>' + pctTxt(s.finalPct) + '</b></div>';
     if (s.depts) h += '<div class="hint">مساهمة الإجراءات = متوسط نسب الأقسام (' + pctTxt(s.s8pct) + ') × ' + secOf(8).den + ' = ' + n2(s.s8contrib) + (s.na8 ? ' · مش قابل للتطبيق: ' + s.na8 + ' بند (' + s.naMax8 + ' درجة)' : '') + '</div>';
+    if (isLegacy(cur())) h += '<div class="fd-legacy">' + esc(legacyNote(cur())) + '</div>';
     if (s.depts) h += '<div class="hint">الأقسام اللي اتعمل عليها المرور: ' + s.s8.map(function (x) { return esc(x.dept) + ' ' + pctTxt(x.pct) + ' (' + x.got + '/' + x.poss + ')'; }).join(' · ') + '</div>';
     h += '</div>';
     return h;
@@ -216,6 +256,7 @@ window.IPCFormD = (function () {
       'th{background:#eee;text-align:center;font-size:9px}td.n{width:20px;text-align:center;font-weight:700}td.b{width:16px;text-align:center}' +
       'tr.sec td{background:#f2f2f2;font-weight:800;font-size:10px}tr.sc td{font-weight:800;background:#fafafa;font-size:9.5px}' +
       'td.notes{width:150px}.tot{margin-top:8px;font-size:11px;font-weight:800;display:flex;justify-content:space-between}' +
+      '.legacy{margin-top:5px;font-size:9px;border:1px solid #b8860b;background:#fff7e6;padding:3px 5px}' +
       '</style></head><body>';
     h += '<div class="h">' + esc(D.title) + '</div><div class="s">١٨٩ بند · ٨ أقسام · ' + D.total + ' درجة</div>';
     h += '<div class="meta"><span>المحافظة: ' + esc(r.gov || '…') + '</span><span>المستشفى: ' + esc(r.hospital || '…') + '</span><span>القسم: ' + esc(r.dept || '…') + '</span><span>التاريخ: ' + esc(r.date || '…') + '</span>' +
@@ -256,6 +297,7 @@ window.IPCFormD = (function () {
       '<span>الجزاء: ' + s.pen + '٪ (' + n2(s.penPts) + ')</span>' +
       '<span>النهائي: ' + n2(s.final) + ' = ' + pctTxt(s.finalPct) + '</span>' +
       '<span>القائم بالمرور: ' + esc(r.observer || '……………') + '</span></div>';
+    if (isLegacy(r)) h += '<div class="legacy">' + esc(legacyNote(r)) + '</div>';
     h += '</body></html>';
     var w = window.open('', '_blank');
     if (!w) { alert('المتصفح منع فتح نافذة الطباعة — اسمح بالنوافذ المنبثقة.'); return; }
@@ -323,7 +365,8 @@ window.IPCFormD = (function () {
       '.fd-block{background:#eef3f4;color:#2c4a52;font-weight:800;font-size:11.5px;padding:5px 8px;border-radius:8px;margin:10px 0 2px}',
       '.fd-hint{font-size:11px;color:#5b6b74;margin-top:3px}',
       '.fd-imax{color:#a8620a;font-weight:800;font-size:10.5px}',
-      '.fd-grp{background:#eef3f4;color:#2c4a52;font-weight:800;font-size:11.5px;padding:5px 8px;border-radius:8px;margin:12px 0 2px}'
+      '.fd-grp{background:#eef3f4;color:#2c4a52;font-weight:800;font-size:11.5px;padding:5px 8px;border-radius:8px;margin:12px 0 2px}',
+      '.fd-legacy{margin-top:8px;font-size:11px;line-height:1.7;color:#8a5a00;background:#fff7e6;border:1px solid #f0dcae;border-radius:9px;padding:8px 9px}'
     ].join('');
     document.head.appendChild(st2);
   }
