@@ -6,6 +6,7 @@ window.IPCFormD = (function () {
   'use strict';
   var D = null, err = '', data = { rounds: [] };
   var st = { id: null, dept: '', msg: '', view: 'form' };
+  var openSecs = {};   /* الأقسام المفتوحة بتفضل مفتوحة بعد أي إعادة رسم */
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
   function uid() { return 'fd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); }
@@ -202,7 +203,7 @@ window.IPCFormD = (function () {
     var s = score();
     if (sec.n < 8) {
       var sc = s.secs[sec.n - 1];
-      h += '<details class="card fd-sec"><summary><b>' + esc(sec.t) + '</b><span class="fd-sum">' + sc.got + ' / ' + sc.den + (sc.na ? ' · مش قابل ' + sc.na : '') + ' · ' + pctTxt(sc.pct) + '</span></summary>';
+      h += '<details class="card fd-sec" data-fd-sec="' + sec.n + '"' + (openSecs[sec.n] ? ' open' : '') + '><summary><b>' + esc(sec.t) + '</b><span class="fd-sum">' + sc.got + ' / ' + sc.den + (sc.na ? ' · مش قابل ' + sc.na : '') + ' · ' + pctTxt(sc.pct) + '</span></summary>';
       h += '<div class="hint">التدرج: ' + (sec.scale || []).join(' / ') + ' · كل بند درجته ' + sec.max + (sc.na ? ' · مش قابل للتطبيق: ' + sc.na + ' بند (' + sc.naMax + ' درجة)' : '') + '</div>';
       var lastG = null;
       sec.items.forEach(function (it) {
@@ -218,7 +219,7 @@ window.IPCFormD = (function () {
     }
     var slots = deptsOf(r);
     var oldDepts = Object.keys(r.d8 || {}).filter(function (d) { return slots.indexOf(d) < 0; });
-    h += '<details class="card fd-sec"><summary><b>' + esc(sec.t) + '</b><span class="fd-sum">' + s.depts + ' أقسام · ' + n2(s.s8contrib) + ' / ' + sec.den + (s.s8pct != null ? ' · ' + pctTxt(s.s8pct) : '') + '</span></summary>';
+    h += '<details class="card fd-sec" data-fd-sec="' + sec.n + '"' + (openSecs[sec.n] ? ' open' : '') + '><summary><b>' + esc(sec.t) + '</b><span class="fd-sum">' + s.depts + ' أقسام · ' + n2(s.s8contrib) + ' / ' + sec.den + (s.s8pct != null ? ' · ' + pctTxt(s.s8pct) : '') + '</span></summary>';
     h += '<div class="hint">٤٩ بند · ٢٢٤ درجة لكل قسم. الأقسام ٦ خانات ثابتة زي شيت «الأقسام» في النموذج — مفيش إضافة ولا حذف؛ اللي بيتغير اسم الخانات الأربعة الأولى. درجة البند في التقييم = متوسط نسب الأقسام × ٨٩٦.</div>';
     h += '<div class="chips" style="margin:6px 0">' + slots.map(function (d, i) {
       return '<button type="button" class="chip-btn' + (st.dept === d ? ' on' : '') + '" data-fd-dept="' + esc(d) + '">' + esc(d) + '</button>';
@@ -360,6 +361,10 @@ window.IPCFormD = (function () {
         save(); render(); return;
       }
     });
+    root.addEventListener('toggle', function (e) {
+      var d = e.target;
+      if (d && d.hasAttribute && d.hasAttribute('data-fd-sec')) openSecs[d.getAttribute('data-fd-sec')] = !!d.open;
+    }, true);
     root.addEventListener('change', function (e) {
       var r = cur();
       if (!e.target || !e.target.hasAttribute || !e.target.hasAttribute('data-fd-rename')) return;
