@@ -366,13 +366,40 @@ import {
     return deleteDoc(doc(db, 'rounds', String(id))).then(function () { return true; }).catch(function () { return false; });
   }
 
+  /* توحيد أرقام المرورات وقت القراءة: نعم = ٢، لا = ٠، NA خارج المقام، النسبة = نعم ÷ (نعم + لا).
+     الأعداد الخام (yes/no/na) هي الأصل، والباقي بيتحسب منها — عشان المرورات القديمة اللي
+     اتخزنت بمعادلة ورقة الوزارة (لا = ١ و NA = ٢) تتقرأ صح في لوحة المشرف ولوحة المديرية. */
+  function normRound(x) {
+    if (!x || typeof x !== 'object') return x;
+    var yes = Number(x.yes || 0), no = Number(x.no || 0), na = Number(x.na || 0);
+    var app = yes + no;
+    x.yes = yes; x.no = no; x.na = na;
+    x.score = yes * 2;
+    x.possible = app * 2;
+    x.pct = app ? Math.round(yes * 1000 / app) / 10 : null;
+    if (x.complete === false) x.pct = null;   /* مرور محفوظ كغير مكتمل: مفيش نسبة */
+    if (Array.isArray(x.sections)) {
+      x.sections = x.sections.map(function (s) {
+        if (!s || typeof s !== 'object') return s;
+        var sy = Number(s.yes || 0), sn = Number(s.no || 0);
+        var sap = sy + sn;
+        var o = {};
+        Object.keys(s).forEach(function (k) { o[k] = s[k]; });
+        o.score = sy * 2; o.possible = sap * 2;
+        o.pct = sap ? Math.round(sy * 1000 / sap) / 10 : null;
+        return o;
+      });
+    }
+    return x;
+  }
+
   function listRounds(facilityId) {
     if (!db) return Promise.resolve([]);
     var q = facilityId
       ? query(collection(db, 'rounds'), where('facilityId', '==', facilityId))
       : query(collection(db, 'rounds'));
     return getDocs(q).then(function (snap) {
-      return snap.docs.map(function (d) { var x = d.data() || {}; x.id = d.id; return x; })
+      return snap.docs.map(function (d) { var x = d.data() || {}; x.id = d.id; return normRound(x); })
         .sort(function (a, b) { return String(b.date || '').localeCompare(String(a.date || '')); });
     });
   }
@@ -570,7 +597,7 @@ import {
         .then(function (s) { return s.docs.map(function (d) { var x = d.data() || {}; x.id = d.id; return x; }); })
         .catch(function () { return []; });
     })).then(function (r) {
-      return { govId: gid, facilities: r[0], staff: r[1], rounds: r[2], training: r[3], attempts: r[4] };
+      return { govId: gid, facilities: r[0], staff: r[1], rounds: r[2].map(normRound), training: r[3], attempts: r[4] };
     });
   }
   api.loadGovDashboard = loadGovDashboard;

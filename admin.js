@@ -340,7 +340,7 @@ window.IPCAdmin = (function () {
         h += '<div class="ad-tr"><span><b>' + esc(r.name || r.id) + '</b>' + (r.gov ? ' <small>— ' + esc(r.gov) + '</small>' : '') + '</span>' +
           '<span class="ad-mail"><i class="ad-lbl">على السجل: </i>' + esc(String(sum.total || 0)) + '</span>' +
           '<span><i class="ad-lbl">التدريب: </i>' + (tr == null ? '—' : tr + '٪') + '</span>' +
-          '<span><i class="ad-lbl">آخر مرور: </i>' + cell(last, 'مفيش مرورات لسه', 'نعم 2 / لا 1') + '</span>' +
+          '<span><i class="ad-lbl">آخر مرور: </i>' + cell(last, 'مفيش مرورات لسه', 'نعم ÷ (نعم+لا)') + '</span>' +
           '<span><i class="ad-lbl">آخر تقييم نظافة أيدي: </i>' + cell(lastHh, 'مفيش تقييم نظافة أيدي لسه', '2 / 1 / 0') + '</span>' +
           '<span><i class="ad-lbl">آخر مرور شهري: </i>' + cell(lastMn, 'مفيش مرور شهري لسه', '4 / 2 / 0') + '</span></div>';
       });

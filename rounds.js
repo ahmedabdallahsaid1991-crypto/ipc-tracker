@@ -60,11 +60,25 @@ window.IPCRounds = (function () {
       return !it.isNew;
     });
   }
+  /* الأقسام اللي بتظهر للمرور: القسم اللي اتضاف في إصدار أحدث من إصدار المرور مبيظهرش فيه،
+     عشان المرورات القديمة تفضل بنفس أقسامها وبنودها وإجاباتها. */
+  function secsOf(v) {
+    var rev = (v && v.formRev) || 0;
+    var f = form(v && v.kind);
+    var out = [];
+    if (!f) return out;
+    (f.sections || []).forEach(function (s, si) {
+      if ((s.since || 0) > rev) return;
+      out.push({ s: s, si: si });
+    });
+    return out;
+  }
   function score(v) {
     var f = form(v.kind);
     if (!f) return { yes: 0, no: 0, na: 0, score: 0, applicable: 0, pct: null, answered: 0, total: 0, complete: false };
     var yes = 0, no = 0, na = 0, total = 0;
-    (f.sections || []).forEach(function (s, si) {
+    secsOf(v).forEach(function (x) {
+      var s = x.s, si = x.si;
       var items = itemsOf(v, s);
       total += items.length;
       items.forEach(function (it) {
@@ -93,7 +107,8 @@ window.IPCRounds = (function () {
   function sectionScores(v) {
     var f = form(v.kind);
     if (!f) return [];
-    return (f.sections || []).map(function (s, si) {
+    return secsOf(v).map(function (x) {
+      var s = x.s, si = x.si;
       var yes = 0, no = 0, na = 0;
       var use = itemsOf(v, s);
       use.forEach(function (it) {
@@ -181,10 +196,12 @@ window.IPCRounds = (function () {
         : ('<b style="color:#b45309">مرور غير مكتمل: متجاوب ' + s.answered + ' من ' + s.total + ' بند — مفيش نسبة التزام لحد ما البنود كلها تتجاوب، والمرور مش بيدخل في نسب المنشأة.</b>')) +
       '</div>';
 
-    var nSec = f.sections.length;
+    var SEC = secsOf(v), nSec = SEC.length;
     if (state.sec >= nSec) state.sec = 0;
     if (state.sec < 0) state.sec = 0;
-    var secProg = f.sections.map(function (sec, si) {
+    var secProg = {};
+    SEC.forEach(function (x) {
+      var sec = x.s, si = x.si;
       var done = 0, secNa = 0, use = itemsOf(v, sec);
       use.forEach(function (it) {
         var ii = sec.items.indexOf(it);
@@ -192,18 +209,20 @@ window.IPCRounds = (function () {
         if (a && a !== 'na') done++;
         if (a === 'na') secNa++;
       });
-      return { done: done, n: use.length, na: secNa };
+      secProg[si] = { done: done, n: use.length, na: secNa };
     });
     html += '<div class="card rn-block rn-nav"><div class="rn-navtop"><b>قسم ' + (state.sec + 1) + ' من ' + nSec + '</b>' +
       '<span id="rn-saved">' + (state.savedAt ? 'محفوظ تلقائيًا ' + state.savedAt : '') + '</span></div>' +
-      '<select id="rn-secsel" class="rn-in">' + f.sections.map(function (sec, si) {
-        return '<option value="' + si + '"' + (si === state.sec ? ' selected' : '') + '>' + (si + 1) + '. ' + esc(sec.t) + ' — ' + secProg[si].done + '/' + secProg[si].n + '</option>';
+      '<select id="rn-secsel" class="rn-in">' + SEC.map(function (x, i) {
+        var si = x.si;
+        return '<option value="' + si + '"' + (si === state.sec ? ' selected' : '') + '>' + (i + 1) + '. ' + esc(x.s.t) + ' — ' + secProg[si].done + '/' + secProg[si].n + '</option>';
       }).join('') + '</select>' +
       '<div class="rn-two" style="margin-top:7px">' +
       '<button class="btn" type="button" data-rn-sec="prev"' + (state.sec === 0 ? ' disabled' : '') + '>→ القسم اللي قبله</button>' +
       '<button class="btn btn-primary" type="button" data-rn-sec="next"' + (state.sec === nSec - 1 ? ' disabled' : '') + '>القسم اللي بعده →</button>' +
       '</div></div>';
-    f.sections.forEach(function (sec, si) {
+    SEC.forEach(function (x) {
+      var sec = x.s, si = x.si;
       if (si !== state.sec) return;
       var done = secProg[si].done, secNa = secProg[si].na;
       html += '<div class="card rn-block"><div class="rn-sec">' + esc(sec.t) + ' <i>' + done + '/' + sec.items.length + (secNa ? ' · NA ' + secNa : '') + '</i></div>';
@@ -216,7 +235,7 @@ window.IPCRounds = (function () {
           (flipped && a ? '<div class="rn-flip">\u0627\u0644\u0628\u0646\u062f \u062f\u0647 \u0627\u062a\u0639\u062f\u0644 \u0641\u064a 13/12/2026 \u0644\u0635\u064a\u063a\u0629 \u0645\u0648\u062c\u0628\u0629\u060c \u0648\u0627\u0644\u0625\u062c\u0627\u0628\u0629 \u0627\u0644\u0645\u062d\u0641\u0648\u0638\u0629 \u062f\u064a \u0643\u0627\u0646\u062a \u0639\u0644\u0649 \u0627\u0644\u0635\u064a\u063a\u0629 \u0627\u0644\u0642\u062f\u064a\u0645\u0629 (\u063a\u064a\u0631 \u0645\u063a\u0637\u0627\u0629). \u0631\u0627\u062c\u0639\u0647\u0627 \u0648\u0627\u062d\u0641\u0638 \u0645\u0646 \u062c\u062f\u064a\u062f.</div>' : '') +
           '<div class="rn-yn">' +
           '<button class="rn-b' + (a === 'y' ? ' on y' : '') + '" type="button" data-rn-a="y" data-rn-k="' + k + '">نعم ٢</button>' +
-          '<button class="rn-b' + (a === 'n' ? ' on n' : '') + '" type="button" data-rn-a="n" data-rn-k="' + k + '">لا ١</button>' +
+          '<button class="rn-b' + (a === 'n' ? ' on n' : '') + '" type="button" data-rn-a="n" data-rn-k="' + k + '">لا ٠</button>' +
           '<button class="rn-b' + (a === 'na' ? ' on na' : '') + '" type="button" data-rn-a="na" data-rn-k="' + k + '">NA</button>' +
           '<button class="rn-b rn-nb' + (note ? ' has' : '') + '" type="button" data-rn-note="' + k + '">ملاحظة</button>' +
           '</div>' +
@@ -232,7 +251,7 @@ window.IPCRounds = (function () {
         '<button class="rn-x" type="button" data-rn-pdel="' + i + '">✕</button></div>';
     });
     html += '<div class="rn-two" style="margin-top:8px"><select id="rn-psec" class="rn-in">' +
-      f.sections.map(function (sec) { return '<option>' + esc(sec.t) + '</option>'; }).join('') + '</select>' +
+      SEC.map(function (x) { return '<option>' + esc(x.s.t) + '</option>'; }).join('') + '</select>' +
       '<input id="rn-ptext" class="rn-in" placeholder="اكتب المشكلة" autocomplete="off"></div>' +
       '<button class="btn" type="button" data-rn-padd="1" style="width:100%;margin-top:6px">أضف مشكلة</button></div>';
 
@@ -309,7 +328,7 @@ window.IPCRounds = (function () {
       if (t.hasAttribute('data-rn-alt')) { state.alt = !state.alt; render(); return; }
       if (t.hasAttribute('data-rn-sec')) {
         var dir = t.getAttribute('data-rn-sec');
-        var vv0 = cur(); var nn = form(vv0.kind).sections.length;
+        var vv0 = cur(); var nn = secsOf(vv0).length;
         state.sec = dir === 'next' ? Math.min(nn - 1, state.sec + 1) : Math.max(0, state.sec - 1);
         if (vv0) autosave(vv0);
         render(); window.scrollTo(0, 0);
