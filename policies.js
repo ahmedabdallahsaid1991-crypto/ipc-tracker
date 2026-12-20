@@ -233,7 +233,7 @@ window.IPCPolicies = (function () {
             ['num', 'kind', 'master', 'dept', 'pages', 'masterPages', 'masterPage', 'files', 'read', 'textType',
              'issueNo', 'issueDate', 'reviewDate', 'nationalRef', 'intlRefs', 'compare', 'roundTab', 'priority',
              'status', 'note', 'type', 'masterSection', 'section', 'name_fihrist', 'ar',
-             'comparison', 'national_ref', 'intl_refs'].forEach(function (k) {
+             'comparison', 'national_ref', 'intl_refs', 'mdroRecs', 'mdroCount'].forEach(function (k) {
               if (cur[k] == null && x[k] != null) cur[k] = x[k];
             });
             /* العربي بالشكل القديم (نص إنجليزي منقول) بيتشال لو الجاي نسخة مترجمة بالشكل الجديد */
