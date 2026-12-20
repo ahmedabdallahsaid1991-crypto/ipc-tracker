@@ -206,9 +206,9 @@ window.IPCAmrDb = (function () {
       '.ad-tier.t-b{background:#fff4e2;color:#8a4b00}',
       '.ad-tier.t-c{background:#fdecec;color:#a3282a}',
       '.ad-tier.t-d{background:#f1f3f4;color:#5a6a73}',
-      '.ad-conf{background:#fffaf0;border:1px solid #f0dcae;border-radius:11px;padding:9px 10px;margin-top:8px}',
-      '.ad-conf u{display:block;font-size:11px;font-weight:800;color:#8a5a00;text-decoration:none;margin-bottom:4px}',
-      '.ad-conf .ad-v{font-size:12.5px;font-weight:800;color:#6b4400}',
+      '.ad-conf{background:#f6f8f9;border:1px solid #e6ebee;border-radius:11px;padding:9px 10px;margin-top:8px}',
+      '.ad-conf u{display:block;font-size:11px;font-weight:800;color:#6b7a83;text-decoration:none;margin-bottom:4px}',
+      '.ad-conf .ad-v{font-size:12px;color:#3c4c55}',
       '.ad-back{background:none;border:0;font-family:inherit;font-size:13px;font-weight:800;color:#0e7c72;padding:8px 0;min-height:48px}',
       '.ad-note{font-size:11.5px;line-height:1.8;color:#5a6a73;background:#f6f8f9;border-radius:11px;padding:10px 11px;margin-top:8px}',
       '.ad-warn{font-size:11.5px;font-weight:800;line-height:1.85;color:#8a4b00;background:#fff4e2;border:1px solid #f0cf9e;border-radius:11px;padding:10px 11px;margin-bottom:8px}',
@@ -357,9 +357,8 @@ window.IPCAmrDb = (function () {
       (x.hospital_tier && x.hospital_tier.brand_note ? '<div class="rn-hint" style="margin-top:3px">' + esc(x.hospital_tier.brand_note) + '</div>' : '') +
       (x.hospital_tier ? srcRow(x.hospital_tier.src) : '') +
       (!x.hospital_tier && x.tier && x.tier.note ? '<div class="rn-hint" style="margin-top:3px">' + esc(x.tier.note) + '</div>' : '') + '</div>' +
-      (x.aware_vs_hospital ? '<div class="ad-conf"><u>السياسة وAWaRe مش متفقين — الاتنين معروضين زي ما هما</u>' +
-        '<div class="ad-v">' + esc(x.aware_vs_hospital.v || '') + '</div>' +
-        '<div class="ad-srcs" style="margin-top:6px">' + tierChip(x) + ' <span class="ad-aware ' + esc(aw) + '">WHO AWaRe 2025: ' + esc(aw || '—') + '</span></div>' +
+      (x.aware_vs_hospital ? '<div class="ad-conf"><u>مقارنة السياسة وAWaRe</u>' +
+        '<div class="ad-v" style="font-weight:700">' + esc(x.aware_vs_hospital.v || '') + '</div>' +
         srcRow(x.aware_vs_hospital.src) + '</div>' : '') +
       field(x.class, 'المجموعة') + '</div>';
 
@@ -429,6 +428,7 @@ window.IPCAmrDb = (function () {
         var s0 = data.sources[k];
         return '<div class="ad-f"><div class="ad-v"><b>' + esc(k) + '</b> — ' + esc(s0.name_ar || '') + '</div>' +
           '<div class="rn-hint" style="margin-top:2px">' + esc(s0.publisher || '') + (s0.year ? ' · ' + esc(s0.year) : '') + '</div>' +
+          (s0.superseded_by ? '<div class="rn-hint" style="margin-top:2px;color:#8a5a00">نسخة سابقة — استُبدلت بـ ' + esc(s0.superseded_by) + '</div>' : '') +
           (s0.url ? '<div style="font-size:10.5px;margin-top:3px;overflow-wrap:anywhere"><a href="' + esc(s0.url) + '" target="_blank" rel="noopener">' + esc(s0.url) + '</a></div>' : '<div class="rn-hint">مفيش لينك في الملف</div>') + '</div>';
       }).join('') + '</div>';
     }
