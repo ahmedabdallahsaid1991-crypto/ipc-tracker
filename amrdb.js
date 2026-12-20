@@ -494,10 +494,19 @@ window.IPCAmrDb = (function () {
     });
   }
 
+  /* البيانات بقت جوه التطبيق: بتتحمّل لوحدها من ملف الحزمة، ومفيش زرار تحميل. */
+  function autoload() {
+    if (data && (data.diseases.length || data.drugs.length)) return Promise.resolve(true);
+    return fetch('./amr-db.json?v=' + '202612201235', { cache: 'default' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) { if (!j) return false; var n = merge(j); render(); return !!n; })
+      .catch(function () { return false; });
+  }
   function open() {
     load(); bind();
     st.q = ''; st.tab = 'all'; st.view = 'home'; st.id = null;
     render();
+    autoload();
   }
 
   return {
