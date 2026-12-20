@@ -561,8 +561,30 @@ window.IPCTherapy = (function () {
       .then(function (j) {
         if (!j || !j.guide) return false;
         var n = setGuide(j.guide);
-        if (n) { render(); return true; }
+        if (n) { render(); policyOverlay(); return true; }
         return false;
+      })
+      .catch(function () { return false; });
+  }
+  /* طبقة مقارنة سياسة المستشفى — بتتحمّل بعد تسجيل الدخول بس */
+  function policyOverlay() {
+    var m = null;
+    try { m = window.IPCCloud && IPCCloud.member ? IPCCloud.member() : null; } catch (e) { m = null; }
+    if (!m) return Promise.resolve(false);
+    return fetch('./amr-policy.json?v=202612201238', { cache: 'default' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (o) {
+        if (!o || !o.items) return false;
+        var n = 0;
+        (data.items || []).forEach(function (x) {
+          var ov = o.items[x.id];
+          if (!ov) return;
+          if (ov.policy_status) x.policy = ov.policy_status;
+          if (ov.policy_comparison_ar) x.policyTxt = ov.policy_comparison_ar;
+          n++;
+        });
+        if (n) { save(data); render(); }
+        return !!n;
       })
       .catch(function () { return false; });
   }
