@@ -607,6 +607,26 @@ import {
   api.loadPolicies = loadPolicies;
   api.loadSuggestions = loadSuggestions;
   api.seedPolicies = seedPolicies;
+
+  /* ===== طبقة مقارنة سياسة المستشفى (المضادات): على السيرفر بس، بنفس بوابة نصوص السياسات.
+     المستند suggmeta/amrlayer فيه نسخة كاملة من قاعدة المضادات (amr) وملف المقارنة (policy).
+     القواعد بتسمح بقراءته لعضو مفعّل في منشأة الحمام المركزي بس. ===== */
+  function loadAmrLayer() {
+    if (!db || !user) return Promise.resolve(null);
+    return getDoc(doc(db, 'suggmeta', 'amrlayer'))
+      .then(function (s) { return s.exists() ? (s.data() || {}) : null; })
+      .catch(function () { return null; });
+  }
+  function saveAmrLayer(payload) {
+    if (!db || !user) return Promise.reject(new Error('لازم تسجيل دخول'));
+    if (!member || member.status !== 'active') return Promise.reject(new Error('مش عضو معتمد'));
+    return setDoc(doc(db, 'suggmeta', 'amrlayer'), {
+      v: 1, updatedAt: serverTimestamp(), by: (user && user.email) || '',
+      amr: (payload && payload.amr) || null, policy: (payload && payload.policy) || null
+    }).then(function () { return true; });
+  }
+  api.loadAmrLayer = loadAmrLayer;
+  api.saveAmrLayer = saveAmrLayer;
   /* دمج ملف اقتراحات مع اللي على السيرفر: بيقرا الموجود، يضيف الجديد، ويحدّث بحقل merge
      عشان أي حقل مش في الملف يفضل زي ما هو. */
   function mergeSuggestions(rows, meta, onProgress) {

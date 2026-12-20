@@ -566,14 +566,45 @@ window.IPCTherapy = (function () {
       })
       .catch(function () { return false; });
   }
-  /* طبقة مقارنة سياسة المستشفى — بتتحمّل بعد تسجيل الدخول بس */
+  /* نسخة المضادات الكاملة (بما فيها مقارنة سياسة المستشفى) من السيرفر — للأعضاء بس. */
+  function memberLayer() {
+    var m = null;
+    try { m = window.IPCCloud && IPCCloud.member ? IPCCloud.member() : null; } catch (e) { m = null; }
+    if (!m || !window.IPCCloud || !IPCCloud.loadAmrLayer) return Promise.resolve(false);
+    return IPCCloud.loadAmrLayer().then(function (L) {
+      if (!L || !L.amr || !L.amr.guide) return false;
+      var n = setGuide(L.amr);
+      if (n) { render(); return true; }
+      return false;
+    }).catch(function () { return false; });
+  }
+  /* من غير تسجيل دخول: أي أثر لمقارنة سياسة المستشفى بيتشال من الجهاز. */
+  function stripPolicy() {
+    var m = null;
+    try { m = window.IPCCloud && IPCCloud.member ? IPCCloud.member() : null; } catch (e) { m = null; }
+    if (m) return false;
+    var ch = 0;
+    ((data && data.items) || []).forEach(function (x) {
+      if (x.policy) { x.policy = ''; ch++; }
+      if (x.policyTxt) { x.policyTxt = ''; ch++; }
+      if (x.tier) { x.tier = ''; ch++; }
+    });
+    if (ch) { save(data); render(); }
+    return !!ch;
+  }
+  /* طبقة مقارنة سياسة المستشفى — من السيرفر (سجّل دخول)، وملف الموقع كاحتياطي قديم بس. */
   function policyOverlay() {
     var m = null;
     try { m = window.IPCCloud && IPCCloud.member ? IPCCloud.member() : null; } catch (e) { m = null; }
-    if (!m) return Promise.resolve(false);
-    return fetch('./amr-policy.json?v=202612201238', { cache: 'default' })
-      .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (o) {
+    if (!m) { stripPolicy(); return Promise.resolve(false); }
+    var get = (window.IPCCloud && IPCCloud.loadAmrLayer)
+      ? IPCCloud.loadAmrLayer().then(function (L) { return (L && L.policy && L.policy.items) ? L.policy : null; })
+      : Promise.resolve(null);
+    return get.then(function (o) {
+      if (o) return o;
+      return fetch('./amr-policy.json?v=202612201238', { cache: 'default' })
+        .then(function (r) { return r.ok ? r.json() : null; });
+    }).then(function (o) {
         if (!o || !o.items) return false;
         var n = 0;
         (data.items || []).forEach(function (x) {
@@ -592,7 +623,9 @@ window.IPCTherapy = (function () {
     load(); bind();
     st.q = ''; st.cat = ''; st.id = null; st.view = 'list'; st.open = {}; st.msg = '';
     render();
-    autoload().then(function () { policyOverlay(); });
+    autoload()
+      .then(function () { return memberLayer(); })
+      .then(function () { policyOverlay(); });
   }
 
   return { open: open, setGuide: setGuide, count: function () { load(); return (data && data.items.length) || 0; }, abCount: function () { load(); return (data && data.ab && data.ab.organisms.length) || 0; } };
