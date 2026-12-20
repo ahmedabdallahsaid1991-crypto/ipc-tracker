@@ -85,6 +85,19 @@ window.IPCAmrDb = (function () {
   /* قيمة + شيب مصدرها */
   function field(f, label, cls) {
     if (!f) return '';
+    /* بعض الحقول بتيجي مصفوفة قيم، كل قيمة بمصدرها (زي settings) */
+    if (Array.isArray(f)) {
+      var vals = [], srcs = [];
+      f.forEach(function (it) {
+        if (it && typeof it === 'object' && 'v' in it) {
+          if (it.v != null && it.v !== '') vals.push(String(it.v));
+          (it.src || []).forEach(function (s0) { srcs.push(s0); });
+        } else if (it != null && it !== '') vals.push(String(it));
+      });
+      if (!vals.length) return '';
+      return '<div class="ad-f' + (cls ? ' ' + cls : '') + '">' + (label ? '<u>' + esc(label) + '</u>' : '') +
+        '<div class="ad-v">' + esc(vals.join('، ')) + '</div>' + srcRow(srcs) + '</div>';
+    }
     var v = (f && typeof f === 'object' && 'v' in f) ? f.v : f;
     if (v == null || v === '') return '';
     var txt = Array.isArray(v) ? v.join('، ') : String(v);
