@@ -342,7 +342,7 @@ window.IPCTherapy = (function () {
   function draftBanner() {
     var s = String((data && data.status) || '');
     if (!/مسودة/.test(s)) return '';
-    return '<div class="th-draft">' + esc(s) + ' — راجع سياسة المستشفى والأنتيبيوجرام المحلي قبل الوصف.</div>';
+    return '<div class="th-draft">' + esc(s) + ' — راجع دليل هيئة الدواء والأنتيبيوجرام المحلي قبل الوصف.</div>';
   }
   function importCard() {
     return '<div class="card"><div class="rn-bh">دليل العلاج بالمضادات</div>' +
