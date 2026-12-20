@@ -52,25 +52,40 @@ window.IPCRounds = (function () {
   function form(kind) { return D ? D[kind] : null; }
   function totalItems(f) { var n = 0; (f.sections || []).forEach(function (s) { n += s.items.length; }); return n; }
 
+  /* بنود الإصدار ٣: الجديد بيتشال من المرورات القديمة، والموقوف بيتشال من الجديد بس — عشان الإجابات المحفوظة تفضل في مكانها. */
+  function itemsOf(v, s) {
+    var rev = (v && v.formRev) || 0;
+    return (s.items || []).filter(function (it) {
+      if (rev >= 3) return !it.retired;
+      return !it.isNew;
+    });
+  }
   function score(v) {
     var f = form(v.kind);
-    if (!f) return { yes: 0, no: 0, na: 0, score: 0, applicable: 0, pct: null };
-    var yes = 0, no = 0, na = 0;
+    if (!f) return { yes: 0, no: 0, na: 0, score: 0, applicable: 0, pct: null, answered: 0, total: 0, complete: false };
+    var yes = 0, no = 0, na = 0, total = 0;
     (f.sections || []).forEach(function (s, si) {
-      s.items.forEach(function (it, ii) {
+      var items = itemsOf(v, s);
+      total += items.length;
+      items.forEach(function (it) {
+        var ii = s.items.indexOf(it);
         var a = (v.answers || {})[si + ':' + ii];
         if (a === 'y') yes++;
         else if (a === 'n') no++;
         else if (a === 'na') na++;
       });
     });
-    var applicable = yes + no, sc = yes * 2 + no;
-    var max = totalItems(f) * 2;
-    /* معادلة ورقة الوزارة: (total + NA × 2) ÷ الدرجة القصوى × 100 — الـNA بتحسب درجات كاملة. */
-    var pctPaper = max ? Math.round((sc + na * 2) * 1000 / max) / 10 : null;
-    /* الحساب التاني (NA بره المقام) محسوب كمان وبيتعرض بضغطة. */
-    var pctStrict = applicable ? Math.round(sc * 1000 / (2 * applicable)) / 10 : null;
-    return { yes: yes, no: no, na: na, score: sc, applicable: applicable, max: max, pct: pctPaper, pctAlt: pctStrict };
+    var applicable = yes + no;
+    /* نعم = الدرجة الكاملة، لا = صفر، والـNA خارج المقام خالص */
+    var sc = yes * 2;
+    var max = applicable * 2;
+    var answered = yes + no + na;
+    var complete = answered >= total;
+    /* نسبة الالتزام = نعم ÷ (نعم + لا) — ومفيش نسبة لمرور ناقص */
+    var pct = (complete && applicable) ? Math.round(yes * 1000 / applicable) / 10 : null;
+    var paper = yes * 2 + no;   /* درجة ورقة الوزارة القديمة (نعم ٢ / لا ١) للمقارنة بس */
+    return { yes: yes, no: no, na: na, score: sc, applicable: applicable, max: max, pct: pct,
+             paper: paper, answered: answered, total: total, complete: complete };
   }
 
 
@@ -80,15 +95,20 @@ window.IPCRounds = (function () {
     if (!f) return [];
     return (f.sections || []).map(function (s, si) {
       var yes = 0, no = 0, na = 0;
-      (s.items || []).forEach(function (it, ii) {
+      var use = itemsOf(v, s);
+      use.forEach(function (it) {
+        var ii = s.items.indexOf(it);
         var a = (v.answers || {})[si + ':' + ii];
         if (a === 'y') yes++; else if (a === 'n') no++; else if (a === 'na') na++;
       });
       var applicable = yes + no;
+      var answered = yes + no + na, total = itemsOf(v, s).length;
+      var complete = answered >= total;
       return {
-        name: String(s.name || ''), yes: yes, no: no, na: na,
-        score: yes * 2 + no, possible: applicable * 2,
-        pct: applicable ? Math.round((yes * 2 + no) * 1000 / (applicable * 2)) / 10 : null
+        name: String(s.name || s.t || ''), yes: yes, no: no, na: na,
+        score: yes * 2, possible: applicable * 2,
+        answered: answered, total: total, complete: complete,
+        pct: (complete && applicable) ? Math.round(yes * 1000 / applicable) / 10 : null
       };
     });
   }
@@ -99,7 +119,7 @@ window.IPCRounds = (function () {
     return window.IPCCloud.pushRound({
       id: v.id, kind: v.kind, date: v.date,
       sections: sectionScores(v),
-      yes: sc.yes, no: sc.no, na: sc.na, pct: sc.pct, pctAlt: sc.pctAlt,
+      yes: sc.yes, no: sc.no, na: sc.na, pct: sc.pct, complete: sc.complete, answered: sc.answered, total: sc.total,
       recordedBy: v.person || ''
     });
   }
@@ -115,7 +135,7 @@ window.IPCRounds = (function () {
   function migrate() { return Promise.resolve(0); }
 
   function newVisit(kind) {
-    return { id: uid(), kind: kind, date: today(), facility: '', person: '', answers: {}, notes: {}, problems: [], createdAt: Date.now(), formRev: 2 };
+    return { id: uid(), kind: kind, date: today(), facility: '', person: '', answers: {}, notes: {}, problems: [], createdAt: Date.now(), formRev: 3 };
   }
 
   function listView() {
@@ -152,26 +172,27 @@ window.IPCRounds = (function () {
       '<div class="fld"><label>القائم بالمرور</label><input id="rn-person" class="rn-in" value="' + esc(v.person) + '" autocomplete="off"></div>' +
       '<div class="rn-hint">النموذج المطبوع مالوش غلاف — الحقول دي مضافة في التطبيق.</div></div>';
 
-    html += '<div class="card rn-block rn-sum"><div class="rn-s1"><b id="rn-pct">' + (s.pct == null ? '—' : s.pct + '٪') + '</b><small>النسبة (محسوبة)</small></div>' +
-      '<div><b id="rn-score">' + s.score + '</b><small>الدرجة</small></div>' +
+    html += '<div class="card rn-block rn-sum"><div class="rn-s1"><b id="rn-pct">' + (s.pct == null ? '—' : s.pct + '٪') + '</b><small>نسبة الالتزام (نعم ÷ نعم+لا)</small></div>' +
+      '<div><b id="rn-score">' + s.score + '</b><small>الدرجة (نعم × ٢)</small></div>' +
       '<div><b id="rn-appl">' + s.applicable + '</b><small>بنود مطبقة</small></div>' +
-      '<div><b id="rn-nac">' + s.na + '</b><small>NA</small></div></div>' +
-      '<div class="rn-hint" style="margin-top:6px">المعادلة زي ورقة الوزارة: (الدرجة + NA × ٢) ÷ ' + (s.max || '—') + ' × ١٠٠ — الـNA بتحسب درجات كاملة.' +
-      ' <button class="mini-x" type="button" data-rn-alt="1">' + (state.alt ? 'إخفاء' : 'إظهار') + ' الحساب التاني (NA بره المقام)</button>' +
-      (state.alt ? '<div style="margin-top:4px">الحساب التاني: <b>' + (s.pctAlt == null ? '—' : s.pctAlt + '٪') + '</b></div>' : '') +
+      '<div><b id="rn-nac">' + s.na + '</b><small>NA (خارج الحساب)</small></div></div>' +
+      '<div class="rn-hint" id="rn-prog" style="margin-top:6px">' + (s.complete
+        ? ('متجاوب ' + s.answered + ' من ' + s.total + ' بند. نسبة الالتزام = نعم ÷ (نعم + لا) — «لا» = صفر، و«NA» خارج المقام. درجة ورقة الوزارة القديمة (نعم ٢ / لا ١): <b>' + s.paper + '</b> من ' + (s.total * 2) + '.')
+        : ('<b style="color:#b45309">مرور غير مكتمل: متجاوب ' + s.answered + ' من ' + s.total + ' بند — مفيش نسبة التزام لحد ما البنود كلها تتجاوب، والمرور مش بيدخل في نسب المنشأة.</b>')) +
       '</div>';
 
     var nSec = f.sections.length;
     if (state.sec >= nSec) state.sec = 0;
     if (state.sec < 0) state.sec = 0;
     var secProg = f.sections.map(function (sec, si) {
-      var done = 0, secNa = 0;
-      sec.items.forEach(function (it, ii) {
+      var done = 0, secNa = 0, use = itemsOf(v, sec);
+      use.forEach(function (it) {
+        var ii = sec.items.indexOf(it);
         var a = (v.answers || {})[si + ':' + ii];
         if (a && a !== 'na') done++;
         if (a === 'na') secNa++;
       });
-      return { done: done, n: sec.items.length, na: secNa };
+      return { done: done, n: use.length, na: secNa };
     });
     html += '<div class="card rn-block rn-nav"><div class="rn-navtop"><b>قسم ' + (state.sec + 1) + ' من ' + nSec + '</b>' +
       '<span id="rn-saved">' + (state.savedAt ? 'محفوظ تلقائيًا ' + state.savedAt : '') + '</span></div>' +
@@ -186,11 +207,12 @@ window.IPCRounds = (function () {
       if (si !== state.sec) return;
       var done = secProg[si].done, secNa = secProg[si].na;
       html += '<div class="card rn-block"><div class="rn-sec">' + esc(sec.t) + ' <i>' + done + '/' + sec.items.length + (secNa ? ' · NA ' + secNa : '') + '</i></div>';
-      sec.items.forEach(function (it, ii) {
+      itemsOf(v, sec).forEach(function (it) {
+        var ii = sec.items.indexOf(it);
         var k = si + ':' + ii, a = (v.answers || {})[k];
         var note = (v.notes || {})[k] || '';
         var flipped = (!v.formRev && String(it.t || '').indexOf('\u0635\u0646\u062f\u0648\u0642 \u0627\u0644\u0623\u0645\u0627\u0646') >= 0);
-        html += '<div class="rn-item"><div class="rn-q"><span class="rn-n">' + it.n + '.</span>' + esc(it.t) + '</div>' +
+        html += '<div class="rn-item"><div class="rn-q"><span class="rn-n">' + it.n + '.</span>' + (it.isNew ? '<span class="rn-new">جديد</span> ' : '') + esc(it.t) + '</div>' +
           (flipped && a ? '<div class="rn-flip">\u0627\u0644\u0628\u0646\u062f \u062f\u0647 \u0627\u062a\u0639\u062f\u0644 \u0641\u064a 13/12/2026 \u0644\u0635\u064a\u063a\u0629 \u0645\u0648\u062c\u0628\u0629\u060c \u0648\u0627\u0644\u0625\u062c\u0627\u0628\u0629 \u0627\u0644\u0645\u062d\u0641\u0648\u0638\u0629 \u062f\u064a \u0643\u0627\u0646\u062a \u0639\u0644\u0649 \u0627\u0644\u0635\u064a\u063a\u0629 \u0627\u0644\u0642\u062f\u064a\u0645\u0629 (\u063a\u064a\u0631 \u0645\u063a\u0637\u0627\u0629). \u0631\u0627\u062c\u0639\u0647\u0627 \u0648\u0627\u062d\u0641\u0638 \u0645\u0646 \u062c\u062f\u064a\u062f.</div>' : '') +
           '<div class="rn-yn">' +
           '<button class="rn-b' + (a === 'y' ? ' on y' : '') + '" type="button" data-rn-a="y" data-rn-k="' + k + '">نعم ٢</button>' +
@@ -214,8 +236,11 @@ window.IPCRounds = (function () {
       '<input id="rn-ptext" class="rn-in" placeholder="اكتب المشكلة" autocomplete="off"></div>' +
       '<button class="btn" type="button" data-rn-padd="1" style="width:100%;margin-top:6px">أضف مشكلة</button></div>';
 
-    html += '<div class="rn-two"><button class="btn btn-primary" type="button" data-rn-save="1">حفظ المرور</button>' +
-      '<button class="btn" type="button" data-rn-back="1">رجوع</button></div>';
+    if (state.warn) html += '<div class="rn-hint" style="color:#b45309;margin-bottom:6px">' + esc(state.warn) + '</div>';
+    html += (s.complete ? '' : '<div class="rn-hint" style="color:#b45309;margin-bottom:6px">لسه فيه ' + (s.total - s.answered) + ' بند من غير إجابة — المرور هيتحفظ «غير مكتمل» ومش هيدخل في نسب المنشأة.</div>') +
+      '<div class="rn-two"><button class="btn btn-primary" type="button" data-rn-save="1">حفظ المرور</button>' +
+      '<button class="btn" type="button" data-rn-save="force">احفظ كغير مكتمل</button></div>' +
+      '<button class="btn" type="button" data-rn-back="1" style="width:100%;margin-top:8px">رجوع</button>';
     return html;
   }
 
@@ -308,6 +333,14 @@ window.IPCRounds = (function () {
         if ($('rn-score')) $('rn-score').textContent = sc.score;
         if ($('rn-appl')) $('rn-appl').textContent = sc.applicable;
         if ($('rn-nac')) $('rn-nac').textContent = sc.na;
+        if ($('rn-prog')) {
+          var pg = $('rn-prog');
+          if (sc.complete) {
+            pg.innerHTML = 'متجاوب ' + sc.answered + ' من ' + sc.total + ' بند. نسبة الالتزام = نعم ÷ (نعم + لا) — «لا» = صفر، و«NA» خارج المقام. درجة ورقة الوزارة القديمة (نعم ٢ / لا ١): <b>' + sc.paper + '</b> من ' + (sc.total * 2) + '.';
+          } else {
+            pg.innerHTML = '<b style="color:#b45309">مرور غير مكتمل: متجاوب ' + sc.answered + ' من ' + sc.total + ' بند — مفيش نسبة التزام لحد ما البنود كلها تتجاوب، والمرور مش بيدخل في نسب المنشأة.</b>';
+          }
+        }
         return;
       }
       if (t.hasAttribute('data-rn-note')) {
@@ -337,6 +370,13 @@ window.IPCRounds = (function () {
       if (t.hasAttribute('data-rn-pdel')) { var v2 = cur(); if (!v2) return; v2.problems.splice(Number(t.getAttribute('data-rn-pdel')), 1); render(); return; }
       if (t.hasAttribute('data-rn-save')) {
         var v3 = cur(); if (!v3) return;
+        var force = t.getAttribute('data-rn-save') === 'force';
+        var sc3 = score(v3);
+        if (!sc3.complete && !force) {
+          state.warn = 'المرور ناقص: متجاوب ' + sc3.answered + ' من ' + sc3.total + ' بند. كمّل البنود الفاضية، أو احفظه كغير مكتمل (مش هيدخل في النسب).';
+          render(); return;
+        }
+        v3.incompleteOk = !sc3.complete;
         var iso2 = toISO(($('rn-date') || {}).value || '');
         if (iso2) v3.date = iso2;
         v3.facility = (($('rn-fac') || {}).value || '').trim();
