@@ -234,7 +234,7 @@ window.IPCAmrDb = (function () {
     if (!c.s) missing.push('sources.json');
     return '<div class="card"><div class="rn-bh">الأمراض والمضادات</div>' +
       '<div class="rn-hint">ملف واحد (حزمة قاعدة البيانات) فيه الأمراض والمضادات وخطوط العلاج والمصادر والأنتيبيوجرام ودليل العلاج — بيتحمّل مرة واحدة.<br>محمّل على الجهاز: ' + arN(c.d) + ' مرض · ' + arN(c.dr) + ' مضاد · ' + arN(c.e) + ' خط علاج · ' + arN(c.s) + ' مصدر' +
-      (missing.length ? '<br>ناقص: ' + esc(missing.join(' · ')) : '') +
+      (!c.d && !c.dr && !c.e && !c.s ? '<br>مفيش حزمة محمّلة على الجهاز ده.' : (missing.length ? '<br>ناقص: ' + esc(missing.join(' · ')) : '')) +
       '<br>الملفات بتتحفظ على الجهاز بس ومش بتترفع على أي موقع.</div>' +
       '<button class="btn btn-primary" type="button" data-ad="imp" style="width:100%;margin-top:8px">تحميل قاعدة البيانات</button>' +
       '<input type="file" id="adFile" class="hide" accept=".json,application/json" multiple></div>';
