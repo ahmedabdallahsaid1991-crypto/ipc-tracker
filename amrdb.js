@@ -61,9 +61,17 @@ window.IPCAmrDb = (function () {
   function drName(id) { var d = drug(id); return d ? d.name_ar : id; }
   function empiricOf(id) { return data.empiric.filter(function (e) { return e.disease === id; }); }
   function tierOf(d) {
-    var t = d && d.tier;
+    var t = d && d.hospital_tier;
     if (t && t.v) return t.v;
+    var o = d && d.tier;
+    if (o && o.v) return o.v;
     return 'غير محدد';
+  }
+  var TIERCLS = { 'الإتاحة': 't-a', 'الحرص': 't-b', 'التقييد': 't-c' };
+  function tierChip(d) {
+    var v = tierOf(d);
+    var cls = TIERCLS[v] || 't-d';
+    return '<span class="ad-tier ' + cls + '">التصريح: ' + esc(v) + '</span>';
   }
 
   /* ---------- شيب المصدر ---------- */
@@ -194,6 +202,13 @@ window.IPCAmrDb = (function () {
       '.ad-drug small{display:block;font-size:11.5px;color:#3c4c55;margin-top:2px;line-height:1.7}',
       '.ad-drug .ad-srcs{margin-top:4px}',
       '.ad-tier{display:inline-block;font-size:10px;font-weight:800;border-radius:6px;padding:1px 6px;background:#f1f3f4;color:#5a6a73;margin-top:4px}',
+      '.ad-tier.t-a{background:#e6f4ec;color:#186b34}',
+      '.ad-tier.t-b{background:#fff4e2;color:#8a4b00}',
+      '.ad-tier.t-c{background:#fdecec;color:#a3282a}',
+      '.ad-tier.t-d{background:#f1f3f4;color:#5a6a73}',
+      '.ad-conf{background:#fffaf0;border:1px solid #f0dcae;border-radius:11px;padding:9px 10px;margin-top:8px}',
+      '.ad-conf u{display:block;font-size:11px;font-weight:800;color:#8a5a00;text-decoration:none;margin-bottom:4px}',
+      '.ad-conf .ad-v{font-size:12.5px;font-weight:800;color:#6b4400}',
       '.ad-back{background:none;border:0;font-family:inherit;font-size:13px;font-weight:800;color:#0e7c72;padding:8px 0;min-height:48px}',
       '.ad-note{font-size:11.5px;line-height:1.8;color:#5a6a73;background:#f6f8f9;border-radius:11px;padding:10px 11px;margin-top:8px}',
       '.ad-warn{font-size:11.5px;font-weight:800;line-height:1.85;color:#8a4b00;background:#fff4e2;border:1px solid #f0cf9e;border-radius:11px;padding:10px 11px;margin-bottom:8px}',
@@ -254,7 +269,7 @@ window.IPCAmrDb = (function () {
     }
     if (r.dr.length) {
       h += '<div class="card"><div class="rn-bh">مضادات <small style="font-weight:800;color:#0e7c72">' + arN(r.dr.length) + '</small></div>' +
-        r.dr.map(function (x) { return row('dr', x.id, x.name_ar, (x.class && x.class.v ? x.class.v + ' · ' : '') + (x.inn || '') + ' · AWaRe ' + (x.aware && x.aware.v ? x.aware.v : '—')); }).join('') + '</div>';
+        r.dr.map(function (x) { return row('dr', x.id, x.name_ar, (x.class && x.class.v ? x.class.v + ' · ' : '') + (x.inn || '') + ' · AWaRe ' + (x.aware && x.aware.v ? x.aware.v : '—') + ' · ' + tierOf(x)); }).join('') + '</div>';
     }
     if (r.p.length) {
       h += '<div class="card"><div class="rn-bh">ميكروبات <small style="font-weight:800;color:#0e7c72">' + arN(r.p.length) + '</small></div>' +
@@ -307,7 +322,7 @@ window.IPCAmrDb = (function () {
             var dd = drug(it.drug);
             out += '<button class="ad-drug" type="button" data-ad-open="dr|' + esc(it.drug) + '"><b>' + esc(dd ? dd.name_ar : it.drug) + '</b>' +
               (it.dose ? '<small>' + esc(it.dose) + '</small>' : '') +
-              '<span class="ad-tier">التصريح: ' + esc(tierOf(dd)) + '</span>' +
+              tierChip(dd) +
               (it.dose_src ? '<div class="ad-srcs">' + it.dose_src.map(function (s0) {
                 var lab = (s0.s || '') + (s0.loc ? ' · ' + String(s0.loc).slice(0, 24) : '');
                 return '<span class="ad-src' + (s0.intl ? ' intl' : '') + '" data-ad-src="' + esc(encodeURIComponent(JSON.stringify(s0))) + '">' + esc(lab) + '</span>';
@@ -338,8 +353,14 @@ window.IPCAmrDb = (function () {
       '<div class="rn-hint">' + esc(x.inn || '') + (x.class && x.class.v ? ' · ' + esc(x.class.v) : '') + '</div>' +
       '<div style="margin-top:8px"><span class="ad-aware ' + esc(aw) + '">WHO AWaRe 2025: ' + esc(aw || '—') + '</span></div>' +
       (x.aware && x.aware.src ? srcRow(x.aware.src) : '') +
-      '<div class="ad-f"><u>مستوى التصريح</u><div class="ad-v">' + esc(tierOf(x)) + '</div>' +
-      (x.tier && x.tier.note ? '<div class="rn-hint" style="margin-top:3px">' + esc(x.tier.note) + '</div>' : '') + '</div>' +
+      '<div class="ad-f"><u>مستوى التصريح (سياسة المستشفى)</u><div class="ad-v">' + tierChip(x) + '</div>' +
+      (x.hospital_tier && x.hospital_tier.brand_note ? '<div class="rn-hint" style="margin-top:3px">' + esc(x.hospital_tier.brand_note) + '</div>' : '') +
+      (x.hospital_tier ? srcRow(x.hospital_tier.src) : '') +
+      (!x.hospital_tier && x.tier && x.tier.note ? '<div class="rn-hint" style="margin-top:3px">' + esc(x.tier.note) + '</div>' : '') + '</div>' +
+      (x.aware_vs_hospital ? '<div class="ad-conf"><u>السياسة وAWaRe مش متفقين — الاتنين معروضين زي ما هما</u>' +
+        '<div class="ad-v">' + esc(x.aware_vs_hospital.v || '') + '</div>' +
+        '<div class="ad-srcs" style="margin-top:6px">' + tierChip(x) + ' <span class="ad-aware ' + esc(aw) + '">WHO AWaRe 2025: ' + esc(aw || '—') + '</span></div>' +
+        srcRow(x.aware_vs_hospital.src) + '</div>' : '') +
       field(x.class, 'المجموعة') + '</div>';
 
     var sp = (x.spectrum && x.spectrum.v) || [];
