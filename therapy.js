@@ -1,19 +1,22 @@
-/* IPC tracker — «دليل العلاج بالمضادات».
+/* IPC tracker — «دليل العلاج بالمضادات» + «الأنتيبيوجرام المحلي».
    البيانات طبية: مش بتتحط في الريبو العام. بتتحمّل على الجهاز من ملف JSON (أعضاء فقط).
    النصوص بتتعرض زي ما جت — مفيش إعادة صياغة.
-   الشكل: {generated, status, guide, disclaimer, sources:{key:{code,kind,title,publisher,year,url,short}},
-           categories:[{id,t}], items:[{id,cat,group,group_id,name,line,setting,tier,evidence,refs[],
-           empiric[],allergy[],dose[],step[],notes}]} */
+   بيقبل ملف السكيما الرسمي زي ما هو: {schema_version, title_ar, generated, status,
+     sources:{S1:{...}}, local_antibiogram:{...}, groups:[{group_id,name_ar,rows:[...]}]}
+   وبيقبل كمان الشكل الجاهز القديم {categories, items}. */
 window.IPCTherapy = (function () {
   'use strict';
 
-  var CATS = [
-    { id: 'resp', t: 'تنفسي' }, { id: 'urine', t: 'بول' }, { id: 'skin', t: 'جلد' },
-    { id: 'abd', t: 'بطن' }, { id: 'blood', t: 'دم / إنتان' }, { id: 'surg', t: 'وقاية جراحية' },
-    { id: 'cns', t: 'عصبي' }, { id: 'bone', t: 'عظم ومفاصل' }, { id: 'dental', t: 'فم وأسنان' },
-    { id: 'cdiff', t: 'C. diff' }, { id: 'fungal', t: 'فطريات' }, { id: 'mdro', t: 'MDRO' },
-    { id: 'ams', t: 'قواعد AMS' }
-  ];
+  /* اسم المجموعة في الشرائح (اختصار للعرض بس) — الاسم الكامل جاي من الملف */
+  var SHORT = {
+    RESP: 'تنفسي', UTI: 'بول', SSTI: 'جلد', PROPH: 'وقاية جراحية', IAB: 'بطن',
+    BSI: 'دم / إنتان', CNS: 'عصبي', BONE: 'عظم ومفاصل', DENT: 'فم وأسنان',
+    CDIFF: 'C. diff', FUNG: 'فطريات', MDRO: 'MDRO', AMS: 'قواعد AMS'
+  };
+  var CATID = {
+    RESP: 'resp', UTI: 'urine', SSTI: 'skin', PROPH: 'surg', IAB: 'abd', BSI: 'blood',
+    CNS: 'cns', BONE: 'bone', DENT: 'dental', CDIFF: 'cdiff', FUNG: 'fungal', MDRO: 'mdro', AMS: 'ams'
+  };
   var SECTIONS = [
     { k: 'empiric', t: 'العلاج التجريبي الأول' },
     { k: 'allergy', t: 'البديل في الحساسية' },
@@ -22,53 +25,110 @@ window.IPCTherapy = (function () {
   ];
 
   var data = null;
-  var st = { q: '', cat: '', id: null, open: {}, msg: '' };
+  var st = { q: '', cat: '', id: null, view: 'list', open: {}, msg: '' };
 
   function $(id) { return document.getElementById(id); }
   function arN(n) { return String(n).replace(/[0-9]/g, function (d2) { return '٠١٢٣٤٥٦٧٨٩'[+d2]; }); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
   function toast(m) { try { if (window.toast) window.toast(m); } catch (e) {} }
+  function num(v) { return (v === null || v === undefined || v === '') ? '—' : arN(v); }
+
+  /* ============ تحويل ملف السكيما الرسمي لشكل العرض ============ */
+  function normSources(src) {
+    var out = {};
+    Object.keys(src || {}).forEach(function (k) {
+      var s = src[k] || {};
+      out[k] = {
+        code: s.code || k, kind: s.kind || '',
+        title: s.title_ar || s.title_en || '', publisher: s.publisher || '',
+        year: s.year || '', url: s.url || '', short: s.code || k
+      };
+    });
+    return out;
+  }
+  function normAb(ab) {
+    if (!ab || !Array.isArray(ab.organisms)) return null;
+    return {
+      source: ab.source || '', collected: ab.collected || '',
+      period: (ab.period && ab.period.from) ? (ab.period.from + ' → ' + (ab.period.to || '')) : '',
+      quality: ab.data_quality_ar || '',
+      rules: Array.isArray(ab.display_rules) ? ab.display_rules : [],
+      signals: Array.isArray(ab.key_signals_ar) ? ab.key_signals_ar : [],
+      organisms: ab.organisms.map(function (o) {
+        return {
+          name: o.name || '', isolates: (o.isolates == null ? null : o.isolates),
+          period: o.period || '',
+          drugs: (o.drugs || []).map(function (d2) {
+            return { drug: d2.drug || '', s: d2.s, i: d2.i, r: d2.r, n: d2.n, flag: d2.flag || null };
+          })
+        };
+      })
+    };
+  }
+  function normalize(j) {
+    if (!j || typeof j !== 'object') return null;
+    /* الشكل الجاهز القديم */
+    if (Array.isArray(j.items) && j.items.length) {
+      return {
+        schema: j.schema_version || '', generated: j.generated || '', status: j.status || '',
+        title: j.title_ar || '', disclaimer: j.disclaimer || '',
+        categories: Array.isArray(j.categories) && j.categories.length ? j.categories : null,
+        sources: j.sources || {}, items: j.items, ab: normAb(j.local_antibiogram)
+      };
+    }
+    /* السكيما الرسمية */
+    if (!Array.isArray(j.groups) || !j.groups.length) return null;
+    var cats = [], seen = {}, items = [];
+    j.groups.forEach(function (g) {
+      var gid = String(g.group_id || '').toUpperCase();
+      var cid = CATID[gid] || gid.toLowerCase();
+      if (!seen[cid]) { seen[cid] = 1; cats.push({ id: cid, t: SHORT[gid] || g.name_ar || gid }); }
+      (g.rows || []).forEach(function (r) {
+        var emp = [], alg = [], dos = [], stp = [];
+        if (r.first_line_ar) emp.push({ t: r.first_line_ar });
+        if (r.allergy_alt_ar) alg.push({ t: r.allergy_alt_ar });
+        if (r.duration_ar) dos.push({ t: r.duration_ar });
+        if (r.escalate_ar) stp.push({ t: 'تصعيد: ' + r.escalate_ar });
+        if (r.deescalate_ar) stp.push({ t: 'تنزيل: ' + r.deescalate_ar });
+        items.push({
+          id: r.id || '', cat: cid, name: r.indication_ar || '', line: r.setting_ar || '',
+          group: g.name_ar || '', group_id: gid, setting: r.setting_ar || '',
+          tier: r.hospital_tier || '', evidence: r.evidence || '', refs: r.refs || [],
+          empiric: emp, allergy: alg, dose: dos, step: stp, notes: r.notes_ar || ''
+        });
+      });
+    });
+    return {
+      schema: j.schema_version || '', generated: j.generated || '', status: j.status || '',
+      title: j.title_ar || '', disclaimer: j.disclaimer || '',
+      categories: cats, sources: normSources(j.sources), items: items, ab: normAb(j.local_antibiogram)
+    };
+  }
 
   function load() {
     var d = null;
     try { d = IPCStore.getBlob ? IPCStore.getBlob('therapy') : null; } catch (e) { d = null; }
-    data = (d && Array.isArray(d.items)) ? d : null;
+    data = (d && Array.isArray(d.items) && d.items.length) ? d : null;
   }
   function save(d) { try { if (IPCStore.setBlob) IPCStore.setBlob('therapy', d); } catch (e) {} }
 
-  /* استيراد ملف الدليل زي ما هو. التحميل الجديد بيستبدل القديم بالكامل (تحديث سهل). */
+  /* استيراد ملف الدليل زي ما هو. التحميل الجديد بيستبدل القديم بالكامل. */
   function setGuide(j) {
-    if (!j || !Array.isArray(j.items) || !j.items.length) return 0;
-    var g = {
-      generated: j.generated || '',
-      status: j.status || '',
-      guide: j.guide || '',
-      disclaimer: j.disclaimer || '',
-      categories: Array.isArray(j.categories) && j.categories.length ? j.categories : CATS,
-      sources: j.sources || {},
-      items: j.items.map(function (x) {
-        return {
-          id: x.id || x.name || '', cat: x.cat || '', name: x.name || '', line: x.line || '',
-          group: x.group || '', group_id: x.group_id || x.cat || '', setting: x.setting || '',
-          tier: x.tier || '', evidence: x.evidence || '', refs: x.refs || [],
-          empiric: x.empiric || [], allergy: x.allergy || [], dose: x.dose || [], step: x.step || [],
-          notes: x.notes || ''
-        };
-      })
-    };
+    var g = normalize(j);
+    if (!g || !g.items.length) return 0;
     save(g);
     data = g;
     return g.items.length;
   }
 
   function cats() {
-    var list = (data && data.categories && data.categories.length) ? data.categories : CATS;
+    var list = (data && data.categories && data.categories.length) ? data.categories : [];
     var used = {};
     ((data && data.items) || []).forEach(function (x) { if (x.cat) used[x.cat] = 1; });
     return list.filter(function (c) { return used[c.id]; });
   }
   function catName(id) {
-    var list = (data && data.categories && data.categories.length) ? data.categories : CATS;
+    var list = (data && data.categories) || [];
     for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i].t;
     return id || '';
   }
@@ -85,10 +145,17 @@ window.IPCTherapy = (function () {
     (x.refs || []).forEach(function (r) { bits.push(String(r)); });
     return bits.join(' ').toLowerCase();
   }
+  function hasSrc(x) { return !!(x && x.refs && x.refs.length); }
+  function noSrc() {
+    var n = 0;
+    ((data && data.items) || []).forEach(function (x) { if (!hasSrc(x)) n++; });
+    return n;
+  }
   function filtered() {
     var arr = (data && data.items) || [];
     var q = String(st.q || '').trim().toLowerCase();
     return arr.filter(function (x) {
+      if (!hasSrc(x)) return false;          /* مفيش بند يظهر من غير شيب مصدر */
       if (st.cat && x.cat !== st.cat) return false;
       if (!q) return true;
       return textOf(x).indexOf(q) >= 0;
@@ -119,22 +186,23 @@ window.IPCTherapy = (function () {
     return '<div class="th-refs">' + list.map(function (raw) {
       var p = splitRef(raw), s0 = src[p.code] || null;
       var intl = !!(s0 && /دولي/.test(s0.kind || ''));
-      var label = (s0 && s0.short) ? s0.short : p.code;
-      var sec = p.sec ? (p.sec.length > 40 ? p.sec.slice(0, 40) + '…' : p.sec) : '';
+      var label = p.code + (s0 && s0.year ? ' · ' + s0.year : '');
+      var sec = p.sec ? (p.sec.length > 26 ? p.sec.slice(0, 26) + '…' : p.sec) : '';
       var txt = esc(label) + (sec ? ' · ' + esc(sec) : '');
       var ttl = esc(((s0 && s0.title) || p.code) + (s0 && s0.year ? ' (' + s0.year + ')' : ''));
       if (s0 && s0.url) return '<a class="th-src' + (intl ? ' intl' : '') + '" href="' + esc(s0.url) + '" target="_blank" rel="noopener" title="' + ttl + '">' + txt + '</a>';
       return '<span class="th-src' + (intl ? ' intl' : '') + '" title="' + ttl + '">' + txt + '</span>';
     }).join('') + '</div>';
   }
+  /* شارة السند: مصري = أخضر، سند دولي = رمادي. لو الاتنين موجودين تظهر شارتين. */
   function evBadge(ev) {
     var s = String(ev || '');
     if (!s) return '';
-    var eg = /^مصري/.test(s), intl = /سند دولي/.test(s);
-    if (eg && intl) return '<span class="th-ev both">مصري + سند دولي</span>';
-    if (eg) return '<span class="th-ev">مصري</span>';
-    if (intl) return '<span class="th-ev intl">سند دولي</span>';
-    return '';
+    var eg = /مصري/.test(s), intl = /سند دولي/.test(s);
+    var h = '';
+    if (eg) h += '<span class="th-ev">مصري</span> ';
+    if (intl) h += '<span class="th-ev intl">سند دولي</span>';
+    return h;
   }
   function sourcesCard(it) {
     var src = sourcesMap(), used = {};
@@ -144,13 +212,29 @@ window.IPCTherapy = (function () {
     var h = '<div class="card"><div class="rn-bh">المصادر</div>';
     keys.forEach(function (k) {
       var s0 = src[k], intl = /دولي/.test(s0.kind || '');
-      h += '<div class="th-srow"><b>' + esc(s0.short || k) + '</b> <span class="th-src' + (intl ? ' intl' : '') + '">' + esc(s0.kind || '') + '</span>' +
+      h += '<div class="th-srow"><b>' + esc(k) + '</b> <span class="th-src' + (intl ? ' intl' : '') + '">' + esc(s0.kind || '') + '</span>' +
         '<div class="th-st">' + esc(s0.title || '') + (s0.publisher ? ' — ' + esc(s0.publisher) : '') + (s0.year ? ' (' + esc(s0.year) + ')' : '') + '</div>' +
         (s0.url ? '<div class="th-su"><a href="' + esc(s0.url) + '" target="_blank" rel="noopener">' + esc(s0.url) + '</a></div>' : '') +
         '</div>';
     });
     h += '</div>';
     return h;
+  }
+  /* شيب مصدر جنب كل حقل — من مراجع البند نفسه (الملف الحالي بيربط المصدر بالبند، مش بالسطر) */
+  function fieldSrc(x) {
+    var src = sourcesMap(), list = (x && x.refs) || [];
+    if (!list.length) return '';
+    var seen = {}, out = [];
+    list.forEach(function (raw) {
+      var p = splitRef(raw), s0 = src[p.code] || null;
+      if (!s0 || seen[p.code]) return;
+      seen[p.code] = 1;
+      var intl = /دولي/.test(s0.kind || '');
+      var lab = p.code + (s0.year ? ' · ' + s0.year : '');
+      out.push('<span class="th-src' + (intl ? ' intl' : '') + '" data-th-src="' + esc(p.code) + '" title="' + esc(s0.title || p.code) + '">' + esc(lab) + '</span>');
+    });
+    if (!out.length) return '';
+    return '<div class="th-fsrc">المصدر: ' + out.join(' ') + '</div>';
   }
   function bullets(list) {
     if (!list || !list.length) return '<div class="th-none">—</div>';
@@ -185,7 +269,6 @@ window.IPCTherapy = (function () {
       '.th-set{display:inline-block;font-size:10.5px;font-weight:800;color:#0b6b5f;background:#e6f4f1;border-radius:7px;padding:2px 7px;margin-inline-start:5px}',
       '.th-ev{display:inline-block;font-size:10.5px;font-weight:800;border-radius:7px;padding:2px 8px;background:#e3f2e7;color:#186b34}',
       '.th-ev.intl{background:#eef0f2;color:#4b5563}',
-      '.th-ev.both{background:#e3f2e7;color:#186b34}',
       '.th-b{display:flex;flex-wrap:wrap;gap:6px;align-items:baseline;padding:7px 0;border-top:1px solid #eef2f4;font-size:13px;line-height:1.8}',
       '.th-b:first-child{border-top:0}',
       '.th-t{flex:1 1 100%;color:var(--ink);overflow-wrap:anywhere}',
@@ -200,7 +283,36 @@ window.IPCTherapy = (function () {
       '.th-su a{color:#2b5f86}',
       '.th-note{font-size:11.5px;line-height:1.8;color:#5a6a73;background:#f6f8f9;border-radius:11px;padding:10px 11px;margin-top:10px}',
       '.th-draft{font-size:11.5px;font-weight:800;line-height:1.7;color:#8a5a00;background:#fff7e6;border:1px solid #f0dcae;border-radius:11px;padding:9px 11px;margin-bottom:8px}',
-      '.th-line{font-size:11.5px;color:#4a5b64;margin-top:6px}'
+      '.th-line{font-size:11.5px;color:#4a5b64;margin-top:6px}',
+      '.th-fsrc{display:flex;flex-wrap:wrap;gap:5px;align-items:center;font-size:10.5px;color:#6b7a83;margin-top:8px;padding-top:7px;border-top:1px dashed #e6ebee}',
+      '.th-fsrc .th-src{cursor:pointer}',
+      /* الأنتيبيوجرام المحلي */
+      '.th-abcard{display:flex;gap:10px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px;margin-bottom:9px}',
+      '.th-abcard .th-r1 b{font-size:13.5px}',
+      '.th-warn{font-size:11.5px;line-height:1.85;font-weight:800;color:#8a4b00;background:#fff4e2;border:1px solid #f0cf9e;border-radius:11px;padding:10px 11px;margin-bottom:9px}',
+      '.th-abg{margin-bottom:8px}',
+      '.th-abg>summary{cursor:pointer;min-height:48px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;font-weight:800;color:var(--teal-d);padding:10px 2px}',
+      '.th-abg>summary small{font-size:10.5px;font-weight:800;color:#5a6a73;background:#f1f3f4;border-radius:99px;padding:2px 8px;white-space:nowrap}',
+      '.th-abp{font-size:10.5px;color:var(--muted);margin:-2px 0 8px}',
+      '.th-d{border:1px solid var(--line);border-radius:11px;padding:9px 10px;margin-bottom:7px;background:#fff}',
+      '.th-dn{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12.5px;font-weight:800;color:var(--ink);margin-bottom:6px}',
+      '.th-flag{font-size:10px;font-weight:800;border-radius:6px;padding:1px 6px}',
+      '.th-d.intr{border:1px dashed #9aa6ad;background:repeating-linear-gradient(135deg,#f7f8f9,#f7f8f9 6px,#eef0f2 6px,#eef0f2 12px)}',
+      '.th-d.intr .th-flag{background:#dfe3e6;color:#455058}',
+      '.th-d.lown{border-inline-start:4px solid #e0a53a;background:#fffdf6}',
+      '.th-d.lown .th-flag{background:#fbeccd;color:#8a5a00}',
+      '.th-dv{display:flex;gap:6px}',
+      '.th-c{flex:1;text-align:center;border-radius:8px;padding:5px 2px;background:#f6f8f9}',
+      '.th-c u{display:block;font-size:9.5px;font-weight:800;color:#6b7a83;text-decoration:none;margin-bottom:2px}',
+      '.th-c b{display:block;font-size:13px;font-weight:800}',
+      '.th-c i{display:block;font-size:9px;font-style:normal;color:#7a8a93;margin-top:1px}',
+      '.th-c.s b{color:#186b34}.th-c.i b{color:#8a5a00}.th-c.r b{color:#a3282a}',
+      '.th-d.intr .th-c b{color:#4b5563}',
+      '.th-intr{font-size:11.5px;font-weight:800;color:#4b5563}',
+      '.th-abempty{font-size:12.5px;font-weight:800;color:#5a6a73;background:#f6f8f9;border-radius:10px;padding:12px;text-align:center}',
+      '.th-rules{font-size:11px;line-height:1.8;color:#4a5b64}',
+      '.th-rules div{padding:5px 0;border-top:1px solid #eef2f4}',
+      '.th-rules div:first-child{border-top:0}'
     ].join('');
     document.head.appendChild(s);
   }
@@ -217,6 +329,15 @@ window.IPCTherapy = (function () {
       '<input type="file" id="thFile" class="hide" accept=".json,application/json"></div>';
   }
 
+  function abCard() {
+    var ab = data && data.ab;
+    if (!ab) return '';
+    var nOrg = ab.organisms.length;
+    return '<div class="card th-abcard"><div class="th-r1"><b>الأنتيبيوجرام المحلي</b>' +
+      '<small>' + esc(ab.source || '') + (nOrg ? ' · ' + arN(nOrg) + ' ميكروب' : '') + (ab.period ? ' · <bdi dir="ltr">' + esc(ab.period) + '</bdi>' : '') + '</small></div>' +
+      '<button class="pl-btn" type="button" data-th-ab>عرض</button></div>';
+  }
+
   function listView() {
     var arr = filtered(), all = (data && data.items) || [];
     var searching = !!String(st.q || '').trim();
@@ -225,6 +346,10 @@ window.IPCTherapy = (function () {
       '<div class="fld" style="margin-top:8px"><input class="th-in" data-th-q value="' + esc(st.q) + '" placeholder="ابحث باسم المرض أو المضاد…" autocomplete="off"></div>' +
       '<div class="th-cats"><button type="button" data-th-cat="" class="' + (st.cat ? '' : 'on') + '">الكل</button>' +
       cats().map(function (c) { return '<button type="button" data-th-cat="' + esc(c.id) + '" class="' + (st.cat === c.id ? 'on' : '') + '">' + esc(c.t) + '</button>'; }).join('') + '</div></div>';
+    if (!searching && !st.cat) h += abCard();
+    if (!searching && !st.cat) h += '<div class="card th-abcard"><div class="th-r1"><b>المصادر</b><small>' + arN(Object.keys(sourcesMap()).length) + ' مستند + الأنتيبيوجرام المحلي</small></div><button class="pl-btn" type="button" data-th-srcs>عرض</button></div>';
+    var hidden = noSrc();
+    if (hidden) h += '<div class="card"><div class="rn-hint">' + arN(hidden) + ' بند مخفي لأن مفيش مصدر مربوط بيه.</div></div>';
     if (!arr.length) {
       h += '<div class="card"><div class="rn-hint">مفيش نتايج للبحث ده.</div></div>';
       return h;
@@ -255,12 +380,92 @@ window.IPCTherapy = (function () {
     SECTIONS.forEach(function (s) {
       var list = x[s.k] || [];
       if (!list.length) return;
-      h += '<div class="card"><div class="rn-bh">' + esc(s.t) + '</div>' + bullets(list) + '</div>';
+      h += '<div class="card"><div class="rn-bh">' + esc(s.t) + '</div>' + bullets(list) + fieldSrc(x) + '</div>';
     });
     if (x.notes) h += '<div class="card"><div class="th-note">' + esc(x.notes) + '</div></div>';
     if (x.evidence) h += '<div class="card"><div class="th-note"><b>السند:</b> ' + esc(x.evidence) + '</div></div>';
     h += sourcesCard(x);
     if (data && data.disclaimer) h += '<div class="card"><div class="th-note">' + esc(data.disclaimer) + '</div></div>';
+    return h;
+  }
+
+  /* ---------- صفحة المصادر ---------- */
+  function sourcesPage() {
+    var src = sourcesMap(), keys = Object.keys(src);
+    var eg = keys.filter(function (k) { return !/دولي/.test(src[k].kind || ''); });
+    var intl = keys.filter(function (k) { return /دولي/.test(src[k].kind || ''); });
+    function block(list, t) {
+      if (!list.length) return '';
+      var h = '<div class="card"><div class="rn-bh">' + t + '</div>';
+      list.forEach(function (k) {
+        var s0 = src[k], isIntl = /دولي/.test(s0.kind || '');
+        h += '<div class="th-srow"><b>' + esc(k) + '</b> <span class="th-src' + (isIntl ? ' intl' : '') + '">' + esc(s0.kind || '') + '</span>' +
+          '<div class="th-st">' + esc(s0.title || '') + (s0.publisher ? ' — ' + esc(s0.publisher) : '') + (s0.year ? ' (' + esc(s0.year) + ')' : '') + '</div>' +
+          (s0.url ? '<div class="th-su"><a href="' + esc(s0.url) + '" target="_blank" rel="noopener">' + esc(s0.url) + '</a></div>' : '<div class="th-su">مفيش لينك في الملف</div>') +
+          '</div>';
+      });
+      return h + '</div>';
+    }
+    var h = '<button class="back" type="button" data-th-back style="padding:6px 0">→ رجوع</button>' +
+      '<div class="card"><div class="rn-bh">المصادر</div><div class="rn-hint">كل المستندات اللي اتبنى عليها الدليل، وكل بند مربوط بمصدره.</div></div>';
+    var ab = data && data.ab;
+    if (ab) {
+      h += '<div class="card"><div class="rn-bh">الأنتيبيوجرام المحلي</div><div class="th-srow">' +
+        '<div class="th-st">' + esc(ab.source || '') + (ab.period ? '<br>الفترة: <bdi dir="ltr">' + esc(ab.period) + '</bdi>' : '') + (ab.collected ? '<br>' + esc(ab.collected) : '') + '</div></div></div>';
+    }
+    h += block(eg, 'مصري');
+    h += block(intl, 'سند دولي');
+    return h;
+  }
+
+  /* ---------- شاشة الأنتيبيوجرام المحلي ---------- */
+  function cell(cls, label, val, n) {
+    return '<div class="th-c ' + cls + '"><u>' + label + '</u><b>' + num(val) + '٪</b><i>n=' + num(n) + '</i></div>';
+  }
+  function abDrug(d2) {
+    var flag = String(d2.flag || '');
+    if (flag === 'intrinsic') {
+      /* مقاومة داخلية: ممنوع تُقرأ كنسبة نتيجة — مفيش أرقام هنا */
+      return '<div class="th-d intr"><div class="th-dn"><span>' + esc(d2.drug) + '</span>' +
+        '<span class="th-flag">مقاومة داخلية</span></div>' +
+        '<div class="th-intr">مقاومة داخلية للميكروب — مش نتيجة حساسية، ومش بتتحسب في الجدول.</div></div>';
+    }
+    var cls = (flag === 'low_n' ? ' lown' : '');
+    var lab = (flag === 'low_n' ? '<span class="th-flag">n أقل من ٥</span>' : '');
+    return '<div class="th-d' + cls + '"><div class="th-dn"><span>' + esc(d2.drug) + '</span>' + lab + '</div>' +
+      '<div class="th-dv">' + cell('s', 'حساس', d2.s, d2.n) + cell('i', 'I (المعمل)', d2.i, d2.n) + cell('r', 'مقاوم', d2.r, d2.n) + '</div></div>';
+  }
+  function abView() {
+    var ab = data && data.ab;
+    if (!ab) return '<div class="card"><div class="rn-hint">مفيش أنتيبيوجرام محلي في الملف.</div></div>';
+    var h = '<button class="back" type="button" data-th-back style="padding:6px 0">→ رجوع</button>' +
+      '<div class="card"><div class="rn-bh">الأنتيبيوجرام المحلي</div>' +
+      '<div class="rn-hint">' + esc(ab.source || '') + (ab.period ? '<br>الفترة: <bdi dir="ltr">' + esc(ab.period) + '</bdi>' : '') +
+      (ab.collected ? '<br>' + esc(ab.collected) : '') + '</div></div>';
+    if (ab.quality) h += '<div class="th-warn">⚠ ' + esc(ab.quality) + '</div>';
+    if (ab.signals.length) {
+      h += '<div class="card"><div class="rn-bh">أهم الإشارات</div>' +
+        ab.signals.map(function (s) { return '<div class="th-b"><span class="th-t">' + esc(s) + '</span></div>'; }).join('') + '</div>';
+    }
+    h += '<div class="card"><div class="rn-hint">المضاد اللي مش موجود في صف الميكروب = المعمل ما فحصهوش (مش معناها حساس). عمود I هو قراءة المعمل (Moderately sensitive) ومش بالضرورة Intermediate.</div></div>';
+    ab.organisms.forEach(function (o) {
+      var iso = (o.isolates == null) ? '—' : arN(o.isolates);
+      var hh = '<details class="card th-abg"><summary><span>' + esc(o.name) + '</span><small>' +
+        (o.isolates ? (iso + ' عزلة') : 'مفيش بيانات') + '</small></summary>' +
+        (o.period ? '<div class="th-abp">الفترة: <bdi dir="ltr">' + esc(o.period) + '</bdi></div>' : '');
+      if (!o.isolates || !o.drugs.length) {
+        hh += '<div class="th-abempty">مفيش بيانات محلية</div>';
+      } else {
+        if (/MRSA/i.test(o.name)) hh += '<div class="th-abp">صف فرعي داخل S. aureus — مش بيتجمع معاه.</div>';
+        hh += o.drugs.map(abDrug).join('');
+      }
+      hh += '</details>';
+      h += hh;
+    });
+    if (ab.rules.length) {
+      h += '<div class="card"><div class="rn-bh">قواعد العرض</div><div class="th-rules">' +
+        ab.rules.map(function (r) { return '<div>' + esc(r) + '</div>'; }).join('') + '</div></div>';
+    }
     return h;
   }
 
@@ -272,7 +477,7 @@ window.IPCTherapy = (function () {
     if (!data) h = importCard();
     else {
       h = draftBanner();
-      h += st.id ? detailView() : listView();
+      h += st.view === 'ab' ? abView() : (st.view === 'srcs' ? sourcesPage() : (st.id ? detailView() : listView()));
     }
     if (st.msg) h = '<div class="pl-note" style="margin-bottom:8px">' + esc(st.msg) + '</div>' + h;
     root.innerHTML = h;
@@ -283,11 +488,22 @@ window.IPCTherapy = (function () {
     if (!root || root.__th) return;
     root.__th = 1;
     root.addEventListener('click', function (e) {
-      var t = e.target.closest('[data-th],[data-th-cat],[data-th-open],[data-th-back]');
+      var t = e.target.closest('[data-th],[data-th-cat],[data-th-open],[data-th-back],[data-th-ab],[data-th-srcs],[data-th-src]');
       if (!t) return;
+      if (t.hasAttribute('data-th-src')) {
+        var k = t.getAttribute('data-th-src'), s0 = sourcesMap()[k];
+        if (s0) {
+          var msg = (s0.title || k) + (s0.publisher ? ' — ' + s0.publisher : '') + (s0.year ? ' (' + s0.year + ')' : '');
+          if (s0.url) { try { window.open(s0.url, '_blank', 'noopener'); } catch (er) {} toast(msg); }
+          else toast(msg);
+        }
+        return;
+      }
+      if (t.hasAttribute('data-th-srcs')) { st.view = 'srcs'; st.id = null; render(); window.scrollTo(0, 0); return; }
       if (t.hasAttribute('data-th-cat')) { st.cat = t.getAttribute('data-th-cat') || ''; render(); return; }
-      if (t.hasAttribute('data-th-open')) { st.id = t.getAttribute('data-th-open'); render(); window.scrollTo(0, 0); return; }
-      if (t.hasAttribute('data-th-back')) { st.id = null; render(); window.scrollTo(0, 0); return; }
+      if (t.hasAttribute('data-th-ab')) { st.view = 'ab'; st.id = null; render(); window.scrollTo(0, 0); return; }
+      if (t.hasAttribute('data-th-open')) { st.id = t.getAttribute('data-th-open'); st.view = 'item'; render(); window.scrollTo(0, 0); return; }
+      if (t.hasAttribute('data-th-back')) { st.id = null; st.view = 'list'; render(); window.scrollTo(0, 0); return; }
       if (t.getAttribute('data-th') === 'imp') { var f = $('thFile'); if (f) f.click(); return; }
     });
     root.addEventListener('input', function (e) {
@@ -296,8 +512,8 @@ window.IPCTherapy = (function () {
       }
     });
     root.addEventListener('toggle', function (e) {
-      var d = e.target;
-      if (d && d.hasAttribute && d.hasAttribute('data-th-grp')) st.open[d.getAttribute('data-th-grp')] = !!d.open;
+      var d2 = e.target;
+      if (d2 && d2.hasAttribute && d2.hasAttribute('data-th-grp')) st.open[d2.getAttribute('data-th-grp')] = !!d2.open;
     }, true);
     root.addEventListener('change', function (e) {
       if (!e.target || e.target.id !== 'thFile') return;
@@ -310,7 +526,7 @@ window.IPCTherapy = (function () {
         if (!j) { toast('الملف مش JSON صالح'); return; }
         var n = setGuide(j);
         if (!n) { toast('مفيش بنود في الملف'); return; }
-        st.id = null; render();
+        st.id = null; st.view = 'list'; render();
         toast('اتحمّل الدليل: ' + n + ' بند');
       };
       fr.readAsText(file);
@@ -319,9 +535,9 @@ window.IPCTherapy = (function () {
 
   function open() {
     load(); bind();
-    st.q = ''; st.cat = ''; st.id = null; st.open = {}; st.msg = '';
+    st.q = ''; st.cat = ''; st.id = null; st.view = 'list'; st.open = {}; st.msg = '';
     render();
   }
 
-  return { open: open, setGuide: setGuide, count: function () { load(); return (data && data.items.length) || 0; } };
+  return { open: open, setGuide: setGuide, count: function () { load(); return (data && data.items.length) || 0; }, abCount: function () { load(); return (data && data.ab && data.ab.organisms.length) || 0; } };
 })();
