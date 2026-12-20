@@ -301,19 +301,6 @@ window.IPCAmrDb = (function () {
         }).join('') + '</div>' + srcRow(x.pathogens.src) + '</div>';
     }
 
-    var locs = plist.map(function (pid) { var p = pathogen(pid); return p && p.local_key ? { p: p, o: abFor(p.local_key) } : null; }).filter(Boolean);
-    var withAb = locs.filter(function (z) { return z.o && z.o.isolates; });
-    if (withAb.length) {
-      h += '<div class="card"><div class="rn-bh">الحساسية المحلية</div>' +
-        '<div class="rn-hint">من الأنتيبيوجرام المحلي — كل نسبة مع عدد العزلات. الجدول للاتجاه فقط (CLSI M39: ٣٠ عزلة كحد أدنى).</div>' +
-        withAb.map(function (z) {
-          return '<details class="ad-det" data-ad-org="' + esc(z.o.name) + '"><summary><span>' + esc(z.o.name) + '</span><small>' + arN(z.o.isolates) + ' عزلة</small></summary>' + abBlock(z.o) + '</details>';
-        }).join('') +
-        (data.ab && data.ab.source ? '<div class="ad-note">' + esc(data.ab.source) + '</div>' : '') + '</div>';
-    } else if (locs.length) {
-      h += '<div class="card"><div class="rn-bh">الحساسية المحلية</div><div class="ad-abempty">مفيش بيانات محلية للميكروبات المتوقعة هنا</div></div>';
-    }
-
     var emps = empiricOf(id);
     if (emps.length) {
       h += emps.map(function (e, i) {
@@ -341,7 +328,6 @@ window.IPCAmrDb = (function () {
         hh += field(e.duration, 'المدة');
         hh += field(e.escalate, 'التصعيد');
         hh += field(e.deescalate, 'التنزيل');
-        if (e.local) hh += field(e.local, 'إشارة محلية');
         hh += '</div>';
         return hh;
       }).join('');
@@ -396,14 +382,6 @@ window.IPCAmrDb = (function () {
     var h = backBtn() + '<div class="card"><div class="rn-bh">' + esc(x.name_ar) + '</div>' +
       '<div class="rn-hint">' + (x.gram ? 'جرام ' + esc(x.gram) : '') + (x.local_key ? ' · الأنتيبيوجرام: ' + esc(x.local_key) : '') + '</div>' +
       (x.local_note ? '<div class="ad-note">' + esc(x.local_note) + '</div>' : '') + '</div>';
-    var o = abFor(x.local_key);
-    if (o) {
-      h += '<div class="card"><div class="rn-bh">الحساسية المحلية</div>' +
-        '<div class="rn-hint">كل نسبة مع عدد العزلات · الجدول للاتجاه فقط (CLSI M39).</div>' + abBlock(o) +
-        (data.ab && data.ab.source ? '<div class="ad-note">' + esc(data.ab.source) + '</div>' : '') + '</div>';
-    } else if (x.local_key) {
-      h += '<div class="card"><div class="ad-abempty">مفيش بيانات محلية</div></div>';
-    }
     var ds = data.diseases.filter(function (d) { return ((d.pathogens && d.pathogens.v) || []).indexOf(id) >= 0; });
     if (ds.length) {
       h += '<div class="card"><div class="rn-bh">أمراض بتحصل بيها</div>' + ds.map(function (d) {
