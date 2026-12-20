@@ -43,11 +43,13 @@ window.IPCTherapy = (function () {
       guide: j.guide || '',
       disclaimer: j.disclaimer || '',
       categories: Array.isArray(j.categories) && j.categories.length ? j.categories : CATS,
+      sources: j.sources || {},
       items: j.items.map(function (x) {
         return {
           id: x.id || x.name || '', cat: x.cat || '', name: x.name || '', line: x.line || '',
+          setting: x.setting || '', group: x.group || '',
           empiric: x.empiric || [], allergy: x.allergy || [], dose: x.dose || [], step: x.step || [],
-          notes: x.notes || ''
+          notes: x.notes || '', refs: x.refs || [], evidence: x.evidence || ''
         };
       })
     };
@@ -89,6 +91,42 @@ window.IPCTherapy = (function () {
     });
   }
 
+  function sourcesMap() { return (data && data.sources) || {}; }
+  function splitRef(ref) {
+    var r = String(ref || '');
+    var i = r.indexOf('§');
+    if (i < 0) return { code: r.trim(), sec: '' };
+    return { code: r.slice(0, i).trim(), sec: r.slice(i + 1).trim() };
+  }
+  function refChips(it) {
+    var src = sourcesMap();
+    var list = (it && it.refs) || [];
+    if (!list.length) return '';
+    return '<div class="th-refs">' + list.map(function (raw) {
+      var p = splitRef(raw), s0 = src[p.code] || null;
+      var intl = !!(s0 && /دولي/.test(s0.kind || ''));
+      var label = (s0 && s0.short) ? s0.short : p.code;
+      var sec = p.sec ? (p.sec.length > 42 ? p.sec.slice(0, 42) + '…' : p.sec) : '';
+      return '<span class="th-src' + (intl ? ' intl' : '') + '" title="' + esc((s0 && s0.title) || p.code) + '">' +
+        esc(label) + (sec ? ' · ' + esc(sec) : '') + '</span>';
+    }).join('') + '</div>';
+  }
+  function sourcesCard(it) {
+    var src = sourcesMap(), used = {};
+    ((it && it.refs) || []).forEach(function (raw) { used[splitRef(raw).code] = 1; });
+    var keys = Object.keys(used).filter(function (k) { return src[k]; });
+    if (!keys.length) return '';
+    var h = '<div class="card"><div class="rn-bh">المصادر</div>';
+    keys.forEach(function (k) {
+      var s0 = src[k], intl = /دولي/.test(s0.kind || '');
+      h += '<div class="th-srow"><b>' + esc(s0.short || k) + '</b> <span class="th-src' + (intl ? ' intl' : '') + '">' + esc(s0.kind || '') + '</span>' +
+        '<div class="th-st">' + esc(s0.title || '') + (s0.publisher ? ' — ' + esc(s0.publisher) : '') + (s0.year ? ' (' + esc(s0.year) + ')' : '') + '</div>' +
+        (s0.url ? '<div class="th-su"><a href="' + esc(s0.url) + '" target="_blank" rel="noopener">' + esc(s0.url) + '</a></div>' : '') +
+        '</div>';
+    });
+    h += '</div>';
+    return h;
+  }
   function srcChip(src) {
     if (!src) return '';
     var nm = src.guide || src.name || '';
@@ -127,7 +165,13 @@ window.IPCTherapy = (function () {
       '.th-src.intl{background:#e8f0fb;color:#24507f}',
       '.th-none{font-size:12px;color:var(--muted);padding:4px 0}',
       '.th-h{font-size:12.5px;font-weight:800;color:var(--teal-d);margin:10px 2px 2px}',
-      '.th-note{font-size:11.5px;line-height:1.8;color:#5a6a73;background:#f6f8f9;border-radius:11px;padding:10px 11px;margin-top:10px}'
+      '.th-note{font-size:11.5px;line-height:1.8;color:#5a6a73;background:#f6f8f9;border-radius:11px;padding:10px 11px;margin-top:10px}',
+      '.th-refs{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}',
+      '.th-srow{padding:8px 0;border-top:1px solid #eef2f4;font-size:12px;line-height:1.7}',
+      '.th-srow:first-of-type{border-top:0}',
+      '.th-st{color:#3c4c55;margin-top:3px;overflow-wrap:anywhere}',
+      '.th-su{font-size:10.5px;margin-top:3px;overflow-wrap:anywhere}',
+      '.th-su a{color:#2b5f86}'
     ].join('');
     document.head.appendChild(s);
   }
@@ -165,13 +209,15 @@ window.IPCTherapy = (function () {
     if (!x) return '<div class="card"><div class="rn-hint">المرض مش موجود.</div></div>';
     var h = '<button class="back" type="button" data-th-back style="padding:6px 0">→ رجوع</button>' +
       '<div class="card"><div class="rn-bh">' + esc(x.name) + ' <span class="th-cat">' + esc(catName(x.cat)) + '</span></div>' +
-      (x.line ? '<div class="rn-hint">' + esc(x.line) + '</div>' : '') + '</div>';
+      (x.line ? '<div class="rn-hint">' + esc(x.line) + '</div>' : '') + refChips(x) + '</div>';
     SECTIONS.forEach(function (s) {
       var list = x[s.k] || [];
       if (!list.length) return;
       h += '<div class="card"><div class="rn-bh">' + esc(s.t) + '</div>' + bullets(list) + '</div>';
     });
+    if (x.evidence) h += '<div class="card"><div class="th-note"><b>السند:</b> ' + esc(x.evidence) + '</div></div>';
     if (x.notes) h += '<div class="card"><div class="th-note">' + esc(x.notes) + '</div></div>';
+    h += sourcesCard(x);
     if (data && data.disclaimer) h += '<div class="card"><div class="th-note">' + esc(data.disclaimer) + '</div></div>';
     return h;
   }
