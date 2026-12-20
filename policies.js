@@ -113,6 +113,99 @@ window.IPCPolicies = (function () {
     return { gap: e.omits, old: e.outdated, good: e.keep, verdict: e.verdict || '', fromEn: true };
   }
 
+  /* ===== مراجعة MDROs — توصيات جوه صفحة السياسة (عرض بس، مفيش أي تعديل على نص السياسة) ===== */
+  function mdroStore() {
+    var d = null;
+    try { d = IPCStore.getBlob ? IPCStore.getBlob('mdrorecs') : null; } catch (e) { d = null; }
+    d = (d && typeof d === 'object') ? d : {};
+    if (!d.byPolicy || typeof d.byPolicy !== 'object') d.byPolicy = {};
+    if (!d.done || typeof d.done !== 'object') d.done = {};
+    return d;
+  }
+  function mdroSave(s) { try { if (IPCStore.setBlob) IPCStore.setBlob('mdrorecs', s); } catch (e) {} }
+  function mdroOf(it) {
+    if (!it) return [];
+    if (Array.isArray(it.mdroRecs) && it.mdroRecs.length) return it.mdroRecs;
+    if (it.num == null) return [];
+    var s = mdroStore();
+    var list = s.byPolicy['IC ' + it.num] || s.byPolicy[String(it.num)] || [];
+    return Array.isArray(list) ? list : [];
+  }
+  /* استقبال JSON التوصيات زي ما هو من غير أي إعادة صياغة.
+     الشكل: {generated, policy_code:"IC 34", policy_name, note, count, items:[{code,title,clause,type,priority,reference,refs,text}]} */
+  function setMdroRecs(j) {
+    if (!j) return 0;
+    var rows = Array.isArray(j.items) ? j.items : (Array.isArray(j.recs) ? j.recs : null);
+    if (!rows || !rows.length) return 0;
+    var key = j.policy_code || j.policy || j.code || '';
+    if (!key) return 0;
+    var s = mdroStore();
+    s.byPolicy[key] = rows.map(function (r) {
+      return {
+        code: r.code || '', title: r.title || '', clause: r.clause || '',
+        type: r.type || '', priority: r.priority || '',
+        reference: r.reference || null, refs: r.refs || [],
+        text: r.text || '', ref: r.ref || ''
+      };
+    });
+    s.meta = s.meta || {};
+    s.meta[key] = { generated: j.generated || '', policy_name: j.policy_name || '', note: j.note || '', n: rows.length };
+    mdroSave(s);
+    return rows.length;
+  }
+  function refLine(r) {
+    var rf = r.reference || null, bits = [];
+    if (rf && (rf.name || rf.type)) {
+      var t = (rf.type ? esc(rf.type) + ' · ' : '') + esc(rf.name || '');
+      if (rf.part) t += ' — الجزء ' + esc(rf.part);
+      if (rf.pages) t += ' ص <bdi dir="ltr">' + rf.pages + '</bdi>';
+      bits.push(t);
+    } else if (r.ref) bits.push(esc(String(r.ref)));
+    var extra = (r.refs || []).filter(function (x) { return x && x !== (rf && rf.name); });
+    return { main: bits.join(' '), extra: extra };
+  }
+  /* استيراد ملف توصيات من الجهاز (بيتحفظ على الجهاز بس — مفيش أي حاجة بتترفع على النت) */
+  function importMdroFile(file) {
+    if (!file) return;
+    var fr = new FileReader();
+    fr.onload = function () {
+      var j = null;
+      try { j = JSON.parse(String(fr.result || '')); } catch (e) { j = null; }
+      if (!j) { toast('الملف مش JSON صالح'); return; }
+      var n = setMdroRecs(j);
+      if (!n) { toast('مفيش توصيات في الملف'); return; }
+      render();
+      toast('اتحمّلت ' + n + ' توصية على الجهاز ده');
+    };
+    fr.readAsText(file);
+  }
+  function mdroBlock(it) {
+    var recs = mdroOf(it);
+    if (!recs.length) return '';
+    var s = mdroStore(), done = s.done || {};
+    var n = recs.filter(function (r) { return r.code && done[r.code]; }).length;
+    var h = '<div class="card rn-block" style="padding:12px 13px"><div class="rn-bh">مراجعة MDROs — التوصيات <span class="pl-v">' + n + ' / ' + recs.length + '</span></div>' +
+      '<div class="rn-hint">التوصيات زي ما جت من مراجعة السياسة، من غير تعديل في نص السياسة نفسها. علامة «تم» بتتحفظ على الجهاز ده.</div>';
+    recs.forEach(function (r) {
+      var isDone = !!(r.code && done[r.code]);
+      var tp = String(r.type || '');
+      var tCls = /متعارض/.test(tp) ? 'md-red' : /قديم/.test(tp) ? 'md-blue' : 'md-amber';
+      var pCls = /عال/.test(String(r.priority || '')) ? 'md-red' : /منخفض/.test(String(r.priority || '')) ? 'md-grey' : 'md-amber';
+      var rl = refLine(r);
+      h += '<div class="md-row' + (isDone ? ' md-done' : '') + '">' +
+        '<div class="md-r1"><b>' + (r.code ? '<span class="md-code">' + esc(r.code) + '</span> ' : '') + esc(r.title || r.text || '') + '</b>' +
+        '<small>' + (tp ? '<span class="md-tag ' + tCls + '">' + esc(tp) + '</span>' : '') +
+        (r.priority ? '<span class="md-tag ' + pCls + '">أولوية: ' + esc(r.priority) + '</span>' : '') + '</small>' +
+        (rl.main || rl.extra.length ? '<div class="md-ref">' + (rl.main || '') + (rl.extra.length ? ' <span class="md-rc">' + rl.extra.map(function (x) { return '<b>' + esc(String(x)) + '</b>'; }).join('') + '</span>' : '') + '</div>' : '') +
+        (r.text && r.text !== r.title ? '<details class="md-det"><summary>النص المقترح</summary><div>' + esc(r.text) + '</div></details>' : '') +
+        (r.clause ? '<details class="md-det"><summary>البند الأصلي في السياسة</summary><div>' + esc(r.clause) + '</div></details>' : '') +
+        '</div>' +
+        '<button class="pl-btn" type="button" data-pl="mdrotog" data-code="' + esc(r.code || '') + '">' + (isDone ? '✓ تم' : 'لسه') + '</button></div>';
+    });
+    h += '</div>';
+    return h;
+  }
+
   function load() {
     var d = null;
     try { d = IPCStore.getBlob ? IPCStore.getBlob('policies') : null; } catch (e) { d = null; }
@@ -200,6 +293,22 @@ window.IPCPolicies = (function () {
       '.pl-ar{font-size:12.5px;line-height:1.85;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:11px;padding:10px 11px;margin-top:7px}',
       '.pl-ar b{color:var(--teal-d);font-weight:800}',
       '.pl-ar div{margin:3px 0}',
+      '.md-row{display:flex;gap:9px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 11px;margin-top:8px}',
+      '.md-row.md-done{background:#f3faf7;border-color:#bfe0d2}',
+      '.md-r1{flex:1;min-width:0}',
+      '.md-r1 b{display:block;font-size:13px;line-height:1.6;color:var(--ink);overflow-wrap:anywhere}',
+      '.md-code{display:inline-block;font-size:10.5px;font-weight:800;color:#0b6b5f;background:#e6f4f1;border-radius:7px;padding:2px 7px;margin-inline-end:4px}',
+      '.md-r1 small{display:block;margin-top:5px}',
+      '.md-tag{display:inline-block;font-size:10.5px;font-weight:800;border-radius:7px;padding:2px 7px;margin-inline-end:5px}',
+      '.md-amber{background:#fdf3dc;color:#8a5a00}',
+      '.md-red{background:#fdeceb;color:#9b1c1c}',
+      '.md-blue{background:#e9f0f7;color:#2b5f86}',
+      '.md-grey{background:#f1f3f4;color:#5b6b74}',
+      '.md-ref{display:block;margin-top:4px;font-size:10.5px;color:#5a6a73;line-height:1.6}',
+      '.md-det{margin-top:6px}',
+      '.md-det>summary{cursor:pointer;font-size:11.5px;font-weight:800;color:#0b6b5f;min-height:40px;padding:8px 0}',
+      '.md-rc b{display:inline-block;font-size:10px;font-weight:800;color:#41535e;background:#eef3f6;border-radius:6px;padding:1px 6px;margin-inline-end:4px}',
+      '.md-det>div{font-size:11.5px;line-height:1.8;color:#3c4c55;background:#f7fafa;border-radius:9px;padding:8px 9px;margin-top:2px}',
       '.pl-line{font-size:11.5px;line-height:1.7;color:var(--muted);margin-top:5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}',
       '.pl-line b{color:#8a5a00;font-weight:700}',
       '.pl-pri{font-size:10px;font-weight:800;border-radius:99px;padding:2px 7px;margin-inline-start:6px}',
@@ -525,6 +634,13 @@ window.IPCPolicies = (function () {
     } else if (it.kind === 'policy') {
       h += '<div class="pl-note"><b>المقارنة بالدليل القومي:</b> لسه متعملتش.</div>';
     }
+    h += mdroBlock(it);
+    if (it.kind === 'policy' && !mdroOf(it).length && canReadTexts()) {
+      h += '<div class="card rn-block" style="padding:12px 13px"><div class="rn-bh">مراجعة MDROs — التوصيات</div>' +
+        '<div class="rn-hint">مفيش توصيات محمّلة على الجهاز ده. حمّل ملف توصيات المراجعة (JSON) — بيتحفظ على الجهاز بس ومش بيترفع على أي موقع.</div>' +
+        '<button class="btn" type="button" data-pl="mdroimp" style="width:100%;margin-top:8px">تحميل ملف التوصيات</button>' +
+        '<input type="file" id="mdroFile" class="hide" accept=".json,application/json"></div>';
+    }
     if (it.kind === 'policy') {
       h += '<div class="card rn-block" style="padding:12px 13px"><div class="rn-bh">أولوية البرنامج</div>' +
         '<div class="rn-hint">الأولوية اللي بيحددها فريق مكافحة العدوى: إيه اللي محتاجينه الأول. هي اللي بترتب القايمة في «حسب الضرورة».' +
@@ -685,6 +801,7 @@ window.IPCPolicies = (function () {
     root._pl = true;
     root.addEventListener('change', function (e) {
       if (e.target && e.target.id === 'plFiles') { importFiles(e.target.files); return; }
+      if (e.target && e.target.id === 'mdroFile') { importMdroFile(e.target.files && e.target.files[0]); return; }
       var sel = (e.target && e.target.closest) ? e.target.closest('[data-pl="pri"]') : null;
       if (sel) {
         if (!admin()) { state.err = 'تحديد الأولوية للمشرف بس.'; render(); return; }
@@ -739,6 +856,15 @@ window.IPCPolicies = (function () {
         }).catch(function () { state.err = 'مش قادر أفتح الملف.'; render(); });
         return;
       }
+      if (a === 'mdroimp') { var mi = $('mdroFile'); if (mi) mi.click(); return; }
+      if (a === 'mdrotog') {
+        var mc = t.getAttribute('data-code') || '';
+        if (!mc) return;
+        var ms = mdroStore();
+        if (ms.done[mc]) delete ms.done[mc]; else ms.done[mc] = { at: now() };
+        mdroSave(ms); render();
+        return;
+      }
       if (a === 'restore') {
         if (!admin()) return;
         var it = item(id); var n = Number(t.getAttribute('data-n'));
@@ -765,5 +891,6 @@ window.IPCPolicies = (function () {
     refresh: function () { render(); },
     openPolicy: function (id) { state.view = 'view'; state.id = id; render(); window.scrollTo(0, 0); },
     editWith: function (id, body) { var it = item(id); state.view = 'edit'; state.id = id; state.draft = { title: it ? it.title : '', body: body || '' }; state.err = ''; render(); window.scrollTo(0, 0); },
-    importFiles: importFiles, count: function () { return data.items.length; } };
+    importFiles: importFiles, count: function () { return data.items.length; },
+    setMdroRecs: setMdroRecs, mdroOf: mdroOf };
 })();
