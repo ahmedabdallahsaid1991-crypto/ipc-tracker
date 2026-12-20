@@ -456,6 +456,18 @@ import {
     }, Promise.resolve()).then(function () { return sent; });
   }
   function seedPolicies(rows, onProgress) { return putAll('policies', rows, onProgress); }
+  /* توصيات مراجعة MDROs على مستند السياسة نفسه — قراءة كل الأعضاء المعتمدين، وكتابة للمشرف بس (نفس قواعد policies). */
+  function savePolicyRecs(id, recs) {
+    if (!db || !user) return Promise.reject(new Error('لازم تسجيل دخول'));
+    if (!id) return Promise.reject(new Error('كود السياسة مطلوب'));
+    var rows = Array.isArray(recs) ? recs : [];
+    if (!rows.length) return Promise.reject(new Error('مفيش توصيات'));
+    return setDoc(doc(db, 'policies', String(id)), {
+      mdroRecs: rows, mdroCount: rows.length,
+      mdroUpdatedAt: serverTimestamp(), mdroBy: (user && user.email) || ''
+    }, { merge: true }).then(function () { return rows.length; });
+  }
+  api.savePolicyRecs = savePolicyRecs;
   function seedSuggestions(rows, meta, onProgress) {
     return putAll('suggestions', rows, onProgress).then(function (n) {
       if (!meta) return n;
