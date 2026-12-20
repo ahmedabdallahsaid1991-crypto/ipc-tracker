@@ -89,7 +89,11 @@ window.IPCAntibiotic = (function () {
     var hidden = (data.list && data.list.hidden) || [];
     return out.filter(function (x) { return hidden.indexOf(x.name) < 0; });
   }
-  /* تصنيف AWaRe 2023 (WHO/MHP/HPS/EML/2023.04) — مطابقة الاسم العام بس، وكل اللي مش متطابق بيفضل فاضي. */
+  /* تصنيف AWaRe 2025 — WHO AWaRe classification (The selection and use of essential medicines, 2025)،
+     منشور ٥ سبتمبر ٢٠٢٥: https://www.who.int/publications/i/item/B09489
+     مراجعة ٢٠٢٥ ما غيّرتش تصنيف أي مضاد موجود في قايمة ٢٠٢٣ (لجنة الخبراء ما وصّتش بأي تغيير في التعريفات
+     ولا في تصنيف cefoperazone+sulbactam)؛ اللي اتضاف بس مضادات جديدة مش مستخدمة في التطبيق.
+     فالقيم هنا هي نفسها ٢٠٢٣ = ٢٠٢٥. مطابقة الاسم العام بس، وكل اللي مش متطابق بيفضل فاضي. */
   var AWARE_MAP = {
     "أموكسيسيلين": { en: "Amoxicillin", aware: "Access" },
     "أمبيسيلين": { en: "Ampicillin", aware: "Access" },
@@ -213,7 +217,7 @@ window.IPCAntibiotic = (function () {
       '<div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap">' +
         catChip('مدخل الصرف: ' + localLabel, 'background:#eef3f6;color:#41535e') +
         tierChip +
-        catChip('WHO AWaRe 2023: ' + (awareLabel || '—'), 'background:#eef3f6;color:#41535e') +
+        catChip('WHO AWaRe 2025: ' + (awareLabel || '—'), 'background:#eef3f6;color:#41535e') +
         catChip(status, st) +
       '</div>' +
       (r.note ? '<div class="small muted" style="margin-top:6px">' + esc(r.note) + '</div>' : '') +
@@ -441,6 +445,7 @@ window.IPCAntibiotic = (function () {
     var v = state.variant;
     var h = '<div class="card" style="padding:12px 13px"><b>تقييم استهلاك المضادات الحيوية</b>' +
       '<div class="rn-hint">البيانات بتتسجل على الجهاز وبتتزامن مع سيرفر المستشفى بحساب مفعّل، ومفيش أي ملف عام.</div>' +
+      '<div class="rn-hint" style="margin-top:6px">تصنيف المضادات في الشاشة دي: <b>WHO AWaRe 2025</b> (٥ سبتمبر ٢٠٢٥) — <a href="https://www.who.int/publications/i/item/B09489" target="_blank" rel="noopener">المصدر</a> · نفس التصنيف في «الأمراض والمضادات».</div>' +
       '<div class="abx-yn" style="margin-top:10px">' +
       Object.keys(VARIANTS).map(function (k) {
         return '<button type="button" data-abx-var="' + k + '" class="' + (v === k ? 'on' : '') + '">' + VARIANTS[k].t + '</button>';
