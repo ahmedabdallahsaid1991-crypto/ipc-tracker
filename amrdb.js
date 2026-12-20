@@ -500,11 +500,23 @@ window.IPCAmrDb = (function () {
       .then(function (j) { if (!j) return false; var n = merge(j); render(); return !!n; })
       .catch(function () { return false; });
   }
+  /* نسخة كاملة من السيرفر (بما فيها مستوى التصريح ومقارنة سياسة المستشفى) — للأعضاء بس. */
+  function memberLayer() {
+    var m = null;
+    try { m = window.IPCCloud && IPCCloud.member ? IPCCloud.member() : null; } catch (e) { m = null; }
+    if (!m || !window.IPCCloud || !IPCCloud.loadAmrLayer) return Promise.resolve(false);
+    return IPCCloud.loadAmrLayer().then(function (L) {
+      if (!L || !L.amr) return false;
+      var n = merge(L.amr);
+      if (n) render();
+      return !!n;
+    }).catch(function () { return false; });
+  }
   function open() {
     load(); bind();
     st.q = ''; st.tab = 'all'; st.view = 'home'; st.id = null;
     render();
-    autoload();
+    autoload().then(function () { return memberLayer(); });
   }
 
   return {
