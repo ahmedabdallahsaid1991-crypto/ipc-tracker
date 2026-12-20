@@ -277,14 +277,14 @@ window.IPCFormD = (function () {
     var r = cur(), s = score();
     var h = '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>نموذج (د) — ' + esc(r.hospital || '') + '</title><style>' +
       '@page{size:A4 landscape;margin:9mm}' +
-      'body{font-family:"Segoe UI",Tahoma,Arial,sans-serif;color:#111;margin:0;font-size:9.5px}' +
+      'body{font-family:"Segoe UI",Tahoma,Arial,sans-serif;color:#111;margin:0;font-size:8.5px;line-height:1.12}' +
       '.h{text-align:center;font-weight:800;font-size:14px;margin:0 0 2px}.s{text-align:center;font-size:10.5px;margin:0 0 6px}' +
       '.meta{display:flex;gap:10px;flex-wrap:wrap;font-size:10px;margin:0 0 6px}.meta span{white-space:nowrap}' +
-      'table{width:100%;border-collapse:collapse;font-size:9px}th,td{border:1px solid #444;padding:2px 4px;vertical-align:top}' +
+      'table{width:100%;border-collapse:collapse;font-size:8px}th,td{border:1px solid #444;padding:0.5px 3px;vertical-align:top;line-height:1.1}thead{display:table-header-group}tr{page-break-inside:avoid;break-inside:avoid}' +
       'th{background:#eee;text-align:center;font-size:9px}td.n{width:20px;text-align:center;font-weight:700}td.b{width:16px;text-align:center}' +
       'tr.sec td{background:#f2f2f2;font-weight:800;font-size:10px}tr.sc td{font-weight:800;background:#fafafa;font-size:9.5px}' +
       'td.notes{width:150px}.tot{margin-top:8px;font-size:11px;font-weight:800;display:flex;justify-content:space-between}' +
-      '.legacy{margin-top:5px;font-size:9px;border:1px solid #b8860b;background:#fff7e6;padding:3px 5px}' +
+      '.legacy{margin-top:5px;font-size:9px;border:1px solid #b8860b;background:#fff7e6;padding:3px 5px}' + '.tot{page-break-inside:avoid;break-inside:avoid;page-break-before:avoid}' + '.a8{font-size:7.5px}.a8 th,.a8 td{padding:0.4px 2px;line-height:1.08}' +
       '</style></head><body>';
     h += '<div class="h">' + esc(D.title) + '</div><div class="s">١٨٩ بند · ٨ أقسام · ' + D.total + ' درجة</div>';
     h += '<div class="meta"><span>المحافظة: ' + esc(r.gov || '…') + '</span><span>المستشفى: ' + esc(r.hospital || '…') + '</span><span>القسم: ' + esc(r.dept || '…') + '</span><span>التاريخ: ' + esc(r.date || '…') + '</span>' +
@@ -305,11 +305,11 @@ window.IPCFormD = (function () {
     });
     h += '</tbody></table>';
     /* قسم الإجراءات: جدول لكل قسم مقيّم */
-    h += '<div style="page-break-before:always"></div><div class="s" style="font-weight:800">ثامناً: الالتزام بتوصيات مكافحة العدوى بالأقسام (الإجراءات) — ٤٩ بند · ٢٢٤ لكل قسم</div>';
+    h += '<div class="s" style="font-weight:800;page-break-before:always;break-before:page">ثامناً: الالتزام بتوصيات مكافحة العدوى بالأقسام (الإجراءات) — ٤٩ بند · ٢٢٤ لكل قسم</div>';
     (s.s8.length ? s.s8 : []).forEach(function (dp) {
       var a = r.d8[dp.dept] || {};
       h += '<div style="margin:6px 0 3px;font-weight:800">قسم: ' + esc(dp.dept) + ' — ' + dp.got + ' من ' + dp.poss + ' = ' + pctTxt(dp.pct) + (dp.na ? ' (مش قابل ' + dp.na + ')' : '') + '</div>';
-      h += '<table><thead><tr><th>م</th><th>البند</th><th>الدرجات</th><th>لا يمكن تطبيقه</th><th>ملاحظات</th></tr></thead><tbody>';
+      h += '<table class="a8"><thead><tr><th>م</th><th>البند</th><th>الدرجات</th><th>لا يمكن تطبيقه</th><th>ملاحظات</th></tr></thead><tbody>';
       (secOf(8).blocks || []).forEach(function (b) {
         h += '<tr class="sec"><td colspan="5">' + esc(b.t) + ' — ' + b.items.length + ' × ' + b.max + '</td></tr>';
         var sc8 = b.max === 8 ? [0, 2, 4, 8] : [0, 1, 2, 4];

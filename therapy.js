@@ -556,7 +556,7 @@ window.IPCTherapy = (function () {
 
   function autoload() {
     if (data && data.items && data.items.length) return Promise.resolve(true);
-    return fetch('./amr-db.json?v=' + '202612201250', { cache: 'default' })
+    return fetch('./amr-db.json?v=' + '202612201310', { cache: 'default' })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (j) {
         if (!j || !j.guide) return false;
