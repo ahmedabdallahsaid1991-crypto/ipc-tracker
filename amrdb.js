@@ -41,6 +41,10 @@ window.IPCAmrDb = (function () {
     }
     if (j.aware_access_share) { data.share = j.aware_access_share; n += 1; }
     if (j.local_antibiogram) { data.ab = j.local_antibiogram; n += 1; }
+    /* الحزمة الواحدة بتحتوي كمان دليل العلاج — بيدخل تاب «دليل العلاج» على طول */
+    if (j.guide && window.IPCTherapy && window.IPCTherapy.setGuide) {
+      try { var g2 = window.IPCTherapy.setGuide(j.guide); if (g2) n += g2; } catch (e) {}
+    }
     if (j.status) data.status = j.status;
     if (j.generated) data.generated = j.generated;
     if (n) save();
@@ -229,10 +233,10 @@ window.IPCAmrDb = (function () {
     if (!c.e) missing.push('empiric.json');
     if (!c.s) missing.push('sources.json');
     return '<div class="card"><div class="rn-bh">الأمراض والمضادات</div>' +
-      '<div class="rn-hint">محمّل على الجهاز: ' + arN(c.d) + ' مرض · ' + arN(c.dr) + ' مضاد · ' + arN(c.e) + ' خط علاج · ' + arN(c.s) + ' مصدر' +
+      '<div class="rn-hint">ملف واحد (حزمة قاعدة البيانات) فيه الأمراض والمضادات وخطوط العلاج والمصادر والأنتيبيوجرام ودليل العلاج — بيتحمّل مرة واحدة.<br>محمّل على الجهاز: ' + arN(c.d) + ' مرض · ' + arN(c.dr) + ' مضاد · ' + arN(c.e) + ' خط علاج · ' + arN(c.s) + ' مصدر' +
       (missing.length ? '<br>ناقص: ' + esc(missing.join(' · ')) : '') +
       '<br>الملفات بتتحفظ على الجهاز بس ومش بتترفع على أي موقع.</div>' +
-      '<button class="btn btn-primary" type="button" data-ad="imp" style="width:100%;margin-top:8px">تحميل ملفات القاعدة</button>' +
+      '<button class="btn btn-primary" type="button" data-ad="imp" style="width:100%;margin-top:8px">تحميل قاعدة البيانات</button>' +
       '<input type="file" id="adFile" class="hide" accept=".json,application/json" multiple></div>';
   }
 
@@ -452,7 +456,7 @@ window.IPCAmrDb = (function () {
       else if (st.view === 'p') h = pathogenView(st.id);
       else if (st.view === 'srcs') h = sourcesView();
       else h = homeView() + '<div class="card"><div class="rn-hint">تحميل ملفات إضافية أو تحديثها من هنا.</div>' +
-        '<button class="btn btn-primary" type="button" data-ad="imp" style="width:100%;margin-top:8px">تحميل ملفات القاعدة</button>' +
+        '<button class="btn btn-primary" type="button" data-ad="imp" style="width:100%;margin-top:8px">تحميل قاعدة البيانات</button>' +
         '<input type="file" id="adFile" class="hide" accept=".json,application/json" multiple></div>';
     }
     root.innerHTML = h;
