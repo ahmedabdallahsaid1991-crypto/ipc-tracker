@@ -434,9 +434,7 @@ window.IPCAmrDb = (function () {
       else if (st.view === 'dr') h = drugView(st.id);
       else if (st.view === 'p') h = pathogenView(st.id);
       else if (st.view === 'srcs') h = sourcesView();
-      else h = homeView() + '<div class="card"><div class="rn-hint">تحميل ملفات إضافية أو تحديثها من هنا.</div>' +
-        '<button class="btn btn-primary" type="button" data-ad="imp" style="width:100%;margin-top:8px">تحميل قاعدة البيانات</button>' +
-        '<input type="file" id="adFile" class="hide" accept=".json,application/json" multiple></div>';
+      else h = homeView();
     }
     root.innerHTML = h;
   }
@@ -497,7 +495,7 @@ window.IPCAmrDb = (function () {
   /* البيانات بقت جوه التطبيق: بتتحمّل لوحدها من ملف الحزمة، ومفيش زرار تحميل. */
   function autoload() {
     if (data && (data.diseases.length || data.drugs.length)) return Promise.resolve(true);
-    return fetch('./amr-db.json?v=' + '202612201235', { cache: 'default' })
+    return fetch('./amr-db.json?v=' + '202612201234', { cache: 'default' })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (j) { if (!j) return false; var n = merge(j); render(); return !!n; })
       .catch(function () { return false; });
