@@ -556,7 +556,7 @@ window.IPCTherapy = (function () {
 
   function autoload() {
     if (data && data.items && data.items.length) return Promise.resolve(true);
-    return fetch('./amr-db.json?v=' + '202612201238', { cache: 'default' })
+    return fetch('./amr-db.json?v=' + '202612201239', { cache: 'default' })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (j) {
         if (!j || !j.guide) return false;
@@ -592,7 +592,7 @@ window.IPCTherapy = (function () {
     load(); bind();
     st.q = ''; st.cat = ''; st.id = null; st.view = 'list'; st.open = {}; st.msg = '';
     render();
-    autoload();
+    autoload().then(function () { policyOverlay(); });
   }
 
   return { open: open, setGuide: setGuide, count: function () { load(); return (data && data.items.length) || 0; }, abCount: function () { load(); return (data && data.ab && data.ab.organisms.length) || 0; } };
