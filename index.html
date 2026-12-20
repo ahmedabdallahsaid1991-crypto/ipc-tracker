@@ -504,6 +504,7 @@ body.gs-lock{overflow:hidden}
       <button type="button" data-screen="gov" id="nav-gov" style="display:none">مستشفيات المحافظة</button>
       <button type="button" data-screen="facility">بيانات المنشأة</button>
       <button type="button" data-screen="abx">المضادات</button>
+      <button type="button" data-screen="therapy">دليل العلاج</button>
       <button type="button" data-screen="pol">السياسات</button>
       <button type="button" data-screen="sugg">الاقتراحات</button>
       <button type="button" data-screen="hh" class="on">غسل الأيدى</button>
@@ -716,6 +717,7 @@ body.gs-lock{overflow:hidden}
 <section class="screen" id="scr-admin"><div id="adRoot" style="padding:4px 0 90px"></div></section>
 <section class="screen" id="scr-facility"><div id="adFacRoot" style="padding:4px 0 90px"></div></section>
 <section class="screen" id="scr-abx"><div id="abxRoot" style="padding:4px 0 90px"></div></section>
+<section class="screen" id="scr-therapy"><div id="thRoot" style="padding:4px 0 90px"></div></section>
 
   <section class="screen" id="scr-pol"><div id="polRoot" style="padding:4px 0 90px"></div></section>
 <section class="screen" id="scr-sugg"><div id="suggRoot" style="padding:4px 0 90px"></div></section>
@@ -799,6 +801,7 @@ window.IPC_BANK_SERVER = true;
 <script src="./gov.js?v=202612201147"></script>
 <script src="./status.js?v=202612201147"></script>
 <script src="./policies.js?v=202612201147"></script>
+<script src="./therapy.js?v=202612201147"></script>
 <script src="./suggestions.js?v=202612201147"></script>
 <script src="./abx.js?v=202612201147"></script>
 <script src="./delete.js?v=202612201147"></script>
@@ -1363,14 +1366,14 @@ window.IPC_BANK_SERVER = true;
   }
 
   /* ================= تنقل ================= */
-  var SCREENS = { gov: 'scr-gov', surveillance: 'scr-surveillance', myexam: 'scr-myexam', openrev: 'scr-openrev', actions: 'scr-actions', status: 'scr-status', hh: 'scr-hh', si: 'scr-si', at: 'scr-at', training: 'scr-training', headteam: 'scr-headteam', structure: 'scr-structure', orientation: 'scr-orientation', jobs: 'scr-jobs', plans: 'scr-plans', lib: 'scr-lib', rounds: 'scr-rounds', pack: 'scr-pack', sero: 'scr-sero', records: 'scr-records', staff: 'scr-staff', summary: 'scr-summary', admin: 'scr-admin', facility: 'scr-facility', pol: 'scr-pol', sugg: 'scr-sugg', hheval: 'scr-hheval', isoassess: 'scr-isoassess', isopat: 'scr-isopat', bpat: 'scr-bpat', bd: 'scr-bd', abx: 'scr-abx', formd: 'scr-formd' };
+  var SCREENS = { gov: 'scr-gov', surveillance: 'scr-surveillance', myexam: 'scr-myexam', openrev: 'scr-openrev', actions: 'scr-actions', status: 'scr-status', hh: 'scr-hh', si: 'scr-si', at: 'scr-at', training: 'scr-training', headteam: 'scr-headteam', structure: 'scr-structure', orientation: 'scr-orientation', jobs: 'scr-jobs', plans: 'scr-plans', lib: 'scr-lib', rounds: 'scr-rounds', pack: 'scr-pack', sero: 'scr-sero', records: 'scr-records', staff: 'scr-staff', summary: 'scr-summary', admin: 'scr-admin', facility: 'scr-facility', pol: 'scr-pol', sugg: 'scr-sugg', hheval: 'scr-hheval', isoassess: 'scr-isoassess', isopat: 'scr-isopat', bpat: 'scr-bpat', bd: 'scr-bd', abx: 'scr-abx', therapy: 'scr-therapy', formd: 'scr-formd' };
 
   var GROUPS = [
     { id: 'field', t: 'المسح الميداني', screens: ['hh', 'si', 'at', 'isoassess', 'isopat', 'bpat', 'bd', 'pack', 'formd'] },
     { id: 'surv', t: 'المرورات', screens: ['rounds', 'sero'] },
     { id: 'pols', t: 'السياسات', screens: ['pol'] },
     { id: 'train', t: 'التدريب', screens: ['training', 'headteam', 'plans', 'lib', 'myexam', 'openrev'] },
-    { id: 'abx', t: 'المضادات', screens: ['abx'] },
+    { id: 'abx', t: 'المضادات', screens: ['abx', 'therapy'] },
     { id: 'rec', t: 'المتابعة والنتائج', screens: ['actions', 'records', 'summary', 'status'] },
     { id: 'org', t: 'الهيكل والتوصيف', screens: ['structure', 'jobs', 'orientation'] },
     { id: 'admin', t: 'الإدارة', screens: ['admin', 'facility', 'gov'] },
@@ -1451,6 +1454,7 @@ window.IPC_BANK_SERVER = true;
     if (s === 'isoassess' && window.IPCIsolAssess) { try { IPCIsolAssess.open(); } catch (e) {} }
     if (s === 'isopat' && window.IPCIsolPat) { try { IPCIsolPat.open(); } catch (e) {} }
     if (s === 'bpat' && window.IPCBundlePat) { try { IPCBundlePat.open(); } catch (e) {} }
+    if (s === 'therapy' && window.IPCTherapy) { try { IPCTherapy.open(); } catch (e) {} }
     if (s === 'formd' && window.IPCFormD) { try { IPCFormD.open(); } catch (e) {} }
     if (s === 'pack') {
       var pkRoot = document.getElementById('pkRoot');
