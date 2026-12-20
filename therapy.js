@@ -368,7 +368,7 @@ window.IPCTherapy = (function () {
       '<div class="fld" style="margin-top:8px"><input class="th-in" data-th-q value="' + esc(st.q) + '" placeholder="ابحث باسم المرض أو المضاد…" autocomplete="off"></div>' +
       '<div class="th-cats"><button type="button" data-th-cat="" class="' + (st.cat ? '' : 'on') + '">الكل</button>' +
       cats().map(function (c) { return '<button type="button" data-th-cat="' + esc(c.id) + '" class="' + (st.cat === c.id ? 'on' : '') + '">' + esc(c.t) + '</button>'; }).join('') + '</div></div>';
-    if (!searching && !st.cat) h += '<div class="card th-abcard"><div class="th-r1"><b>المصادر</b><small>' + arN(Object.keys(sourcesMap()).length) + ' مستند + الأنتيبيوجرام المحلي</small></div><button class="pl-btn" type="button" data-th-srcs>عرض</button></div>';
+    if (!searching && !st.cat) h += '<div class="card th-abcard"><div class="th-r1"><b>المصادر</b><small>' + arN(Object.keys(sourcesMap()).length) + ' مستند</small></div><button class="pl-btn" type="button" data-th-srcs>عرض</button></div>';
     var hidden = noSrc();
     if (hidden) h += '<div class="card"><div class="rn-hint">' + arN(hidden) + ' بند مخفي لأن مفيش مصدر مربوط بيه.</div></div>';
     if (!arr.length) {
