@@ -253,7 +253,9 @@
   function sectionsFor(dept) {
     if (state.track === 'ipc') return (curBank() || []).map(function (s) { return s.id; });
     if (dept === ALL_DEPTS) { var all = GEN.slice(); (curBank() || []).forEach(function (s) { if (all.indexOf(s.id) < 0) all.push(s.id); }); return all; }
-    return GEN.concat(DEPT_SEC[dept] || []);
+    var ids = GEN.concat(DEPT_SEC[dept] || []);
+    var present = ids.filter(function (id) { return !!secById(id); });
+    return present.length ? present : (curBank() || []).map(function (s) { return s.id; });
   }
   function catW(secId) { return data.cats[secId] || DEF_CATS[secId] || [2, 2, 1, 2]; }
   function autoLevel(sec, it) {
@@ -266,9 +268,9 @@
   function secById(id) { var b = curBank() || []; for (var i = 0; i < b.length; i++) if (b[i].id === id) return b[i]; return null; }
 
   /* ===== التوليد ===== */
-  function poolFor(cfg) {
+  function poolFor(cfg, onlySecs) {
     var ci = 0; CATS.forEach(function (c, i) { if (c.id === cfg.cat) ci = i; });
-    var secs = cfg.sections && cfg.sections.length ? cfg.sections : sectionsFor(cfg.dept);
+    var secs = onlySecs && onlySecs.length ? onlySecs : (cfg.sections && cfg.sections.length ? cfg.sections : sectionsFor(cfg.dept));
     var out = [];
     (curBank() || []).forEach(function (s) {
       if (secs.indexOf(s.id) < 0) return;
@@ -282,6 +284,7 @@
         if (it.noguide || it.needsOptions) return;
         if (!String(it.unit || '').trim()) return;
         var pu = (it.unit && UNIT_SEC[it.unit]) ? unitSecId(it.unit) : null;
+        if (pu && !secById(pu)) pu = null; /* بنك السيرفر منظّم بأقسام تانية: مفيش قسم وحدة، فالسؤال يفضل في قسمه */
         var du = DEPT_UNIT[cfg.dept] || '';
         var shared = (it.also || []).length > 0 && (!du || (it.also || []).indexOf(du) >= 0);
         if (pu && pu !== s.id && !shared) return; /* سؤال الوحدة بيتسحب من قسم الوحدة بس، أو لما يكون مشترك مع قسم الامتحان */
@@ -291,6 +294,24 @@
     });
     return out;
   }
+  /* كام سؤال معتمد فعلًا في القسم ده للفئة المختارة — نفس شروط السحب بالحرف */
+  function secUsable(cfg, id) { try { return poolFor(cfg, [id]).length; } catch (e) { return 0; } }
+  function bankStats() {
+    var tot = 0, ap = 0, withUnit = 0, clean = 0;
+    (curBank() || []).forEach(function (s) {
+      (s.items || []).forEach(function (it) {
+        tot++;
+        if (it.approved === true) {
+          ap++;
+          if (String(it.unit || '').trim()) {
+            withUnit++;
+            if (!it.noguide && !it.needsOptions) clean++;
+          }
+        }
+      });
+    });
+    return { tot: tot, ap: ap, usable: withUnit, clean: clean };
+  }
   function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
 
   function generate() {
@@ -298,7 +319,24 @@
     if (!bank) return;
     if (!cfg.size || cfg.size < SP_MIN) cfg.size = SP_MIN;
     var pool = poolFor(cfg);
-    if (!pool.length) { state.warn = 'مفيش أسئلة في النطاق ده — جرّب فئة تانية أو أقسام تانية.'; state.exams = null; return; }
+    if (!pool.length) {
+      var allIds = (curBank() || []).map(function (s) { return s.id; });
+      var usable = allIds.filter(function (id) { return secUsable(cfg, id) > 0; });
+      if (usable.length) {
+        cfg.sections = usable.slice();
+        pool = poolFor(cfg);
+        state.warn = 'الأقسام اللي اخترتها مفيهاش أسئلة معتمدة للفئة دي، فوسّعت الاختيار تلقائيًا على كل الأقسام اللي فيها أسئلة (' + usable.length + ' قسم).';
+      } else {
+        var st = bankStats();
+        state.warn = st.tot
+          ? ('بنك الأسئلة المحمّل فيه ' + st.tot + ' سؤال · المعتمد ' + st.ap + ' · الصالح للامتحان ' + st.clean + '. مفيش سؤال منهم داخل في النطاق اللي مختاره — '
+             + (st.ap === 0 ? 'مفيش ولا سؤال معتمد، فاعتمد أسئلة من «بنك الأسئلة» الأول.'
+                : (st.clean === 0 ? 'الأسئلة المعتمدة ناقصة وحدة أو فيها «مش في الدليل»/«محتاج ضبط اختيارات».'
+                   : 'الأسئلة المعتمدة موجودة بس مش في الأقسام/الفئة المختارة — جرّب «كل الأقسام» أو فئة تانية.')))
+          : 'بنك الأسئلة فاضي — مفيش أسئلة محمّلة أصلًا.';
+        state.exams = null; return;
+      }
+    }
     var usage = {};
     pool.forEach(function (p) { usage[p.it.id] = 0; });
     var shares = cfg.diff === 'mix' ? { 1: 0.3, 2: 0.4, 3: 0.3 } : null;
@@ -464,11 +502,17 @@
         return '<option value="' + o[0] + '"' + (o[0] === cfg.diff ? ' selected' : '') + '>' + o[1] + '</option>';
       }).join('') + '</select></div>' +
       '<div class="hint" style="margin-top:8px">الأقسام اللي بيتسحب منها: ' +
-      secs.map(function (id) { var s = secById(id); return '<button class="chip-btn' + (cfg.sections.indexOf(id) >= 0 ? ' on' : '') + '" type="button" data-ex-sec="' + esc(id) + '" style="margin:4px 0 0 4px">' + esc(s ? s.title : id) + '</button>'; }).join('') +
+      secs.map(function (id) {
+        var s = secById(id), n = secUsable(cfg, id), on = cfg.sections.indexOf(id) >= 0;
+        return '<button class="chip-btn' + (on ? ' on' : '') + '" type="button" data-ex-sec="' + esc(id) + '"' + (n ? '' : ' data-ex-empty="1"') +
+          ' style="margin:4px 0 0 4px' + (n ? '' : ';opacity:.45') + '">' + esc(s ? s.title : id) + ' (' + n + ')</button>';
+      }).join('') +
       '</div>' +
+      '<div class="hint" style="margin-top:6px">البنك المحمّل: ' + bankStats().tot + ' سؤال · المعتمد ' + bankStats().ap + ' — الرقم اللي جنب كل قسم هو المتاح للفئة المختارة دلوقتي. الأسئلة المقترحة (غير المعتمدة) مش داخلة في الامتحانات.</div>' +
       '<button class="btn btn-primary" type="button" data-ex-go="1" style="width:100%;margin-top:12px">اعمل الامتحانات</button>' +
       '</div>';
-    if (state.warn) h += '<div class="card tr-block" style="border-color:#e0b46a"><div class="tr-flagnote">' + esc(state.warn) + '</div></div>';
+    if (state.warn) h += '<div class="card tr-block" style="border-color:#e0b46a"><div class="tr-flagnote">' + esc(state.warn) + '</div>' +
+      '<button class="btn" type="button" style="width:100%;margin-top:8px" onclick="var b=document.querySelector(\'[data-tr-nav=bank]\');if(b)b.click()">افتح بنك الأسئلة واعتمد</button></div>';
     if (state.exams) {
       h += '<div class="card tr-block"><div class="tr-bh">الامتحانات (' + state.exams.length + ')</div>' +
         state.exams.map(function (ex) {
@@ -966,6 +1010,7 @@
         return;
       }
       if (el.hasAttribute('data-ex-sec')) {
+        if (el.hasAttribute('data-ex-empty')) { state.warn = 'القسم ده مفيهوش أسئلة معتمدة للفئة المختارة — الرقم اللي جانبه هو المتاح فعلًا.'; render(); return; }
         var sid = el.getAttribute('data-ex-sec');
         var i = cfg.sections.indexOf(sid);
         if (i >= 0) cfg.sections.splice(i, 1); else cfg.sections.push(sid);
