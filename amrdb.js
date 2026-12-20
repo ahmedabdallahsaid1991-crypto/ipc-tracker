@@ -344,7 +344,7 @@ window.IPCAmrDb = (function () {
       '<div class="rn-hint">' + esc(x.inn || '') + (x.class && x.class.v ? ' · ' + esc(x.class.v) : '') + '</div>' +
       '<div style="margin-top:8px"><span class="ad-aware ' + esc(aw) + '">WHO AWaRe 2025: ' + esc(aw || '—') + '</span></div>' +
       (x.aware && x.aware.src ? srcRow(x.aware.src) : '') +
-      '<div class="ad-f"><u>مستوى التصريح (سياسة المستشفى)</u><div class="ad-v">' + tierChip(x) + '</div>' +
+      '<div class="ad-f"><u>مستوى التصريح</u><div class="ad-v">' + tierChip(x) + '</div>' +
       (x.hospital_tier && x.hospital_tier.brand_note ? '<div class="rn-hint" style="margin-top:3px">' + esc(x.hospital_tier.brand_note) + '</div>' : '') +
       (x.hospital_tier ? srcRow(x.hospital_tier.src) : '') +
       (!x.hospital_tier && x.tier && x.tier.note ? '<div class="rn-hint" style="margin-top:3px">' + esc(x.tier.note) + '</div>' : '') + '</div>' +
