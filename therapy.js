@@ -94,7 +94,8 @@ window.IPCTherapy = (function () {
           id: r.id || '', cat: cid, name: r.indication_ar || '', line: r.setting_ar || '',
           group: g.name_ar || '', group_id: gid, setting: r.setting_ar || '',
           tier: r.hospital_tier || '', evidence: r.evidence || '', refs: r.refs || [],
-          empiric: emp, allergy: alg, dose: dos, step: stp, notes: r.notes_ar || ''
+          empiric: emp, allergy: alg, dose: dos, step: stp, notes: r.notes_ar || '',
+          policy: r.policy_status || '', policyTxt: r.policy_comparison_ar || ''
         });
       });
     });
@@ -249,6 +250,19 @@ window.IPCTherapy = (function () {
     }).join('');
   }
 
+  function isProph(x) { return !!(x && (x.cat === 'surg' || String(x.group_id || '').toUpperCase() === 'PROPH')); }
+  var POLCLS = { 'مطابق': 'p-ok', 'مطابق في الجوهر': 'p-ok2', 'مختلف جزئياً': 'p-mid', 'مختلف': 'p-bad', 'غير مذكور في سياستكم': 'p-none', 'في سياستكم فقط': 'p-only' };
+  function polChip(st) {
+    if (!st) return '';
+    return '<span class="th-pol ' + (POLCLS[st] || 'p-none') + '">' + esc(st) + '</span>';
+  }
+  function policyCard(x) {
+    var txt = String(x.policyTxt || '');
+    return '<div class="card"><div class="rn-bh">مقارنة بسياسة المستشفى</div>' +
+      '<div style="margin-bottom:6px">' + polChip(x.policy) + '</div>' +
+      (txt ? '<div class="th-note" style="margin-top:0">' + esc(txt) + '</div>' : '') + '</div>';
+  }
+
   function css() {
     if ($('thCss')) return;
     var s = document.createElement('style');
@@ -284,6 +298,14 @@ window.IPCTherapy = (function () {
       '.th-note{font-size:11.5px;line-height:1.8;color:#5a6a73;background:#f6f8f9;border-radius:11px;padding:10px 11px;margin-top:10px}',
       '.th-draft{font-size:11.5px;font-weight:800;line-height:1.7;color:#8a5a00;background:#fff7e6;border:1px solid #f0dcae;border-radius:11px;padding:9px 11px;margin-bottom:8px}',
       '.th-line{font-size:11.5px;color:#4a5b64;margin-top:6px}',
+      '.th-pol{display:inline-block;font-size:10px;font-weight:800;border-radius:6px;padding:1px 7px;background:#f1f3f4;color:#5a6a73}',
+      '.th-pol.p-ok{background:#e6f4ec;color:#186b34}',
+      '.th-pol.p-ok2{background:#eaf4ea;color:#3a6b3a}',
+      '.th-pol.p-mid{background:#fff4e2;color:#8a4b00}',
+      '.th-pol.p-bad{background:#fdecec;color:#a3282a}',
+      '.th-pol.p-only{background:#e8f0fb;color:#24507f}',
+      '.th-pol.p-none{background:#f1f3f4;color:#5a6a73}',
+      '.th-polrow{display:flex;gap:6px;align-items:flex-start;margin-top:5px;font-size:11px;line-height:1.7;color:#5a6a73}',
       '.th-fsrc{display:flex;flex-wrap:wrap;gap:5px;align-items:center;font-size:10.5px;color:#6b7a83;margin-top:8px;padding-top:7px;border-top:1px dashed #e6ebee}',
       '.th-fsrc .th-src{cursor:pointer}',
       /* الأنتيبيوجرام المحلي */
@@ -359,7 +381,10 @@ window.IPCTherapy = (function () {
         '<summary><span>' + esc(g.name) + '</span><small>' + arN(g.rows.length) + '</small></summary>';
       g.rows.forEach(function (x) {
         h += '<div class="th-row"><div class="th-r1"><b><span class="th-id">' + esc(x.id) + '</span>' + esc(x.name) + '</b>' +
-          '<small>' + esc(x.line || x.setting || '') + '</small></div>' +
+          '<small>' + esc(x.line || x.setting || '') + '</small>' +
+          (isProph(x) && (x.policyTxt || x.policy) ? '<div class="th-polrow">' + polChip(x.policy) +
+            (x.policyTxt ? '<span>' + esc(String(x.policyTxt).slice(0, 110)) + (String(x.policyTxt).length > 110 ? '…' : '') + '</span>' : '') + '</div>' : '') +
+          '</div>' +
           '<button class="pl-btn" type="button" data-th-open="' + esc(x.id) + '">فتح</button></div>';
       });
       h += '</details>';
@@ -379,8 +404,10 @@ window.IPCTherapy = (function () {
     SECTIONS.forEach(function (s) {
       var list = x[s.k] || [];
       if (!list.length) return;
-      h += '<div class="card"><div class="rn-bh">' + esc(s.t) + '</div>' + bullets(list) + fieldSrc(x) + '</div>';
+      var lab = (s.k === 'allergy' && isProph(x)) ? 'البدائل' : s.t;
+      h += '<div class="card"><div class="rn-bh">' + esc(lab) + '</div>' + bullets(list) + fieldSrc(x) + '</div>';
     });
+    if (isProph(x) && (x.policy || x.policyTxt)) h += policyCard(x);
     if (x.notes) h += '<div class="card"><div class="th-note">' + esc(x.notes) + '</div></div>';
     if (x.evidence) h += '<div class="card"><div class="th-note"><b>السند:</b> ' + esc(x.evidence) + '</div></div>';
     h += sourcesCard(x);

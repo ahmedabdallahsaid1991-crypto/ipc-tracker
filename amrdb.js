@@ -40,6 +40,7 @@ window.IPCAmrDb = (function () {
       n += 1;
     }
     if (j.aware_access_share) { data.share = j.aware_access_share; n += 1; }
+    if (Array.isArray(j.surgical_prophylaxis)) { data.surgical = j.surgical_prophylaxis; n += 1; }
     if (j.local_antibiogram) { data.ab = j.local_antibiogram; n += 1; }
     /* الحزمة الواحدة بتحتوي كمان دليل العلاج — بيدخل تاب «دليل العلاج» على طول */
     if (j.guide && window.IPCTherapy && window.IPCTherapy.setGuide) {
