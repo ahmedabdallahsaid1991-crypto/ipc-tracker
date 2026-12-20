@@ -74,7 +74,7 @@ window.IPCStatus = (function () {
     var hh = recs.filter(function (r) { return r.kind === 'hh' && (r.opportunities || []).length; });
     if (!hh.length) return { v: null, src: 'مفيش ملاحظات نظافة أيدي محفوظة' };
     var ok = 0, tot = 0;
-    hh.forEach(function (r) { (r.opportunities || []).forEach(function (o) { tot++; if (o.act !== 'لم يتم') ok++; }); });
+    hh.forEach(function (r) { (r.opportunities || []).forEach(function (o) { tot++; if (o.act !== 'لم يتم' && o.act !== 'عدم غسل أو تطهير الأيدي') ok++; }); });
     return { v: clamp(pct(ok, tot)), src: 'فرص ملاحظة: ' + tot + ' · التزم ' + ok + ' (' + hh.length + ' ملاحظة)' };
   }
 
