@@ -8,6 +8,19 @@ window.IPCFacReg = (function () {
 
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
+  function styles() {
+    if (document.getElementById('fr-css')) return;
+    var st = document.createElement('style'); st.id = 'fr-css';
+    st.textContent = [
+      '.fr-case{display:block;padding:10px 0;border-bottom:1px solid #eef3f6}',
+      '.fr-nm{display:block;font-size:14px;line-height:1.7}',
+      '.fr-bdg{display:inline-block;white-space:nowrap;font-size:10px;font-weight:700;padding:2px 7px;border-radius:99px;margin-inline-start:6px;vertical-align:2px}',
+      '.fr-bdg.ok{background:#e6f4f1;color:#0f766e}',
+      '.fr-bdg.no{background:#fdf3e3;color:#8a5a12}',
+      '.fr-meta{display:block;font-size:11.5px;color:#6b7b84;line-height:1.8;margin-top:3px}'
+    ].join('');
+    document.head.appendChild(st);
+  }
   function isAdmin() { try { var m = window.IPCCloud && IPCCloud.member && IPCCloud.member(); return !!(m && m.status === 'active' && m.role === 'admin'); } catch (e) { return false; } }
   function norm(s) { return String(s || '').replace(/\s+/g, ' ').trim(); }
 
@@ -166,6 +179,7 @@ window.IPCFacReg = (function () {
 
   function render() {
     var root = $('facRoot'); if (!root) return;
+    styles();
     var adm = isAdmin();
     var byGov = counts();
     var govs = state.govs || [], facs = state.facs || [];
@@ -208,8 +222,10 @@ window.IPCFacReg = (function () {
       if (!mine.length) h += '<div class="hint">مفيش مستشفيات تحت المحافظة دي.</div>';
       mine.forEach(function (f) {
         var meta = [f.type, f.authority].filter(Boolean).join(' · ');
-        h += '<div class="sv-case"><div class="sv-c1"><b>' + esc(f.name) + (f.verified ? ' <span style="color:#0f766e;font-size:11px">✓ رسمي</span>' : ' <span style="color:#b45309;font-size:11px">غير موثّق</span>') + '</b>' +
-          '<small>' + esc(meta) + (f.phone ? ' · ' + esc(f.phone) : '') + '</small></div></div>';
+        h += '<div class="fr-case"><span class="fr-nm"><b>' + esc(f.name) + '</b>' +
+          (f.verified ? '<span class="fr-bdg ok">✓ رسمي</span>' : '<span class="fr-bdg no">غير موثّق</span>') + '</span>' +
+          (meta ? '<span class="fr-meta">' + esc(meta) + '</span>' : '') +
+          (f.phone ? '<span class="fr-meta">☎ <span dir="ltr">' + esc(f.phone) + '</span></span>' : '') + '</div>';
       });
       if (adm && gd) {
         h += '<div class="fld" style="margin-top:8px"><label>إضافة مستشفى تحت ' + esc(g) + '</label><input id="fr-fac-' + esc(gd.id) + '" type="text" placeholder="اسم المستشفى"></div>' +
