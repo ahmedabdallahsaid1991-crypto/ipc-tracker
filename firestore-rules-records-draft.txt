@@ -1,0 +1,22 @@
+// ===== مقترح إضافة لمجموعة records — للمراجعة والنشر من حساب أحمد فقط =====
+// الفكرة: تسجيلة واحدة لكل مستند، والملكية والمنشأة جوّه المستند، والقواعد هي الحماية.
+// الأدوار: admin (رئيس الفريق) يقرا كل تسجيلات منشأته · member يقرا اللي هو مالكه بس.
+// open و gov زي ما هما: مالهمش وصول لمجموعة records خالص.
+
+    match /records/{recId} {
+      allow get, list: if request.auth != null && isActive() && (
+        resource.data.ownerUid == request.auth.uid ||
+        (isAdmin() && resource.data.facilityId == myFacility())
+      );
+      allow create: if request.auth != null && isFull()
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.facilityId == myFacility()
+        && request.resource.data.keys().hasAll(['ownerUid','facilityId','kind','createdAt','updatedAt','deleted']);
+      allow update: if request.auth != null && isActive() && (
+        (resource.data.ownerUid == request.auth.uid
+          && request.resource.data.ownerUid == resource.data.ownerUid
+          && request.resource.data.facilityId == resource.data.facilityId)
+        || (isAdmin() && resource.data.facilityId == myFacility())
+      );
+      allow delete: if false;
+    }
