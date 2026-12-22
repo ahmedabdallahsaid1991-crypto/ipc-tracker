@@ -40,7 +40,7 @@ window.IPCTherapy = (function () {
       var s = src[k] || {};
       out[k] = {
         code: s.code || k, kind: s.kind || '',
-        title: s.title_ar || s.title_en || '', publisher: s.publisher || '',
+        title: fixIC(s.title_ar || s.title_en || ''), publisher: fixIC(s.publisher || ''),
         year: s.year || '', url: s.url || '', short: s.code || k
       };
     });
@@ -70,7 +70,7 @@ window.IPCTherapy = (function () {
     /* الشكل الجاهز القديم */
     if (Array.isArray(j.items) && j.items.length) {
       return {
-        schema: j.schema_version || '', generated: j.generated || '', status: j.status || '',
+        schema: j.schema_version || '', generated: j.generated || '', status: fixIC(j.status || ''),
         title: j.title_ar || '', disclaimer: j.disclaimer || '',
         categories: Array.isArray(j.categories) && j.categories.length ? j.categories : null,
         sources: j.sources || {}, items: j.items, ab: normAb(j.local_antibiogram)
@@ -100,7 +100,7 @@ window.IPCTherapy = (function () {
       });
     });
     return {
-      schema: j.schema_version || '', generated: j.generated || '', status: j.status || '',
+      schema: j.schema_version || '', generated: j.generated || '', status: fixIC(j.status || ''),
       title: j.title_ar || '', disclaimer: j.disclaimer || '',
       categories: cats, sources: normSources(j.sources), items: items, ab: normAb(j.local_antibiogram)
     };
@@ -110,6 +110,11 @@ window.IPCTherapy = (function () {
     var d = null;
     try { d = IPCStore.getBlob ? IPCStore.getBlob('therapy') : null; } catch (e) { d = null; }
     data = (d && Array.isArray(d.items) && d.items.length) ? d : null;
+    /* تصحيح ترقيم السياسة المحفوظ على الجهاز مرة واحدة */
+    if (data && data.status) {
+      var fixed = fixIC(data.status);
+      if (fixed !== data.status) { data.status = fixed; save(data); }
+    }
   }
   function save(d) { try { if (IPCStore.setBlob) IPCStore.setBlob('therapy', d); } catch (e) {} }
 
@@ -257,9 +262,9 @@ window.IPCTherapy = (function () {
     return '<span class="th-pol ' + (POLCLS[st] || 'p-none') + '">' + esc(st) + '</span>';
   }
   function policyCard(x) {
-    var txt = String(x.policyTxt || '');
+    var txt = fixIC(String(x.policyTxt || ''));
     return '<div class="card"><div class="rn-bh">مقارنة بسياسة المستشفى</div>' +
-      '<div style="margin-bottom:6px">' + polChip(x.policy) + '</div>' +
+      '<div style="margin-bottom:6px">' + polChip(fixIC(x.policy)) + '</div>' +
       (txt ? '<div class="th-note" style="margin-top:0">' + esc(txt) + '</div>' : '') + '</div>';
   }
 
@@ -341,8 +346,14 @@ window.IPCTherapy = (function () {
   }
 
   var REVIEW_NOTE = 'المحتوى الطبي ده لسه ما اتعتمدش، وبانتظار مراجعة د. أحمد عبدالله سعيد. لحد ما يعتمدها اعتبره مسودة للمراجعة مش مرجع للوصف.';
+  /* ترقيم السياسة: ترويسة ملف سياسة المضادات في المستشفى مكتوب فيها I.C 33،
+     لكن فهرس التطبيق يرقّم «إعطاء المضادات الحيوية» IC 29 (وIC 33 هي الغرغرينا الغازية).
+     أي إشارة لـIC 33 في بيانات المضادات بتتعرض IC 29. */
+  function fixIC(t) {
+    return String(t == null ? '' : t).replace(/\bI\.?C[ .-]*33\b/g, 'IC 29');
+  }
   function draftBanner() {
-    var s = String((data && data.status) || '');
+    var s = fixIC((data && data.status) || '');
     if (!/مسودة/.test(s)) return '';
     return '<div class="th-draft">' + esc(s) +
       '<div style="font-weight:400;margin-top:4px">' + esc(REVIEW_NOTE) + '</div></div>';
@@ -613,8 +624,8 @@ window.IPCTherapy = (function () {
         (data.items || []).forEach(function (x) {
           var ov = o.items[x.id];
           if (!ov) return;
-          if (ov.policy_status) x.policy = ov.policy_status;
-          if (ov.policy_comparison_ar) x.policyTxt = ov.policy_comparison_ar;
+          if (ov.policy_status) x.policy = fixIC(ov.policy_status);
+          if (ov.policy_comparison_ar) x.policyTxt = fixIC(ov.policy_comparison_ar);
           n++;
         });
         if (n) { save(data); render(); }

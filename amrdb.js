@@ -21,6 +21,8 @@ window.IPCAmrDb = (function () {
     if (!d || typeof d !== 'object') d = blank();
     ['diseases', 'pathogens', 'drugs', 'empiric'].forEach(function (k) { if (!Array.isArray(d[k])) d[k] = []; });
     if (!d.sources || typeof d.sources !== 'object') d.sources = {};
+    else { Object.keys(d.sources).forEach(function (k) { fixSrc(d.sources[k]); }); }
+    if (typeof d.status === 'string') d.status = fixIC(d.status);
     data = d;
     return d;
   }
@@ -36,7 +38,7 @@ window.IPCAmrDb = (function () {
     if (Array.isArray(j.drugs) && j.drugs.length) { data.drugs = j.drugs; n += j.drugs.length; }
     if (Array.isArray(j.empiric) && j.empiric.length) { data.empiric = j.empiric; n += j.empiric.length; }
     if (j.sources && typeof j.sources === 'object' && !Array.isArray(j.sources)) {
-      Object.keys(j.sources).forEach(function (k) { data.sources[k] = j.sources[k]; });
+      Object.keys(j.sources).forEach(function (k) { data.sources[k] = fixSrc(j.sources[k]); });
       n += 1;
     }
     if (j.aware_access_share) { data.share = j.aware_access_share; n += 1; }
@@ -46,7 +48,7 @@ window.IPCAmrDb = (function () {
     if (j.guide && window.IPCTherapy && window.IPCTherapy.setGuide) {
       try { var g2 = window.IPCTherapy.setGuide(j.guide); if (g2) n += g2; } catch (e) {}
     }
-    if (j.status) data.status = j.status;
+    if (j.status) data.status = fixIC(j.status);
     if (j.generated) data.generated = j.generated;
     if (n) save();
     return n;
@@ -242,6 +244,13 @@ window.IPCAmrDb = (function () {
   }
 
   var REVIEW_NOTE = 'المحتوى الطبي ده لسه ما اتعتمدش، وبانتظار مراجعة د. أحمد عبدالله سعيد. لحد ما يعتمدها اعتبره مسودة للمراجعة مش مرجع للوصف.';
+  /* ترقيم السياسة: ترويسة ملف سياسة المضادات مكتوب فيها I.C 33، وفهرس التطبيق يرقّمها IC 29 */
+  function fixIC(t) { return String(t == null ? '' : t).replace(/\bI\.?C[ .-]*33\b/g, 'IC 29'); }
+  function fixSrc(o) {
+    if (!o || typeof o !== 'object') return o;
+    ['name', 'name_ar', 'title', 'note'].forEach(function (k) { if (typeof o[k] === 'string') o[k] = fixIC(o[k]); });
+    return o;
+  }
   function draftBanner() {
     if (!data || !data.status) return '';
     return '<div class="ad-draft">' + esc(data.status) + (data.generated ? ' · <bdi dir="ltr">' + esc(data.generated) + '</bdi>' : '') +
