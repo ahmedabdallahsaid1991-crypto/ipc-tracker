@@ -280,6 +280,7 @@ window.IPCTherapy = (function () {
       '.th-r1 b{display:block;font-size:13.5px;color:var(--ink);overflow-wrap:anywhere}',
       '.th-r1 small{display:block;font-size:11.5px;color:var(--muted);margin-top:3px;line-height:1.6;overflow-wrap:anywhere}',
       '.th-id{display:inline-block;font-size:10px;font-weight:800;color:#5a6a73;background:#f1f3f4;border-radius:6px;padding:1px 6px;margin-inline-end:5px}',
+      '.th-dchip{display:inline-block;font-size:10px;font-weight:800;color:#8a5a00;background:#fff2d9;border:1px solid #f0dcae;border-radius:6px;padding:1px 6px;margin-inline-start:6px}',
       '.th-set{display:inline-block;font-size:10.5px;font-weight:800;color:#0b6b5f;background:#e6f4f1;border-radius:7px;padding:2px 7px;margin-inline-start:5px}',
       '.th-ev{display:inline-block;font-size:10.5px;font-weight:800;border-radius:7px;padding:2px 8px;background:#e3f2e7;color:#186b34}',
       '.th-ev.intl{background:#eef0f2;color:#4b5563}',
@@ -339,10 +340,12 @@ window.IPCTherapy = (function () {
     document.head.appendChild(s);
   }
 
+  var REVIEW_NOTE = 'المحتوى الطبي ده لسه ما اتعتمدش، وبانتظار مراجعة د. أحمد عبدالله سعيد. لحد ما يعتمدها اعتبره مسودة للمراجعة مش مرجع للوصف.';
   function draftBanner() {
     var s = String((data && data.status) || '');
     if (!/مسودة/.test(s)) return '';
-    return '<div class="th-draft">' + esc(s) + ' — راجع دليل هيئة الدواء والأنتيبيوجرام المحلي قبل الوصف.</div>';
+    return '<div class="th-draft">' + esc(s) +
+      '<div style="font-weight:400;margin-top:4px">' + esc(REVIEW_NOTE) + '</div></div>';
   }
   function importCard() {
     return '<div class="card"><div class="rn-bh">دليل العلاج بالمضادات</div>' +
@@ -380,7 +383,7 @@ window.IPCTherapy = (function () {
       h += '<details class="card th-grp" data-th-grp="' + esc(g.id) + '"' + (open ? ' open' : '') + '>' +
         '<summary><span>' + esc(g.name) + '</span><small>' + arN(g.rows.length) + '</small></summary>';
       g.rows.forEach(function (x) {
-        h += '<div class="th-row"><div class="th-r1"><b><span class="th-id">' + esc(x.id) + '</span>' + esc(x.name) + '</b>' +
+        h += '<div class="th-row"><div class="th-r1"><b><span class="th-id">' + esc(x.id) + '</span>' + esc(x.name) + '<span class="th-dchip">مسودة</span></b>' +
           '<small>' + esc(x.line || x.setting || '') + '</small>' +
           (isProph(x) && (x.policyTxt || x.policy) ? '<div class="th-polrow">' + polChip(x.policy) +
             (x.policyTxt ? '<span>' + esc(String(x.policyTxt).slice(0, 110)) + (String(x.policyTxt).length > 110 ? '…' : '') + '</span>' : '') + '</div>' : '') +
@@ -396,7 +399,7 @@ window.IPCTherapy = (function () {
     var x = item(st.id);
     if (!x) return '<div class="card"><div class="rn-hint">البند مش موجود.</div></div>';
     var h = '<button class="back" type="button" data-th-back style="padding:6px 0">→ رجوع</button>' +
-      '<div class="card"><div class="rn-bh"><span class="th-id">' + esc(x.id) + '</span>' + esc(x.name) + '</div>' +
+      '<div class="card"><div class="rn-bh"><span class="th-id">' + esc(x.id) + '</span>' + esc(x.name) + '<span class="th-dchip">مسودة · مش معتمدة</span></div>' +
       '<div class="rn-hint">' + (x.group ? esc(x.group) + '<br>' : '') +
       (x.setting ? '<span class="th-set">' + esc(x.setting) + '</span> ' : '') + evBadge(x.evidence) + '</div>' +
       '<div class="th-line">مستوى التصريح: ' + (x.tier ? esc(x.tier) : 'غير محدد') + '</div>' +

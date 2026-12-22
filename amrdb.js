@@ -241,10 +241,16 @@ window.IPCAmrDb = (function () {
       '<input type="file" id="adFile" class="hide" accept=".json,application/json" multiple></div>';
   }
 
+  var REVIEW_NOTE = 'المحتوى الطبي ده لسه ما اتعتمدش، وبانتظار مراجعة د. أحمد عبدالله سعيد. لحد ما يعتمدها اعتبره مسودة للمراجعة مش مرجع للوصف.';
+  function draftBanner() {
+    if (!data || !data.status) return '';
+    return '<div class="ad-draft">' + esc(data.status) + (data.generated ? ' · <bdi dir="ltr">' + esc(data.generated) + '</bdi>' : '') +
+      '<div style="font-weight:400;margin-top:4px">' + esc(REVIEW_NOTE) + '</div></div>';
+  }
+
   function homeView() {
     var c = counts(), r = results();
     var h = '';
-    if (data.status) h += '<div class="ad-draft">' + esc(data.status) + (data.generated ? ' · <bdi dir="ltr">' + esc(data.generated) + '</bdi>' : '') + '</div>';
     h += '<div class="card"><div class="rn-bh">الأمراض والمضادات</div>' +
       '<div class="rn-hint">' + arN(c.d) + ' مرض · ' + arN(c.dr) + ' مضاد · ' + arN(c.p) + ' ميكروب · ' + arN(c.e) + ' خط علاج. بحث واحد بالمرض أو المضاد أو الميكروب.</div>' +
       '<div class="fld" style="margin-top:8px"><input class="ad-in" data-ad-q value="' + esc(st.q) + '" placeholder="ابحث باسم المرض أو المضاد أو الميكروب…" autocomplete="off"></div>' +
@@ -435,6 +441,7 @@ window.IPCAmrDb = (function () {
       else if (st.view === 'p') h = pathogenView(st.id);
       else if (st.view === 'srcs') h = sourcesView();
       else h = homeView();
+      h = draftBanner() + h;
     }
     root.innerHTML = h;
   }
