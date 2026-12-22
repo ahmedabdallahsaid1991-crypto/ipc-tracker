@@ -1,5 +1,5 @@
 {
   "v": 1,
-  "how": "slides/<unitId>/p-01.png ... p-NN.png — PNG طولية 1080x1350، من غير فراغات في الترقيم. العدد في units[unitId].count.",
+  "how": "الصور: slides/<unitId>/p-01.png ... p-NN.png — PNG طولية 1080x1350، من غير فراغات. count = عدد السلايدات. sections = رقم أول سلايد لكل قسم بترتيب أقسام unit-content.json (العناوين مش بتتكتب هنا؛ مصدرها محتوى الوحدة).",
   "units": {}
 }
