@@ -11,6 +11,15 @@ window.IPCFacReg = (function () {
   function isAdmin() { try { var m = window.IPCCloud && IPCCloud.member && IPCCloud.member(); return !!(m && m.status === 'active' && m.role === 'admin'); } catch (e) { return false; } }
   function norm(s) { return String(s || '').replace(/\s+/g, ' ').trim(); }
 
+  /* تطبيع عربي بسيط: بيمنع تكرار «الضبعة/الضبعه» و«الحمام المركزي/مستشفى الحمام المركزي». */
+  function arNorm(s) {
+    return String(s || '').replace(/[\u064B-\u0652\u0640]/g, '')
+      .replace(/[\u0623\u0625\u0622\u0671]/g, '\u0627').replace(/\u0629/g, '\u0647').replace(/\u0649/g, '\u064A')
+      .replace(/[^\u0621-\u064A0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+  }
+  function toks(s) { return arNorm(s).split(' ').filter(Boolean); }
+  function subset(a, b) { var bb = b.slice(); for (var i = 0; i < a.length; i++) { var j = bb.indexOf(a[i]); if (j < 0) return false; bb.splice(j, 1); } return true; }
+
   function sdk() {
     if (fns) return Promise.resolve(fns);
     return Promise.all([import(SDK + 'firebase-app.js'), import(SDK + 'firebase-firestore.js')]).then(function (m) {
@@ -55,51 +64,87 @@ window.IPCFacReg = (function () {
     }).then(function () { state.msg = 'اتضاف المستشفى: ' + nm + ' تحت ' + govName; return load(); });
   }
 
-  /* استيراد الـseed: مفتاح (محافظة + اسم منزوع اللقب) يمنع التكرار، والصف الموجود بيتحدّث. */
+  /* استيراد الـseed: مفتاح (محافظة + اسم منزوع اللقب) يمنع التكرار، والصف الموجود بيتحدّث.
+     ولو المستشفى متسجل قبل كده من التطبيق بمعرّف تاني (زي el-hamam-markazi)، بيتحدّث هو نفسه
+     بدل ما يتعمل صف مكرر — عشان تسجيلات الأعضاء القديمة تفضل مربوطة بنفس المستشفى. */
   function importSeed() {
     if (state.importing) return Promise.resolve();
     state.importing = true; state.msg = 'بيستورد…'; render();
+    var plan = [], drop = [], govNames = [], merged = 0;
     return fetch('./fac-seed.json?t=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { if (!r.ok) throw new Error('seed ' + r.status); return r.json(); })
       .then(function (seed) {
+        govNames = (seed.govs || []).slice();
+        var rows = (seed.facilities || []).slice();
         return sdk().then(function (f) {
-          var govNames = (seed.govs || []).slice();
-          var rows = (seed.facilities || []).slice();
-          var wrote = 0;
-          function chunk(arr, n) { var o = []; for (var i = 0; i < arr.length; i += n) o.push(arr.slice(i, i + n)); return o; }
-          var govBatches = chunk(govNames, 400);
-          return govBatches.reduce(function (p, part) {
+          return f.getDocs(f.collection(f.db, 'facilities')).then(function (snap) {
+            var ids = {}, seedKeys = {};
+            rows.forEach(function (x) { seedKeys[x.key] = 1; });
+            var legacy = [];
+            snap.forEach(function (d) {
+              ids[d.id] = 1;
+              if (!seedKeys[d.id]) legacy.push(Object.assign({ id: d.id }, d.data() || {}));
+            });
+            rows.forEach(function (x) {
+              var gv = arNorm(x.gov), nt = toks(x.norm || x.name);
+              var hits = legacy.filter(function (L) {
+                if (arNorm(L.gov || L.govId || '') !== gv) return false;
+                var lt = toks(L.name);
+                if (!lt.length) return false;
+                return subset(lt, nt) || subset(nt, lt);
+              });
+              if (hits.length === 1) {
+                plan.push({ id: hits[0].id, row: x, legacy: true });
+                if (ids[x.key] && x.key !== hits[0].id) drop.push(x.key);
+              } else {
+                plan.push({ id: x.key, row: x, legacy: false });
+              }
+            });
+            return f;
+          });
+        });
+      })
+      .then(function (f) {
+        var wrote = 0;
+        function chunk(arr, n) { var o = []; for (var i = 0; i < arr.length; i += n) o.push(arr.slice(i, i + n)); return o; }
+        return chunk(govNames, 400).reduce(function (p, part) {
+          return p.then(function () {
+            var b = f.writeBatch(f.db);
+            part.forEach(function (g) { b.set(f.doc(f.db, 'govs', g), { name: g, createdAt: f.serverTimestamp() }, { merge: true }); });
+            return b.commit();
+          });
+        }, Promise.resolve()).then(function () {
+          return chunk(plan, 400).reduce(function (p, part) {
             return p.then(function () {
               var b = f.writeBatch(f.db);
-              part.forEach(function (g) {
-                b.set(f.doc(f.db, 'govs', g), { name: g, createdAt: f.serverTimestamp() }, { merge: true });
+              part.forEach(function (it) {
+                var x = it.row;
+                var payload = {
+                  gov: x.gov, govId: x.gov, type: x.type || '', authority: x.authority || '',
+                  address: x.address || '', phone: x.phone || '', lat: x.lat, lon: x.lon,
+                  source: x.source || '', sourceDate: x.sourceDate || '',
+                  verified: !!x.verified, verifiedLabel: x.verifiedLabel || '',
+                  seedKey: x.key, importedAt: f.serverTimestamp()
+                };
+                if (it.legacy) { merged++; }
+                else { payload.name = x.name; payload.norm = x.norm; payload.key = x.key; }
+                b.set(f.doc(f.db, 'facilities', it.id), payload, { merge: true });
+                wrote++;
               });
               return b.commit();
             });
-          }, Promise.resolve()).then(function () {
-            var facBatches = chunk(rows, 400);
-            return facBatches.reduce(function (p, part) {
-              return p.then(function () {
-                var b = f.writeBatch(f.db);
-                part.forEach(function (x) {
-                  b.set(f.doc(f.db, 'facilities', x.key), {
-                    name: x.name, norm: x.norm, gov: x.gov, govId: x.gov,
-                    type: x.type || '', authority: x.authority || '', address: x.address || '',
-                    phone: x.phone || '', lat: x.lat, lon: x.lon,
-                    source: x.source || '', sourceDate: x.sourceDate || '',
-                    verified: !!x.verified, verifiedLabel: x.verifiedLabel || '',
-                    key: x.key, importedAt: f.serverTimestamp()
-                  }, { merge: true });
-                  wrote++;
-                });
-                return b.commit();
-              });
-            }, Promise.resolve());
-          }).then(function () {
-            state.importing = false;
-            state.msg = 'خلص الاستيراد: ' + wrote + ' مستشفى في ' + govNames.length + ' محافظة.';
-            return load();
-          });
+          }, Promise.resolve());
+        }).then(function () {
+          if (!drop.length) return;
+          var b = f.writeBatch(f.db);
+          drop.forEach(function (id) { b.delete(f.doc(f.db, 'facilities', id)); });
+          return b.commit();
+        }).then(function () {
+          state.importing = false;
+          state.msg = 'خلص الاستيراد: ' + wrote + ' مستشفى في ' + govNames.length + ' محافظة' +
+            (merged ? ' — منهم ' + merged + ' كانوا مسجلين قبل كده فاتحدّثوا بدل ما يتكرروا' : '') +
+            (drop.length ? '، وشيلت ' + drop.length + ' صف مكرر' : '') + '.';
+          return load();
         });
       })
       .catch(function (e) {
