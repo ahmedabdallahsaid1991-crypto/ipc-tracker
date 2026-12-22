@@ -29,7 +29,8 @@ window.IPCSlides = (function () {
 
   /* التوت لاين: [{t: العنوان, n: رقم أول سلايد في القسم}] — مرتّب ومحدود بعدد السلايدات. */
   function outlineOf(u) {
-    var x = metaOf(u), n = countOf(u), o = (cur.outline && cur.unit === u) ? cur.outline : ((x && x.outline) || []);
+    var x = metaOf(u), o = (cur.outline && cur.unit === u) ? cur.outline : ((x && x.outline) || []);
+    var n = (cur.outline && cur.unit === u && cur.urls.length) ? cur.urls.length : countOf(u);
     return o.map(function (it) {
       return { t: String(it.t || it.title || ''), n: parseInt(it.n || it.slide || 0, 10) || 0 };
     }).filter(function (it) { return it.t && it.n >= 1 && it.n <= n; })
@@ -63,7 +64,7 @@ window.IPCSlides = (function () {
       '<div style="display:flex;align-items:center;gap:8px;padding:10px 12px;color:#eaf2f4">' +
         '<button type="button" id="slX" style="min-width:46px;min-height:46px;border:0;border-radius:12px;background:#16333c;color:#eaf2f4;font-size:18px;font-family:inherit">✕</button>' +
         '<button type="button" id="slMenu" style="min-height:46px;padding:0 12px;border:0;border-radius:12px;background:#16333c;color:#eaf2f4;font-family:inherit;font-size:13px">☰ التوت لاين</button>' +
-        '<span id="slCnt" style="margin-inline-start:auto;font-size:13px;font-family:inherit"></span>' +
+        '<span id="slCnt" dir="ltr" style="margin-inline-start:auto;font-size:13px;font-family:inherit"></span>' +
       '</div>' +
       '<div id="slSecBar" style="padding:0 14px 8px;color:#8fb3bd;font-size:12px;font-family:inherit;display:none"></div>' +
       '<div id="slBox" style="flex:1;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative">' +
