@@ -552,14 +552,32 @@ window.IPCTraining = (function () {
       .catch(function () { UCDEF = {}; });
   }
   function unitContentHTML(uc) {
+    ucStyles();
     var h = '<div class="uc-src">' + esc(uc.src || '') + '</div>';
     (uc.blocks || []).forEach(function (b) {
       h += '<div class="uc-h">' + esc(b.h || '') + (b.p ? ' <span class="uc-p">' + esc(b.p) + '</span>' : '') + '</div>';
       if (b.intro) h += '<div class="uc-i">' + esc(b.intro) + '</div>';
-      if ((b.items || []).length) h += '<ul class="uc-l">' + b.items.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>';
+      if ((b.items || []).length) h += '<ul class="uc-l">' + b.items.map(function (x) {
+        if (typeof x === 'string' || x == null) return '<li>' + esc(x) + '</li>';
+        var v = x.v || '', lbl = v === 'match' ? 'مطابق' : (v === 'conflict' ? 'مخالف — محتاج قرار أحمد' : (v === 'missing' ? 'مش موجود في الدليل' : ''));
+        return '<li>' + esc(x.t || '') +
+          (lbl ? '<div class="uc-cmp"><span class="uc-b ' + (v === 'match' ? 'ok' : (v === 'conflict' ? 'bad' : 'na')) + '">' + lbl + '</span>' +
+            (x.x ? '<span class="uc-b na">فيه جزء مش في الدليل</span>' : '') +
+            (x.p ? '<span class="uc-b pg">' + esc(x.p) + '</span>' : '') + '</div>' : '') +
+          (x.n ? '<div class="uc-cn">' + esc(x.n) + '</div>' : '') + '</li>';
+      }).join('') + '</ul>';
     });
     if (uc.foot) h += '<div class="uc-note">' + esc(uc.foot) + '</div>';
     return h;
+  }
+  var UC_CSS = '.uc-cmp{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}' +
+    '.uc-b{display:inline-block;white-space:nowrap;font-size:10px;font-weight:700;padding:2px 7px;border-radius:99px}' +
+    '.uc-b.ok{background:#e6f4f1;color:#0f766e}.uc-b.na{background:#fdf3e3;color:#8a5a12}.uc-b.bad{background:#fde8e8;color:#a11717}' +
+    '.uc-b.pg{background:#eef3f6;color:#43555f}' +
+    '.uc-cn{font-size:11.5px;color:#6b7b84;line-height:1.8;margin-top:4px}';
+  function ucStyles() {
+    if (document.getElementById('uc-css')) return;
+    var st = document.createElement('style'); st.id = 'uc-css'; st.textContent = UC_CSS; document.head.appendChild(st);
   }
   function ytId(url) {
     var m = String(url || '').match(/(?:youtu\.be\/|v=|embed\/)([A-Za-z0-9_-]{6,})/);
