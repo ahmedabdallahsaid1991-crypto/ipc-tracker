@@ -93,10 +93,15 @@ window.IPCSync = (function () {
     });
   };
 
+  /* العضو: كل تسجيلات منشأته · المشرف: كل المنشآت (من غير فلتر منشأة) */
   api.pull = function (opts) {
     if (!api.online) return Promise.resolve({ pulled: 0, offline: true });
     return sdk().then(function (f) {
-      var q = f.query(f.collection(f.db, 'records'), f.where('facilityId', '==', (opts && opts.facilityId) || ''), f.orderBy('updatedAt'), f.limit(500));
+      var ref = f.collection(f.db, 'records');
+      var fid = (opts && opts.facilityId) || '';
+      var q = (opts && opts.allFacilities)
+        ? f.query(ref, f.orderBy('updatedAt'), f.limit(1000))
+        : f.query(ref, f.where('facilityId', '==', fid), f.orderBy('updatedAt'), f.limit(500));
       return f.getDocs(q).then(function (snap) {
         var out = [];
         snap.forEach(function (d) { out.push(Object.assign({ id: d.id }, d.data())); });
