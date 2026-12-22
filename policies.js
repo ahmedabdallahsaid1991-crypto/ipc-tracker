@@ -105,8 +105,9 @@ window.IPCPolicies = (function () {
   function dualIr(arList, enList) {
     return (arList || []).map(function (u) {
       var s0 = String(u || '');
-      if (/[A-Za-z]{4,}/.test(s0)) return s0;
-      var url = (s0.match(/https?:\/\/\S+/) || [''])[0];
+      var url0 = (s0.match(/https?:\/\/\S+/) || [''])[0];
+      if (/[A-Za-z]{4,}/.test(url0 ? s0.replace(url0, '') : s0)) return s0;
+      var url = url0;
       var en = '';
       (enList || []).forEach(function (e) {
         var t = String(e || '');
