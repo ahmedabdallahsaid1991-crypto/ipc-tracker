@@ -634,8 +634,10 @@ window.IPCPolicies = (function () {
       h += '<div class="rn-hint">' + (nrShow && (nrShow.part || nrShow.pages)
             ? ('الدليل القومي: ' + esc(nrShow.part || '') + (nrShow.pages ? ' ص<bdi dir="ltr">' + esc(nrShow.pages) + '</bdi>' : '') + (nrShow.note ? ' · ' + esc(nrShow.note) : ''))
             : 'لا يوجد قسم مقابل في الدليل') + '</div>';
-      if (arIr && arIr.length) {
-        h += '<div class="rn-hint" style="margin-top:6px;overflow-wrap:anywhere"><b>المراجع الدولية:</b>' + dualIr(arIr, itIr).map(function (u) {
+      /* لو الترجمة العربية للمراجع مش على الجهاز، بنعرض الأصل الإنجليزي بدل ما السطر يختفي */
+      var irShow = (arIr && arIr.length) ? dualIr(arIr, itIr) : (itIr || []);
+      if (irShow && irShow.length) {
+        h += '<div class="rn-hint" style="margin-top:6px;overflow-wrap:anywhere"><b>المراجع الدولية:</b>' + irShow.map(function (u) {
           return '<br>· ' + esc(String(u));
         }).join('') + '</div>';
       }
