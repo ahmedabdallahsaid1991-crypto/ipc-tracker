@@ -20,10 +20,18 @@ window.IPCAmrDb = (function () {
     try { d = IPCStore.getBlob ? IPCStore.getBlob('amrdb') : null; } catch (e) { d = null; }
     if (!d || typeof d !== 'object') d = blank();
     ['diseases', 'pathogens', 'drugs', 'empiric'].forEach(function (k) { if (!Array.isArray(d[k])) d[k] = []; });
+    var changed = false;
     if (!d.sources || typeof d.sources !== 'object') d.sources = {};
-    else { Object.keys(d.sources).forEach(function (k) { fixSrc(d.sources[k]); }); }
-    if (typeof d.status === 'string') d.status = fixIC(d.status);
+    else {
+      Object.keys(d.sources).forEach(function (k) {
+        var before = JSON.stringify(d.sources[k]);
+        fixSrc(d.sources[k]);
+        if (JSON.stringify(d.sources[k]) !== before) changed = true;
+      });
+    }
+    if (typeof d.status === 'string') { var st2 = fixIC(d.status); if (st2 !== d.status) { d.status = st2; changed = true; } }
     data = d;
+    if (changed) save();
     return d;
   }
   function save() { try { if (IPCStore.setBlob) IPCStore.setBlob('amrdb', data); } catch (e) {} }
