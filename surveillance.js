@@ -382,7 +382,7 @@ window.IPCSurv = (function () {
   }
 
   function tabsHTML(active) {
-    var t = [['cases', 'الحالات'], ['rates', 'المعدلات'], ['stmt', 'البيان']];
+    var t = [['cases', 'الحالات'], ['defs', 'تعريفات ٢٠٢٦'], ['rates', 'المعدلات'], ['stmt', 'البيان']];
     return '<div class="chips" style="margin-bottom:10px">' + t.map(function (x) {
       return '<button class="chip-btn' + (x[0] === active ? ' on' : '') + '" type="button" data-sv-tab="' + x[0] + '">' + x[1] + '</button>';
     }).join('') + '</div>';
@@ -398,6 +398,33 @@ window.IPCSurv = (function () {
       '<option value="__all__"' + (state.dept === '__all__' ? ' selected' : '') + '>كل الأقسام (مجموع)</option>' +
       '</select></div></div>' +
       '<div class="hint">كل شهر بمقاماته لوحده. مفيش نقل لأيام شهر لشهر تاني، ومفيش تقدير.</div></div>';
+  }
+
+  /* ===== تعريفات تحديث ٢٠٢٦ (عرض رسمي بصفحات الكتيب) ===== */
+  var DEFS26 = [
+    { t: 'تعريفات وقواعد عامة', p: '٤–٦', f: ['p-04','p-05','p-06'],
+      d: 'تعريف العدوى المكتسبة من منشآت الرعاية الصحية (اليوم التقويمي الثالث أو بعده)، العدوى عند الدخول، عدوى مجرى الدم الثانوية، نافذة الرصد IWP مع الإطار الزمني للعدوى المتكررة RIT، والميكروبات المستبعدة.' },
+    { t: 'تعريف حالة عدوى مجرى البول (UTI)', p: '٧–٨', f: ['p-07','p-08'],
+      d: 'عدوى مجرى البول مع وجود أعراض (SUTI) — بقسطرة وبدونها — وعدوى مجرى البول المصاحبة لعدوى الدم بدون أعراض (ABUTI).' },
+    { t: 'تعريف حالة عدوى مجرى الدم الأولية (BSI)', p: '٩–١١', f: ['p-09','p-10','p-11'],
+      d: 'عدوى مجرى الدم المؤكدة معمليًا LCBI 1 و2 و3، والمصاحبة لإصابة الحاجز المخاطي MBI-LCBI 1 و2 و3، والميكروبات المستبعدة من عدوى الدم، وتعريف القسطرة الوريدية المركزية.' },
+    { t: 'تعريف حالة الالتهاب الرئوي (Pneumonia)', p: '١٢–١٨', f: ['p-12','p-13','p-14','p-15','p-16','p-17','p-18'],
+      d: 'PNU1 (تشخيص إكلينيكي بثلاث فئات عمرية)، PNU2 (فيروسات أو ليجيونيلا أو بكتيريا أخرى)، PNU3 (منقوصو المناعة)، ملاحظات الأشعة، والحد الميكروبي التشخيصي للعينات المزروعة.' }
+  ];
+
+  function defsView() {
+    var html = tabsHTML('defs');
+    html += '<div class="sv-note">دي <b>نصوص تحديث ٢٠٢٦ الرسمي</b> لتعريف حالات العدوى المكتسبة من منشآت الرعاية الصحية (تعميم وزارة الصحة والسكان، معمول به من سبتمبر ٢٠٢٦)، معروضة بصفحات الكتيب زي ما صدرت — من غير أي إعادة صياغة. العرض للقراءة والتدريب: <b>تقييم الحالات في تاب «الحالات» لسه شغال على التعريفات القديمة</b> لحد ما يتقرر ربطه.</div>';
+    DEFS26.forEach(function (d) {
+      html += '<div class="card sv-block"><div class="sv-bh">' + esc(d.t) + ' <small style="font-weight:400;color:#6b7b84">ص ' + esc(d.p) + ' من الكتيب</small></div>' +
+        '<div class="hint" style="margin-bottom:8px">' + esc(d.d) + '</div>' +
+        '<div class="sv-two" style="flex-wrap:wrap;gap:6px">' +
+        d.f.map(function (f) {
+          return '<a class="chip-btn" style="text-decoration:none" target="_blank" rel="noopener" href="./defs2026/' + f + '.png">ص ' + esc(String(Number(f.slice(2)))) + '</a>';
+        }).join('') + '</div></div>';
+    });
+    html += '<div class="sv-note">المصدر: تعميم السادة مديري المديريات بشأن تحديث ٢٠٢٦ لتعريف حالات العدوى المكتسبة من منشآت الرعاية الصحية — خطاب التعميم + كتيب التعريفات (٣٣ صفحة). الصفحات هنا هي صفحات التعريفات نفسها، والنسخة الكاملة تتحفظ للمراجعة.</div>';
+    return html;
   }
 
   function ratesView() {
@@ -572,7 +599,8 @@ window.IPCSurv = (function () {
     if (loadErr) { root.innerHTML = '<div class="card sv-block">' + esc(loadErr) + '</div>'; return; }
     if (!def) { root.innerHTML = '<div class="card sv-block">بيتحمّل…</div>'; return; }
     var v = state.view;
-    if (v === 'rates') root.innerHTML = ratesView();
+    if (v === 'defs') root.innerHTML = defsView();
+    else if (v === 'rates') root.innerHTML = ratesView();
     else if (v === 'stmt') root.innerHTML = stmtView();
     else if (v === 'abx') root.innerHTML = abxView();
     else root.innerHTML = casesView();
