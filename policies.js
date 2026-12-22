@@ -87,6 +87,17 @@ window.IPCPolicies = (function () {
     if (!o.verdict && !o.omits && !o.outdated && !o.keep) return null;
     return o;
   }
+  /* ملف أسماء المراجع بس (بدون أي نص سياسة): ic<num> -> {ar:[], en:[]} */
+  var PREF = null, PREF_P = null;
+  function loadRefs() {
+    if (PREF) return Promise.resolve(PREF);
+    if (PREF_P) return PREF_P;
+    PREF_P = fetch('./policy-refs.json', { cache: 'default' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) { PREF = (j && typeof j === 'object') ? j : {}; return PREF; })
+      .catch(function () { PREF = {}; return PREF; });
+    return PREF_P;
+  }
   function nrefOf(it) { return (it && (it.nationalRef || it.national_ref)) || null; }
   function irefsOf(it) { var r = it && (it.intlRefs || it.intl_refs); return (r && r.length) ? r : []; }
   /* اسم المرجع بالعربي أولاً وبعده الأصل الإنجليزي بين قوسين عند أول ذكر في مدخل السياسة.
@@ -634,8 +645,12 @@ window.IPCPolicies = (function () {
       h += '<div class="rn-hint">' + (nrShow && (nrShow.part || nrShow.pages)
             ? ('الدليل القومي: ' + esc(nrShow.part || '') + (nrShow.pages ? ' ص<bdi dir="ltr">' + esc(nrShow.pages) + '</bdi>' : '') + (nrShow.note ? ' · ' + esc(nrShow.note) : ''))
             : 'لا يوجد قسم مقابل في الدليل') + '</div>';
-      /* لو الترجمة العربية للمراجع مش على الجهاز، بنعرض الأصل الإنجليزي بدل ما السطر يختفي */
-      var irShow = (arIr && arIr.length) ? dualIr(arIr, itIr) : (itIr || []);
+      /* أسماء المراجع: العربي من السجل لو موجود، وإلا من ملف المراجع، والإنجليزي جوه قوس */
+      var pk = 'ic' + (it.num == null ? '' : it.num);
+      var pr = (PREF && PREF[pk]) || null;
+      var arList = (arIr && arIr.length) ? arIr : ((pr && pr.ar && pr.ar.length) ? pr.ar : null);
+      var enList = (itIr && itIr.length) ? itIr : ((pr && pr.en) ? pr.en : []);
+      var irShow = arList ? dualIr(arList, enList) : enList;
       if (irShow && irShow.length) {
         h += '<div class="rn-hint" style="margin-top:6px;overflow-wrap:anywhere"><b>المراجع الدولية:</b>' + irShow.map(function (u) {
           return '<br>· ' + esc(String(u));
@@ -906,6 +921,7 @@ window.IPCPolicies = (function () {
       state.seedErr = '';
       state.loading = !data.items.length;
       render();
+      loadRefs().then(function () { if (state.view === 'view') render(); });
       seed();
     },
     refresh: function () { render(); },
