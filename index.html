@@ -45,11 +45,6 @@ button{cursor:pointer}
 /* ===== الشريط العلوي ===== */
 .top{position:sticky;top:0;z-index:30;background:var(--card);border-bottom:1px solid var(--line);padding:calc(8px + env(safe-area-inset-top)) 12px 8px}
 .top-row{display:flex;align-items:center;gap:6px;flex-wrap:nowrap}
-.mark{width:34px;height:34px;border-radius:9px;background:transparent;display:grid;place-items:center;flex:none;overflow:hidden}
-.mark img{width:100%;height:100%;object-fit:contain;display:block}
-.mark-lg{width:64px;height:64px;border-radius:14px}
-.mark-ipc{height:20px;width:auto;max-width:46px;object-fit:contain;flex:none}
-@media (max-width:359px){.mark-ipc{display:none}}
 .brand{min-width:0}
 .brand b{display:block;font-size:15px;font-weight:800;line-height:1.25;letter-spacing:.2px;white-space:nowrap}
 .brand small{display:block;color:var(--muted);font-size:10.5px;line-height:1.35;white-space:nowrap}
@@ -394,7 +389,6 @@ body.gs-lock{overflow:hidden}
 <body data-screen="hh">
 <div id="authGate" class="authgate">
   <div class="authcard">
-    <div class="mark mark-lg" style="margin-bottom:10px"><img src="./logo-hospital.png?v=202612221312" alt="شعار مستشفى الحمام المركزي"></div>
     <h1>الدخول</h1>
     <p class="authsub">سجّل دخولك بحسابك، أو كمّل من غير حساب على الجهاز ده.</p>
     <div class="fld"><label for="au-email">الإيميل</label><input id="au-email" type="email" inputmode="email" autocomplete="username"></div>
@@ -480,7 +474,7 @@ body.gs-lock{overflow:hidden}
 <div class="top">
   <div class="wrap">
     <div class="top-row">
-      <div class="mark"><img src="./logo-hospital.png?v=202612221312" alt="شعار مستشفى الحمام المركزي"></div><img class="mark-ipc" src="./logo-ipc-egypt.png?v=202612221312" alt="شعار البرنامج القومي لمكافحة العدوى" title="البرنامج القومي لمكافحة العدوى"><div class="brand"><b>IPC tracker</b><small>متابعة مكافحة العدوى</small><span class="build" id="buildId">—</span></div>
+<div class="brand"><b>IPC tracker</b><small>متابعة مكافحة العدوى</small><span class="build" id="buildId">—</span></div>
       <button id="instBtn" type="button" class="gsbtn" style="display:none" aria-label="تثبيت التطبيق" title="تثبيت التطبيق"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11"></path><path d="M7 11l5 5 5-5"></path><path d="M4 19h16"></path></svg><span>تثبيت</span></button>
       <button id="gsBtn" type="button" class="gsbtn" aria-label="بحث في المحتوى" title="بحث"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.6-3.6"></path></svg><span>بحث</span></button>
       <button id="au-out" type="button" class="authout" style="display:none">خروج</button>
@@ -792,60 +786,60 @@ body.gs-lock{overflow:hidden}
 <div class="upd" id="upd"><span>فيه نسخة جديدة من التطبيق</span><button type="button" id="updBtn">تحديث</button></div>
 
 <script>
-window.__IPC_BUILD_ID = '202612221312';
-window.__IPC_VERSION = "3.19.138";
+window.__IPC_BUILD_ID = '202612221415';
+window.__IPC_VERSION = "3.19.139";
 /* مصدر بنوك الأسئلة: false = الملفات (الوضع الحالي)، true = السيرفر (بيتحول في نفس الكوميت اللي بيشيل الملفين) */
 window.IPC_BANK_SERVER = true;
 </script>
-<script src="./store.js?v=202612221312"></script>
-<script src="./qa.js?v=202612221312"></script>
-<script src="./open.js?v=202612221312"></script>
-<script src="./additions.js?v=202612221312"></script>
-<script src="./dash.js?v=202612221312"></script>
-<script src="./training.js?v=202612221312"></script>
-<script src="./slides.js?v=202612221312"></script>
-<script src="./exam.js?v=202612221312"></script>
-<script src="./structure.js?v=202612221312"></script>
-<script src="./orientation.js?v=202612221312"></script>
-<script src="./surveillance.js?v=202612221312"></script>
-<script src="./ucmp.js?v=202612221312"></script>
-<script src="./facreg.js?v=202612221312"></script>
-<script src="./jobs.js?v=202612221312"></script>
-<script src="./plans.js?v=202612221312"></script>
-<script src="./library.js?v=202612221312"></script>
-<script src="./actions.js?v=202612221312"></script>
-<script src="./gov.js?v=202612221312"></script>
-<script src="./status.js?v=202612221312"></script>
-<script src="./policies.js?v=202612221312"></script>
-<script src="./therapy.js?v=202612221312"></script>
-    <script src="./amrdb.js?v=202612221312"></script>
-    <script src="./restricted.js?v=202612221312"></script>
-<script src="./suggestions.js?v=202612221312"></script>
-<script src="./abx.js?v=202612221312"></script>
-<script src="./delete.js?v=202612221312"></script>
-<script src="./xlsx.js?v=202612221312"></script>
-<script src="./xlsxw.js?v=202612221312"></script>
-<script src="./register.js?v=202612221312"></script>
-<script src="./legacy.js?v=202612221312"></script>
-<script src="./handeval.js?v=202612221312"></script>
-<script src="./isoassess.js?v=202612221312"></script>
-<script src="./isopat.js?v=202612221312"></script>
-<script src="./bundlepat.js?v=202612221312"></script>
-<script src="./rounds.js?v=202612221312"></script>
-<script src="./formd.js?v=202612221312"></script>
-<script src="./hygiene.js?v=202612221312"></script>
-<script src="./care.js?v=202612221312"></script>
-<script src="./iso.js?v=202612221312"></script>
-<script src="./admin.js?v=202612221312"></script>
-<script src="./monthly.js?v=202612221312"></script>
-<script src="./packfrombundle.js?v=202612221312"></script>
-<script src="./packrates.js?v=202612221312"></script>
-<script src="./serology.js?v=202612221312"></script>
-<script src="./globalsearch.js?v=202612221312"></script>
-<script src="./headteam-icms.js?v=202612221312"></script>
-<script src="./headteam-data.js?v=202612221312"></script>
-<script src="./headteam.js?v=202612221312"></script>
-<script src="./exportall.js?v=202612221312"></script>
+<script src="./store.js?v=202612221415"></script>
+<script src="./qa.js?v=202612221415"></script>
+<script src="./open.js?v=202612221415"></script>
+<script src="./additions.js?v=202612221415"></script>
+<script src="./dash.js?v=202612221415"></script>
+<script src="./training.js?v=202612221415"></script>
+<script src="./slides.js?v=202612221415"></script>
+<script src="./exam.js?v=202612221415"></script>
+<script src="./structure.js?v=202612221415"></script>
+<script src="./orientation.js?v=202612221415"></script>
+<script src="./surveillance.js?v=202612221415"></script>
+<script src="./ucmp.js?v=202612221415"></script>
+<script src="./facreg.js?v=202612221415"></script>
+<script src="./jobs.js?v=202612221415"></script>
+<script src="./plans.js?v=202612221415"></script>
+<script src="./library.js?v=202612221415"></script>
+<script src="./actions.js?v=202612221415"></script>
+<script src="./gov.js?v=202612221415"></script>
+<script src="./status.js?v=202612221415"></script>
+<script src="./policies.js?v=202612221415"></script>
+<script src="./therapy.js?v=202612221415"></script>
+    <script src="./amrdb.js?v=202612221415"></script>
+    <script src="./restricted.js?v=202612221415"></script>
+<script src="./suggestions.js?v=202612221415"></script>
+<script src="./abx.js?v=202612221415"></script>
+<script src="./delete.js?v=202612221415"></script>
+<script src="./xlsx.js?v=202612221415"></script>
+<script src="./xlsxw.js?v=202612221415"></script>
+<script src="./register.js?v=202612221415"></script>
+<script src="./legacy.js?v=202612221415"></script>
+<script src="./handeval.js?v=202612221415"></script>
+<script src="./isoassess.js?v=202612221415"></script>
+<script src="./isopat.js?v=202612221415"></script>
+<script src="./bundlepat.js?v=202612221415"></script>
+<script src="./rounds.js?v=202612221415"></script>
+<script src="./formd.js?v=202612221415"></script>
+<script src="./hygiene.js?v=202612221415"></script>
+<script src="./care.js?v=202612221415"></script>
+<script src="./iso.js?v=202612221415"></script>
+<script src="./admin.js?v=202612221415"></script>
+<script src="./monthly.js?v=202612221415"></script>
+<script src="./packfrombundle.js?v=202612221415"></script>
+<script src="./packrates.js?v=202612221415"></script>
+<script src="./serology.js?v=202612221415"></script>
+<script src="./globalsearch.js?v=202612221415"></script>
+<script src="./headteam-icms.js?v=202612221415"></script>
+<script src="./headteam-data.js?v=202612221415"></script>
+<script src="./headteam.js?v=202612221415"></script>
+<script src="./exportall.js?v=202612221415"></script>
 <script>
 (function () {
   'use strict';
@@ -2285,9 +2279,9 @@ window.IPC_BANK_SERVER = true;
   go('hh');
 })();
 </script>
-<script src="./firebase-config.js?v=202612221312"></script>
-<script type="module" src="./auth.js?v=202612221312"></script>
-<script type="module" src="./cloud.js?v=202612221312"></script>
+<script src="./firebase-config.js?v=202612221415"></script>
+<script type="module" src="./auth.js?v=202612221415"></script>
+<script type="module" src="./cloud.js?v=202612221415"></script>
 <script>
 (function () {
   var gate = document.getElementById('authGate');
