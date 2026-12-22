@@ -89,6 +89,24 @@ window.IPCPolicies = (function () {
   }
   function nrefOf(it) { return (it && (it.nationalRef || it.national_ref)) || null; }
   function irefsOf(it) { var r = it && (it.intlRefs || it.intl_refs); return (r && r.length) ? r : []; }
+  /* اسم المرجع بالعربي أولاً وبعده الأصل الإنجليزي بين قوسين عند أول ذكر في مدخل السياسة.
+     الإنجليزي بيتجاب من نفس الترتيب بمطابقة الرابط، والسنة بتتكتب مرة واحدة جوه القوس. */
+  function dualIr(arList, enList) {
+    return (arList || []).map(function (u) {
+      var s0 = String(u || '');
+      if (/[A-Za-z]{4,}/.test(s0)) return s0;
+      var url = (s0.match(/https?:\/\/\S+/) || [''])[0];
+      var en = '';
+      (enList || []).forEach(function (e) {
+        var t = String(e || '');
+        if (url && t.indexOf(url) >= 0) en = t.replace(url, '').trim();
+      });
+      if (!en) return s0;
+      en = en.replace(/\s*\((\d{4})\)\s*$/, ', $1').trim();
+      var base = (url ? s0.replace(url, '') : s0).trim().replace(/\s*\((\d{4})\)\s*$/, '').trim();
+      return base + ' (' + en + ')' + (url ? ' ' + url : '');
+    });
+  }
   /* العربي: بيقبل الشكل الجديد ar.comparison / ar.national_ref / ar.intl_refs،
      وبيرجع للشكل القديم (gap/old/good) وبعد كده للإنجليزي لو مفيش عربي. */
   function arOf(it) {
@@ -617,7 +635,7 @@ window.IPCPolicies = (function () {
             ? ('الدليل القومي: ' + esc(nrShow.part || '') + (nrShow.pages ? ' ص<bdi dir="ltr">' + esc(nrShow.pages) + '</bdi>' : '') + (nrShow.note ? ' · ' + esc(nrShow.note) : ''))
             : 'لا يوجد قسم مقابل في الدليل') + '</div>';
       if (arIr && arIr.length) {
-        h += '<div class="rn-hint" style="margin-top:6px;overflow-wrap:anywhere"><b>المراجع الدولية:</b>' + arIr.map(function (u) {
+        h += '<div class="rn-hint" style="margin-top:6px;overflow-wrap:anywhere"><b>المراجع الدولية:</b>' + dualIr(arIr, itIr).map(function (u) {
           return '<br>· ' + esc(String(u));
         }).join('') + '</div>';
       }
