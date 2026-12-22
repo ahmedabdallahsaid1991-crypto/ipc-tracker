@@ -6,7 +6,7 @@ window.IPCSlides = (function () {
   'use strict';
   var MAN = './slides/index.json';
   var KEY = 'ipc.slides.last.';
-  var man = null, loading = null, cur = { unit: '', urls: [], i: 1 };
+  var man = null, loading = null, cur = { unit: '', urls: [], i: 1, outline: null };
 
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
@@ -29,7 +29,7 @@ window.IPCSlides = (function () {
 
   /* التوت لاين: [{t: العنوان, n: رقم أول سلايد في القسم}] — مرتّب ومحدود بعدد السلايدات. */
   function outlineOf(u) {
-    var x = metaOf(u), n = countOf(u), o = (x && x.outline) || [];
+    var x = metaOf(u), n = countOf(u), o = (cur.outline && cur.unit === u) ? cur.outline : ((x && x.outline) || []);
     return o.map(function (it) {
       return { t: String(it.t || it.title || ''), n: parseInt(it.n || it.slide || 0, 10) || 0 };
     }).filter(function (it) { return it.t && it.n >= 1 && it.n <= n; })
@@ -135,13 +135,14 @@ window.IPCSlides = (function () {
     if (i === cur.i) return;
     cur.i = i; show();
   }
-  function open(u, override) {
+  /* open(unitId, urls?, outline?) — urls/outline اختياريين للاختبار أو لعرض من مصدر تاني. */
+  function open(u, override, outline) {
     return load().then(function () {
       ensure();
       var list = override || urlsOf(u);
       if (!list.length) return;
       $('slDr').style.display = 'none';
-      cur = { unit: u, urls: list, i: Math.max(1, Math.min(list.length, lastOf(u) || 1)) };
+      cur = { unit: u, urls: list, i: Math.max(1, Math.min(list.length, lastOf(u) || 1)), outline: outline || null };
       $('slOv').style.display = 'flex';
       document.documentElement.style.overflow = 'hidden';
       show();
