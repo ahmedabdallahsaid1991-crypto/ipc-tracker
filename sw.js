@@ -1,12 +1,24 @@
 /* IPC tracker — كاش عشان التطبيق يفتح من غير شبكة في القسم.
    الشبكة الأول دايمًا، والكاش بديل لما مفيش نت. */
-var CACHE = 'ipc-tracker-202612221115';
-var SHELL = ['./', './index.html', './store.js', './qa.js', './open.js', './additions.js', './dash.js', './answers.json', './training.js', './exam.js', './questions.json', './bank-extra.json', './sources.json', './structure.js', './structure.json', './orientation.js', './surveillance.js', './facreg.js', './fac-seed.json', './surv.json', './surv26.json', './orgs.json', './jobs.js', './jobs.json', './plans.js', './library.js', './policies.js',
+var CACHE = 'ipc-tracker-202612221130';
+var SHELL = ['./', './index.html', './store.js', './qa.js', './open.js', './additions.js', './dash.js', './answers.json', './training.js', './exam.js', './questions.json', './bank-extra.json', './sources.json', './structure.js', './structure.json', './orientation.js', './surveillance.js', './facreg.js', './fac-seed.json', './slides.js', './slides/index.json', './surv.json', './surv26.json', './orgs.json', './jobs.js', './jobs.json', './plans.js', './library.js', './policies.js',
   './therapy.js', './amrdb.js', './amr-db.json', './restricted.js', './suggestions.js', './abx.js', './delete.js', './actions.js', './status.js', './gov.js', './packrates.js', './serology.js', './xlsx.js', './xlsxw.js', './register.js', './rounds.js', './formd.js', './handeval.js', './legacy.js', './monthly.js', './monthly.json', './rounds.json', './unit-content.json', './manifest.json', './build.json', './icon.svg', './icon-32.png', './icon-48.png', './icon-96.png', './icon-180.png', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './icon-maskable.svg', './admin.js', './auth.js', './cloud.js', './firebase-config.js', './hygiene.js', './care.js', './iso.js', './isoassess.js', './isopat.js', './bundlepat.js', './bundlepat.json', './brands.json', './globalsearch.js', './headteam.js', './headteam-icms.js', './headteam-data.js', './exportall.js', './packfrombundle.js', './formd.json'];
 
 self.addEventListener('install', function (e) {
   self.skipWaiting();
-  e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(SHELL).catch(function () {}); }));
+  e.waitUntil(caches.open(CACHE).then(function (c) {
+    return c.addAll(SHELL).catch(function () {}).then(function () {
+      /* صور العروض: بنقرا المانيفست وبنكاش كل سلايد عشان تشتغل أوفلاين من غير ما تفتحها الأول. */
+      return fetch('./slides/index.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+        var units = (j && j.units) || {}, urls = [];
+        Object.keys(units).forEach(function (u) {
+          var n = (typeof units[u] === 'number') ? units[u] : (parseInt(units[u] && units[u].count, 10) || 0);
+          for (var i = 1; i <= n; i++) urls.push('./slides/' + encodeURIComponent(u) + '/p-' + (i < 10 ? '0' : '') + i + '.png');
+        });
+        return Promise.all(urls.map(function (x) { return c.add(x).catch(function () {}); }));
+      }).catch(function () {});
+    });
+  }));
 });
 
 self.addEventListener('activate', function (e) {

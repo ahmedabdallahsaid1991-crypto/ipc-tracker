@@ -624,6 +624,7 @@ window.IPCTraining = (function () {
     }
     html += '</div>';
 
+    if (window.IPCSlides) html += IPCSlides.card(u.id);
     html += '<div class="card tr-block"><div class="tr-bh">أسئلة الوحدة' + (items.length ? ' (' + p.answered + ' من ' + items.length + ')' : '') + '</div>' + (function(){ var sh = items.filter(function (i) { return i.unit !== u.id; }).length; return sh ? '<div class="hint">منهم ' + sh + ' سؤال مشترك من وحدة «' + esc((unitOf(items.filter(function (i) { return i.unit !== u.id; })[0].unit) || {}).t || '') + '» — بتظهر هنا وفي وحدتها.</div>' : ''; })();
     if (!items.length) html += linkerHTML(u.id);
     else html += questionsHTML(items, (t && t.marks && t.marks['unit:' + u.id] && t.marks['unit:' + u.id].answers) || {}, 'unit:' + u.id);

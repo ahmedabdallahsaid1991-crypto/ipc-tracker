@@ -139,8 +139,10 @@ window.IPCFacReg = (function () {
                   verified: !!x.verified, verifiedLabel: x.verifiedLabel || '',
                   seedKey: x.key, importedAt: f.serverTimestamp()
                 };
-                if (it.legacy) { merged++; }
-                else { payload.name = x.name; payload.norm = x.norm; payload.key = x.key; }
+                /* الاسم المعروض بييجي من الـseed دايمًا (قرار أحمد: توحيد الأسماء)،
+                   والـid القديم بيفضل زي ما هو عشان حسابات الأعضاء وبياناتهم ما تتكسرش. */
+                payload.name = x.name; payload.norm = x.norm;
+                if (it.legacy) { merged++; } else { payload.key = x.key; }
                 b.set(f.doc(f.db, 'facilities', it.id), payload, { merge: true });
                 wrote++;
               });
