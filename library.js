@@ -408,7 +408,18 @@ window.IPCLibrary = (function () {
     return p.join(' · ');
   }
 
+  var SRCC = '.lb-deep{flex-wrap:wrap}.lb-st{width:100%;margin-top:6px;font-size:11px;font-weight:700;color:#8a5a12;background:#fdf3e3;border-radius:8px;padding:5px 8px}' +
+    '.lb-parts{width:100%;margin-top:6px}' +
+    '.lb-pt{font-size:11.5px;color:#43555f;line-height:1.8;padding-inline-start:10px;border-inline-start:2px solid #e3ecf0;margin-bottom:3px}' +
+    '.lb-prov{width:100%;margin-top:6px;font-size:11.5px;color:#6b7b84;line-height:1.85;background:#f5f8f9;border-radius:8px;padding:7px 9px}' +
+    '.lb-links{width:100%;margin-top:6px;display:flex;gap:10px;flex-wrap:wrap}' +
+    '.lb-links a{font-size:11.5px;color:#0f766e}';
+  function srcStyles() {
+    if (document.getElementById('src-css')) return;
+    var st = document.createElement('style'); st.id = 'src-css'; st.textContent = SRCC; document.head.appendChild(st);
+  }
   function render() {
+    srcStyles();
     var root = $('libRoot');
     if (!root) return;
     var c = counts();
@@ -449,8 +460,20 @@ window.IPCLibrary = (function () {
         h += '<div class="lb-g">' + (lg === 'ar' ? 'مراجع عربية' : 'English references') + '<span>' + rows.length + '</span></div>';
         rows.forEach(function (x) {
           var lb = (lg === 'en' && x.label_en) ? x.label_en : (x.label || '');
-          h += '<div class="lb-row" id="ref-' + esc(x.id || '') + '"><div class="lb-r1"><b>' + esc(lb) + '</b><small>' + esc(x.url ? 'مرجع إلكتروني' : 'مرجع مطبوع') + '</small></div>' +
-            (x.url ? '<a class="lb-open" href="' + esc(x.url) + '" target="_blank" rel="noopener">فتح</a>' : '') + '</div>';
+          var sub = x.publisher || '';
+          h += '<div class="lb-row' + (x.note ? ' lb-deep' : '') + '" id="ref-' + esc(x.id || '') + '"><div class="lb-r1"><b>' + esc(lb) + '</b>' +
+            (sub ? '<i class="lb-src">' + esc(sub) + '</i>' : '') +
+            '<small>' + esc(x.url ? 'مرجع إلكتروني' : 'مرجع مطبوع') + '</small></div>' +
+            (x.url ? '<a class="lb-open" href="' + esc(x.url) + '" target="_blank" rel="noopener">فتح</a>' : '');
+          if (x.status) h += '<div class="lb-st">' + esc(x.status) + '</div>';
+          if (x.parts && x.parts.length) h += '<div class="lb-parts">' + x.parts.map(function (pt) {
+            return '<div class="lb-pt">' + esc(pt.t || '') + (pt.d ? ' · ' + esc(pt.d) : '') + (pt.p ? ' · ' + esc(pt.p) : '') + '</div>';
+          }).join('') + '</div>';
+          if (x.note) h += '<div class="lb-prov"><b>ملاحظة المصدر:</b> ' + esc(x.note) + '</div>';
+          if (x.links && x.links.length) h += '<div class="lb-links">' + x.links.slice(0, 4).map(function (u, k) {
+            return '<a href="' + esc(u) + '" target="_blank" rel="noopener">رابط ' + (k + 1) + '</a>';
+          }).join('') + '</div>';
+          h += '</div>';
         });
       });
     }
