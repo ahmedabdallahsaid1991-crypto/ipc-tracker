@@ -116,6 +116,8 @@ window.IPCPolicies = (function () {
       if (!en) return s0;
       en = en.replace(/\s*\((\d{4})\)\s*$/, ', $1').trim();
       var base = (url ? s0.replace(url, '') : s0).trim().replace(/\s*\((\d{4})\)\s*$/, '').trim();
+      /* لو الاسم العربي جواه سنة جوه قوس زي «(منظمة الصحة العالمية 2016)» والسنة موجودة في القوس الإنجليزي، القوس العربي بيتشال */
+      if (/\b(19|20)\d{2}\b/.test(en)) base = base.replace(/\s*\(\s*[^()]{0,60}?\b(19|20)\d{2}\s*\)\s*$/, '').trim();
       return base + ' (' + en + ')' + (url ? ' ' + url : '');
     });
   }
