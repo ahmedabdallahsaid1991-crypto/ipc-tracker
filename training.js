@@ -607,7 +607,7 @@ window.IPCTraining = (function () {
       if (d.slides) bits.push(arNum(d.slides) + ' شريحة');
       if (d.size) bits.push(mbTxt(d.size));
       if (d.added) { var dd = String(d.added).slice(0, 10).split('-'); if (dd.length === 3) bits.push(arNum(dd[2] + '/' + dd[1] + '/' + dd[0])); }
-      h += '<div class="dk-row">' + (d.thumb ? '<img class="dk-th" src="' + esc(d.thumb) + '" alt="" loading="lazy">' : '<div class="dk-th dk-ph">PPTX</div>') +
+      h += '<div class="dk-row">' + (d.thumb ? '<img class="dk-th" src="' + esc(d.thumb) + '" alt="" loading="lazy" onerror="this.style.display=\'none\'">' : '<div class="dk-th dk-ph">PPTX</div>') +
         '<div class="dk-meta"><b>' + esc(d.title || u.t) + '</b><small>' + bits.join(' · ') + '</small></div></div>' +
         '<a class="btn btn-primary dk-go" href="' + esc(d.url) + '" target="_blank" rel="noopener" download>نزّل العرض (PPTX)</a>' +
         '<div class="hint" style="margin-top:6px">بينزل على الموبايل ويفتح في PowerPoint أو Keynote.</div>';
