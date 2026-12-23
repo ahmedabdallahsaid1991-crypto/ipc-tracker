@@ -1,8 +1,8 @@
 /* IPC tracker — كاش عشان التطبيق يفتح من غير شبكة في القسم.
    الشبكة الأول دايمًا، والكاش بديل لما مفيش نت. */
-var CACHE = 'ipc-tracker-202612231515';
+var CACHE = 'ipc-tracker-202612231545';
 var SHELL = ['./', './index.html', './store.js', './qa.js', './open.js', './additions.js', './dash.js', './answers.json', './training.js', './exam.js', './questions.json', './bank-extra.json', './sources.json', './structure.js', './structure.json', './orientation.js', './surveillance.js', './facreg.js', './fac-seed.json', './slides.js', './slides/index.json', './ucmp.js', './surv.json', './surv26.json', './orgs.json', './jobs.js', './jobs.json', './plans.js', './library.js', './policies.js',
-  './therapy.js', './amrdb.js', './amr-db.json', './restricted.js', './suggestions.js', './abx.js', './delete.js', './actions.js', './status.js', './gov.js', './packrates.js', './serology.js', './xlsx.js', './xlsxw.js', './register.js', './rounds.js', './formd.js', './handeval.js', './legacy.js', './monthly.js', './monthly.json', './rounds.json', './unit-content.json', './manifest.json', './build.json', './policy-refs.json', './icon.svg', './icon-32.png', './icon-48.png', './icon-96.png', './icon-180.png', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './icon-maskable.svg', './admin.js', './auth.js', './cloud.js', './firebase-config.js', './hygiene.js', './care.js', './iso.js', './isoassess.js', './isopat.js', './bundlepat.js', './bundlepat.json', './brands.json', './globalsearch.js', './headteam.js', './headteam-icms.js', './headteam-data.js', './exportall.js', './packfrombundle.js', './formd.json'];
+  './therapy.js', './amrdb.js', './amr-db.json', './restricted.js', './suggestions.js', './abx.js', './delete.js', './actions.js', './status.js', './gov.js', './packrates.js', './serology.js', './xlsx.js', './xlsxw.js', './register.js', './rounds.js', './formd.js', './handeval.js', './legacy.js', './monthly.js', './monthly.json', './rounds.json', './unit-content.json', './decks.json', './manifest.json', './build.json', './policy-refs.json', './icon.svg', './icon-32.png', './icon-48.png', './icon-96.png', './icon-180.png', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './icon-maskable.svg', './admin.js', './auth.js', './cloud.js', './firebase-config.js', './hygiene.js', './care.js', './iso.js', './isoassess.js', './isopat.js', './bundlepat.js', './bundlepat.json', './brands.json', './globalsearch.js', './headteam.js', './headteam-icms.js', './headteam-data.js', './exportall.js', './packfrombundle.js', './formd.json'];
 
 self.addEventListener('install', function (e) {
   self.skipWaiting();
@@ -32,6 +32,13 @@ self.addEventListener('activate', function (e) {
 self.addEventListener('fetch', function (e) {
   var req = e.request;
   if (req.method !== 'GET') return;
+  /* ملفات العروض (PPTX) بتيجي من إصدارات GitHub برّه الموقع: مابنكاشهاش خالص
+     عشان كاش التطبيق مايتضخّمش بمئات الميجا. الفهرس والصور المصغّرة بس هما اللي بيتكاشو. */
+  try {
+    var u = new URL(req.url);
+    if (u.origin !== self.location.origin) return;
+    if (/\.pptx?$/i.test(u.pathname)) return;
+  } catch (err) {}
   e.respondWith(
     fetch(req).then(function (res) {
       var copy = res.clone();

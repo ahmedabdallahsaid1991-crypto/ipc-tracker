@@ -581,6 +581,41 @@ window.IPCTraining = (function () {
     }).catch(function () { return 0; });
   }
   function contentOf(unitId) { return data.content[unitId] || null; }
+  /* ===== العروض التقديمية (PPTX) =====
+     الفهرس decks.json ثابت في التطبيق، والملفات نفسها على إصدارات المستودع (مش في تاريخ git).
+     التطبيق مابينزّلش أي عرض غير لما المستخدم يدوس. */
+  var DECKS = null, decksLoading = false;
+  function loadDecks() {
+    if (DECKS || decksLoading) return Promise.resolve(DECKS);
+    decksLoading = true;
+    var b = String(window.__IPC_BUILD_ID || '');
+    return fetch('./decks.json' + (b ? ('?v=' + b) : ''), { cache: 'force-cache' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) { DECKS = j || { items: {} }; decksLoading = false; return DECKS; })
+      .catch(function () { DECKS = { items: {} }; decksLoading = false; return DECKS; });
+  }
+  function deckOf(unitId) { return (DECKS && DECKS.items) ? (DECKS.items[unitId] || null) : null; }
+  function mbTxt(bytes) {
+    var n = Number(bytes || 0); if (!n) return '';
+    var mb = n / 1048576;
+    return arNum(mb >= 10 ? Math.round(mb) : Math.round(mb * 10) / 10).replace('.', '٫') + ' ميجا';
+  }
+  function deckCard(u) {
+    var d = deckOf(u.id), h = '<div class="card tr-block"><div class="tr-bh">العرض التقديمي</div>';
+    if (d && d.url) {
+      var bits = [];
+      if (d.slides) bits.push(arNum(d.slides) + ' شريحة');
+      if (d.size) bits.push(mbTxt(d.size));
+      if (d.added) bits.push(esc(String(d.added).slice(0, 10)));
+      h += '<div class="dk-row">' + (d.thumb ? '<img class="dk-th" src="' + esc(d.thumb) + '" alt="" loading="lazy">' : '<div class="dk-th dk-ph">PPTX</div>') +
+        '<div class="dk-meta"><b>' + esc(d.title || u.t) + '</b><small>' + bits.join(' · ') + '</small></div></div>' +
+        '<a class="btn btn-primary dk-go" href="' + esc(d.url) + '" target="_blank" rel="noopener" download>نزّل العرض (PPTX)</a>' +
+        '<div class="hint" style="margin-top:6px">بينزل على الموبايل ويفتح في PowerPoint أو Keynote.</div>';
+    } else {
+      h += '<div class="empty">العرض لسه ما وصلش — بيتحضّر وهينزل هنا.</div>';
+    }
+    return h + '</div>';
+  }
   /* محتوى المحاضرات المنقول من الدليل القومي (ملف ثابت في التطبيق) — بيظهر لو المشرف محطّش محتوى */
   var UCDEF = null;
   function loadUnitContent() {
@@ -685,6 +720,7 @@ window.IPCTraining = (function () {
     }
     html += '</div>';
 
+    html += deckCard(u);
     if (window.IPCSlides) html += IPCSlides.card(u.id);
     html += '<div class="card tr-block"><div class="tr-bh">أسئلة المحاضرة' + (items.length ? ' (' + p.answered + ' من ' + items.length + ')' : '') + '</div>' + (function(){ var shared = items.filter(function (i) { return i.unit !== u.id; }); if (!shared.length) return ''; var names = []; shared.forEach(function (i) { var t = (unitOf(i.unit) || {}).t || ''; if (t && names.indexOf(t) < 0) names.push(t); }); var topics = []; shared.forEach(function (i) { var st = sectionTitleOf(i); if (st && topics.indexOf(st) < 0) topics.push(st); }); return '<div class="hint">منهم ' + shared.length + (shared.length === 1 ? ' سؤال مشترك' : ' أسئلة مشتركة') + (names.length ? ' من محاضرة «' + esc(names.join('» و«')) + '»' : '') + (topics.length ? ' — موضوعها «' + esc(topics.join('» و«')) + '»' : '') + '، وهي أسئلة عامة على كل الأقسام مش خاصة بالمحاضرة دي، وبتظهر هنا وفي محاضرتها كمان.</div>'; })();
     if (!items.length) html += linkerHTML(u.id);
@@ -1437,7 +1473,12 @@ window.IPCTraining = (function () {
       '.tr-model{font-size:12.5px;line-height:1.7;background:#f4f8fa;border-radius:10px;padding:10px 11px;margin-top:8px}',
       '.tr-self{font-size:12px;font-weight:800;color:var(--teal-d);margin-top:8px}',
       '.tr-en{font-size:10px;color:var(--muted);font-weight:400}',
-      '.tr-q p small{font-weight:400}'
+      '.tr-q p small{font-weight:400}',
+      '.dk-row{display:flex;gap:10px;align-items:center}',
+      '.dk-th{width:104px;height:59px;border-radius:8px;object-fit:cover;background:#eef3f5;border:1px solid #dde5ea;flex:none}',
+      '.dk-ph{display:grid;place-items:center;font-size:11px;font-weight:800;color:#6b7b84}',
+      '.dk-meta{min-width:0}.dk-meta b{display:block;font-size:13px}.dk-meta small{display:block;font-size:11px;color:#6b7b84;margin-top:2px}',
+      '.dk-go{display:block;text-align:center;margin-top:10px;min-height:48px;line-height:26px;text-decoration:none}'
     ].join('');
     document.head.appendChild(st);
   }
@@ -1930,6 +1971,7 @@ window.IPCTraining = (function () {
       loadSources().then(function () { if (state.view === 'sources') render(); });
       loadBank().then(function () { render(); });
       loadUnitContent().then(function () { if (state.view === 'unit' || state.view === 'units') render(); });
+      loadDecks().then(function () { if (state.view === 'unit') render(); });
       pullContent().then(function (n) { if (n) render(); });
       importStaff().then(function (n) { if (n) render(); });
     },
