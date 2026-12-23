@@ -582,11 +582,35 @@
   },
   "u50": {
    "n": 50,
-   "t": "سحب العينات ونقلها"
+   "t": "سحب العينات ونقلها",
+   "decks": [
+    {
+     "file": "lecture-50-u50.pptx",
+     "size": 8326620,
+     "slides": 18,
+     "sha": "89d673f61b937c36",
+     "thumb": "./decks/thumbs/u50.webp",
+     "url": "https://github.com/ahmedabdallahsaid1991-crypto/ipc-tracker/releases/download/decks/lecture-50-u50.pptx",
+     "added": "2026-12-24",
+     "part": 1
+    }
+   ]
   },
   "u51": {
    "n": 51,
-   "t": "معايير التصميم والتنسيق"
+   "t": "معايير التصميم والتنسيق",
+   "decks": [
+    {
+     "file": "lecture-51-u51.pptx",
+     "size": 7559170,
+     "slides": 16,
+     "sha": "93adb6ac21518236",
+     "thumb": "./decks/thumbs/u51.webp",
+     "url": "https://github.com/ahmedabdallahsaid1991-crypto/ipc-tracker/releases/download/decks/lecture-51-u51.pptx",
+     "added": "2026-12-24",
+     "part": 1
+    }
+   ]
   }
  }
 }
