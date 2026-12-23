@@ -114,6 +114,12 @@ window.IPCTraining = (function () {
   function pct(a, b) { return b ? Math.round((a / b) * 1000) / 10 : null; }
   function pctTxt(v) { return v == null ? '—' : (v % 1 ? v.toFixed(1) : String(v)) + '٪'; }
   function unitOf(id) { for (var i = 0; i < UNITS.length; i++) if (UNITS[i].id === id) return UNITS[i]; return null; }
+
+  /* اسم المحاضرة اللي المستخدم بيقراه: «محاضرة ١»..«محاضرة ٥١» بأرقام عربية-هندية وترتيب التدريب.
+     الكود (u30 وغيره) مفتاح داخلي بس ومابيتعرضش في الواجهة. */
+  function arNum(n) { return String(n == null ? '' : n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
+  function unitLabel(u) { return u ? ('محاضرة ' + arNum(u.n)) : ''; }
+  function unitLabelFull(u) { return u ? (unitLabel(u) + ' · ' + u.t) : ''; }
   function pageTxt(u) { return (u && u.p) ? ('ص ' + u.p) : 'محاضرة إضافية'; }
   /* ترتيب عرض الاختيارات — ثابت لكل سؤال، ومفتاح الإجابة ما بيتغيرش */
   function optOrder(it) {
@@ -285,7 +291,7 @@ window.IPCTraining = (function () {
     bank.sections.forEach(function (s) { if (!ids || ids.indexOf(s.id) >= 0) s.items.forEach(function (i) { out.push(i); }); });
     return out;
   }
-  /* أسئلة الوحدة: البنود اللي اتربطت بيها واعتمد الربط. اللي مالوش ربط معتمد مابيظهرش في أي وحدة. */
+  /* أسئلة المحاضرة: البنود اللي اتربطت بيها واعتمد الربط. اللي مالوش ربط معتمد مابيظهرش في أي وحدة. */
   function itemsForUnit(unitId) {
     var ids = (data.unitBank || {})[unitId] || [];
     if (ids.length) return itemsOfSections(ids);
@@ -496,10 +502,10 @@ window.IPCTraining = (function () {
     var uNow = it.unit || '', uo = unitOf(uNow);
     h += '<div class="tr-two" style="margin-top:8px;align-items:end"><div class="fld"><label>المحاضرة في البرنامج</label>' +
       '<select data-key-unitset="' + esc(it.id) + '"><option value=""' + (uNow ? '' : ' selected') + '>— مش مربوطة —</option>' + UNITS.map(function (u) {
-        return '<option value="' + u.id + '"' + (u.id === uNow ? ' selected' : '') + '>' + u.n + '. ' + esc(u.t) + '</option>';
+        return '<option value="' + u.id + '"' + (u.id === uNow ? ' selected' : '') + '>' + unitLabel(u) + ' · ' + esc(u.t) + '</option>';
       }).join('') + '</select></div>' +
       '<button class="btn' + (it.approved ? '' : ' btn-primary') + '" type="button" data-key-approve="' + esc(it.id) + '">' + (it.approved ? 'إلغاء الاعتماد' : 'اعتمد') + '</button></div>' +
-      '<div class="hint">' + (it.approved ? ('معتمد' + (uo ? ' وربطه بمحاضرة ' + esc(uo.n + '. ' + uo.t) : ' (من غير محاضرة)')) : 'مش معتمد — السؤال مابيظهرش جوّا وحدته.') + '</div>';
+      '<div class="hint">' + (it.approved ? ('معتمد' + (uo ? ' وربطه بمحاضرة ' + esc(unitLabelFull(uo)) : ' (من غير محاضرة)')) : 'مش معتمد — السؤال مابيظهرش جوّا وحدته.') + '</div>';
     if (it.reviewer_note) h += '<div class="tr-revnote" style="margin-top:8px;padding:9px 11px;border-radius:10px;background:#f3f6f8;border:1px solid #dde5ea;font-size:12px;line-height:1.6;color:#31434f"><b>ملاحظة للمراجع:</b> ' + esc(it.reviewer_note) + '</div>';
     h += '</div>';
     return h;
@@ -533,7 +539,7 @@ window.IPCTraining = (function () {
   /* ===== المحاضرات ===== */
   function unitsView() {
     var t = cur(), html = '';
-    html += '<div class="hint">البرنامج ٥١ محاضرة بترتيب التدريب: ٦ محاور، ٢٩ محاضرة كانت في التطبيق و٢٢ محاضرة جديدة. الترتيب هو ترتيب الخريطة مش ترتيب الكود. المحاضرة بتتفتح كموديول: محتوى، وبعده أسئلة.</div>';
+    html += '<div class="hint">البرنامج ٥١ محاضرة بترتيب التدريب: ٦ محاور، ٢٩ محاضرة كانت في التطبيق و٢٢ محاضرة جديدة. المحاضرات مرقّمة «محاضرة ١» لـ«محاضرة ٥١» على ترتيب التدريب، والرقم ده هو اللي بيتقرا. المحاضرة بتتفتح كموديول: محتوى، وبعده أسئلة.</div>';
     html += '<div class="tr-list">';
     UNITS.forEach(function (u) {
       var p = unitProgress(t, u.id), qn = itemsForUnit(u.id).length, c = contentOf(u.id) || (UCDEF && UCDEF[u.id]);
@@ -546,7 +552,7 @@ window.IPCTraining = (function () {
       else if (qp) { status = (qp === 1 ? 'سؤال مقترح' : qp + ' أسئلة مقترحة'); cls = 'warn'; }
       else status = 'فاضية';
       html += '<button class="tr-row" type="button" data-tr-unit="' + u.id + '">' +
-        '<span class="tr-num">' + u.n + '</span>' +
+        '<span class="tr-num">' + unitLabel(u) + '</span>' +
         '<span class="tr-t">' + esc(u.t) + '<small>' + pageTxt(u) + (qn ? ' · ' + qn + ' سؤال' : '') + (qp ? ' · ' + qp + ' مقترح' : '') + '</small>' + (u.d ? '<small style="color:#6b7b84">' + esc(u.d) + '</small>' : '') + '</span>' +
         '<span class="tr-s ' + cls + '">' + esc(status) + '</span></button>';
     });
@@ -637,7 +643,7 @@ window.IPCTraining = (function () {
     if (!u) return unitsView();
     var c = contentOf(u.id), items = itemsForUnit(u.id), p = unitProgress(t, u.id);
     var html = '<button class="back" type="button" data-tr-nav="units" style="padding:6px 0">→ كل المحاضرات</button>';
-    html += '<div class="card tr-head"><b>' + u.n + '. ' + esc(u.t) + '</b>' + (u.d ? '<div style="font-size:11.5px;color:#4a5b64;margin:2px 0 4px">' + esc(u.d) + '</div>' : '') + '<small>' + (u.p ? ('صفحة ' + u.p + ' من البرنامج') : 'محاضرة إضافية — مش في البرنامج الورقي') + (t ? ' · ' + esc(t.name) : '') + '</small></div>';
+    html += '<div class="card tr-head"><b>' + unitLabel(u) + ' · ' + esc(u.t) + '</b>' + (u.d ? '<div style="font-size:11.5px;color:#4a5b64;margin:2px 0 4px">' + esc(u.d) + '</div>' : '') + '<small>' + (u.p ? ('صفحة ' + u.p + ' من البرنامج') : 'محاضرة إضافية — مش في البرنامج الورقي') + (t ? ' · ' + esc(t.name) : '') + '</small></div>';
     var shAll = allItems().filter(function (i) { return (i.also || []).indexOf(u.id) >= 0; });
     if (shAll.length) {
       var ownT = unitOf(shAll[0].unit);
@@ -680,7 +686,7 @@ window.IPCTraining = (function () {
     html += '</div>';
 
     if (window.IPCSlides) html += IPCSlides.card(u.id);
-    html += '<div class="card tr-block"><div class="tr-bh">أسئلة الوحدة' + (items.length ? ' (' + p.answered + ' من ' + items.length + ')' : '') + '</div>' + (function(){ var shared = items.filter(function (i) { return i.unit !== u.id; }); if (!shared.length) return ''; var names = []; shared.forEach(function (i) { var t = (unitOf(i.unit) || {}).t || ''; if (t && names.indexOf(t) < 0) names.push(t); }); var topics = []; shared.forEach(function (i) { var st = sectionTitleOf(i); if (st && topics.indexOf(st) < 0) topics.push(st); }); return '<div class="hint">منهم ' + shared.length + (shared.length === 1 ? ' سؤال مشترك' : ' أسئلة مشتركة') + (names.length ? ' من محاضرة «' + esc(names.join('» و«')) + '»' : '') + (topics.length ? ' — موضوعها «' + esc(topics.join('» و«')) + '»' : '') + '، وهي أسئلة عامة على كل الأقسام مش خاصة بالمحاضرة دي، وبتظهر هنا وفي محاضرتها كمان.</div>'; })();
+    html += '<div class="card tr-block"><div class="tr-bh">أسئلة المحاضرة' + (items.length ? ' (' + p.answered + ' من ' + items.length + ')' : '') + '</div>' + (function(){ var shared = items.filter(function (i) { return i.unit !== u.id; }); if (!shared.length) return ''; var names = []; shared.forEach(function (i) { var t = (unitOf(i.unit) || {}).t || ''; if (t && names.indexOf(t) < 0) names.push(t); }); var topics = []; shared.forEach(function (i) { var st = sectionTitleOf(i); if (st && topics.indexOf(st) < 0) topics.push(st); }); return '<div class="hint">منهم ' + shared.length + (shared.length === 1 ? ' سؤال مشترك' : ' أسئلة مشتركة') + (names.length ? ' من محاضرة «' + esc(names.join('» و«')) + '»' : '') + (topics.length ? ' — موضوعها «' + esc(topics.join('» و«')) + '»' : '') + '، وهي أسئلة عامة على كل الأقسام مش خاصة بالمحاضرة دي، وبتظهر هنا وفي محاضرتها كمان.</div>'; })();
     if (!items.length) html += linkerHTML(u.id);
     else html += questionsHTML(items, (t && t.marks && t.marks['unit:' + u.id] && t.marks['unit:' + u.id].answers) || {}, 'unit:' + u.id);
     html += '</div>';
@@ -698,7 +704,7 @@ window.IPCTraining = (function () {
   function bq() { return state.bq || (state.bq = { q: '', sec: '', unit: '', flag: false, ans: '', group: 'section', open: {} }); }
   function bankAnswers() { var t = cur(); return (t && t.marks && t.marks['bank'] && t.marks['bank'].answers) || {}; }
   function qType(it) { return (it.options && it.options.length) ? 'اختيار من متعدد' : 'سؤال مفتوح'; }
-  function unitNameOf(id) { var u = unitOf(id); return u ? (u.n + '. ' + u.t) : (id || 'بدون وحدة'); }
+  function unitNameOf(id) { var u = unitOf(id); return u ? unitLabelFull(u) : (id || 'بدون محاضرة'); }
   function matchQ(it, f) {
     if (f.q) {
       var hay = [it.q, it.q_en, it.term_en, it.model, it.model_en].join(' ').toLowerCase();
@@ -723,7 +729,7 @@ window.IPCTraining = (function () {
     var f = bq();
     var unitOpts = UNITS.map(function (u) {
       var n = allItems().filter(function (it) { return it.unit === u.id || (it.also || []).indexOf(u.id) >= 0; }).length;
-      return '<option value="' + u.id + '"' + (f.unit === u.id ? ' selected' : '') + '>' + u.n + '. ' + esc(u.t) + ' (' + n + ')</option>';
+      return '<option value="' + u.id + '"' + (f.unit === u.id ? ' selected' : '') + '>' + unitLabel(u) + ' · ' + esc(u.t) + ' (' + n + ')</option>';
     }).join('');
     var secOpts = bank.sections.map(function (s) {
       return '<option value="' + esc(s.id) + '"' + (f.sec === s.id ? ' selected' : '') + '>' + esc(s.title) + ' (' + s.items.length + ')</option>';
@@ -732,7 +738,7 @@ window.IPCTraining = (function () {
       '<input type="search" data-tr-bq="1" value="' + esc(f.q) + '" placeholder="دوّر في نص السؤال…" style="width:100%;padding:11px 12px;border:1px solid #cfd8dc;border-radius:10px;font:inherit;font-size:13px;background:#fff">' +
       '<div class="tr-two" style="margin-top:8px">' +
       '<label style="font-size:10.5px;color:#6b7b84;flex:1">القسم<select data-tr-bsec="1" style="width:100%;margin-top:3px;padding:9px 6px;border:1px solid #cfd8dc;border-radius:9px;font:inherit;font-size:12px;background:#fff"><option value="">كل الأقسام</option>' + secOpts + '</select></label>' +
-      '<label style="font-size:10.5px;color:#6b7b84;flex:1">الوحدة<select data-tr-bunit="1" style="width:100%;margin-top:3px;padding:9px 6px;border:1px solid #cfd8dc;border-radius:9px;font:inherit;font-size:12px;background:#fff"><option value="">كل المحاضرات</option>' + unitOpts + '</select></label>' +
+      '<label style="font-size:10.5px;color:#6b7b84;flex:1">المحاضرة<select data-tr-bunit="1" style="width:100%;margin-top:3px;padding:9px 6px;border:1px solid #cfd8dc;border-radius:9px;font:inherit;font-size:12px;background:#fff"><option value="">كل المحاضرات</option>' + unitOpts + '</select></label>' +
       '</div>' +
       '<div class="chips" style="margin-top:9px">' +
       '<button class="chip-btn' + (f.flag ? ' on' : '') + '" type="button" data-tr-bflag="1">⚑ المعلَّم بس</button>' +
@@ -839,7 +845,7 @@ window.IPCTraining = (function () {
     }).join('');
     var doc = '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>بنك الأسئلة</title><style>' + css + '</style></head><body>' +
       '<h1>بنك أسئلة مكافحة العدوى</h1><div class="sub">' + (lbl.length ? esc(lbl.join(' · ')) : 'كل الأسئلة') + ' — ' + rows.length + ' سؤال</div>' +
-      '<table><thead><tr><th>رقم</th><th>القسم</th><th>الوحدة</th><th>السؤال</th><th>النوع</th><th>الإجابة النموذجية</th><th>الحالة</th></tr></thead><tbody>' + body + '</tbody></table></body></html>';
+      '<table><thead><tr><th>رقم</th><th>القسم</th><th>المحاضرة</th><th>السؤال</th><th>النوع</th><th>الإجابة النموذجية</th><th>الحالة</th></tr></thead><tbody>' + body + '</tbody></table></body></html>';
     var w = window.open('', '_blank');
     if (!w) { alert('المتصفح منع فتح نافذة الطباعة'); return; }
     w.document.open(); w.document.write(doc); w.document.close();
@@ -1261,8 +1267,8 @@ window.IPCTraining = (function () {
         '<div class="pr-day">' + x.d + '</div>' +
         '<div class="pr-body"><b>' + esc(x.topic || '') + '</b>' +
           '<small>' + esc(x.task || '') + '</small>' +
-          (un ? '<small class="pr-link"><button class="btn small" type="button" data-prep-unit="' + u + '">وحدة ' + esc(un.n + '. ' + un.t) + '</button></small>'
-              : '<small class="pr-man">مفيش وحدة مطابقة — يدوي</small>') +
+          (un ? '<small class="pr-link"><button class="btn small" type="button" data-prep-unit="' + u + '">' + esc(unitLabelFull(un)) + '</button></small>'
+              : '<small class="pr-man">مفيش محاضرة مطابقة — يدوي</small>') +
         '</div>' +
         '<div class="pr-st">' + (un
           ? '<span class="tr-done ' + (dn ? 'ok' : '') + '">' + (dn ? '✓ خلص' : 'ناقص') + '</span>'
@@ -1278,7 +1284,7 @@ window.IPCTraining = (function () {
     var t = traineeOf(tid), u = dayUnit(day), ut = u ? unitOf(u) : null;
     return {
       unit: u,
-      unitTitle: ut ? (ut.n + '. ' + ut.t) : '',
+      unitTitle: ut ? unitLabelFull(ut) : '',
       done: t ? dayDone(t, day) : false
     };
   }
@@ -1325,7 +1331,7 @@ window.IPCTraining = (function () {
       var p = unitProgress(x, u.id);
       var lab = p.pct == null ? '—' : pctTxt(p.pct);
       if (p.done && p.total && p.answered < p.total) lab = pctTxt(100) + ' (' + p.answered + '/' + p.total + ')';
-      html += '<div class="tr-mrow"><span>' + u.n + '. ' + esc(u.t) + '</span><span class="' + (p.done ? 'ok' : '') + '">' + lab + '</span></div>';
+      html += '<div class="tr-mrow"><span>' + unitLabel(u) + ' · ' + esc(u.t) + '</span><span class="' + (p.done ? 'ok' : '') + '">' + lab + '</span></div>';
     });
     html += '</div></div>';
     return html;
@@ -1344,7 +1350,7 @@ window.IPCTraining = (function () {
       '.tr-who .btn{margin-inline-start:auto;min-height:48px;flex:none}',
       '.tr-list{display:grid;gap:7px}',
       '.tr-row{display:flex;align-items:center;gap:10px;width:100%;text-align:right;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 12px;min-height:58px}',
-      '.tr-num{width:28px;height:28px;border-radius:9px;background:var(--teal-soft);color:var(--teal-d);display:grid;place-items:center;font-size:12px;font-weight:800;flex:none}',
+      '.tr-num{min-width:28px;height:26px;padding:0 7px;border-radius:8px;background:var(--teal-soft);color:var(--teal-d);display:grid;place-items:center;font-size:11px;font-weight:800;flex:none;white-space:nowrap}',
       '.tr-t{flex:1;min-width:0;font-size:13px;font-weight:600;line-height:1.4}',
       '.tr-t small{display:block;font-size:10px;color:var(--muted);font-weight:400}',
       '.tr-s{font-size:10.5px;font-weight:700;color:var(--muted);white-space:nowrap}',
