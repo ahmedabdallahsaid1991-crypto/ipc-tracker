@@ -1,6 +1,6 @@
 /* IPC tracker — كاش عشان التطبيق يفتح من غير شبكة في القسم.
    الشبكة الأول دايمًا، والكاش بديل لما مفيش نت. */
-var CACHE = 'ipc-tracker-202612231625';
+var CACHE = 'ipc-tracker-202612232005';
 var SHELL = ['./', './index.html', './store.js', './qa.js', './open.js', './additions.js', './dash.js', './answers.json', './training.js', './exam.js', './questions.json', './bank-extra.json', './sources.json', './structure.js', './structure.json', './orientation.js', './surveillance.js', './facreg.js', './fac-seed.json', './slides.js', './slides/index.json', './ucmp.js', './surv.json', './surv26.json', './orgs.json', './jobs.js', './jobs.json', './plans.js', './library.js', './policies.js',
   './therapy.js', './amrdb.js', './amr-db.json', './restricted.js', './suggestions.js', './abx.js', './delete.js', './actions.js', './status.js', './gov.js', './packrates.js', './serology.js', './xlsx.js', './xlsxw.js', './register.js', './rounds.js', './formd.js', './handeval.js', './legacy.js', './monthly.js', './monthly.json', './rounds.json', './unit-content.json', './decks.json', './manifest.json', './build.json', './policy-refs.json', './icon.svg', './icon-32.png', './icon-48.png', './icon-96.png', './icon-180.png', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './icon-maskable.svg', './admin.js', './auth.js', './cloud.js', './firebase-config.js', './hygiene.js', './care.js', './iso.js', './isoassess.js', './isopat.js', './bundlepat.js', './bundlepat.json', './brands.json', './globalsearch.js', './headteam.js', './headteam-icms.js', './headteam-data.js', './exportall.js', './packfrombundle.js', './formd.json'];
 
@@ -41,8 +41,12 @@ self.addEventListener('fetch', function (e) {
   } catch (err) {}
   e.respondWith(
     fetch(req).then(function (res) {
-      var copy = res.clone();
-      caches.open(CACHE).then(function (c) { c.put(req, copy).catch(function () {}); }).catch(function () {});
+      /* بنكاش الردود الناجحة بس. قبل كده كان بيخزّن أي رد — وصفحة 404 بتيجي HTML،
+         فلو ملف JS ردّ 404 بيتخزّن HTML مكانه ويفضل بايظ على الجهاز للأبد. */
+      if (res && res.ok) {
+        var copy = res.clone();
+        caches.open(CACHE).then(function (c) { c.put(req, copy).catch(function () {}); }).catch(function () {});
+      }
       return res;
     }).catch(function () {
       /* بديل الكاش. صفحة index.html بديل للتنقّل بس — لو حطّيناها بدل صورة أو ملف
