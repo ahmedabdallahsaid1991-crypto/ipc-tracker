@@ -270,8 +270,14 @@ window.IPCPolicies = (function () {
             });
             /* العربي بالشكل القديم (نص إنجليزي منقول) بيتشال لو الجاي نسخة مترجمة بالشكل الجديد */
             if (x.ar && x.ar.comparison && (!cur.ar || !cur.ar.comparison)) cur.ar = x.ar;
-            if (!hasBody(cur) && x.text) {
-              cur.versions = [{ at: now(), by: 'استيراد', body: x.text, imported: 'json' }];
+            /* نسخة أحدث من السيرفر (اعتماد أو مراجعة): بتتضاف كنسخة جديدة بدل ما تتجاهل */
+            var newer = x.text && (!hasBody(cur) || (x.updatedAt && (!cur.updatedAt || String(x.updatedAt) > String(cur.updatedAt))));
+            if (newer) {
+              cur.versions = (cur.versions || []).concat([{ at: x.updatedAt || now(), by: x.updatedBy || 'اعتماد', body: x.text, imported: 'json' }]);
+              cur.updatedAt = x.updatedAt || now();
+              if (x.pages) cur.pages = x.pages;
+              if (x.status) cur.status = x.status;
+              if (x.revisedAt) cur.revisedAt = x.revisedAt;
             }
             return;
           }
