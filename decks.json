@@ -4,23 +4,44 @@
  "items": {
   "u00": {
    "n": 1,
-   "t": "مقدمة مكافحة العدوى"
+   "t": "مقدمة مكافحة العدوى",
+   "file": "lecture-01-u00.pptx",
+   "size": 17894924,
+   "slides": 37,
+   "sha": "0af3c9d3eb830c5f",
+   "thumb": "./decks/thumbs/u00.webp",
+   "url": "https://github.com/ahmedabdallahsaid1991-crypto/ipc-tracker/releases/download/decks/lecture-01-u00.pptx",
+   "added": "2026-12-23"
   },
   "u30": {
    "n": 2,
-   "t": "برنامج مكافحة العدوى والهيكل التنظيمي"
+   "t": "برنامج مكافحة العدوى والهيكل التنظيمي",
+   "file": "lecture-02-u30.pptx",
+   "size": 10682108,
+   "slides": 25,
+   "sha": "9a1a0fb039bae0d7",
+   "thumb": "./decks/thumbs/u30.webp",
+   "url": "https://github.com/ahmedabdallahsaid1991-crypto/ipc-tracker/releases/download/decks/lecture-02-u30.pptx",
+   "added": "2026-12-23"
   },
   "u31": {
    "n": 3,
-   "t": "تقييم المخاطر وخطة العام"
+   "t": "تقييم المخاطر وخطة العام",
+   "file": "lecture-03-u31.pptx",
+   "size": 7567234,
+   "slides": 18,
+   "sha": "a3097fa26b6bc045",
+   "thumb": "./decks/thumbs/u31.webp",
+   "url": "https://github.com/ahmedabdallahsaid1991-crypto/ipc-tracker/releases/download/decks/lecture-03-u31.pptx",
+   "added": "2026-12-23"
   },
   "u32": {
    "n": 4,
    "t": "أساسيات الميكروبيولوجي",
    "file": "lecture-04-u32.pptx",
-   "size": 7439275,
+   "size": 7588125,
    "slides": 18,
-   "sha": "6c1dc79f108647a6",
+   "sha": "1ddf656dd9ede998",
    "thumb": "./decks/thumbs/u32.webp",
    "url": "https://github.com/ahmedabdallahsaid1991-crypto/ipc-tracker/releases/download/decks/lecture-04-u32.pptx",
    "added": "2026-12-23"
@@ -29,9 +50,9 @@
    "n": 5,
    "t": "الفلورا الطبيعية والبيئة الميكروبية",
    "file": "lecture-05-u33.pptx",
-   "size": 8512961,
+   "size": 5968534,
    "slides": 11,
-   "sha": "faa211ad2161f29c",
+   "sha": "2b6236766a1433d8",
    "thumb": "./decks/thumbs/u33.webp",
    "url": "https://github.com/ahmedabdallahsaid1991-crypto/ipc-tracker/releases/download/decks/lecture-05-u33.pptx",
    "added": "2026-12-23"
@@ -40,9 +61,9 @@
    "n": 6,
    "t": "المضادات الحيوية وقراءة الأنتيبيوجرام",
    "file": "lecture-06-u34.pptx",
-   "size": 8028722,
+   "size": 5075344,
    "slides": 25,
-   "sha": "2308ac09d3563a95",
+   "sha": "4953c5117ab94e49",
    "thumb": "./decks/thumbs/u34.webp",
    "url": "https://github.com/ahmedabdallahsaid1991-crypto/ipc-tracker/releases/download/decks/lecture-06-u34.pptx",
    "added": "2026-12-23"
