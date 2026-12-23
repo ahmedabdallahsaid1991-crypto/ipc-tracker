@@ -72,40 +72,89 @@
    "n": 7,
    "t": "نظافة وتطهير اليدين",
    "file": "lecture-07-u01.pptx",
-   "size": 7095684,
+   "size": 7124170,
    "slides": 25,
-   "sha": "786f372d51dd69f0",
+   "sha": "0904ca9d70d7c2ee",
    "thumb": "./decks/thumbs/u01.webp",
    "url": "https://github.com/ahmedabdallahsaid1991-crypto/ipc-tracker/releases/download/decks/lecture-07-u01.pptx",
    "added": "2026-12-23"
   },
   "u02": {
    "n": 8,
-   "t": "أدوات الوقاية الشخصية"
+   "t": "أدوات الوقاية الشخصية",
+   "file": "lecture-08-u02.pptx",
+   "size": 7055468,
+   "slides": 23,
+   "sha": "1bd74e86567702e0",
+   "thumb": "./decks/thumbs/u02.webp",
+   "url": "https://github.com/ahmedabdallahsaid1991-crypto/ipc-tracker/releases/download/decks/lecture-08-u02.pptx",
+   "added": "2026-12-23"
   },
   "u04": {
    "n": 9,
-   "t": "تطبيقات أساليب العمل: القساطر والجروح"
+   "t": "تطبيقات أساليب العمل: القساطر والجروح",
+   "file": "lecture-09-u04.pptx",
+   "size": 8333510,
+   "slides": 19,
+   "sha": "7559ae42679a5ba8",
+   "thumb": "./decks/thumbs/u04.webp",
+   "url": "https://github.com/ahmedabdallahsaid1991-crypto/ipc-tracker/releases/download/decks/lecture-09-u04.pptx",
+   "added": "2026-12-23"
   },
   "u05": {
    "n": 10,
-   "t": "الحقن الآمن"
+   "t": "الحقن الآمن",
+   "file": "lecture-10-u05.pptx",
+   "size": 8331380,
+   "slides": 19,
+   "sha": "bfa5ac50de27b20a",
+   "thumb": "./decks/thumbs/u05.webp",
+   "url": "https://github.com/ahmedabdallahsaid1991-crypto/ipc-tracker/releases/download/decks/lecture-10-u05.pptx",
+   "added": "2026-12-23"
   },
   "u35": {
    "n": 11,
-   "t": "الأدوات الحادة وإصابة الوخز"
+   "t": "الأدوات الحادة وإصابة الوخز",
+   "file": "lecture-11-u35.pptx",
+   "size": 6031415,
+   "slides": 14,
+   "sha": "cdadc391266b19a0",
+   "thumb": "./decks/thumbs/u35.webp",
+   "url": "https://github.com/ahmedabdallahsaid1991-crypto/ipc-tracker/releases/download/decks/lecture-11-u35.pptx",
+   "added": "2026-12-23"
   },
   "u03": {
    "n": 12,
-   "t": "الاحتياطات التنفسية وآداب السعال"
+   "t": "الاحتياطات التنفسية وآداب السعال",
+   "file": "lecture-12-u03.pptx",
+   "size": 6773474,
+   "slides": 14,
+   "sha": "7646804c8e30bd62",
+   "thumb": "./decks/thumbs/u03.webp",
+   "url": "https://github.com/ahmedabdallahsaid1991-crypto/ipc-tracker/releases/download/decks/lecture-12-u03.pptx",
+   "added": "2026-12-23"
   },
   "u16": {
    "n": 13,
-   "t": "احتياطات العزل"
+   "t": "احتياطات العزل",
+   "file": "lecture-13-u16.pptx",
+   "size": 6617365,
+   "slides": 24,
+   "sha": "39a1744f1cf63b5d",
+   "thumb": "./decks/thumbs/u16.webp",
+   "url": "https://github.com/ahmedabdallahsaid1991-crypto/ipc-tracker/releases/download/decks/lecture-13-u16.pptx",
+   "added": "2026-12-23"
   },
   "u06": {
    "n": 14,
-   "t": "إعادة معالجة الآلات"
+   "t": "إعادة معالجة الآلات",
+   "file": "lecture-14-u06.pptx",
+   "size": 11475384,
+   "slides": 27,
+   "sha": "a4fb505c93b55ef5",
+   "thumb": "./decks/thumbs/u06.webp",
+   "url": "https://github.com/ahmedabdallahsaid1991-crypto/ipc-tracker/releases/download/decks/lecture-14-u06.pptx",
+   "added": "2026-12-23"
   },
   "u12": {
    "n": 15,
@@ -113,55 +162,146 @@
   },
   "u08": {
    "n": 16,
-   "t": "المنسوجات"
+   "t": "المنسوجات",
+   "file": "lecture-16-u08.pptx",
+   "size": 5604052,
+   "slides": 16,
+   "sha": "23a4f5cb354f6e03",
+   "thumb": "./decks/thumbs/u08.webp",
+   "url": "https://github.com/ahmedabdallahsaid1991-crypto/ipc-tracker/releases/download/decks/lecture-16-u08.pptx",
+   "added": "2026-12-23"
   },
   "u20": {
    "n": 17,
-   "t": "المغسلة"
+   "t": "المغسلة",
+   "file": "lecture-17-u20.pptx",
+   "size": 6787539,
+   "slides": 24,
+   "sha": "a2023114e95a9514",
+   "thumb": "./decks/thumbs/u20.webp",
+   "url": "https://github.com/ahmedabdallahsaid1991-crypto/ipc-tracker/releases/download/decks/lecture-17-u20.pptx",
+   "added": "2026-12-23"
   },
   "u07": {
    "n": 18,
-   "t": "نظافة وتطهير البيئة"
+   "t": "نظافة وتطهير البيئة",
+   "file": "lecture-18-u07.pptx",
+   "size": 5068495,
+   "slides": 24,
+   "sha": "7b285ec65b9c4b45",
+   "thumb": "./decks/thumbs/u07.webp",
+   "url": "https://github.com/ahmedabdallahsaid1991-crypto/ipc-tracker/releases/download/decks/lecture-18-u07.pptx",
+   "added": "2026-12-23"
   },
   "u09": {
    "n": 19,
-   "t": "إدارة المخلفات الطبية"
+   "t": "إدارة المخلفات الطبية",
+   "file": "lecture-19-u09.pptx",
+   "size": 6785539,
+   "slides": 23,
+   "sha": "6cbad9908ccf930c",
+   "thumb": "./decks/thumbs/u09.webp",
+   "url": "https://github.com/ahmedabdallahsaid1991-crypto/ipc-tracker/releases/download/decks/lecture-19-u09.pptx",
+   "added": "2026-12-23"
   },
   "u36": {
    "n": 20,
-   "t": "السلامة البيئية: المياه والتهوية"
+   "t": "السلامة البيئية: المياه والتهوية",
+   "file": "lecture-20-u36.pptx",
+   "size": 5055002,
+   "slides": 25,
+   "sha": "3b2871c8eb9e3622",
+   "thumb": "./decks/thumbs/u36.webp",
+   "url": "https://github.com/ahmedabdallahsaid1991-crypto/ipc-tracker/releases/download/decks/lecture-20-u36.pptx",
+   "added": "2026-12-23"
   },
   "u11": {
    "n": 21,
-   "t": "جناح العمليات"
+   "t": "جناح العمليات",
+   "file": "lecture-21-u11.pptx",
+   "size": 5663942,
+   "slides": 23,
+   "sha": "051b474e2b85daab",
+   "thumb": "./decks/thumbs/u11.webp",
+   "url": "https://github.com/ahmedabdallahsaid1991-crypto/ipc-tracker/releases/download/decks/lecture-21-u11.pptx",
+   "added": "2026-12-23"
   },
   "u13": {
    "n": 22,
-   "t": "الرعاية المركزة"
+   "t": "الرعاية المركزة",
+   "file": "lecture-22-u13.pptx",
+   "size": 5090017,
+   "slides": 30,
+   "sha": "9c2306b2952b80bf",
+   "thumb": "./decks/thumbs/u13.webp",
+   "url": "https://github.com/ahmedabdallahsaid1991-crypto/ipc-tracker/releases/download/decks/lecture-22-u13.pptx",
+   "added": "2026-12-23"
   },
   "u18": {
    "n": 23,
-   "t": "الحضانات"
+   "t": "الحضانات",
+   "file": "lecture-23-u18.pptx",
+   "size": 4503538,
+   "slides": 22,
+   "sha": "1382006b44ef29e8",
+   "thumb": "./decks/thumbs/u18.webp",
+   "url": "https://github.com/ahmedabdallahsaid1991-crypto/ipc-tracker/releases/download/decks/lecture-23-u18.pptx",
+   "added": "2026-12-23"
   },
   "u17": {
    "n": 24,
-   "t": "الغسيل الكلوي"
+   "t": "الغسيل الكلوي",
+   "file": "lecture-24-u17.pptx",
+   "size": 10679904,
+   "slides": 26,
+   "sha": "17c435a1563e074b",
+   "thumb": "./decks/thumbs/u17.webp",
+   "url": "https://github.com/ahmedabdallahsaid1991-crypto/ipc-tracker/releases/download/decks/lecture-24-u17.pptx",
+   "added": "2026-12-23"
   },
   "u27": {
    "n": 25,
-   "t": "المناظير"
+   "t": "المناظير",
+   "file": "lecture-25-u27.pptx",
+   "size": 4478521,
+   "slides": 15,
+   "sha": "b880045e75c01dc9",
+   "thumb": "./decks/thumbs/u27.webp",
+   "url": "https://github.com/ahmedabdallahsaid1991-crypto/ipc-tracker/releases/download/decks/lecture-25-u27.pptx",
+   "added": "2026-12-23"
   },
   "u19": {
    "n": 26,
-   "t": "وحدة الأسنان"
+   "t": "وحدة الأسنان",
+   "file": "lecture-26-u19.pptx",
+   "size": 4481928,
+   "slides": 16,
+   "sha": "12a04541070a76e2",
+   "thumb": "./decks/thumbs/u19.webp",
+   "url": "https://github.com/ahmedabdallahsaid1991-crypto/ipc-tracker/releases/download/decks/lecture-26-u19.pptx",
+   "added": "2026-12-23"
   },
   "u21": {
    "n": 27,
-   "t": "أشعة الأسنان"
+   "t": "أشعة الأسنان",
+   "file": "lecture-27-u21.pptx",
+   "size": 3875393,
+   "slides": 13,
+   "sha": "da28deb263bc1a44",
+   "thumb": "./decks/thumbs/u21.webp",
+   "url": "https://github.com/ahmedabdallahsaid1991-crypto/ipc-tracker/releases/download/decks/lecture-27-u21.pptx",
+   "added": "2026-12-23"
   },
   "u28": {
    "n": 28,
-   "t": "الأشعة العامة"
+   "t": "الأشعة العامة",
+   "file": "lecture-28-u28.pptx",
+   "size": 4489166,
+   "slides": 18,
+   "sha": "282a57cd4eb34297",
+   "thumb": "./decks/thumbs/u28.webp",
+   "url": "https://github.com/ahmedabdallahsaid1991-crypto/ipc-tracker/releases/download/decks/lecture-28-u28.pptx",
+   "added": "2026-12-23"
   },
   "u23": {
    "n": 29,
