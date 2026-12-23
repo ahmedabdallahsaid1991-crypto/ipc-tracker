@@ -28,8 +28,8 @@ window.IPCTraining = (function () {
     { id: 'u15', n: 21, t: 'بنك الدم', p: '185–192', d: 'الجزء الثاني' },
     { id: 'u16', n: 22, t: 'احتياطات العزل', p: '209–227', d: 'الجزء الثاني — العزل القائم على طريقة الانتقال للمريض المصاب' },
     { id: 'u25', n: 23, t: 'قيود العمل للعاملين', p: '282–333', d: 'الجزء الثاني: فصل السلامة والصحة المهنية — قيود العمل نفسها في ص ٣٢٥، ومن عرض الوزارة IPC Masterclass 2026-2027، اليوم الثاني' },
-    { id: 'u21', n: 24, t: 'أشعة الأسنان', p: '35–37', d: 'الجزء الثاني: قسم أشعة الأسنان جوه فصل الأسنان — الدليل مافيهوش فصل أشعة عام' },
-    { id: 'u22', n: 25, t: 'عيادات الأطفال', p: '10–17، 111–113', d: 'الجزء الثاني: البنود الخاصة بعيادات الأطفال من فصل العيادات الخارجية + العزل والعاملين من فصل الحضانات' },
+    { id: 'u21', n: 24, t: 'أشعة الأسنان', p: '35–37', d: 'الوحدة دي مبنية على قسم أشعة الأسنان جوه فصل الأسنان (الجزء الثاني، من ص ٣٥ إلى ٣٧)؛ والدليل مافيهوش فصل للأشعة العامة' },
+    { id: 'u22', n: 25, t: 'عيادات الأطفال', p: '10–17', d: 'الوحدة دي مبنية على البنود الخاصة بعيادات الأطفال في فصل العيادات الخارجية (الجزء الثاني، من ص ١٠ إلى ١٧)، وبنود العزل والعاملين في فصل الحضانات (الجزء الثاني، من ص ١١١ إلى ١١٣)؛ والدليل مافيهوش فصل منفصل لعيادات الأطفال الداخلية' },
     { id: 'u26', n: 26, t: 'ترصد العدوى — تعريفات تحديث ٢٠٢٦', p: null, d: 'وحدة إضافية من تعميم وزارة الصحة (سبتمبر ٢٠٢٦) — التعريفات الرسمية وصفحاتها في تاب «الترصد» ← «تعريفات ٢٠٢٦»' },
     { id: 'u27', n: 27, t: 'المناظير', p: '64–80', d: 'الجزء الثاني: وحدة المناظير' }
   ];
@@ -266,6 +266,13 @@ window.IPCTraining = (function () {
     var ids = (data.unitBank || {})[unitId] || [];
     if (ids.length) return itemsOfSections(ids);
     return allItems().filter(function (i) { return i.unitOk && (i.unit === unitId || (i.also || []).indexOf(unitId) >= 0); });
+  }
+  function sectionTitleOf(item) {
+    var t = '';
+    bank.sections.forEach(function (s) {
+      if (s.items.indexOf(item) >= 0) t = String(s.title || '').replace(/\s*—\s*أسئلة إضافية\s*$/, '').trim();
+    });
+    return t;
   }
   /* أسئلة القسم = وحدة القسم في البرنامج وبس. مفيش قسم بيتخترع. */
   function deptItems(name) {
@@ -645,7 +652,7 @@ window.IPCTraining = (function () {
     html += '</div>';
 
     if (window.IPCSlides) html += IPCSlides.card(u.id);
-    html += '<div class="card tr-block"><div class="tr-bh">أسئلة الوحدة' + (items.length ? ' (' + p.answered + ' من ' + items.length + ')' : '') + '</div>' + (function(){ var sh = items.filter(function (i) { return i.unit !== u.id; }).length; return sh ? '<div class="hint">منهم ' + sh + ' سؤال مشترك من وحدة «' + esc((unitOf(items.filter(function (i) { return i.unit !== u.id; })[0].unit) || {}).t || '') + '» — بتظهر هنا وفي وحدتها.</div>' : ''; })();
+    html += '<div class="card tr-block"><div class="tr-bh">أسئلة الوحدة' + (items.length ? ' (' + p.answered + ' من ' + items.length + ')' : '') + '</div>' + (function(){ var shared = items.filter(function (i) { return i.unit !== u.id; }); if (!shared.length) return ''; var names = []; shared.forEach(function (i) { var t = (unitOf(i.unit) || {}).t || ''; if (t && names.indexOf(t) < 0) names.push(t); }); var topics = []; shared.forEach(function (i) { var st = sectionTitleOf(i); if (st && topics.indexOf(st) < 0) topics.push(st); }); return '<div class="hint">منهم ' + shared.length + (shared.length === 1 ? ' سؤال مشترك' : ' أسئلة مشتركة') + (names.length ? ' من وحدة «' + esc(names.join('» و«')) + '»' : '') + (topics.length ? ' — موضوعها «' + esc(topics.join('» و«')) + '»' : '') + '، وهي أسئلة عامة على كل الأقسام مش خاصة بالوحدة دي، وبتظهر هنا وفي وحدتها كمان.</div>'; })();
     if (!items.length) html += linkerHTML(u.id);
     else html += questionsHTML(items, (t && t.marks && t.marks['unit:' + u.id] && t.marks['unit:' + u.id].answers) || {}, 'unit:' + u.id);
     html += '</div>';
