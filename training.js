@@ -549,7 +549,7 @@ window.IPCTraining = (function () {
       else if (p.done) { status = 'خلص'; cls = 'ok'; }
       else if (p.total) status = p.answered + ' من ' + p.total;
       else if (c) { status = 'محتوى بس'; cls = 'warn'; }
-      else if (deckOf(u.id)) { status = 'العرض موجود'; cls = 'warn'; }
+      else if (deckOf(u.id) && deckOf(u.id).url) { status = 'العرض موجود'; cls = 'warn'; }
       else if (qp) { status = (qp === 1 ? 'سؤال مقترح' : qp + ' أسئلة مقترحة'); cls = 'warn'; }
       else status = 'فاضية';
       html += '<button class="tr-row" type="button" data-tr-unit="' + u.id + '">' +
