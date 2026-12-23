@@ -21,6 +21,10 @@ window.IPCSurv = (function () {
     if (!data.months || typeof data.months !== 'object') data.months = {};
   }
   function save() { try { if (IPCStore.setBlob) IPCStore.setBlob('surveillance', data); } catch (e) {} }
+  /* معدل عدوى الموقع الجراحي حسب مستوى مؤشر الخطر — أرقام الشهر لكل مستوى، محفوظة على الجهاز */
+  function ssiBox() { if (!data.ssi || typeof data.ssi !== 'object') data.ssi = {}; return data.ssi; }
+  function ssiKey() { return monthKey() + '|' + (state.dept || '__all__'); }
+  function ssiOf() { var k = ssiKey(), all = ssiBox(); if (!all[k] || typeof all[k] !== 'object') all[k] = {}; return all[k]; }
   function loadDef() {
     return fetch('./surv.json?t=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
@@ -381,6 +385,67 @@ window.IPCSurv = (function () {
     return html;
   }
 
+  /* ===== مؤشر الخطر: المعدل جوه كل مستوى ===== */
+  function ssiRateCell(d, n) {
+    if (!has(d) || Number(d) <= 0) return '<b>—</b><div class="sv-rw">المقام فاضي — مش محسوب</div>';
+    if (!has(n)) return '<b>—</b><div class="sv-rw">البسط لسه مش مسجل</div>';
+    var r = (Number(n) / Number(d)) * 100;
+    return '<b>' + (Math.round(r * 10) / 10) + '٪</b><div class="sv-rn">' + Number(n) + ' من ' + Number(d) + '</div>';
+  }
+  function ssiCard() {
+    var box = ssiOf();
+    var h = '<div class="card sv-block"><div class="sv-bh">معدل عدوى الموقع الجراحي حسب مؤشر الخطر</div>';
+    h += '<div class="hint">البسط جوه المقام: الحالات المعدية من عمليات الشهر. المعدل بيتحسب جوه كل مستوى لوحده، والمقارنة بتتم جوه نفس المستوى — مش على نسبة خامة بين المستشفيات لأن خليط الحالات بيختلف.</div>';
+    h += '<div class="sv-note">نقطة لكل عنصر من تلاتة: درجة ASA 3 أو 4 أو 5 · جرح ملوث أو ملوث معدي · مدة العملية أكبر من الزمن T الخاص بنفس الإجراء. المؤشر من صفر لتلاتة. الزمن T بيتحدد لكل إجراء من بيانات NHSN — مفيش دقايق مكتوبة هنا لأن الجدول ده ملوش مصدر موثق.</div>';
+    h += '<div class="sv-tr" style="font-weight:700"><span>مستوى المؤشر</span><span>عمليات الشهر ÷ منها عدوى</span><span>المعدل</span></div>';
+    var totD = 0, totN = 0, anyD = false;
+    for (var i = 0; i <= 3; i++) {
+      var row = box[String(i)] || {};
+      var d = row.d, n = row.n;
+      if (has(d) && Number(d) > 0) { totD += Number(d); anyD = true; }
+      if (has(n) && Number(n) > 0) totN += Number(n);
+      h += '<div class="sv-tr" data-ssi-row="' + i + '"><span><b>' + i + '</b></span>' +
+        '<span style="display:flex;gap:6px;align-items:center">' +
+        '<input class="sv-den" data-ssi="d" data-lvl="' + i + '" type="text" inputmode="numeric" value="' + esc(has(d) ? String(d) : '') + '" placeholder="عمليات" autocomplete="off" style="width:78px">' +
+        '<span>÷</span>' +
+        '<input class="sv-den" data-ssi="n" data-lvl="' + i + '" type="text" inputmode="numeric" value="' + esc(has(n) ? String(n) : '') + '" placeholder="عدوى" autocomplete="off" style="width:70px">' +
+        '</span><span data-ssi-rate="' + i + '">' + ssiRateCell(d, n) + '</span></div>';
+    }
+    h += '<div class="sv-tr" style="border-top:2px solid var(--line);margin-top:4px"><span><b>الإجمالي</b></span>' +
+      '<span>' + (anyD ? totD : '—') + ' ÷ ' + (totN || '—') + '</span><span data-ssi-rate="tot">' +
+      ssiRateCell(anyD ? totD : '', totN) + '</span></div>';
+    h += '<div class="chips" style="margin-top:10px"><button class="btn" type="button" data-ssi-example="1">حط مثال محسوب</button>' +
+      '<button class="btn" type="button" data-ssi-clear="1">امسح أرقام الشهر</button></div>';
+    h += '<div class="hint" style="margin-top:6px">الخانة الفاضية معناها «مش مسجل»، مش صفر. الإجمالي بيجمع المستويات اللي ليها مقام مسجل، والمعدل بيظهر لما المقام يبقى أكبر من صفر.</div>';
+    h += '</div>';
+    return h;
+  }
+  function ssiRefresh() {
+    var box = ssiOf(), totD = 0, totN = 0, anyD = false;
+    for (var i = 0; i <= 3; i++) {
+      var di = document.querySelector('[data-ssi="d"][data-lvl="' + i + '"]');
+      var ni = document.querySelector('[data-ssi="n"][data-lvl="' + i + '"]');
+      var d = di ? String(di.value).trim() : '', n = ni ? String(ni.value).trim() : '';
+      box[String(i)] = { d: d, n: n };
+      if (has(d) && Number(d) > 0) { totD += Number(d); anyD = true; }
+      if (has(n) && Number(n) > 0) totN += Number(n);
+      var cell = document.querySelector('[data-ssi-rate="' + i + '"]');
+      if (cell) cell.innerHTML = ssiRateCell(d, n);
+    }
+    var tc = document.querySelector('[data-ssi-rate="tot"]');
+    if (tc) tc.innerHTML = ssiRateCell(anyD ? totD : '', totN);
+    save();
+  }
+  function ssiFill(vals) {
+    for (var i = 0; i <= 3; i++) {
+      var v = vals[String(i)] || { d: '', n: '' };
+      var di = document.querySelector('[data-ssi="d"][data-lvl="' + i + '"]');
+      var ni = document.querySelector('[data-ssi="n"][data-lvl="' + i + '"]');
+      if (di) di.value = v.d === '' ? '' : String(v.d);
+      if (ni) ni.value = v.n === '' ? '' : String(v.n);
+    }
+    ssiRefresh();
+  }
   function tabsHTML(active) {
     var t = [['cases', 'الحالات'], ['defs', 'تعريفات ٢٠٢٦'], ['rates', 'المعدلات'], ['stmt', 'البيان']];
     return '<div class="chips" style="margin-bottom:10px">' + t.map(function (x) {
@@ -463,6 +528,8 @@ window.IPCSurv = (function () {
         (v == null ? '<div class="sv-rw">محتاج أيام الجهاز وأيام الإقامة للشهر ده.</div>' : '') + '</div>';
     });
     html += '</div>';
+
+    html += ssiCard();
 
     html += '<div class="card sv-block"><div class="sv-bh">اللي دخل في الحساب</div>' +
       '<div class="sv-tr"><span>حالات الشهر</span><span>' + t.all + '</span></div>' +
@@ -647,9 +714,14 @@ window.IPCSurv = (function () {
       }
       if (['sv-op', 'sv-opdate', 'sv-onset', 'sv-adm'].indexOf(el.id) >= 0) { collectForm(); render(); }
     });
+    root.addEventListener('input', function (e) {
+      if (e.target && e.target.hasAttribute && e.target.hasAttribute('data-ssi')) ssiRefresh();
+    });
     root.addEventListener('click', function (e) {
-      var el = e.target.closest('[data-sv-tab],[data-sv-new],[data-sv-cancel],[data-sv-save],[data-sv-del],[data-sv-abxnew],[data-sv-abxcancel],[data-sv-abxsave],[data-sv-unitsave],[data-sv-src],[data-sv-dsave],[data-sv-tsv],[data-sv-govup]');
+      var el = e.target.closest('[data-sv-tab],[data-sv-new],[data-sv-cancel],[data-sv-save],[data-sv-del],[data-sv-abxnew],[data-sv-abxcancel],[data-sv-abxsave],[data-sv-unitsave],[data-sv-src],[data-sv-dsave],[data-sv-tsv],[data-sv-govup],[data-ssi-example],[data-ssi-clear]');
       if (!el) return;
+      if (el.hasAttribute('data-ssi-example')) { ssiFill({'0':{d:45,n:1},'1':{d:28,n:3},'2':{d:12,n:2},'3':{d:4,n:2}}); toast('مثال محسوب — غيّره بأرقام شهرك'); return; }
+      if (el.hasAttribute('data-ssi-clear')) { ssiFill({}); toast('أرقام الشهر اتمسحت'); return; }
       if (el.hasAttribute('data-sv-tab')) { state.view = el.getAttribute('data-sv-tab'); state.form = null; state.abxForm = false; render(); window.scrollTo(0, 0); return; }
       if (el.hasAttribute('data-sv-new')) {
         var t = def.types[0];
