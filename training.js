@@ -589,7 +589,7 @@ window.IPCTraining = (function () {
     if (DECKS || decksLoading) return Promise.resolve(DECKS);
     decksLoading = true;
     var b = String(window.__IPC_BUILD_ID || '');
-    return fetch('./decks.json' + (b ? ('?v=' + b) : ''), { cache: 'force-cache' })
+    return fetch('./decks.json' + (b ? ('?v=' + b) : ''), { cache: 'no-cache' })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (j) { DECKS = j || { items: {} }; decksLoading = false; return DECKS; })
       .catch(function () { DECKS = { items: {} }; decksLoading = false; return DECKS; });
@@ -606,7 +606,7 @@ window.IPCTraining = (function () {
       var bits = [];
       if (d.slides) bits.push(arNum(d.slides) + ' شريحة');
       if (d.size) bits.push(mbTxt(d.size));
-      if (d.added) bits.push(esc(String(d.added).slice(0, 10)));
+      if (d.added) { var dd = String(d.added).slice(0, 10).split('-'); if (dd.length === 3) bits.push(arNum(dd[2] + '/' + dd[1] + '/' + dd[0])); }
       h += '<div class="dk-row">' + (d.thumb ? '<img class="dk-th" src="' + esc(d.thumb) + '" alt="" loading="lazy">' : '<div class="dk-th dk-ph">PPTX</div>') +
         '<div class="dk-meta"><b>' + esc(d.title || u.t) + '</b><small>' + bits.join(' · ') + '</small></div></div>' +
         '<a class="btn btn-primary dk-go" href="' + esc(d.url) + '" target="_blank" rel="noopener" download>نزّل العرض (PPTX)</a>' +
