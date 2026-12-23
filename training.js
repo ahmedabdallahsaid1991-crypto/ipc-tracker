@@ -590,10 +590,18 @@ window.IPCTraining = (function () {
     if (DECKS || decksLoading) return Promise.resolve(DECKS);
     decksLoading = true;
     var b = String(window.__IPC_BUILD_ID || '');
-    return fetch('./decks.json' + (b ? ('?v=' + b) : ''), { cache: 'no-cache' })
-      .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (j) { DECKS = j || { items: {} }; decksLoading = false; return DECKS; })
-      .catch(function () { DECKS = { items: {} }; decksLoading = false; return DECKS; });
+    function get() {
+      return fetch('./decks.json' + (b ? ('?v=' + b) : ''), { cache: 'no-cache' })
+        .then(function (r) { return r.ok ? r.json() : null; });
+    }
+    return get().then(function (j) {
+      if (j && j.items) { DECKS = j; decksLoading = false; return DECKS; }
+      return new Promise(function (res) { setTimeout(res, 1200); }).then(get).then(function (j2) {
+        DECKS = (j2 && j2.items) ? j2 : null;
+        decksLoading = false;
+        return DECKS;
+      });
+    }).catch(function () { DECKS = null; decksLoading = false; return DECKS; });
   }
   function deckOf(unitId) { return (DECKS && DECKS.items) ? (DECKS.items[unitId] || null) : null; }
   function mbTxt(bytes) {
