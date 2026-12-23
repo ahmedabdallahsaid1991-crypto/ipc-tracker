@@ -562,23 +562,27 @@ window.IPCTraining = (function () {
       .then(function (j) { UCDEF = (j && typeof j === 'object') ? j : {}; })
       .catch(function () { UCDEF = {}; });
   }
+  /* أرقام ومجالات زي 1000–5000 أو 10–12 بتتقلب في نص عربي RTL — بتتحط في bdi ltr */
+  function isoNums(s) {
+    return String(s == null ? '' : s).replace(/([0-9\u0660-\u0669][0-9\u0660-\u0669.,:\/\-\u2013\u2014]*[0-9\u0660-\u0669]|[0-9\u0660-\u0669])/g, '<bdi dir="ltr">$1</bdi>');
+  }
   function unitContentHTML(uc) {
     ucStyles();
-    var h = '<div class="uc-src">' + esc(uc.src || '') + '</div>';
+    var h = '<div class="uc-src">' + isoNums(esc(uc.src || '')) + '</div>';
     (uc.blocks || []).forEach(function (b) {
-      h += '<div class="uc-h">' + esc(b.h || '') + (b.p ? ' <span class="uc-p">' + esc(b.p) + '</span>' : '') + '</div>';
-      if (b.intro) h += '<div class="uc-i">' + esc(b.intro) + '</div>';
+      h += '<div class="uc-h">' + isoNums(esc(b.h || '')) + (b.p ? ' <span class="uc-p">' + isoNums(esc(b.p)) + '</span>' : '') + '</div>';
+      if (b.intro) h += '<div class="uc-i">' + isoNums(esc(b.intro)) + '</div>';
       if ((b.items || []).length) h += '<ul class="uc-l">' + b.items.map(function (x) {
-        if (typeof x === 'string' || x == null) return '<li>' + esc(x) + '</li>';
+        if (typeof x === 'string' || x == null) return '<li>' + isoNums(esc(x)) + '</li>';
         var v = x.v || '', lbl = v === 'match' ? 'مطابق' : (v === 'conflict' ? 'مخالف — محتاج قرار أحمد' : (v === 'missing' ? 'مش موجود في الدليل' : ''));
-        return '<li>' + esc(x.t || '') +
+        return '<li>' + isoNums(esc(x.t || '')) +
           (lbl ? '<div class="uc-cmp"><span class="uc-b ' + (v === 'match' ? 'ok' : (v === 'conflict' ? 'bad' : 'na')) + '">' + lbl + '</span>' +
             (x.x ? '<span class="uc-b na">فيه جزء مش في الدليل</span>' : '') +
-            (x.p ? '<span class="uc-b pg">' + esc(x.p) + '</span>' : '') + '</div>' : '') +
-          (x.n ? '<div class="uc-cn">' + esc(x.n) + '</div>' : '') + '</li>';
+            (x.p ? '<span class="uc-b pg">' + isoNums(esc(x.p)) + '</span>' : '') + '</div>' : '') +
+          (x.n ? '<div class="uc-cn">' + isoNums(esc(x.n)) + '</div>' : '') + '</li>';
       }).join('') + '</ul>';
     });
-    if (uc.foot) h += '<div class="uc-note">' + esc(uc.foot) + '</div>';
+    if (uc.foot) h += '<div class="uc-note">' + isoNums(esc(uc.foot)) + '</div>';
     return h;
   }
   var UC_CSS = '.uc-cmp{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}' +
