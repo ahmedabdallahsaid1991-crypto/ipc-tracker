@@ -1,5 +1,5 @@
-/* IPC tracker — «العرض المبسط» لكل وحدة تدريب: صور PNG في slides/<unitId>/p-01.png …
-   مصدر الحقيقة الواحد للتوت لاين هو محتوى الوحدة نفسه في unit-content.json (العناوين وترتيبها)،
+/* IPC tracker — «العرض المبسط» لكل محاضرة تدريب: صور PNG في slides/<unitId>/p-01.png …
+   مصدر الحقيقة الواحد للتوت لاين هو محتوى المحاضرة نفسه في unit-content.json (العناوين وترتيبها)،
    وslides/index.json بيقول بس كام سلايد وكل قسم يبدأ عند أنهي سلايد:
      { "units": { "u17": { "count": 14, "sections": [1, 4, 7, 9, 11, 12, 13] } } }
    (أرقام السلايدات بترتيب أقسام المحتوى — من غير أي عناوين، عشان ما يبقاش فيه نسخة تانية بالإيد). */
@@ -39,7 +39,7 @@ window.IPCSlides = (function () {
   function lastOf(u) { var n = countOf(u), v = 0; try { v = parseInt(localStorage.getItem(KEY + u) || '0', 10) || 0; } catch (e) {} if (v > n) v = n; if (v < 0) v = 0; return v; }
   function setLast(u, i) { try { localStorage.setItem(KEY + u, String(i)); } catch (e) {} }
 
-  /* أقسام الوحدة: من محتوى الوحدة في التطبيق — مش من ملف العروض. */
+  /* أقسام المحاضرة: من محتوى المحاضرة في التطبيق — مش من ملف العروض. */
   function sectionsOf(u) {
     var x = content && content[u];
     return ((x && x.blocks) || []).map(function (b) { return String(b.h || ''); }).filter(Boolean);
@@ -111,7 +111,7 @@ window.IPCSlides = (function () {
       '<div id="slDr" style="display:none;position:absolute;inset:0;background:rgba(6,20,25,.72);z-index:2">' +
         '<div style="position:absolute;inset-inline:0;bottom:0;max-height:78%;background:#0f242b;border-radius:18px 18px 0 0;display:flex;flex-direction:column">' +
           '<div style="display:flex;align-items:center;padding:12px 14px;border-bottom:1px solid #1d3d47">' +
-            '<b style="color:#eaf2f4;font-family:inherit;font-size:14px">أقسام الوحدة</b>' +
+            '<b style="color:#eaf2f4;font-family:inherit;font-size:14px">أقسام المحاضرة</b>' +
             '<button type="button" id="slDrX" style="margin-inline-start:auto;min-width:40px;min-height:40px;border:0;border-radius:10px;background:#16333c;color:#eaf2f4;font-size:16px;font-family:inherit">✕</button>' +
           '</div>' +
           '<div id="slDrList" style="overflow:auto;padding:8px 10px 16px"></div>' +
@@ -141,7 +141,7 @@ window.IPCSlides = (function () {
   function drawOutline() {
     var o = outlineOf(cur.unit), s = secAt(cur.unit, cur.i), list = $('slDrList'), bar = $('slSecBar');
     if (!o.length) {
-      list.innerHTML = '<div style="color:#9fbfc8;font-family:inherit;font-size:13px;padding:12px 6px">مفيش أقسام للوحدة دي في المحتوى.</div>';
+      list.innerHTML = '<div style="color:#9fbfc8;font-family:inherit;font-size:13px;padding:12px 6px">مفيش أقسام للمحاضرة دي في المحتوى.</div>';
       bar.style.display = 'none';
       return;
     }

@@ -209,7 +209,7 @@
       });
       Object.keys(UNIT_SEC).forEach(function (u) {
         var list = byUnit[u] || [];
-        if (list.length) bank.push({ id: unitSecId(u), title: UNIT_SEC[u] + ' — بنك الوحدة', type: '', items: list });
+        if (list.length) bank.push({ id: unitSecId(u), title: UNIT_SEC[u] + ' — بنك المحاضرة', type: '', items: list });
       });
       structure = res[1] || {};
       loading = null;

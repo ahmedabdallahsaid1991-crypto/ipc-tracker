@@ -1,4 +1,4 @@
-/* IPC tracker — نصف التدريب: الوحدات، محتوى الوحدة، الأسئلة، أسئلة الأقسام، سجل المتدربين.
+/* IPC tracker — نصف التدريب: المحاضرات، محتوى المحاضرة، الأسئلة، أسئلة الأقسام، سجل المتدربين.
    بنك الأسئلة بيتحمّل من questions.json كملف واحد قابل للاستبدال. كل حاجة على الجهاز. */
 window.IPCTraining = (function () {
   'use strict';
@@ -65,7 +65,7 @@ window.IPCTraining = (function () {
   var STD = ['u01', 'u02', 'u03', 'u04', 'u05'];
   var ISO = 'u16';
 
-  /* ربط أقسام المستشفى بوحدات البرنامج. مفيش قسم بيتخترع: الوحدات دي موجودة في البرنامج نفسه. */
+  /* ربط أقسام المستشفى بمحاضرات البرنامج. مفيش قسم بيتخترع: المحاضرات دي موجودة في البرنامج نفسه. */
   var DEPT_MAP = [
     { u: 'u27', t: 'المناظير', k: ['مناظير', 'منظار', 'endoscop'] },
     { u: 'u17', t: 'الغسيل الكلوي', k: ['كلى صناعي', 'غسيل كلوي', 'غسيل', 'كلوي', 'الكلي', 'ديلزة', 'hemodial', 'dialysis'] },
@@ -114,7 +114,7 @@ window.IPCTraining = (function () {
   function pct(a, b) { return b ? Math.round((a / b) * 1000) / 10 : null; }
   function pctTxt(v) { return v == null ? '—' : (v % 1 ? v.toFixed(1) : String(v)) + '٪'; }
   function unitOf(id) { for (var i = 0; i < UNITS.length; i++) if (UNITS[i].id === id) return UNITS[i]; return null; }
-  function pageTxt(u) { return (u && u.p) ? ('ص ' + u.p) : 'وحدة إضافية'; }
+  function pageTxt(u) { return (u && u.p) ? ('ص ' + u.p) : 'محاضرة إضافية'; }
   /* ترتيب عرض الاختيارات — ثابت لكل سؤال، ومفتاح الإجابة ما بيتغيرش */
   function optOrder(it) {
     var n = (it.options || []).length;
@@ -427,7 +427,7 @@ window.IPCTraining = (function () {
        الترجمة موجودة في بنك الأسئلة بس، فمفتاحها هناك. */
     var tgl = '';
     var gv = isGovRole();
-    return '<div class="chips" style="margin-bottom:10px">' + b('units', 'الوحدات') + b('bank', 'بنك الأسئلة') +
+    return '<div class="chips" style="margin-bottom:10px">' + b('units', 'المحاضرات') + b('bank', 'بنك الأسئلة') +
       (gv ? '' : b('exams', 'الامتحانات')) + b('ask', 'اسأل وافهم مكافحة') +
       (gv ? '' : b('register', 'السجل')) + tgl + '</div>';
   }
@@ -494,12 +494,12 @@ window.IPCTraining = (function () {
       h += '<div class="fld"><label>الإجابة النموذجية</label><textarea class="tr-ta" data-key-model="' + esc(it.id) + '" rows="3">' + esc(it.model) + '</textarea></div>';
     }
     var uNow = it.unit || '', uo = unitOf(uNow);
-    h += '<div class="tr-two" style="margin-top:8px;align-items:end"><div class="fld"><label>الوحدة في البرنامج</label>' +
+    h += '<div class="tr-two" style="margin-top:8px;align-items:end"><div class="fld"><label>المحاضرة في البرنامج</label>' +
       '<select data-key-unitset="' + esc(it.id) + '"><option value=""' + (uNow ? '' : ' selected') + '>— مش مربوطة —</option>' + UNITS.map(function (u) {
         return '<option value="' + u.id + '"' + (u.id === uNow ? ' selected' : '') + '>' + u.n + '. ' + esc(u.t) + '</option>';
       }).join('') + '</select></div>' +
       '<button class="btn' + (it.approved ? '' : ' btn-primary') + '" type="button" data-key-approve="' + esc(it.id) + '">' + (it.approved ? 'إلغاء الاعتماد' : 'اعتمد') + '</button></div>' +
-      '<div class="hint">' + (it.approved ? ('معتمد' + (uo ? ' وربطه بوحدة ' + esc(uo.n + '. ' + uo.t) : ' (من غير وحدة)')) : 'مش معتمد — السؤال مابيظهرش جوّا وحدته.') + '</div>';
+      '<div class="hint">' + (it.approved ? ('معتمد' + (uo ? ' وربطه بمحاضرة ' + esc(uo.n + '. ' + uo.t) : ' (من غير محاضرة)')) : 'مش معتمد — السؤال مابيظهرش جوّا وحدته.') + '</div>';
     if (it.reviewer_note) h += '<div class="tr-revnote" style="margin-top:8px;padding:9px 11px;border-radius:10px;background:#f3f6f8;border:1px solid #dde5ea;font-size:12px;line-height:1.6;color:#31434f"><b>ملاحظة للمراجع:</b> ' + esc(it.reviewer_note) + '</div>';
     h += '</div>';
     return h;
@@ -523,17 +523,17 @@ window.IPCTraining = (function () {
     var ap = all.filter(function (i) { return i.approved; }).length;
     var ng = all.filter(function (i) { return i.noguide; }).length;
     var nounit = all.filter(function (i) { return !i.unit; }).length;
-    var html = '<div class="card tr-head"><b>الإجابات النموذجية</b><small>' + ap + ' معتمد · ' + ng + ' مش في الدليل القومي · ' + nounit + ' بلا وحدة (من ' + tot + ')</small></div>';
-    html += '<div class="tr-note">راجع الإجابة الصح ونص الإجابة النموذجية، واختار وحدة السؤال. زرار «اعتمد» بيعتمد السؤال وربطه بوحدته مع بعض، و«إلغاء الاعتماد» بيرجّعهم مع بعض.</div>';
+    var html = '<div class="card tr-head"><b>الإجابات النموذجية</b><small>' + ap + ' معتمد · ' + ng + ' مش في الدليل القومي · ' + nounit + ' بلا محاضرة (من ' + tot + ')</small></div>';
+    html += '<div class="tr-note">راجع الإجابة الصح ونص الإجابة النموذجية، واختار محاضرة السؤال. زرار «اعتمد» بيعتمد السؤال وربطه بمحاضرته مع بعض، و«إلغاء الاعتماد» بيرجّعهم مع بعض.</div>';
     html += keysBar();
     html += '<div id="kqList">' + keysList() + '</div>';
     return html;
   }
 
-  /* ===== الوحدات ===== */
+  /* ===== المحاضرات ===== */
   function unitsView() {
     var t = cur(), html = '';
-    html += '<div class="hint">البرنامج ٥١ وحدة بترتيب التدريب: ٦ محاور، ٢٩ وحدة كانت في التطبيق و٢٢ وحدة جديدة. الترتيب هو ترتيب الخريطة مش ترتيب الكود. الوحدة بتتفتح كموديول: محتوى، وبعده أسئلة.</div>';
+    html += '<div class="hint">البرنامج ٥١ محاضرة بترتيب التدريب: ٦ محاور، ٢٩ محاضرة كانت في التطبيق و٢٢ محاضرة جديدة. الترتيب هو ترتيب الخريطة مش ترتيب الكود. المحاضرة بتتفتح كموديول: محتوى، وبعده أسئلة.</div>';
     html += '<div class="tr-list">';
     UNITS.forEach(function (u) {
       var p = unitProgress(t, u.id), qn = itemsForUnit(u.id).length, c = contentOf(u.id) || (UCDEF && UCDEF[u.id]);
@@ -575,7 +575,7 @@ window.IPCTraining = (function () {
     }).catch(function () { return 0; });
   }
   function contentOf(unitId) { return data.content[unitId] || null; }
-  /* محتوى الوحدات المنقول من الدليل القومي (ملف ثابت في التطبيق) — بيظهر لو المشرف محطّش محتوى */
+  /* محتوى المحاضرات المنقول من الدليل القومي (ملف ثابت في التطبيق) — بيظهر لو المشرف محطّش محتوى */
   var UCDEF = null;
   function loadUnitContent() {
     if (UCDEF) return Promise.resolve();
@@ -629,19 +629,19 @@ window.IPCTraining = (function () {
       var on = ids.indexOf(s.id) >= 0;
       return '<button class="chip-btn' + (on ? ' on' : '') + '" type="button" data-tr-link="' + unitId + '|' + s.id + '">' + esc(s.title) + ' (' + s.items.length + ')</button>';
     }).join('');
-    return '<div class="hint">' + (prop ? ('فيه ' + (prop === 1 ? 'سؤال واحد مقترح' : prop + ' أسئلة مقترحة') + ' للوحدة دي، ولسه محتاج' + (prop === 1 ? '' : 'ة') + ' اعتماد الربط في تبويب الإجابات عشان يظهر' + (prop === 1 ? '' : 'وا') + ' هنا.') : 'مفيش أسئلة مخصوصة للوحدة دي لسه.') + ' أو اربط قسم من البنك بنفسك:</div><div class="chips">' + chips + '</div>';
+    return '<div class="hint">' + (prop ? ('فيه ' + (prop === 1 ? 'سؤال واحد مقترح' : prop + ' أسئلة مقترحة') + ' للمحاضرة دي، ولسه محتاج' + (prop === 1 ? '' : 'ة') + ' اعتماد الربط في تبويب الإجابات عشان يظهر' + (prop === 1 ? '' : 'وا') + ' هنا.') : 'مفيش أسئلة مخصوصة للمحاضرة دي لسه.') + ' أو اربط قسم من البنك بنفسك:</div><div class="chips">' + chips + '</div>';
   }
 
   function unitView() {
     var u = unitOf(state.unitId), t = cur();
     if (!u) return unitsView();
     var c = contentOf(u.id), items = itemsForUnit(u.id), p = unitProgress(t, u.id);
-    var html = '<button class="back" type="button" data-tr-nav="units" style="padding:6px 0">→ كل الوحدات</button>';
-    html += '<div class="card tr-head"><b>' + u.n + '. ' + esc(u.t) + '</b>' + (u.d ? '<div style="font-size:11.5px;color:#4a5b64;margin:2px 0 4px">' + esc(u.d) + '</div>' : '') + '<small>' + (u.p ? ('صفحة ' + u.p + ' من البرنامج') : 'وحدة إضافية — مش في البرنامج الورقي') + (t ? ' · ' + esc(t.name) : '') + '</small></div>';
+    var html = '<button class="back" type="button" data-tr-nav="units" style="padding:6px 0">→ كل المحاضرات</button>';
+    html += '<div class="card tr-head"><b>' + u.n + '. ' + esc(u.t) + '</b>' + (u.d ? '<div style="font-size:11.5px;color:#4a5b64;margin:2px 0 4px">' + esc(u.d) + '</div>' : '') + '<small>' + (u.p ? ('صفحة ' + u.p + ' من البرنامج') : 'محاضرة إضافية — مش في البرنامج الورقي') + (t ? ' · ' + esc(t.name) : '') + '</small></div>';
     var shAll = allItems().filter(function (i) { return (i.also || []).indexOf(u.id) >= 0; });
     if (shAll.length) {
       var ownT = unitOf(shAll[0].unit);
-      html += '<div class="hint">فيه ' + shAll.length + ' سؤال مشترك من وحدة «' + esc(ownT ? ownT.t : '') + '» بيخص تعامل الأقسام مع المغسلة — بيظهر هنا وفي وحدته بعد اعتماد الربط.</div>';
+      html += '<div class="hint">فيه ' + shAll.length + ' سؤال مشترك من محاضرة «' + esc(ownT ? ownT.t : '') + '» بيخص تعامل الأقسام مع المغسلة — بيظهر هنا وفي محاضرتها بعد اعتماد الربط.</div>';
     }
 
     var adm = isAdmin();
@@ -669,9 +669,9 @@ window.IPCTraining = (function () {
       }
       if (adm) html += '<button class="mini-x" type="button" data-tr-clear="' + u.id + '">غيّر المحتوى</button>';
     } else if (!adm) {
-      html += '<div class="hint">مفيش محتوى للوحدة دي لسه. المحتوى بيتحط من حساب مشرف المنشأة، وبيظهر لكل الأجهزة بعد كده.</div>';
+      html += '<div class="hint">مفيش محتوى للمحاضرة دي لسه. المحتوى بيتحط من حساب مشرف المنشأة، وبيظهر لكل الأجهزة بعد كده.</div>';
     } else {
-      html += '<div class="hint">مفيش محتوى للوحدة دي لسه. حط رابط يوتيوب، أو ارفع العرض التقديمي.</div>';
+      html += '<div class="hint">مفيش محتوى للمحاضرة دي لسه. حط رابط يوتيوب، أو ارفع العرض التقديمي.</div>';
       html += '<div class="fld"><label>رابط يوتيوب</label><input id="yt-' + u.id + '" type="url" placeholder="https://youtu.be/..." inputmode="url"></div>';
       html += '<div class="tr-two"><button class="btn" type="button" data-tr-setyt="' + u.id + '">حفظ الرابط</button>' +
         '<button class="btn" type="button" data-tr-up="' + u.id + '">ارفع عرض</button></div>' +
@@ -680,7 +680,7 @@ window.IPCTraining = (function () {
     html += '</div>';
 
     if (window.IPCSlides) html += IPCSlides.card(u.id);
-    html += '<div class="card tr-block"><div class="tr-bh">أسئلة الوحدة' + (items.length ? ' (' + p.answered + ' من ' + items.length + ')' : '') + '</div>' + (function(){ var shared = items.filter(function (i) { return i.unit !== u.id; }); if (!shared.length) return ''; var names = []; shared.forEach(function (i) { var t = (unitOf(i.unit) || {}).t || ''; if (t && names.indexOf(t) < 0) names.push(t); }); var topics = []; shared.forEach(function (i) { var st = sectionTitleOf(i); if (st && topics.indexOf(st) < 0) topics.push(st); }); return '<div class="hint">منهم ' + shared.length + (shared.length === 1 ? ' سؤال مشترك' : ' أسئلة مشتركة') + (names.length ? ' من وحدة «' + esc(names.join('» و«')) + '»' : '') + (topics.length ? ' — موضوعها «' + esc(topics.join('» و«')) + '»' : '') + '، وهي أسئلة عامة على كل الأقسام مش خاصة بالوحدة دي، وبتظهر هنا وفي وحدتها كمان.</div>'; })();
+    html += '<div class="card tr-block"><div class="tr-bh">أسئلة الوحدة' + (items.length ? ' (' + p.answered + ' من ' + items.length + ')' : '') + '</div>' + (function(){ var shared = items.filter(function (i) { return i.unit !== u.id; }); if (!shared.length) return ''; var names = []; shared.forEach(function (i) { var t = (unitOf(i.unit) || {}).t || ''; if (t && names.indexOf(t) < 0) names.push(t); }); var topics = []; shared.forEach(function (i) { var st = sectionTitleOf(i); if (st && topics.indexOf(st) < 0) topics.push(st); }); return '<div class="hint">منهم ' + shared.length + (shared.length === 1 ? ' سؤال مشترك' : ' أسئلة مشتركة') + (names.length ? ' من محاضرة «' + esc(names.join('» و«')) + '»' : '') + (topics.length ? ' — موضوعها «' + esc(topics.join('» و«')) + '»' : '') + '، وهي أسئلة عامة على كل الأقسام مش خاصة بالمحاضرة دي، وبتظهر هنا وفي محاضرتها كمان.</div>'; })();
     if (!items.length) html += linkerHTML(u.id);
     else html += questionsHTML(items, (t && t.marks && t.marks['unit:' + u.id] && t.marks['unit:' + u.id].answers) || {}, 'unit:' + u.id);
     html += '</div>';
@@ -688,7 +688,7 @@ window.IPCTraining = (function () {
     html += '<div class="card tr-block"><div class="tr-bh">الخلاص</div>' +
       '<div class="hint">التطبيق بيسجّل الإنجاز، يوتيوب مابيسجّلش. خلّص الأسئلة أو دوس «خلصت».</div>' +
       '<button class="btn ' + (p.done ? '' : 'btn-primary') + '" type="button" data-tr-done="' + u.id + '"' + (p.done ? ' disabled' : '') + '>' +
-      (p.done ? '✓ الوحدة خلصت' : 'خلصت') + '</button>' +
+      (p.done ? '✓ المحاضرة خلصت' : 'خلصت') + '</button>' +
       (p.scorable ? '<div class="hint" style="margin-top:8px">صح: ' + p.correct + ' من ' + p.scorable + ' (إجابات مبدئية، محتاجة اعتماد)</div>' : '') +
       '</div>';
     return html;
@@ -732,14 +732,14 @@ window.IPCTraining = (function () {
       '<input type="search" data-tr-bq="1" value="' + esc(f.q) + '" placeholder="دوّر في نص السؤال…" style="width:100%;padding:11px 12px;border:1px solid #cfd8dc;border-radius:10px;font:inherit;font-size:13px;background:#fff">' +
       '<div class="tr-two" style="margin-top:8px">' +
       '<label style="font-size:10.5px;color:#6b7b84;flex:1">القسم<select data-tr-bsec="1" style="width:100%;margin-top:3px;padding:9px 6px;border:1px solid #cfd8dc;border-radius:9px;font:inherit;font-size:12px;background:#fff"><option value="">كل الأقسام</option>' + secOpts + '</select></label>' +
-      '<label style="font-size:10.5px;color:#6b7b84;flex:1">الوحدة<select data-tr-bunit="1" style="width:100%;margin-top:3px;padding:9px 6px;border:1px solid #cfd8dc;border-radius:9px;font:inherit;font-size:12px;background:#fff"><option value="">كل الوحدات</option>' + unitOpts + '</select></label>' +
+      '<label style="font-size:10.5px;color:#6b7b84;flex:1">الوحدة<select data-tr-bunit="1" style="width:100%;margin-top:3px;padding:9px 6px;border:1px solid #cfd8dc;border-radius:9px;font:inherit;font-size:12px;background:#fff"><option value="">كل المحاضرات</option>' + unitOpts + '</select></label>' +
       '</div>' +
       '<div class="chips" style="margin-top:9px">' +
       '<button class="chip-btn' + (f.flag ? ' on' : '') + '" type="button" data-tr-bflag="1">⚑ المعلَّم بس</button>' +
       '<button class="chip-btn' + (f.ng ? ' on' : '') + '" type="button" data-tr-bng="1">مش في الدليل بس</button>' +
       '<button class="chip-btn' + (f.ans === 'yes' ? ' on' : '') + '" type="button" data-tr-bans="yes">اتجاوب</button>' +
       '<button class="chip-btn' + (f.ans === 'no' ? ' on' : '') + '" type="button" data-tr-bans="no">لسه</button>' +
-      '<button class="chip-btn' + (f.group === 'unit' ? ' on' : '') + '" type="button" data-tr-bgroup="1">' + (f.group === 'unit' ? 'عرض بالوحدة' : 'عرض بالقسم') + '</button>' +
+      '<button class="chip-btn' + (f.group === 'unit' ? ' on' : '') + '" type="button" data-tr-bgroup="1">' + (f.group === 'unit' ? 'عرض بالمحاضرة' : 'عرض بالقسم') + '</button>' +
       '</div>' +
       '<div class="tr-two" style="margin-top:9px">' +
       '<button class="btn" type="button" data-tr-bprint="1">طباعة A4</button>' +
@@ -822,7 +822,7 @@ window.IPCTraining = (function () {
     var lbl = [];
     if (f.q) lbl.push('بحث: ' + f.q);
     if (f.sec) { var sx = null; bank.sections.forEach(function (s) { if (s.id === f.sec) sx = s; }); if (sx) lbl.push('القسم: ' + sx.title); }
-    if (f.unit) lbl.push('الوحدة: ' + unitNameOf(f.unit));
+    if (f.unit) lbl.push('المحاضرة: ' + unitNameOf(f.unit));
     if (f.flag) lbl.push('المعلَّم ⚑ بس');
     if (f.ans === 'yes') lbl.push('اتجاوب');
     if (f.ans === 'no') lbl.push('لسه');
@@ -847,7 +847,7 @@ window.IPCTraining = (function () {
   }
   function bankExport() {
     var rows = bankRowsForExport();
-    var head = ['رقم', 'القسم', 'الوحدة', 'السؤال', 'النوع', 'الإجابة النموذجية', 'الحالة'];
+    var head = ['رقم', 'القسم', 'المحاضرة', 'السؤال', 'النوع', 'الإجابة النموذجية', 'الحالة'];
     function cell(v) { v = String(v == null ? '' : v).replace(/"/g, '""'); return '"' + v + '"'; }
     var csv = [head.map(cell).join(',')].concat(rows.map(function (r) { return r.map(cell).join(','); })).join('\r\n');
     var blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' });
@@ -908,10 +908,10 @@ window.IPCTraining = (function () {
     if (!t) return '<div class="empty">اختار متدرب الأول من السجل.</div>';
     var items = deptItems(t.dept), p = deptProgress(t), m = deptUnit(t.dept);
     var html = '<div class="card tr-head"><b>أسئلة قسم ' + esc(t.dept || '—') + '</b><small>' + esc(t.name) + ' · ' + esc(t.category) + '</small></div>';
-    if (m) html += '<div class="hint">القسم ده اتربط بوحدة «' + esc(m.t) + '»' + (unitOf(m.u).p ? (' من البرنامج (ص ' + unitOf(m.u).p + ')') : ' (وحدة إضافية)') + '.</div>';
+    if (m) html += '<div class="hint">القسم ده اتربط بمحاضرة «' + esc(m.t) + '»' + (unitOf(m.u).p ? (' من البرنامج (ص ' + unitOf(m.u).p + ')') : ' (محاضرة إضافية)') + '.</div>';
     html += '<div class="card tr-block"><div class="tr-bh">الأسئلة' + (items.length ? ' (' + p.answered + ' من ' + items.length + ')' : '') + '</div>';
     if (!m) html += '<div class="hint">مفيش تدريب مخصوص للقسم ده في البرنامج. البرنامج فيه وحدات للأقسام دي وبس: ' + DEPT_MAP.map(function (d) { return d.t; }).join('، ') + '. التدريب الخاص بالقسم بيتعلّم من تحت بعد ما يتم.</div>';
-    else if (!items.length) html += '<div class="hint">' + (allItems().filter(function (i) { return i.unit === m.u; }).length ? ('أسئلة وحدة «' + esc(m.t) + '» لسه محتاجة اعتماد الربط في تبويب الإجابات، فمفيش أسئلة تتعرض هنا.') : ('مفيش أسئلة للوحدة «' + esc(m.t) + '» في بنك الأسئلة. التدريب الخاص بالقسم بيتعلّم من تحت بعد ما يتم.')) + '</div>';
+    else if (!items.length) html += '<div class="hint">' + (allItems().filter(function (i) { return i.unit === m.u; }).length ? ('أسئلة محاضرة «' + esc(m.t) + '» لسه محتاجة اعتماد الربط في تبويب الإجابات، فمفيش أسئلة تتعرض هنا.') : ('مفيش أسئلة للمحاضرة «' + esc(m.t) + '» في بنك الأسئلة. التدريب الخاص بالقسم بيتعلّم من تحت بعد ما يتم.')) + '</div>';
     else html += questionsHTML(items, (t.marks && t.marks['dept:' + t.dept] && t.marks['dept:' + t.dept].answers) || {}, 'dept:' + t.dept);
     html += '<button class="btn ' + (p.done ? '' : 'btn-primary') + '" style="margin-top:10px" type="button" data-tr-deptdone="' + t.id + '"' + (p.done ? ' disabled' : '') + '>' + (p.done ? '✓ تدريب القسم تم' : 'علّم إن تدريب القسم تم') + '</button>';
     html += '</div>';
@@ -1214,7 +1214,7 @@ window.IPCTraining = (function () {
     return html;
   }
   /* ===== تأهيل رئيس الفريق: أيام البرنامج التأهيلي على سجل المتدرب =====
-     اليوم بيتعلّم «خلص» لما الوحدة المربوطة بيه تخلص (نفس بيانات الوحدة، عدّاد واحد).
+     اليوم بيتعلّم «خلص» لما المحاضرة المربوطة بيه تخلص (نفس بيانات المحاضرة، عدّاد واحد).
      الأيام اللي مالهاش وحدة مطابقة بتتعلّم يدوي، وبتتحفظ على السيرفر مع الموظف. */
   var DAY_UNIT = { 6: 'u04', 7: 'u01', 8: 'u16', 9: 'u02', 10: 'u05', 11: 'u07', 12: 'u12', 13: 'u06', 16: 'u17', 17: 'u10', 21: 'u14' };
   function progDays() {
@@ -1253,7 +1253,7 @@ window.IPCTraining = (function () {
     h += '<div class="tr-cov"><div><b>' + c0.done + '</b><small>خلص من ' + c0.total + ' يوم</small></div>' +
       '<div><b>' + pctTxt(c0.done ? Math.round(c0.done / c0.total * 1000) / 10 : 0) + '</b><small>نسبة التأهيل</small></div>' +
       '<div><b>' + linked + '</b><small>أيام مربوطة بوحدات</small></div></div>';
-    h += '<div class="hint" style="margin-top:8px">الأيام المربوطة بتتعلّم «خلص» لوحدها لما الوحدة بتخلص — نفس بيانات الوحدة، مش عدّاد تاني. الباقي (' + (ds.length - linked) + ' يوم) بيتعلّم يدوي.</div>';
+    h += '<div class="hint" style="margin-top:8px">الأيام المربوطة بتتعلّم «خلص» لوحدها لما المحاضرة بتخلص — نفس بيانات المحاضرة، مش عدّاد تاني. الباقي (' + (ds.length - linked) + ' يوم) بيتعلّم يدوي.</div>';
     h += '<div class="tr-tbl" style="margin-top:10px">';
     ds.forEach(function (x) {
       var u = dayUnit(x.d), dn = dayDone(t, x.d), un = u ? unitOf(u) : null;
@@ -1589,7 +1589,7 @@ window.IPCTraining = (function () {
           data.keys[i.id].unitOk = true;
         });
         applyKeys(); save(); render();
-        if (window.toast) { try { window.toast('اتعتمدت ' + cnt + ' رابطة وحدة'); } catch (e) {} }
+        if (window.toast) { try { window.toast('اتعتمدت ' + cnt + ' رابطة محاضرة'); } catch (e) {} }
         return;
       }
       if (el.hasAttribute('data-key-approve')) {
@@ -1718,7 +1718,7 @@ window.IPCTraining = (function () {
         };
         data.trainees.push(rec);
         state.traineeId = rec.id;
-        save(); render(); toast('المتدرب اتضاف — ابدأ من الوحدات');
+        save(); render(); toast('المتدرب اتضاف — ابدأ من المحاضرات');
         return;
       }
 
@@ -1764,7 +1764,7 @@ window.IPCTraining = (function () {
         t.marks['unit:' + uid2] = t.marks['unit:' + uid2] || { answers: {} };
         t.marks['unit:' + uid2].done = true;
         t.marks['unit:' + uid2].doneAt = Date.now();
-        save(); render(); toast('الوحدة خلصت ✓');
+        save(); render(); toast('المحاضرة خلصت ✓');
         return;
       }
 
