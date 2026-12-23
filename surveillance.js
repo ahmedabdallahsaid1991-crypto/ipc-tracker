@@ -392,6 +392,18 @@ window.IPCSurv = (function () {
     var r = (Number(n) / Number(d)) * 100;
     return '<b>' + (Math.round(r * 10) / 10) + '٪</b><div class="sv-rn">' + Number(n) + ' من ' + Number(d) + '</div>';
   }
+  /* ===== حدوث/انتشار ومعدل/نسبة — من سبورة ٢٣/١٢ ===== */
+  function conceptCard() {
+    var h = '<div class="card sv-block"><div class="sv-bh">حدوث ولا انتشار؟ معدل ولا نسبة؟</div>';
+    h += '<div class="sv-note">من سبورة الدكتور أحمد ٢٣/١٢ — مش من الدليل القومي.</div>';
+    h += '<div class="sv-tr"><span><b>الحدوث</b> (Incidence)</span><span>الحالات الجديدة بس في الفترة</span></div>';
+    h += '<div class="sv-tr"><span><b>الانتشار</b> (Prevalence)</span><span>كل الحالات الموجودة: جديدة + قديمة</span></div>';
+    h += '<div class="sv-tr"><span><b>معدل الحدوث بالزمن</b></span><span>حالات جديدة ÷ إجمالي زمن تعرض المرضى</span></div>';
+    h += '<div class="sv-tr"><span><b>نسبة الحدوث</b></span><span>حالات جديدة ÷ كل المعرضين للخطر</span></div>';
+    h += '<div class="hint">الاتنين بيتحسبوا على نفس العدوى، والفرق في المقام: زمن تعرض (أيام أو شهور أو سنين) مقابل عدد حالات أو عمليات. مثال السبورة في عدوى المواضع الجراحية نسبة: 44 من 200 عملية = 22٪، وبنفس التقسيم على مؤشر الخطر 1 من 50 = 2٪ · 3 من 50 = 6٪ · 10 من 50 = 20٪ · 30 من 50 = 60٪.</div>';
+    h += '</div>';
+    return h;
+  }
   function ssiCard() {
     var box = ssiOf();
     var h = '<div class="card sv-block"><div class="sv-bh">معدل عدوى الموقع الجراحي حسب مؤشر الخطر</div>';
@@ -529,6 +541,7 @@ window.IPCSurv = (function () {
     });
     html += '</div>';
 
+    html += conceptCard();
     html += ssiCard();
 
     html += '<div class="card sv-block"><div class="sv-bh">اللي دخل في الحساب</div>' +
