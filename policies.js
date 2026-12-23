@@ -318,7 +318,7 @@ window.IPCPolicies = (function () {
       '.pl-r1 b{display:block;font-size:13.5px;line-height:1.5;color:var(--ink);overflow-wrap:anywhere}',
       '.pl-r1 small{display:block;font-size:11px;color:var(--muted);margin-top:3px}',
       '.pl-btn{flex:0 0 auto;min-width:62px;min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--teal);border-radius:11px;color:var(--teal-d);background:#f2f8fa;font-size:12.5px;font-weight:800;font-family:inherit}',
-      '.pl-v{display:inline-block;font-size:10.5px;font-weight:800;color:#0b6b5f;background:#e6f4f1;border-radius:7px;padding:2px 7px;margin-inline-start:6px}',
+      '.pl-v{display:inline-block;font-size:10.5px;font-weight:800;color:#0b6b5f;background:#e6f4f1;border-radius:7px;padding:2px 7px;margin-inline-start:6px;white-space:nowrap}',
       '.pl-redline{font-size:12px;font-weight:800;color:#9b1c1c;background:#fdeceb;border:1px solid #e3a9a4;border-radius:11px;padding:11px 12px;margin-bottom:8px;line-height:1.7;min-height:48px;display:flex;align-items:center}',
       '.pl-hit{background:#fdeceb;color:#9b1c1c;border-bottom:2px solid #c0392b;padding:1px 2px;border-radius:3px}',
       '.pl-hitn{font-style:normal;font-size:9px;font-weight:800;color:#fff;background:#c0392b;border-radius:99px;padding:1px 5px;margin-inline-start:3px;vertical-align:super}',
@@ -354,7 +354,7 @@ window.IPCPolicies = (function () {
       '.md-det>div{font-size:11.5px;line-height:1.8;color:#3c4c55;background:#f7fafa;border-radius:9px;padding:8px 9px;margin-top:2px}',
       '.pl-line{font-size:11.5px;line-height:1.7;color:var(--muted);margin-top:5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}',
       '.pl-line b{color:#8a5a00;font-weight:700}',
-      '.pl-pri{font-size:10px;font-weight:800;border-radius:99px;padding:2px 7px;margin-inline-start:6px}',
+      '.pl-pri{display:inline-block;font-size:10px;font-weight:800;border-radius:99px;padding:2px 7px;margin-inline-start:6px;white-space:nowrap}',
       '.pl-pri.hi{background:#fdeceb;color:#a3221a}.pl-pri.mid{background:#fff3d6;color:#8a5b06}.pl-pri.lo{background:#eef3f6;color:#5b7280}.pl-pri.none{background:#f4f7f9;color:#8497a1;border:1px dashed #cfdbe2}',
       '.pl-det{margin-top:10px}.pl-det summary{font-size:12px;font-weight:800;color:var(--teal-d);padding:12px 0;cursor:pointer;min-height:48px;line-height:24px}',
       '.pl-en{font-size:11.5px;line-height:1.7;color:var(--muted);background:#f7fafb;border-radius:11px;padding:10px 11px}'
