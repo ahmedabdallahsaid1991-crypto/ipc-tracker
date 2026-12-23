@@ -549,6 +549,7 @@ window.IPCTraining = (function () {
       else if (p.done) { status = 'خلص'; cls = 'ok'; }
       else if (p.total) status = p.answered + ' من ' + p.total;
       else if (c) { status = 'محتوى بس'; cls = 'warn'; }
+      else if (deckOf(u.id)) { status = 'العرض موجود'; cls = 'warn'; }
       else if (qp) { status = (qp === 1 ? 'سؤال مقترح' : qp + ' أسئلة مقترحة'); cls = 'warn'; }
       else status = 'فاضية';
       html += '<button class="tr-row" type="button" data-tr-unit="' + u.id + '">' +
@@ -1971,7 +1972,7 @@ window.IPCTraining = (function () {
       loadSources().then(function () { if (state.view === 'sources') render(); });
       loadBank().then(function () { render(); });
       loadUnitContent().then(function () { if (state.view === 'unit' || state.view === 'units') render(); });
-      loadDecks().then(function () { if (state.view === 'unit') render(); });
+      loadDecks().then(function () { if (state.view === 'unit' || state.view === 'units') render(); });
       pullContent().then(function (n) { if (n) render(); });
       importStaff().then(function (n) { if (n) render(); });
     },
