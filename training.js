@@ -514,7 +514,7 @@ window.IPCTraining = (function () {
     html += '<div class="hint">البرنامج ١٧ وحدة من الملف الورقي (مقدمة + ١٦ موضوع)، وفيه وحدات زيادة مش في الملف الورقي: وحدات الأقسام والمناظير والأشعة العامة، ووحدتين من عرض الوزارة IPC Masterclass 2026-2027. الوحدة بتتفتح كموديول: محتوى، وبعده أسئلة.</div>';
     html += '<div class="tr-list">';
     UNITS.forEach(function (u) {
-      var p = unitProgress(t, u.id), qn = itemsForUnit(u.id).length, c = contentOf(u.id);
+      var p = unitProgress(t, u.id), qn = itemsForUnit(u.id).length, c = contentOf(u.id) || (UCDEF && UCDEF[u.id]);
       var qp = allItems().filter(function (i) { return (i.unit === u.id || (i.also || []).indexOf(u.id) >= 0) && !i.unitOk; }).length;
       var status, cls = '';
       if (!t) status = '—';
@@ -1897,7 +1897,7 @@ window.IPCTraining = (function () {
       render();
       loadSources().then(function () { if (state.view === 'sources') render(); });
       loadBank().then(function () { render(); });
-      loadUnitContent().then(function () { if (state.view === 'unit') render(); });
+      loadUnitContent().then(function () { if (state.view === 'unit' || state.view === 'units') render(); });
       pullContent().then(function (n) { if (n) render(); });
       importStaff().then(function (n) { if (n) render(); });
     },
