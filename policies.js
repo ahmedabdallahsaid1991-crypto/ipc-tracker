@@ -273,11 +273,16 @@ window.IPCPolicies = (function () {
             /* نسخة أحدث من السيرفر (اعتماد أو مراجعة): بتتضاف كنسخة جديدة بدل ما تتجاهل */
             var newer = x.text && (!hasBody(cur) || (x.updatedAt && (!cur.updatedAt || String(x.updatedAt) > String(cur.updatedAt))));
             if (newer) {
-              cur.versions = (cur.versions || []).concat([{ at: x.updatedAt || now(), by: x.updatedBy || 'اعتماد', body: x.text, imported: 'json' }]);
+              var vv = cur.versions || [], lastB = vv.length ? (vv[vv.length - 1].body || '') : '';
+              if (lastB !== x.text) {
+                cur.versions = vv.concat([{ at: x.updatedAt || now(), by: x.updatedBy || 'اعتماد', body: x.text, imported: 'json' }]);
+              }
               cur.updatedAt = x.updatedAt || now();
               if (x.pages) cur.pages = x.pages;
               if (x.status) cur.status = x.status;
               if (x.revisedAt) cur.revisedAt = x.revisedAt;
+              if (x.files && x.files.length) cur.files = x.files;
+              if (x.priority) cur.priority = x.priority;
             }
             return;
           }
