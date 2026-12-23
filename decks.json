@@ -16,19 +16,47 @@
   },
   "u32": {
    "n": 4,
-   "t": "أساسيات الميكروبيولوجي"
+   "t": "أساسيات الميكروبيولوجي",
+   "file": "lecture-04-u32.pptx",
+   "size": 7439275,
+   "slides": 18,
+   "sha": "6c1dc79f108647a6",
+   "thumb": "./decks/thumbs/u32.webp",
+   "url": "https://github.com/ahmedabdallahsaid1991-crypto/ipc-tracker/releases/download/decks/lecture-04-u32.pptx",
+   "added": "2026-12-23"
   },
   "u33": {
    "n": 5,
-   "t": "الفلورا الطبيعية والبيئة الميكروبية"
+   "t": "الفلورا الطبيعية والبيئة الميكروبية",
+   "file": "lecture-05-u33.pptx",
+   "size": 8512961,
+   "slides": 11,
+   "sha": "faa211ad2161f29c",
+   "thumb": "./decks/thumbs/u33.webp",
+   "url": "https://github.com/ahmedabdallahsaid1991-crypto/ipc-tracker/releases/download/decks/lecture-05-u33.pptx",
+   "added": "2026-12-23"
   },
   "u34": {
    "n": 6,
-   "t": "المضادات الحيوية وقراءة الأنتيبيوجرام"
+   "t": "المضادات الحيوية وقراءة الأنتيبيوجرام",
+   "file": "lecture-06-u34.pptx",
+   "size": 4769067,
+   "slides": 19,
+   "sha": "73b4662fbefd1308",
+   "thumb": "./decks/thumbs/u34.webp",
+   "url": "https://github.com/ahmedabdallahsaid1991-crypto/ipc-tracker/releases/download/decks/lecture-06-u34.pptx",
+   "added": "2026-12-23"
   },
   "u01": {
    "n": 7,
-   "t": "نظافة وتطهير اليدين"
+   "t": "نظافة وتطهير اليدين",
+   "file": "lecture-07-u01.pptx",
+   "size": 7095684,
+   "slides": 25,
+   "sha": "786f372d51dd69f0",
+   "thumb": "./decks/thumbs/u01.webp",
+   "url": "https://github.com/ahmedabdallahsaid1991-crypto/ipc-tracker/releases/download/decks/lecture-07-u01.pptx",
+   "added": "2026-12-23"
   },
   "u02": {
    "n": 8,
