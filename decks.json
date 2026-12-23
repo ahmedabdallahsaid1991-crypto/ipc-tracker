@@ -411,7 +411,19 @@
   },
   "u42": {
    "n": 38,
-   "t": "العزل الوقائي ومنقوصو المناعة"
+   "t": "العزل الوقائي ومنقوصو المناعة",
+   "decks": [
+    {
+     "file": "lecture-38-u42.pptx",
+     "size": 9897656,
+     "slides": 24,
+     "sha": "046c9d12ed2096b1",
+     "thumb": "./decks/thumbs/u42.webp",
+     "url": "https://github.com/ahmedabdallahsaid1991-crypto/ipc-tracker/releases/download/decks/lecture-38-u42.pptx",
+     "added": "2026-12-24",
+     "part": 1
+    }
+   ]
   },
   "u43": {
    "n": 39,
@@ -470,18 +482,59 @@
   },
   "u26": {
    "n": 44,
-   "t": "تعريفات الترصد تحديث ٢٠٢٦"
+   "t": "تعريفات الترصد تحديث ٢٠٢٦",
+   "decks": [
+    {
+     "file": "lecture-44-u26.pptx",
+     "size": 3681037,
+     "slides": 7,
+     "sha": "1908ddfc115cf3df",
+     "thumb": "./decks/thumbs/u26.webp",
+     "url": "https://github.com/ahmedabdallahsaid1991-crypto/ipc-tracker/releases/download/decks/lecture-44-u26.pptx",
+     "added": "2026-12-24",
+     "part": 1,
+     "title": "ترصد عدوى الموقع الجراحي"
+    },
+    {
+     "file": "lecture-44-u26-p2.pptx",
+     "size": 12260247,
+     "slides": 28,
+     "sha": "4d3150872f856f31",
+     "thumb": "./decks/thumbs/u26-p2.webp",
+     "url": "https://github.com/ahmedabdallahsaid1991-crypto/ipc-tracker/releases/download/decks/lecture-44-u26-p2.pptx",
+     "added": "2026-12-24",
+     "part": 2,
+     "title": "ترصد العدوى المكتسبة من منشآت الرعاية الصحية"
+    }
+   ]
   },
   "u46": {
    "n": 45,
    "t": "الحزم الوقائية: CAUTI وVAP وCLABSI والموضع الجراحي",
-   "file": "lecture-45-u46.pptx",
-   "size": 6025388,
-   "slides": 12,
-   "sha": "0f50b68e8430b8dc",
-   "thumb": "./decks/thumbs/u46.webp",
-   "url": "https://github.com/ahmedabdallahsaid1991-crypto/ipc-tracker/releases/download/decks/lecture-45-u46.pptx",
-   "added": "2026-12-23"
+   "decks": [
+    {
+     "file": "lecture-45-u46.pptx",
+     "size": 6025388,
+     "slides": 12,
+     "sha": "0f50b68e8430b8dc",
+     "thumb": "./decks/thumbs/u46.webp",
+     "url": "https://github.com/ahmedabdallahsaid1991-crypto/ipc-tracker/releases/download/decks/lecture-45-u46.pptx",
+     "added": "2026-12-23",
+     "part": 1,
+     "title": "الحزم الوقائية للعدوى المكتسبة"
+    },
+    {
+     "file": "lecture-45-u46-p2.pptx",
+     "size": 6010539,
+     "slides": 15,
+     "sha": "0848ad02b3fe583f",
+     "thumb": "./decks/thumbs/u46-p2.webp",
+     "url": "https://github.com/ahmedabdallahsaid1991-crypto/ipc-tracker/releases/download/decks/lecture-45-u46-p2.pptx",
+     "added": "2026-12-24",
+     "part": 2,
+     "title": "المضاد الوقائي الجراحي"
+    }
+   ]
   },
   "u47": {
    "n": 46,

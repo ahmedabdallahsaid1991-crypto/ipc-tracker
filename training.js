@@ -549,7 +549,7 @@ window.IPCTraining = (function () {
       else if (p.done) { status = 'خلص'; cls = 'ok'; }
       else if (p.total) status = p.answered + ' من ' + p.total;
       else if (c) { status = 'محتوى بس'; cls = 'warn'; }
-      else if (deckOf(u.id) && deckOf(u.id).url) { status = 'العرض موجود'; cls = 'warn'; }
+      else if (deckList(u.id).length) { status = 'العرض موجود'; cls = 'warn'; }
       else if (qp) { status = (qp === 1 ? 'سؤال مقترح' : qp + ' أسئلة مقترحة'); cls = 'warn'; }
       else status = 'فاضية';
       html += '<button class="tr-row" type="button" data-tr-unit="' + u.id + '">' +
@@ -604,27 +604,40 @@ window.IPCTraining = (function () {
     }).catch(function () { DECKS = null; decksLoading = false; return DECKS; });
   }
   function deckOf(unitId) { return (DECKS && DECKS.items) ? (DECKS.items[unitId] || null) : null; }
+  /* المحاضرة الواحدة ممكن يكون لها أكتر من عرض (أجزاء) — بنرجّعهم مرتبين */
+  function deckList(unitId) {
+    var d = deckOf(unitId);
+    if (!d) return [];
+    if (d.decks && d.decks.length) return d.decks.filter(function (x) { return x && x.url; });
+    return d.url ? [d] : [];
+  }
   function mbTxt(bytes) {
     var n = Number(bytes || 0); if (!n) return '';
     var mb = n / 1048576;
     return arNum(mb >= 10 ? Math.round(mb) : Math.round(mb * 10) / 10).replace('.', '٫') + ' ميجا';
   }
   function deckCard(u) {
-    var d = deckOf(u.id), h = '<div class="card tr-block"><div class="tr-bh">العرض التقديمي</div>';
-    if (d && d.url) {
+    var list = deckList(u.id), h = '<div class="card tr-block"><div class="tr-bh">' + (list.length > 1 ? ('العروض التقديمية (' + arNum(list.length) + ' أجزاء)') : 'العرض التقديمي') + '</div>';
+    if (!list.length) {
+      return h + '<div class="empty">العرض لسه ما وصلش — بيتحضّر وهينزل هنا.</div></div>';
+    }
+    list.forEach(function (d, i) {
+      var part = d.part || (i + 1), multi = list.length > 1;
       var bits = [];
       if (d.slides) bits.push(arNum(d.slides) + ' شريحة');
       if (d.size) bits.push(mbTxt(d.size));
       if (d.added) { var dd = String(d.added).slice(0, 10).split('-'); if (dd.length === 3) bits.push(arNum(dd[2] + '/' + dd[1] + '/' + dd[0])); }
-      h += '<div class="dk-row">' + (d.thumb ? '<img class="dk-th" src="' + esc(d.thumb) + '" alt="" loading="lazy" onerror="this.style.display=\'none\'">' : '<div class="dk-th dk-ph">PPTX</div>') +
-        '<div class="dk-meta"><b>' + esc(d.title || u.t) + '</b><small>' + bits.join(' · ') + '</small></div></div>' +
-        '<a class="btn btn-primary dk-go" href="' + esc(d.url) + '" target="_blank" rel="noopener" download>نزّل العرض (PPTX)</a>' +
-        '<div class="hint" style="margin-top:6px">بينزل على الموبايل ويفتح في PowerPoint أو Keynote.</div>';
-    } else {
-      h += '<div class="empty">العرض لسه ما وصلش — بيتحضّر وهينزل هنا.</div>';
-    }
+      var label = (multi ? ('جزء ' + arNum(part)) : '') + (d.title ? (multi ? ' · ' : '') + d.title : '');
+      h += '<div class="dk-item">' +
+        '<div class="dk-row">' + (d.thumb ? '<img class="dk-th" src="' + esc(d.thumb) + '" alt="" loading="lazy" onerror="this.style.display=\'none\'">' : '<div class="dk-th dk-ph">PPTX</div>') +
+        '<div class="dk-meta"><b>' + esc(label || u.t) + '</b><small>' + bits.join(' · ') + '</small></div></div>' +
+        '<a class="btn btn-primary dk-go" href="' + esc(d.url) + '" target="_blank" rel="noopener" download>' + (multi ? ('نزّل الجزء ' + arNum(part) + ' (PPTX)') : 'نزّل العرض (PPTX)') + '</a>' +
+        '</div>';
+    });
+    h += '<div class="hint" style="margin-top:6px">بينزل على الموبايل ويفتح في PowerPoint أو Keynote.</div>';
     return h + '</div>';
   }
+
   /* محتوى المحاضرات المنقول من الدليل القومي (ملف ثابت في التطبيق) — بيظهر لو المشرف محطّش محتوى */
   var UCDEF = null;
   function loadUnitContent() {
@@ -1487,7 +1500,8 @@ window.IPCTraining = (function () {
       '.dk-th{width:104px;height:59px;border-radius:8px;object-fit:cover;background:#eef3f5;border:1px solid #dde5ea;flex:none}',
       '.dk-ph{display:grid;place-items:center;font-size:11px;font-weight:800;color:#6b7b84}',
       '.dk-meta{min-width:0}.dk-meta b{display:block;font-size:13px}.dk-meta small{display:block;font-size:11px;color:#6b7b84;margin-top:2px}',
-      '.dk-go{display:block;text-align:center;margin-top:10px;min-height:48px;line-height:26px;text-decoration:none}'
+      '.dk-go{display:block;text-align:center;margin-top:10px;min-height:48px;line-height:26px;text-decoration:none}',
+      '.dk-item+.dk-item{margin-top:12px;padding-top:12px;border-top:1px solid #e8eef1}'
     ].join('');
     document.head.appendChild(st);
   }
