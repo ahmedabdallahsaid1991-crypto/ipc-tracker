@@ -1137,7 +1137,7 @@ window.IPCTraining = (function () {
     }
     var c = contentOf(u.id), items = itemsForUnit(u.id), p = unitProgress(t, u.id);
     var html = '<button class="back" type="button" data-tr-nav="units" style="padding:6px 0">→ كل المحاضرات</button>';
-    html += '<div class="card tr-head"><b>' + unitLabel(u) + ' · ' + esc(u.t) + '</b>' + (u.d ? '<div style="font-size:11.5px;color:#4a5b64;margin:2px 0 4px">' + esc(u.d) + '</div>' : '') + '<small>' + (u.p ? ('صفحة ' + u.p + ' من البرنامج') : (u.d || 'مرجع مستقل')) + (t ? ' · ' + esc(t.name) : '') + '</small></div>';
+    html += '<div class="card tr-head"><b>' + unitLabel(u) + ' · ' + esc(u.t) + '</b>' + (u.d ? '<div style="font-size:11.5px;color:#4a5b64;margin:2px 0 4px">' + esc(u.d) + '</div>' : '') + '<small>' + (u.p ? ('صفحة ' + u.p + ' من البرنامج') : '') + (t ? ' · ' + esc(t.name) : '') + '</small></div>';
     var shAll = allItems().filter(function (i) { return (i.also || []).indexOf(u.id) >= 0; });
     if (shAll.length) {
       var ownT = unitOf(shAll[0].unit);
