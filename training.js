@@ -655,6 +655,7 @@ window.IPCTraining = (function () {
   }
   function unitContentHTML(uc) {
     ucStyles();
+    bindZoom();
     var h = '<div class="uc-src">' + isoNums(esc(uc.src || '')) + '</div>';
     var chs = uc.chapters || [];
     if (chs.length) {
@@ -671,6 +672,7 @@ window.IPCTraining = (function () {
       h += '<div class="uc-h">' + isoNums(esc(b.h || '')) + (b.p ? ' <span class="uc-p">' + isoNums(esc(b.p)) + '</span>' : '') + '</div>';
       if (b.intro) h += '<div class="uc-i">' + isoNums(esc(b.intro)) + '</div>';
       if (b.svg) h += '<div class="uc-svg">' + b.svg + '</div>';
+      if (b.img) h += '<div class="uc-img"><img src="' + esc(b.img) + '" alt="' + isoNums(esc(b.alt || b.h || '')) + '" loading="lazy">' + (b.cap ? '<div class="uc-cap">' + isoNums(esc(b.cap)) + '</div>' : '') + '</div>';
       if (b.table && (b.table.rows || []).length) {
         h += '<table class="uc-t"><thead><tr>' + (b.table.head || []).map(function (c) {
           return '<th>' + isoNums(esc(c)) + '</th>';
@@ -703,6 +705,9 @@ window.IPCTraining = (function () {
     '.uc-ch{margin:14px 0 6px;padding:7px 10px;background:#0f6b5f;color:#fff;border-radius:10px;font-size:12.5px;font-weight:800;text-align:center}' +
     '.uc-svg{margin:9px 0;background:#fff;border:1px solid var(--line);border-radius:12px;padding:6px;overflow:hidden}' +
     '.uc-svg svg{width:100%;height:auto;display:block}' +
+    '.uc-img{margin:9px 0;background:#fff;border:1px solid var(--line);border-radius:12px;padding:6px}' +
+    '.uc-img img{width:100%;height:auto;display:block;border-radius:8px;cursor:zoom-in}' +
+    '.uc-img .uc-cap{font-size:11.5px;color:var(--muted);padding:6px 4px 2px;line-height:1.7}' +
     '.uc-cmp{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}' +
     '.uc-b{display:inline-block;white-space:nowrap;font-size:10px;font-weight:700;padding:2px 7px;border-radius:99px}' +
     '.uc-b.ok{background:#e6f4f1;color:#0f766e}.uc-b.na{background:#fdf3e3;color:#8a5a12}.uc-b.bad{background:#fde8e8;color:#a11717}' +
@@ -741,6 +746,49 @@ window.IPCTraining = (function () {
     document.removeEventListener('keydown', vidEsc);
   }
   function vidEsc(e) { if (e.key === 'Escape') closeVideo(); }
+  /* صورة في بلوك محتوى: الضغط عليها بيفتحها بحجم أكبر (الصفحة نفسها مش بتتكبر) */
+  function zoomCSS() {
+    if (document.getElementById('ucz-css')) return;
+    var st = document.createElement('style');
+    st.id = 'ucz-css';
+    st.textContent = '.uc-zoom{position:fixed;inset:0;z-index:99999;background:rgba(8,16,20,.97);overflow:auto;-webkit-overflow-scrolling:touch}'
+      + '.uc-zoom .zbar{position:sticky;top:0;display:flex;justify-content:flex-end;gap:8px;padding:8px;background:rgba(8,16,20,.92);z-index:2}'
+      + '.uc-zoom .zbar button{width:48px;height:48px;border:0;border-radius:50%;background:rgba(255,255,255,.2);color:#fff;font-size:18px;cursor:pointer}'
+      + '.uc-zoom .zbar .zl{color:#cfe6e2;font-size:12px;align-self:center;margin-inline-end:auto;padding-inline-start:10px}'
+      + '.uc-zoom img{display:block;width:230%;max-width:none;height:auto}';
+    document.head.appendChild(st);
+  }
+  function closeZoom() {
+    var ov = document.getElementById('uc-zoom');
+    if (ov && ov.parentNode) ov.parentNode.removeChild(ov);
+    document.body.style.overflow = '';
+    document.removeEventListener('keydown', zoomEsc);
+  }
+  function zoomEsc(e) { if (e.key === 'Escape') closeZoom(); }
+  function openZoom(src, alt) {
+    if (!src) return;
+    zoomCSS(); closeZoom();
+    var ov = document.createElement('div');
+    ov.id = 'uc-zoom'; ov.className = 'uc-zoom';
+    ov.innerHTML = '<div class="zbar"><span class="zl">اسحب عشان تشوف باقي المخطط</span>'
+      + '<button type="button" aria-label="إغلاق">✕</button></div>'
+      + '<img src="' + esc(src) + '" alt="' + esc(alt || '') + '">';
+    document.body.appendChild(ov);
+    document.body.style.overflow = 'hidden';
+    document.addEventListener('keydown', zoomEsc);
+    ov.querySelector('button').addEventListener('click', closeZoom);
+  }
+  function bindZoom() {
+    if (window.__ucZoomBound) return;
+    window.__ucZoomBound = 1;
+    document.addEventListener('click', function (e) {
+      var t = e.target;
+      if (t && t.tagName === 'IMG' && t.closest && t.closest('.uc-img')) {
+        e.preventDefault();
+        openZoom(t.getAttribute('src'), t.getAttribute('alt'));
+      }
+    });
+  }
   function vidMsg(stage, msg, id) {
     if (!stage) return;
     var d = document.createElement('div');
