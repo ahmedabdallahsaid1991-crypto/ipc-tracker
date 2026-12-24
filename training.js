@@ -1065,7 +1065,7 @@ window.IPCTraining = (function () {
       data.removedStaff = data.removedStaff || {};
       data.removedStaff[t.id] = { at: Date.now(), name: t.name || '', staffId: t.staffId, rec: t };
     }
-    if (state.traineeId === t.id) state.traineeId = data.trainees.length ? data.trainees[0].id : null;
+    if (state.traineeId === t.id) state.traineeId = null;
     save();
     return t;
   }
@@ -1764,7 +1764,7 @@ window.IPCTraining = (function () {
       if (el.hasAttribute('data-tr-del')) {
         var id = el.getAttribute('data-tr-del');
         data.trainees = data.trainees.filter(function (x) { return x.id !== id; });
-        if (state.traineeId === id) state.traineeId = data.trainees.length ? data.trainees[0].id : null;
+        if (state.traineeId === id) state.traineeId = null;
         save(); render(); toast('المتدرب اتمسح');
         return;
       }
@@ -1989,7 +1989,7 @@ window.IPCTraining = (function () {
       injectCSS();
       load();
       bind();
-      if (!state.traineeId && data.trainees.length) state.traineeId = data.trainees[0].id;
+      /* مفيش اختيار تلقائي: أول سجل في قائمة العاملين مش المتدرب الحالي لحد ما حد يختار بنفسه */
       render();
       loadSources().then(function () { if (state.view === 'sources') render(); });
       loadBank().then(function () { render(); });
