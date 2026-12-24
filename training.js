@@ -654,7 +654,18 @@ window.IPCTraining = (function () {
   function unitContentHTML(uc) {
     ucStyles();
     var h = '<div class="uc-src">' + isoNums(esc(uc.src || '')) + '</div>';
+    var chs = uc.chapters || [];
+    if (chs.length) {
+      h += '<div class="uc-chbar">' + chs.map(function (t, i) {
+        return '<button type="button" class="uc-chb" data-uc-ch="' + (i + 1) + '">' + isoNums(esc(t)) + '</button>';
+      }).join('') + '</div>';
+    }
+    var prevCh = null;
     (uc.blocks || []).forEach(function (b) {
+      if (b.ch && b.ch !== prevCh) {
+        prevCh = b.ch;
+        h += '<div class="uc-ch" id="uc-ch-' + b.ch + '">' + isoNums(esc(chs[b.ch - 1] || '')) + '</div>';
+      }
       h += '<div class="uc-h">' + isoNums(esc(b.h || '')) + (b.p ? ' <span class="uc-p">' + isoNums(esc(b.p)) + '</span>' : '') + '</div>';
       if (b.intro) h += '<div class="uc-i">' + isoNums(esc(b.intro)) + '</div>';
       if (b.svg) h += '<div class="uc-svg">' + b.svg + '</div>';
@@ -671,7 +682,10 @@ window.IPCTraining = (function () {
     if (uc.foot) h += '<div class="uc-note">' + isoNums(esc(uc.foot)) + '</div>';
     return h;
   }
-  var UC_CSS = '.uc-svg{margin:9px 0;background:#fff;border:1px solid var(--line);border-radius:12px;padding:6px;overflow:hidden}' +
+  var UC_CSS = '.uc-chbar{display:flex;gap:6px;margin:6px 0 10px}' +
+    '.uc-chb{flex:1;min-height:44px;border:1px solid var(--line);background:#eef6f5;color:#0f3f3a;border-radius:11px;font-family:inherit;font-size:11px;font-weight:800;cursor:pointer;padding:4px 6px;line-height:1.35}' +
+    '.uc-ch{margin:14px 0 6px;padding:7px 10px;background:#0f6b5f;color:#fff;border-radius:10px;font-size:12.5px;font-weight:800;text-align:center}' +
+    '.uc-svg{margin:9px 0;background:#fff;border:1px solid var(--line);border-radius:12px;padding:6px;overflow:hidden}' +
     '.uc-svg svg{width:100%;height:auto;display:block}' +
     '.uc-cmp{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}' +
     '.uc-b{display:inline-block;white-space:nowrap;font-size:10px;font-weight:700;padding:2px 7px;border-radius:99px}' +
@@ -1930,7 +1944,7 @@ window.IPCTraining = (function () {
     }, true);
 
     root.addEventListener('click', function (e) {
-      var el = e.target.closest('[data-tr-nav],[data-tr-unit],[data-tr-pick],[data-tr-del],[data-tr-add],[data-tr-ans],[data-tr-reveal],[data-tr-link],[data-tr-done],[data-tr-deptdone],[data-tr-setyt],[data-tr-clear],[data-tr-up],[data-tr-open],[data-key-set],[data-key-approve],[data-key-unit],[data-key-unitall],[data-tr-lang],[data-tr-match],[data-tr-bflag],[data-tr-bng],[data-tr-bans],[data-tr-bgroup],[data-tr-btoggle],[data-tr-bprint],[data-tr-bxls],[data-kng],[data-ktoggle],[data-ksec],[data-bq-mode],[data-reg-tab],[data-reg-cat],[data-reg-open],[data-tr-unmark],[data-tr-rm],[data-tr-rmall],[data-tr-rmmark],[data-tr-rmno],[data-tr-restore],[data-prep-day],[data-prep-unit],[data-mm-open]');
+      var el = e.target.closest('[data-tr-nav],[data-tr-unit],[data-tr-pick],[data-tr-del],[data-tr-add],[data-tr-ans],[data-tr-reveal],[data-tr-link],[data-tr-done],[data-tr-deptdone],[data-tr-setyt],[data-tr-clear],[data-tr-up],[data-tr-open],[data-key-set],[data-key-approve],[data-key-unit],[data-key-unitall],[data-tr-lang],[data-tr-match],[data-tr-bflag],[data-tr-bng],[data-tr-bans],[data-tr-bgroup],[data-tr-btoggle],[data-tr-bprint],[data-tr-bxls],[data-kng],[data-ktoggle],[data-ksec],[data-bq-mode],[data-reg-tab],[data-reg-cat],[data-reg-open],[data-tr-unmark],[data-tr-rm],[data-tr-rmall],[data-tr-rmmark],[data-tr-rmno],[data-tr-restore],[data-prep-day],[data-prep-unit],[data-mm-open],[data-uc-ch]');
       if (!el) return;
       var t = cur();
       var f0 = bq();
@@ -1999,6 +2013,12 @@ window.IPCTraining = (function () {
         applyKeys(); save(); render(); return;
       }
       if (el.getAttribute('data-tr-nav') === 'prog') { if (window.IPCHeadTeam) IPCHeadTeam.openProg(); return; }
+      if (el.hasAttribute('data-uc-ch')) {
+        var cid = el.getAttribute('data-uc-ch');
+        var cel = document.getElementById('uc-ch-' + cid);
+        if (cel) cel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        return;
+      }
       if (el.hasAttribute('data-mm-open')) {
         var mid = el.getAttribute('data-mm-open');
         var muc = UCDEF ? UCDEF[mid] : null;
