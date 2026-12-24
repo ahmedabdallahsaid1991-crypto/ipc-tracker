@@ -830,7 +830,7 @@ window.IPCTraining = (function () {
     var branches = m.branches || [];
     var nodes = '', lines = '', center = '';
     if (bi == null) {
-      var n = branches.length, rx = 128, ry = 168, cx0 = W / 2, cy0 = H / 2;
+      var n = branches.length, rx = 134, ry = 176, cx0 = W / 2, cy0 = H / 2;
       center = mmNode(cx0, cy0, 96, 40, m.root || '', { fill: '#0f6b5f', stroke: '#0f6b5f', ink: '#fff' }, 'root', 12);
       branches.forEach(function (b, i) {
         var a = (-90 + (360 / n) * i) * Math.PI / 180;
@@ -843,7 +843,7 @@ window.IPCTraining = (function () {
       var rx2 = 120, ry2 = 150;
       center = mmNode(cx1, cy1, 110, 44, b.t, { fill: '#0f6b5f', stroke: '#0f6b5f', ink: '#fff' }, 'back', 14);
       ks.forEach(function (k, i) {
-        var a = (-90 + (360 / Math.max(ks.length, 3)) * i) * Math.PI / 180;
+        var a = (-90 + (360 / Math.max(ks.length, 2)) * i) * Math.PI / 180;
         var x = cx1 + Math.cos(a) * rx2, y = cy1 + Math.sin(a) * ry2;
         lines += '<line x1="' + cx1 + '" y1="' + cy1 + '" x2="' + x + '" y2="' + y + '" stroke="#4d6b72" stroke-width="1.1"/>';
         nodes += mmNode(x, y, 132, 62, k, { fill: '#fff', stroke: '#9fc4bf', ink: '#22343c' }, 'k' + i, 20);
