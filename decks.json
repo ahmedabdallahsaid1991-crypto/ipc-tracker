@@ -396,9 +396,9 @@
    "decks": [
     {
      "file": "lecture-29-u23.pptx",
-     "size": 6026833,
+     "size": 6026834,
      "slides": 13,
-     "sha": "af04869ebd2c107a",
+     "sha": "1fa86e1a06f28c14",
      "thumb": "./decks/thumbs/u23.webp",
      "url": "https://github.com/ahmedabdallahsaid1991-crypto/ipc-tracker/releases/download/decks/lecture-29-u23.pptx",
      "added": "2026-12-24",
@@ -409,13 +409,18 @@
   "u22": {
    "n": 30,
    "t": "عيادات الأطفال",
-   "file": "lecture-30-u22.pptx",
-   "size": 5980054,
-   "slides": 14,
-   "sha": "882d60119394733a",
-   "thumb": "./decks/thumbs/u22.webp",
-   "url": "https://github.com/ahmedabdallahsaid1991-crypto/ipc-tracker/releases/download/decks/lecture-30-u22.pptx",
-   "added": "2026-12-23"
+   "decks": [
+    {
+     "file": "lecture-30-u22.pptx",
+     "size": 5980054,
+     "slides": 14,
+     "sha": "440556257567fbdc",
+     "thumb": "./decks/thumbs/u22.webp",
+     "url": "https://github.com/ahmedabdallahsaid1991-crypto/ipc-tracker/releases/download/decks/lecture-30-u22.pptx",
+     "added": "2026-12-24",
+     "part": 1
+    }
+   ]
   },
   "u14": {
    "n": 31,
@@ -423,9 +428,9 @@
    "decks": [
     {
      "file": "lecture-31-u14.pptx",
-     "size": 6033690,
+     "size": 6033691,
      "slides": 15,
-     "sha": "a1b68d524c4d4034",
+     "sha": "a7c696052cc44446",
      "thumb": "./decks/thumbs/u14.webp",
      "url": "https://github.com/ahmedabdallahsaid1991-crypto/ipc-tracker/releases/download/decks/lecture-31-u14.pptx",
      "added": "2026-12-24",
@@ -439,9 +444,9 @@
    "decks": [
     {
      "file": "lecture-32-u15.pptx",
-     "size": 7564465,
+     "size": 7564466,
      "slides": 18,
-     "sha": "954f847fe5b35802",
+     "sha": "a4b7f3621dd07e64",
      "thumb": "./decks/thumbs/u15.webp",
      "url": "https://github.com/ahmedabdallahsaid1991-crypto/ipc-tracker/releases/download/decks/lecture-32-u15.pptx",
      "added": "2026-12-24",
@@ -452,35 +457,50 @@
   "u37": {
    "n": 33,
    "t": "الطوارئ والإسعاف والكوارث",
-   "file": "lecture-33-u37.pptx",
-   "size": 11479873,
-   "slides": 28,
-   "sha": "3abfd86d15313e19",
-   "thumb": "./decks/thumbs/u37.webp",
-   "url": "https://github.com/ahmedabdallahsaid1991-crypto/ipc-tracker/releases/download/decks/lecture-33-u37.pptx",
-   "added": "2026-12-23"
+   "decks": [
+    {
+     "file": "lecture-33-u37.pptx",
+     "size": 11479874,
+     "slides": 28,
+     "sha": "1e91b399bf179f2e",
+     "thumb": "./decks/thumbs/u37.webp",
+     "url": "https://github.com/ahmedabdallahsaid1991-crypto/ipc-tracker/releases/download/decks/lecture-33-u37.pptx",
+     "added": "2026-12-24",
+     "part": 1
+    }
+   ]
   },
   "u38": {
    "n": 34,
    "t": "وحدة الحروق",
-   "file": "lecture-34-u38.pptx",
-   "size": 7553225,
-   "slides": 15,
-   "sha": "b6a0d431d9cc396e",
-   "thumb": "./decks/thumbs/u38.webp",
-   "url": "https://github.com/ahmedabdallahsaid1991-crypto/ipc-tracker/releases/download/decks/lecture-34-u38.pptx",
-   "added": "2026-12-23"
+   "decks": [
+    {
+     "file": "lecture-34-u38.pptx",
+     "size": 7553230,
+     "slides": 15,
+     "sha": "04ccbf5bd3f7ce24",
+     "thumb": "./decks/thumbs/u38.webp",
+     "url": "https://github.com/ahmedabdallahsaid1991-crypto/ipc-tracker/releases/download/decks/lecture-34-u38.pptx",
+     "added": "2026-12-24",
+     "part": 1
+    }
+   ]
   },
   "u39": {
    "n": 35,
    "t": "الرمد والعيون",
-   "file": "lecture-35-u39.pptx",
-   "size": 6016890,
-   "slides": 10,
-   "sha": "eb96a2433a8ae40e",
-   "thumb": "./decks/thumbs/u39.webp",
-   "url": "https://github.com/ahmedabdallahsaid1991-crypto/ipc-tracker/releases/download/decks/lecture-35-u39.pptx",
-   "added": "2026-12-23"
+   "decks": [
+    {
+     "file": "lecture-35-u39.pptx",
+     "size": 6016892,
+     "slides": 10,
+     "sha": "f3faf1768a084f68",
+     "thumb": "./decks/thumbs/u39.webp",
+     "url": "https://github.com/ahmedabdallahsaid1991-crypto/ipc-tracker/releases/download/decks/lecture-35-u39.pptx",
+     "added": "2026-12-24",
+     "part": 1
+    }
+   ]
   },
   "u40": {
    "n": 36,
@@ -601,14 +621,13 @@
     },
     {
      "file": "lecture-44-u26-p2.pptx",
-     "size": 12260247,
+     "size": 12260255,
      "slides": 28,
-     "sha": "4d3150872f856f31",
+     "sha": "ab8e6a1375f9d24b",
      "thumb": "./decks/thumbs/u26-p2.webp",
      "url": "https://github.com/ahmedabdallahsaid1991-crypto/ipc-tracker/releases/download/decks/lecture-44-u26-p2.pptx",
      "added": "2026-12-24",
-     "part": 2,
-     "title": "ترصد العدوى المكتسبة من منشآت الرعاية الصحية"
+     "part": 2
     }
    ]
   },
@@ -620,69 +639,87 @@
      "file": "lecture-45-u46.pptx",
      "size": 6025388,
      "slides": 12,
-     "sha": "0f50b68e8430b8dc",
+     "sha": "391433ca2e224b58",
      "thumb": "./decks/thumbs/u46.webp",
      "url": "https://github.com/ahmedabdallahsaid1991-crypto/ipc-tracker/releases/download/decks/lecture-45-u46.pptx",
-     "added": "2026-12-23",
-     "part": 1,
-     "title": "الحزم الوقائية للعدوى المكتسبة"
+     "added": "2026-12-24",
+     "part": 1
     },
     {
      "file": "lecture-45-u46-p2.pptx",
      "size": 6010539,
      "slides": 15,
-     "sha": "0848ad02b3fe583f",
+     "sha": "8f4a13ad26f771eb",
      "thumb": "./decks/thumbs/u46-p2.webp",
      "url": "https://github.com/ahmedabdallahsaid1991-crypto/ipc-tracker/releases/download/decks/lecture-45-u46-p2.pptx",
      "added": "2026-12-24",
-     "part": 2,
-     "title": "المضاد الوقائي الجراحي"
+     "part": 2
     }
    ]
   },
   "u47": {
    "n": 46,
    "t": "تقصي التفشي والجوائح",
-   "file": "lecture-46-u47.pptx",
-   "size": 5975768,
-   "slides": 13,
-   "sha": "fc3620bc280ebe0f",
-   "thumb": "./decks/thumbs/u47.webp",
-   "url": "https://github.com/ahmedabdallahsaid1991-crypto/ipc-tracker/releases/download/decks/lecture-46-u47.pptx",
-   "added": "2026-12-23"
+   "decks": [
+    {
+     "file": "lecture-46-u47.pptx",
+     "size": 5975768,
+     "slides": 13,
+     "sha": "03ef7b3356fe5c69",
+     "thumb": "./decks/thumbs/u47.webp",
+     "url": "https://github.com/ahmedabdallahsaid1991-crypto/ipc-tracker/releases/download/decks/lecture-46-u47.pptx",
+     "added": "2026-12-24",
+     "part": 1
+    }
+   ]
   },
   "u48": {
    "n": 47,
    "t": "الدرن والدرن المقاوم",
-   "file": "lecture-47-u48.pptx",
-   "size": 8333592,
-   "slides": 19,
-   "sha": "0aa22846e53d0af0",
-   "thumb": "./decks/thumbs/u48.webp",
-   "url": "https://github.com/ahmedabdallahsaid1991-crypto/ipc-tracker/releases/download/decks/lecture-47-u48.pptx",
-   "added": "2026-12-23"
+   "decks": [
+    {
+     "file": "lecture-47-u48.pptx",
+     "size": 8333592,
+     "slides": 19,
+     "sha": "b39651f054061c99",
+     "thumb": "./decks/thumbs/u48.webp",
+     "url": "https://github.com/ahmedabdallahsaid1991-crypto/ipc-tracker/releases/download/decks/lecture-47-u48.pptx",
+     "added": "2026-12-24",
+     "part": 1
+    }
+   ]
   },
   "u25": {
    "n": 48,
    "t": "قيود العمل للعاملين",
-   "file": "lecture-48-u25.pptx",
-   "size": 6775607,
-   "slides": 14,
-   "sha": "aaa1b64669ccc296",
-   "thumb": "./decks/thumbs/u25.webp",
-   "url": "https://github.com/ahmedabdallahsaid1991-crypto/ipc-tracker/releases/download/decks/lecture-48-u25.pptx",
-   "added": "2026-12-23"
+   "decks": [
+    {
+     "file": "lecture-48-u25.pptx",
+     "size": 6775607,
+     "slides": 14,
+     "sha": "52a4d0deccf60644",
+     "thumb": "./decks/thumbs/u25.webp",
+     "url": "https://github.com/ahmedabdallahsaid1991-crypto/ipc-tracker/releases/download/decks/lecture-48-u25.pptx",
+     "added": "2026-12-24",
+     "part": 1
+    }
+   ]
   },
   "u49": {
    "n": 49,
    "t": "السلامة المهنية: التطعيمات وما بعد التعرض",
-   "file": "lecture-49-u49.pptx",
-   "size": 10681890,
-   "slides": 25,
-   "sha": "e6c860fb987c3281",
-   "thumb": "./decks/thumbs/u49.webp",
-   "url": "https://github.com/ahmedabdallahsaid1991-crypto/ipc-tracker/releases/download/decks/lecture-49-u49.pptx",
-   "added": "2026-12-23"
+   "decks": [
+    {
+     "file": "lecture-49-u49.pptx",
+     "size": 10681889,
+     "slides": 25,
+     "sha": "fb1c2af0eae59e6a",
+     "thumb": "./decks/thumbs/u49.webp",
+     "url": "https://github.com/ahmedabdallahsaid1991-crypto/ipc-tracker/releases/download/decks/lecture-49-u49.pptx",
+     "added": "2026-12-24",
+     "part": 1
+    }
+   ]
   },
   "u50": {
    "n": 50,
@@ -690,9 +727,9 @@
    "decks": [
     {
      "file": "lecture-50-u50.pptx",
-     "size": 8326620,
+     "size": 8326621,
      "slides": 18,
-     "sha": "89d673f61b937c36",
+     "sha": "070603e135637807",
      "thumb": "./decks/thumbs/u50.webp",
      "url": "https://github.com/ahmedabdallahsaid1991-crypto/ipc-tracker/releases/download/decks/lecture-50-u50.pptx",
      "added": "2026-12-24",
@@ -706,9 +743,9 @@
    "decks": [
     {
      "file": "lecture-51-u51.pptx",
-     "size": 7559170,
+     "size": 7559172,
      "slides": 16,
-     "sha": "93adb6ac21518236",
+     "sha": "a3ba51cd19744e4c",
      "thumb": "./decks/thumbs/u51.webp",
      "url": "https://github.com/ahmedabdallahsaid1991-crypto/ipc-tracker/releases/download/decks/lecture-51-u51.pptx",
      "added": "2026-12-24",
