@@ -113,7 +113,7 @@ window.IPCSurv = (function () {
   }
   function allTypes() {
     var base = (def && def.types) ? def.types.slice() : [];
-    if (EV !== '2026' || !D26) return base;
+    if (!D26) return base;
     return D26.types.concat(base);
   }
   function evaluate(c) {
