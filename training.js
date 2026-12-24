@@ -694,6 +694,9 @@ window.IPCTraining = (function () {
   var UC_CSS = '.uc-t{width:100%;border-collapse:collapse;margin:8px 0;font-size:11.5px}' +
     '.uc-t th{background:#0f6b5f;color:#fff;font-size:11px;padding:6px 5px;border:1px solid #0f6b5f}' +
     '.uc-t td{padding:6px 5px;border:1px solid #d8e4e1;vertical-align:top;line-height:1.7}' +
+    '.uc-t th:nth-child(1),.uc-t td:nth-child(1){width:22%}' +
+    '.uc-t th:nth-child(2),.uc-t td:nth-child(2){width:30%}' +
+    '.uc-t td{font-size:11px}' +
     '.uc-t tbody tr:nth-child(even) td{background:#f4faf9}' +
     '.uc-chbar{display:flex;gap:6px;margin:6px 0 10px}' +
     '.uc-chb{flex:1;min-height:44px;border:1px solid var(--line);background:#eef6f5;color:#0f3f3a;border-radius:11px;font-family:inherit;font-size:11px;font-weight:800;cursor:pointer;padding:4px 6px;line-height:1.35}' +
