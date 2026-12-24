@@ -37,7 +37,8 @@ window.IPCSurv = (function () {
         return fetch('./surv26.json?t=' + Date.now(), { cache: 'no-store' })
           .then(function (r) { return r.ok ? r.json() : null; })
           .then(function (j2) { if (j2 && j2.types) D26 = j2; })
-          .catch(function () {});
+          .catch(function () {})
+          .then(function () { ensureLinked(); });
       });
   }
 
@@ -91,12 +92,12 @@ window.IPCSurv = (function () {
 
   /* ===== تعريفات تحديث ٢٠٢٦ — النموذج الآلي والترقية ===== */
   function loadEvalMode() {
-    EV = 'old'; EVREP = null;
+    EV = '2026'; EVREP = null;
     try {
       var b = IPCStore.getBlob ? IPCStore.getBlob('survEval') : null;
-      if (b && b.mode === '2026') EV = '2026';
+      if (b && b.mode === 'old') EV = 'old';
       if (b && b.report) EVREP = b.report;
-    } catch (e) { EV = 'old'; EVREP = null; }
+    } catch (e) { EV = '2026'; EVREP = null; }
   }
   function saveEvalMode(mode, report) {
     EV = mode; EVREP = report || null;
@@ -118,9 +119,134 @@ window.IPCSurv = (function () {
     return D26.types.concat(base);
   }
   function evaluate(c) {
+    if (EV !== '2026') return evalOld(c);
+    var p = planFor(c);
+    if (!p.mapped || p.ambiguous) {
+      var o = evalOld(c);
+      o.defUsed = 'old'; o.review = true; o.reason = p.reason;
+      return o;
+    }
+    var t26 = type26(p.target.typeId);
+    var e = evalNew(Object.assign({}, c, p.target), t26);
+    e.defUsed = '2026';
+    return e;
+  }
+  var PRODUCE = {
+    cauti: function () { var o = {}; Object.keys(MAP_CAUTI).forEach(function (k) { o[MAP_CAUTI[k]] = 1; }); o['cat:days'] = 1; o['cat:present'] = 1; return o; },
+    bsi: function () { return { 'org:path': 1 }; }
+  };
+  function critTitle(t, l, key) {
+    var gid = key.split(':')[0], cid = key.split(':')[1];
+    var g = (l.groups || []).filter(function (x) { return x.id === gid; })[0];
+    if (!g) return key;
+    var cr = g.criteria.filter(function (x) { return x.id === cid; })[0];
+    return cr ? cr.t : key;
+  }
+  /* المعايير اللي الاستمارة القديمة مابتعرفش تجيبها: لو تعريف ٢٠٢٦ بيطلبها، الحالة مش واضحة */
+  function mappingGap(srcType, l26) {
+    var mk = PRODUCE[srcType];
+    if (!mk) return [];
+    var prod = mk(), out = [];
+    (l26.groups || []).forEach(function (g) {
+      if ((g.quant || 'any') !== 'all') return;
+      g.criteria.forEach(function (cr) { var k = g.id + ':' + cr.id; if (!prod[k]) out.push(k); });
+    });
+    return out;
+  }
+  /* هل الغموض هو السبب الوحيد؟ لو فيه معيار مطلوب إحنا قادرين نعرفه ومش متحدد، الحكم الجديد مؤكد */
+  function unknownOnly(srcType, m, l26) {
+    var mk = PRODUCE[srcType];
+    if (!mk) return false;
+    var prod = mk(), checked = (m.checked || []), missingKnown = 0;
+    (l26.groups || []).forEach(function (g) {
+      if ((g.quant || 'any') !== 'all') return;
+      g.criteria.forEach(function (cr) {
+        var k = g.id + ':' + cr.id;
+        if (prod[k] && checked.indexOf(k) < 0) missingKnown++;
+      });
+    });
+    return missingKnown === 0;
+  }
+  function planFor(c) {
     var t26 = type26(c.typeId);
-    if (t26) return evalNew(c, t26);
-    return evalOld(c);
+    if (t26) return { mapped: true, target: { typeId: c.typeId, levelId: c.levelId, checked: (c.checked || []) } };
+    if (c.typeId === 'cauti' && (!c.deviceDate || !c.onsetDate)) {
+      return { mapped: true, ambiguous: true, reason: 'تاريخ تركيب القسطرة أو بداية العدوى ناقص — الحكم القديم محفوظ' };
+    }
+    if (c.typeId === 'bsi' && !(c.organism && String(c.organism).trim())) {
+      return { mapped: true, ambiguous: true, reason: 'الميكروب مش مسجل — الحكم القديم محفوظ' };
+    }
+    var m = mapCase(c);
+    if (!m) return { mapped: false, reason: 'مفيش تعريف ٢٠٢٦ للنوع ده — الحكم فضل على التعريف القديم' };
+    var l26 = level26(type26(m.typeId), m.levelId);
+    var wb0 = l26 ? evalNew(Object.assign({}, c, m), type26(m.typeId)) : null;
+    var timing = !!(wb0 && (wb0.verdict === 'poa' || wb0.verdict === 'early'));
+    var gap = l26 ? mappingGap(c.typeId, l26) : [];
+    if (gap.length && !timing && unknownOnly(c.typeId, m, l26)) {
+      return { mapped: true, ambiguous: true, target: m,
+        reason: 'تعريف ٢٠٢٦ بيطلب معيار الاستمارة القديمة مابتعرفهوش (' + gap.map(function (k) { return critTitle(type26(m.typeId), l26, k); }).join('، ') + ') — الحكم القديم محفوظ' };
+    }
+    return { mapped: true, target: m };
+  }
+  function defLabelOld(c) {
+    var t = typeOf(c.typeId), l = levelOf(t, c.levelId);
+    if (!t || !l) return 'تعريف قديم — غير محدد';
+    return 'تعريف قديم — ' + t.ar + ': ' + l.title + (l.page ? ' (ص ' + l.page + ')' : '');
+  }
+  function defLabelNew(t, l) {
+    if (!t || !l) return 'تعريفات ٢٠٢٦';
+    return 'تعريفات ٢٠٢٦ — ' + l.title + (l.page ? ' (ص ' + l.page + ')' : '');
+  }
+  /* مراجعة كل حالة: الحكم القديم والحكم الجديد والتعريف اللي بنى كل واحد */
+  function audit() {
+    var rep = { at: new Date().toISOString(), total: data.cases.length, changed: 0, same: 0, review: 0, rows: [] };
+    data.cases.forEach(function (c) {
+      var oldE = evalOld(c), p = planFor(c);
+      var row = {
+        id: c.id, name: c.name || '', dept: c.dept || '', onset: c.onsetDate || '',
+        from: oldE.verdict, fromText: oldE.text, fromDef: defLabelOld(c),
+        to: oldE.verdict, toText: oldE.text, toDef: defLabelOld(c),
+        changed: false, review: false, reason: ''
+      };
+      if (!p.mapped || p.ambiguous) {
+        row.review = true; row.reason = p.reason; rep.review++;
+        if (p.target) {
+          var t26b = type26(p.target.typeId);
+          var wb = evalNew(Object.assign({}, c, p.target), t26b);
+          row.wouldBe = wb.text;
+        }
+      } else {
+        var t26 = type26(p.target.typeId);
+        var newE = evalNew(Object.assign({}, c, p.target), t26);
+        row.to = newE.verdict; row.toText = newE.text;
+        row.toDef = defLabelNew(t26, level26(t26, p.target.levelId));
+        row.changed = (oldE.verdict !== newE.verdict);
+        if (row.changed) rep.changed++; else rep.same++;
+      }
+      rep.rows.push(row);
+    });
+    return rep;
+  }
+  /* أول ربط: نسخة احتياطية + تقرير محفوظ، مرة واحدة على كل جهاز */
+  function ensureLinked() {
+    var st = null;
+    try { st = IPCStore.getBlob ? IPCStore.getBlob('survEval') : null; } catch (e) { st = null; }
+    if (st && st.linkedAt) return;
+    var bk = backupCases();
+    var rep = audit();
+    rep.backupKey = bk;
+    rep.linkedAt = new Date().toISOString();
+    saveEvalMode('2026', rep);
+  }
+  function auditRowHTML(x) {
+    var tag = x.changed ? 'اتغير' : (x.review ? 'مراجعة' : 'ثابت');
+    return '<div class="sv-tr"><span>' + esc(x.name || 'بدون اسم') + ' · ' + esc(x.dept || '') +
+      (x.onset ? ' · <span class="num">' + esc(x.onset) + '</span>' : '') +
+      '<br><i style="color:#8a5b06">' + esc(x.fromText) + '</i> ← <i style="color:#0f5132">' + esc(x.toText) + '</i>' +
+      '<br><small style="color:#5b6f77">' + esc(x.fromDef) + ' ← ' + esc(x.toDef) + '</small>' +
+      (x.reason ? '<br><small style="color:#8a5b06">' + esc(x.reason) + '</small>' : '') +
+      (x.wouldBe ? '<br><small style="color:#41586b">لو طُبّق ٢٠٢٦: ' + esc(x.wouldBe) + '</small>' : '') +
+      '</span><span>' + esc(tag) + '</span></div>';
   }
   function haCheck(c) {
     if (!c.admDate || !c.onsetDate) return null;
@@ -166,21 +292,6 @@ window.IPCSurv = (function () {
     }
     return null;
   }
-  function diffCases() {
-    var rep = { at: new Date().toISOString(), total: data.cases.length, affected: 0, changed: 0, same: 0, untouched: 0, rows: [] };
-    data.cases.forEach(function (c) {
-      var oldE = evalOld(c);
-      var m = mapCase(c);
-      if (!m) { rep.untouched++; return; }
-      rep.affected++;
-      var c2 = Object.assign({}, c, m);
-      var newE = evalNew(c2, type26(m.typeId));
-      var ch = (oldE.verdict !== newE.verdict);
-      if (ch) rep.changed++; else rep.same++;
-      rep.rows.push({ id: c.id, name: c.name || '', dept: c.dept || '', from: oldE.text, to: newE.text, changed: ch });
-    });
-    return rep;
-  }
   function backupCases() {
     var key = 'survBackup_' + new Date().toISOString().slice(0, 10);
     try {
@@ -191,27 +302,40 @@ window.IPCSurv = (function () {
   function evalCard() {
     var h = '<div class="card sv-block"><div class="sv-bh">تقييم الحالات — تعريفات ٢٠٢٦</div>';
     if (EV === '2026') {
-      h += '<div class="sv-note">التقييم شغال على <b>تعريفات ٢٠٢٦</b>: عدوى مجرى البول (SUTI و ABUTI) وعدوى مجرى الدم (LCBI 1–3). الالتهاب الرئوي وعدوى المواضع الجراحية لسه على التعريفات القديمة.</div>';
-      if (EVREP && EVREP.at) h += '<div class="hint">تقرير التغيير المحفوظ: ' + esc(String(EVREP.at).slice(0, 10)) + ' — حالات مسجلة ' + esc(String(EVREP.total)) + '، اتغيّر حكم ' + esc(String(EVREP.changed)) + '.</div>';
+      h += '<div class="sv-note">التقييم شغال على <b>تعريفات ٢٠٢٦</b> (كتيب الوزارة المعمول به من سبتمبر ٢٠٢٦): عدوى مجرى البول (SUTI و ABUTI) وعدوى مجرى الدم (LCBI ١–٣). الالتهاب الرئوي وعدوى المواضع الجراحية لسه على التعريفات القديمة، لأن كتيب ٢٠٢٦ مافيهوش تعريف ليهم.</div>';
+      if (EVREP && EVREP.rows) {
+        h += '<div class="sv-tbl" style="margin-top:9px">' +
+          '<div class="sv-tr"><span>حالات مسجلة وقت الربط</span><span>' + esc(String(EVREP.total)) + '</span></div>' +
+          '<div class="sv-tr"><span>اتغيّر حكمها</span><span>' + esc(String(EVREP.changed)) + '</span></div>' +
+          '<div class="sv-tr"><span>حكمها زي ما هو</span><span>' + esc(String(EVREP.same)) + '</span></div>' +
+          '<div class="sv-tr"><span>محتاجة مراجعة (فضلت على القديم)</span><span>' + esc(String(EVREP.review)) + '</span></div>' +
+          '</div>';
+        var rows = EVREP.rows.filter(function (x) { return x.changed || x.review; });
+        if (rows.length) {
+          h += '<div class="sv-sub">الحالات اللي اتغيّر حكمها أو محتاجة مراجعة</div>';
+          rows.forEach(function (x) { h += auditRowHTML(x); });
+        } else {
+          h += '<div class="hint">مفيش حالة اتغيّر حكمها ولا حالة محتاجة مراجعة وقت الربط.</div>';
+        }
+        h += '<div class="hint" style="margin-top:6px">النسخة الاحتياطية قبل الربط: <b>' + esc(String(EVREP.backupKey || '')) + '</b> — الربط اتعمل ' + esc(String(EVREP.linkedAt || EVREP.at || '').slice(0, 10)) + '. الحكم بيتحسب وقت العرض، مفيش أي حكم متغيّر في البيانات المحفوظة.</div>';
+      }
       h += '<button class="btn" type="button" data-ev-revert="1" style="width:100%;margin-top:6px">رجوع للتقييم القديم</button>';
       return h + '</div>';
     }
-    h += '<div class="sv-note">التقييم لسه على تعريفات الملف القديم. تعريفات ٢٠٢٦ جاهزة ومربوطة، لكن <b>مش مفعّلة</b>: تفعيلها بيغيّر حكم حالات مسجلة، فمحتاج نسخة احتياطية وتقرير تغيير الأول.</div>';
+    h += '<div class="sv-note">التقييم دلوقتي على تعريفات الملف القديم. تعريفات ٢٠٢٦ جاهزة ومربوطة، لكن <b>مش مفعّلة</b>: التفعيل بيعمل نسخة احتياطية ويحسب الفرق ويتحفظ، وبعدها الرجوع بزرار واحد.</div>';
     h += '<button class="btn btn-primary" type="button" data-ev-backup="1" style="width:100%">نسخة احتياطية + احسب الفرق</button>';
     if (state.diff) {
       var r = state.diff;
       h += '<div class="sv-tbl" style="margin-top:9px">' +
         '<div class="sv-tr"><span>حالات مسجلة</span><span>' + esc(String(r.total)) + '</span></div>' +
-        '<div class="sv-tr"><span>منها تعريفها اتغير في ٢٠٢٦</span><span>' + esc(String(r.affected)) + '</span></div>' +
         '<div class="sv-tr"><span>هيتغير حكمها</span><span>' + esc(String(r.changed)) + '</span></div>' +
         '<div class="sv-tr"><span>حكمها هيفضل زي ما هو</span><span>' + esc(String(r.same)) + '</span></div>' +
-        '<div class="sv-tr"><span>مش متأثرة (SSI / رئوي)</span><span>' + esc(String(r.untouched)) + '</span></div>' +
+        '<div class="sv-tr"><span>محتاجة مراجعة (هتفضل على القديم)</span><span>' + esc(String(r.review)) + '</span></div>' +
         '</div>';
-      if (r.rows.length) {
+      var rows2 = r.rows.filter(function (x) { return x.changed || x.review; });
+      if (rows2.length) {
         h += '<div class="sv-sub">الحالات المتأثرة</div>';
-        r.rows.forEach(function (x) {
-          h += '<div class="sv-tr"><span>' + esc(x.name || 'بدون اسم') + ' · ' + esc(x.dept || '') + '<br><i style="color:#8a5b06">' + esc(x.from) + '</i> ← <i style="color:#0f5132">' + esc(x.to) + '</i></span><span>' + (x.changed ? 'اتغير' : 'ثابت') + '</span></div>';
-        });
+        rows2.forEach(function (x) { h += auditRowHTML(x); });
       }
       h += '<div class="sv-two" style="margin-top:8px"><button class="btn btn-primary" type="button" data-ev-apply="1">طبّق تعريفات ٢٠٢٦</button><button class="btn" type="button" data-ev-cancel="1">سيبها زي ما هي</button></div>';
       h += '<div class="hint" style="margin-top:6px">النسخة الاحتياطية اتحفظت على الجهاز باسم <b>' + esc(r.backupKey || '') + '</b>. التطبيق مش بيغيّر أي حكم في بيانات محفوظة — الحكم بيتحسب وقت العرض، والرجوع بزرار واحد.</div>';
@@ -219,7 +343,6 @@ window.IPCSurv = (function () {
     h += '</div>';
     return h;
   }
-
   /* ===== شاشة الحالات ===== */
   function countsHTML() {
     var byType = {}, byDept = {};
@@ -253,6 +376,7 @@ window.IPCSurv = (function () {
     data.cases.slice().reverse().forEach(function (c) {
       var e = evaluate(c), t = typeOf(c.typeId);
       html += '<div class="sv-case"><div class="sv-c1"><b>' + esc(c.name || 'بدون اسم') + '</b><small>' + esc(t ? t.ar : '') + ' · ' + esc(c.dept || '') + ' · <span class="num">' + esc(c.onsetDate || '') + '</span>' + (c.orgExcluded ? ' · <b style="color:#b45309">ميكروب مستبعد</b>' : '') + '</small></div>' +
+        (e.review ? '<span class="sv-v sv-outside">مراجعة</span>' : '') +
         '<span class="sv-v sv-' + e.verdict + '">' + esc(e.text) + '</span>' +
         '<button class="del-btn" type="button" data-sv-del="' + c.id + '">امسح</button></div>';
     });
@@ -888,7 +1012,7 @@ window.IPCSurv = (function () {
       if (el.hasAttribute('data-sv-cancel')) { state.form = null; render(); window.scrollTo(0, 0); return; }
       if (el.hasAttribute('data-ev-backup')) {
         var bk = backupCases();
-        state.diff = diffCases(); state.diff.backupKey = bk;
+        state.diff = audit(); state.diff.backupKey = bk;
         render(); toast('نسخة احتياطية اتحفظت: ' + bk); return;
       }
       if (el.hasAttribute('data-ev-apply')) {
