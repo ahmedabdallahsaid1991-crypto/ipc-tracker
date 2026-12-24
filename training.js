@@ -37,7 +37,7 @@ window.IPCTraining = (function () {
     { id: 'u14', n: 31, t: 'الأمان بالمعمل', p: '169–183', d: 'الجزء الثاني' },
     { id: 'u15', n: 32, t: 'بنك الدم', p: '184–192', d: 'الجزء الثاني' },
     { id: 'u37', n: 33, t: 'الطوارئ والإسعاف والكوارث', p: '194–208', d: 'الجزء الثاني' },
-    { id: 'u38', n: 34, t: 'وحدة الحروق', p: '158–168', d: 'الجزء الثاني · محاضرة الحروق' },
+    { id: 'u38', n: 34, t: 'وحدة الحروق', p: '158–168', d: 'الجزء الثاني · عرض وزارة الصحة اليوم الرابع (سلايد ٢٧–٥٧)' },
     { id: 'u39', n: 35, t: 'الرمد والعيون', p: null, d: 'برنامج الوزارة أيام ٤–٥' },
     { id: 'u40', n: 36, t: 'التغذية والمطبخ', p: '335–346', d: 'الجزء الثاني · محاضرة المطبخ' },
     { id: 'u41', n: 37, t: 'الحمل والولادة', p: '121–128', d: 'الجزء الثاني' },
@@ -48,7 +48,7 @@ window.IPCTraining = (function () {
     { id: 'u24', n: 42, t: 'مقاومة مضادات الميكروبات', p: '253–287', d: 'عرض الوزارة يوم ١ · الدليل 253–287' },
     { id: 'u10', n: 43, t: 'ترصد العدوى المكتسبة', p: '288–294', d: 'الجزء الأول' },
     { id: 'u26', n: 44, t: 'تعريفات الترصد تحديث ٢٠٢٦', p: null, d: 'تعميم الوزارة' },
-    { id: 'u46', n: 45, t: 'الحزم الوقائية: CAUTI وVAP وCLABSI والموضع الجراحي', p: null, d: 'الدبلومة · النماذج' },
+    { id: 'u46', n: 45, t: 'الحزم الوقائية: CAUTI وVAP وCLABSI والموضع الجراحي', p: null, d: 'عرض وزارة الصحة — اليوم الرابع · سلايد ١٥–٢٦' },
     { id: 'u47', n: 46, t: 'تقصي التفشي والجوائح', p: '296–307', d: 'الجزء الأول · محاضرة التفشي' },
     { id: 'u48', n: 47, t: 'الدرن والدرن المقاوم', p: '147–156', d: 'الجزء الثاني' },
     { id: 'u25', n: 48, t: 'قيود العمل للعاملين', p: '325–333', d: 'عرض الوزارة يوم ٢ · الدليل 325–333' },
@@ -120,7 +120,7 @@ window.IPCTraining = (function () {
   function arNum(n) { return String(n == null ? '' : n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
   function unitLabel(u) { return u ? ('محاضرة ' + arNum(u.n)) : ''; }
   function unitLabelFull(u) { return u ? (unitLabel(u) + ' · ' + u.t) : ''; }
-  function pageTxt(u) { return (u && u.p) ? ('ص ' + u.p) : 'محاضرة إضافية'; }
+  function pageTxt(u) { return (u && u.p) ? ('ص ' + u.p) : ((u && u.d) || 'مرجع مستقل'); }
   /* ترتيب عرض الاختيارات — ثابت لكل سؤال، ومفتاح الإجابة ما بيتغيرش */
   function optOrder(it) {
     var n = (it.options || []).length;
@@ -1137,7 +1137,7 @@ window.IPCTraining = (function () {
     }
     var c = contentOf(u.id), items = itemsForUnit(u.id), p = unitProgress(t, u.id);
     var html = '<button class="back" type="button" data-tr-nav="units" style="padding:6px 0">→ كل المحاضرات</button>';
-    html += '<div class="card tr-head"><b>' + unitLabel(u) + ' · ' + esc(u.t) + '</b>' + (u.d ? '<div style="font-size:11.5px;color:#4a5b64;margin:2px 0 4px">' + esc(u.d) + '</div>' : '') + '<small>' + (u.p ? ('صفحة ' + u.p + ' من البرنامج') : 'محاضرة إضافية — مش في البرنامج الورقي') + (t ? ' · ' + esc(t.name) : '') + '</small></div>';
+    html += '<div class="card tr-head"><b>' + unitLabel(u) + ' · ' + esc(u.t) + '</b>' + (u.d ? '<div style="font-size:11.5px;color:#4a5b64;margin:2px 0 4px">' + esc(u.d) + '</div>' : '') + '<small>' + (u.p ? ('صفحة ' + u.p + ' من البرنامج') : (u.d || 'مرجع مستقل')) + (t ? ' · ' + esc(t.name) : '') + '</small></div>';
     var shAll = allItems().filter(function (i) { return (i.also || []).indexOf(u.id) >= 0; });
     if (shAll.length) {
       var ownT = unitOf(shAll[0].unit);
