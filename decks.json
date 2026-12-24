@@ -79,9 +79,9 @@
       "decks": [
         {
           "file": "lecture-07-u01.pptx",
-          "size": 7155637,
+          "size": 7155621,
           "slides": 38,
-          "sha": "752f0fb63f9719fce78a798b5a88fc8df8b06213fd85f8999241ff9cc5a28b9b",
+          "sha": "29c00e756e8dffb19890ffd34ef4c4be9bbfa339fb32ce7970471dfb0bc90aa0",
           "thumb": "./decks/thumbs/u01.webp",
           "url": "https://github.com/ahmedabdallahsaid1991-crypto/ipc-tracker/releases/download/decks/lecture-07-u01.pptx",
           "added": "2026-12-24",
