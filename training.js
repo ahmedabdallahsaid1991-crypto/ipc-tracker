@@ -657,10 +657,10 @@ window.IPCTraining = (function () {
     var hasKids = !!(n.kids && n.kids.length);
     var chip = n.b ? '<button type="button" class="uc-mmb" data-mm-go="' + n.b + '" aria-label="' + esc('بلوك ' + n.b) + '">' + n.b + '</button>' : '';
     var title = '<button type="button" class="uc-mmt' + (hasKids ? ' br' : ' lf') + '" ' +
-      (hasKids ? 'data-mm="1" aria-expanded="' + (depth === 0 ? 'true' : 'false') + '"' : 'data-mm-go="' + (n.b || '') + '"') + '>' +
+      (hasKids ? 'data-mm="1" aria-expanded="false"' : 'data-mm-go="' + (n.b || '') + '"') + '>' +
       '<span class="uc-mmk">' + isoNums(esc(n.t || '')) + '</span>' +
       (hasKids ? '<span class="uc-mmico" aria-hidden="true">+</span>' : '') + '</button>';
-    var out = '<div class="uc-mmn' + (depth === 0 ? ' open' : '') + '"><div class="uc-mmh">' + title + chip + '</div>';
+    var out = '<div class="uc-mmn"><div class="uc-mmh">' + title + chip + '</div>';
     if (hasKids) out += '<div class="uc-mmch">' + n.kids.map(function (k) { return mindRowHTML(k, depth + 1); }).join('') + '</div>';
     return out + '</div>';
   }
@@ -687,8 +687,8 @@ window.IPCTraining = (function () {
         h += '<div class="uc-ch" id="uc-ch-' + b.ch + '">' + isoNums(esc(chs[b.ch - 1] || '')) + '</div>';
       }
       h += '<div class="uc-h" id="uc-b-' + (bi + 1) + '">' + isoNums(esc(b.h || '')) + (b.p ? ' <span class="uc-p">' + isoNums(esc(b.p)) + '</span>' : '') + '</div>';
-      if (b.mind) h += mindHTML(b.mind);
       if (b.intro) h += '<div class="uc-i">' + isoNums(esc(b.intro)) + '</div>';
+      if (b.mind) h += mindHTML(b.mind);
       if (b.svg) h += '<div class="uc-svg">' + b.svg + '</div>';
       if (b.img) h += '<div class="uc-img"><img src="' + esc(b.img) + '" alt="' + isoNums(esc(b.alt || b.h || '')) + '" loading="lazy">' + (b.cap ? '<div class="uc-cap">' + isoNums(esc(b.cap)) + '</div>' : '') + '</div>';
       if (b.table && (b.table.rows || []).length) {
