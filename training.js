@@ -684,6 +684,85 @@ window.IPCTraining = (function () {
     return m ? m[1] : '';
   }
 
+  /* ===== مشغل الفيديو جوه التطبيق ===== */
+  var vidApiQueue = [];
+  window.onYouTubeIframeAPIReady = function () {
+    vidApiQueue.splice(0).forEach(function (f) { try { f(); } catch (e) {} });
+  };
+  function ytApi(cb) {
+    if (window.YT && window.YT.Player) { cb(); return; }
+    vidApiQueue.push(cb);
+    if (!document.getElementById('yt-api')) {
+      var sc = document.createElement('script');
+      sc.id = 'yt-api'; sc.src = 'https://www.youtube.com/iframe_api';
+      document.head.appendChild(sc);
+    }
+  }
+  function closeVideo() {
+    var ov = document.getElementById('vid-ov');
+    if (ov) {
+      var fr = ov.querySelector('iframe'); if (fr) fr.src = 'about:blank';
+      ov.parentNode.removeChild(ov);
+    }
+    document.body.style.overflow = '';
+    document.removeEventListener('keydown', vidEsc);
+  }
+  function vidEsc(e) { if (e.key === 'Escape') closeVideo(); }
+  function vidMsg(stage, msg, id) {
+    stage.innerHTML = '<div class="vid-msg"><div>' + esc(msg) + '</div>' +
+      '<a class="btn" href="https://www.youtube.com/watch?v=' + id + '" target="_blank" rel="noopener">افتح على يوتيوب</a></div>';
+  }
+  function openVideo(url) {
+    var id = ytId(url);
+    if (!id) return;
+    closeVideo();
+    var ov = document.createElement('div');
+    ov.id = 'vid-ov';
+    ov.className = 'vid-ov';
+    ov.innerHTML = '<div class="vid-box" role="dialog" aria-modal="true">' +
+      '<button type="button" class="vid-x" aria-label="إغلاق">✕</button>' +
+      '<div class="vid-stage" id="vid-stage"></div>' +
+      '<div class="vid-foot"><a href="https://www.youtube.com/watch?v=' + id + '" target="_blank" rel="noopener">افتح على يوتيوب</a></div>' +
+      '</div>';
+    document.body.appendChild(ov);
+    document.body.style.overflow = 'hidden';
+    document.addEventListener('keydown', vidEsc);
+    ov.addEventListener('click', function (e) { if (e.target === ov) closeVideo(); });
+    ov.querySelector('.vid-x').addEventListener('click', closeVideo);
+    var stage = ov.querySelector('#vid-stage');
+    if (!navigator.onLine) { vidMsg(stage, 'محتاج إنترنت لتشغيل الفيديو', id); return; }
+    ytApi(function () {
+      if (!document.getElementById('vid-ov')) return;
+      try {
+        new YT.Player(stage, {
+          videoId: id,
+          host: 'https://www.youtube-nocookie.com',
+          playerVars: { rel: 0, modestbranding: 1, playsinline: 1, autoplay: 1 },
+          events: {
+            onError: function (e) {
+              var code = e && e.data;
+              if (code === 101 || code === 150 || code === 100) vidMsg(stage, 'الفيديو ده مش متاح يتشغّل جوه التطبيق — صاحب الفيديو قافل التضمين', id);
+              else vidMsg(stage, 'مش قادر أشغّل الفيديو ده هنا', id);
+            }
+          }
+        });
+      } catch (err) { vidMsg(stage, 'مش قادر أشغّل الفيديو ده هنا', id); }
+    });
+  }
+  window.IPCPlayer = { open: openVideo, close: closeVideo };
+
+  function videoCard(url) {
+    var id = ytId(url);
+    if (!id) return '';
+    return '<div class="vc-card">' +
+      '<button type="button" class="vc-btn" data-vid="' + esc(url) + '">' +
+      '<img class="vc-th" src="https://i.ytimg.com/vi/' + id + '/hqdefault.jpg" alt="" loading="lazy" onerror="this.style.display=\'none\'">' +
+      '<span class="vc-play">▶</span>' +
+      '<span class="vc-lab">شاهد الفيديو</span></button>' +
+      '<div class="vc-link"><a href="https://www.youtube.com/watch?v=' + id + '" target="_blank" rel="noopener">youtu.be/' + id + '</a></div>' +
+      '</div>';
+  }
+
   function linkerHTML(unitId) {
     var ids = (data.unitBank || {})[unitId] || [];
     if (!bank.sections.length) return '<div class="hint">الأسئلة لسه ما وصلتش.</div>';
@@ -724,7 +803,7 @@ window.IPCTraining = (function () {
       }
     } else if (c) {
       if (c.type === 'youtube' && ytId(c.url)) {
-        html += '<div class="tr-video"><iframe src="https://www.youtube.com/embed/' + ytId(c.url) + '" title="' + esc(u.t) + '" allowfullscreen loading="lazy"></iframe></div>';
+        html += videoCard(c.url);
       } else if (c.type === 'file') {
         html += '<div class="tr-file">📎 ' + esc(c.name || 'عرض') + ' <button class="btn small" type="button" data-tr-open="' + u.id + '">افتح</button></div>';
       } else {
@@ -1428,7 +1507,19 @@ window.IPCTraining = (function () {
       '.tr-bh{font-size:12px;font-weight:800;color:var(--teal-d);margin-bottom:9px}',
       '.tr-msel{width:100%;min-height:42px;border:1px solid var(--line);border-radius:10px;background:#fff;font:inherit;font-size:12px;padding:6px 8px}',
       '.tr-mbtn{min-height:42px;padding:0 12px;font-size:12px}',
-      '.tr-video{position:relative;padding-top:56%;border-radius:12px;overflow:hidden;background:#000}',
+      '.vid-ov{position:fixed;inset:0;z-index:9999;background:rgba(8,16,20,.92);display:flex;align-items:center;justify-content:center;padding:0}',
+      '.vid-box{position:relative;width:100%;max-width:900px;background:#0b1418}',
+      '.vid-x{position:absolute;top:-46px;inset-inline-end:8px;width:40px;height:40px;border:0;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;font-size:18px;line-height:1;cursor:pointer}',
+      '.vid-stage{position:relative;padding-top:56.25%;background:#000}',
+      '.vid-stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0}',
+      '.vid-msg{position:absolute;inset:0;display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;color:#e8eef1;font-size:13.5px;text-align:center;padding:18px;background:#0b1418}',
+      '.vid-msg .btn{background:#0f6b5f;color:#fff;border:0;border-radius:10px;padding:12px 16px;text-decoration:none;min-height:48px;display:inline-flex;align-items:center}',
+      '.vid-foot{padding:10px 12px;text-align:center}.vid-foot a{color:#9fd0c9;font-size:12.5px}',
+      '.vc-card{margin-top:8px}.vc-btn{position:relative;display:block;width:100%;border:0;padding:0;background:#000;border-radius:12px;overflow:hidden;cursor:pointer;min-height:48px}',
+      '.vc-th{display:block;width:100%;height:auto;opacity:.86}',
+      '.vc-play{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:34px;text-shadow:0 2px 10px rgba(0,0,0,.6)}',
+      '.vc-lab{position:absolute;bottom:0;inset-inline:0;background:rgba(8,20,24,.72);color:#fff;font-size:12.5px;padding:7px 10px;text-align:center}',
+      '.vc-link{margin-top:6px;font-size:12px}.vc-link a{color:#0f6b5f}',
       '.tr-video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}',
       '.tr-file{font-size:13px;padding:10px 0;word-break:break-all}',
       '.mini-x{border:0;background:transparent;color:var(--muted);font-size:11px;font-weight:700;padding:6px 0;text-decoration:underline}',
@@ -1602,6 +1693,15 @@ window.IPCTraining = (function () {
     var root = document.getElementById('trainRoot');
     if (!root || root._bound) return;
     root._bound = true;
+
+    /* مشغل الفيديو: بياخد الحدث قبل أي معالج تاني (capture) */
+    root.addEventListener('click', function (e) {
+      var tg = e.target;
+      var vb = tg.closest ? tg.closest('[data-vid]') : null;
+      if (vb) { e.preventDefault(); e.stopPropagation(); openVideo(vb.getAttribute('data-vid')); return; }
+      var yl = tg.closest ? tg.closest('a[href*="youtube.com/"], a[href*="youtu.be/"]') : null;
+      if (yl) { e.preventDefault(); e.stopPropagation(); openVideo(yl.getAttribute('href')); }
+    }, true);
 
     root.addEventListener('click', function (e) {
       var el = e.target.closest('[data-tr-nav],[data-tr-unit],[data-tr-pick],[data-tr-del],[data-tr-add],[data-tr-ans],[data-tr-reveal],[data-tr-link],[data-tr-done],[data-tr-deptdone],[data-tr-setyt],[data-tr-clear],[data-tr-up],[data-tr-open],[data-key-set],[data-key-approve],[data-key-unit],[data-key-unitall],[data-tr-lang],[data-tr-match],[data-tr-bflag],[data-tr-bng],[data-tr-bans],[data-tr-bgroup],[data-tr-btoggle],[data-tr-bprint],[data-tr-bxls],[data-kng],[data-ktoggle],[data-ksec],[data-bq-mode],[data-reg-tab],[data-reg-cat],[data-reg-open],[data-tr-unmark],[data-tr-rm],[data-tr-rmall],[data-tr-rmmark],[data-tr-rmno],[data-tr-restore],[data-prep-day],[data-prep-unit]');
