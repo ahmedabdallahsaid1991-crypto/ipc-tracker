@@ -713,10 +713,10 @@ window.IPCTraining = (function () {
       '<a class="btn" href="https://www.youtube.com/watch?v=' + id + '" target="_blank" rel="noopener">افتح على يوتيوب</a></div>';
   }
   var VID_CSS = '.vid-ov{position:fixed;inset:0;z-index:99999;background:rgba(8,16,20,.93);display:flex;align-items:center;justify-content:center;padding:0}' +
-    '.vid-box{position:relative;width:100%;max-width:900px;background:#0b1418}' +
+    '.vid-box{position:relative;width:100%;max-width:900px;background:#0b1418;overflow:hidden}' +
     '.vid-x{position:absolute;top:-46px;inset-inline-end:8px;width:40px;height:40px;border:0;border-radius:50%;background:rgba(255,255,255,.18);color:#fff;font-size:18px;line-height:1;cursor:pointer}' +
-    '.vid-stage{position:relative;padding-top:56.25%;background:#000}' +
-    '.vid-stage iframe,.vid-stage>div{position:absolute;inset:0;width:100%;height:100%;border:0}' +
+    '.vid-stage{position:relative;width:100%;padding-top:56.25%;background:#000;overflow:hidden}' +
+    '.vid-stage iframe,.vid-stage>div{position:absolute;inset:0;width:100% !important;height:100% !important;max-width:100%;border:0}' +
     '.vid-msg{position:absolute;inset:0;display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;color:#e8eef1;font-size:13.5px;text-align:center;padding:18px;background:#0b1418}' +
     '.vid-msg .btn{background:#0f6b5f;color:#fff;border:0;border-radius:10px;padding:12px 16px;text-decoration:none;min-height:48px;display:inline-flex;align-items:center}' +
     '.vid-foot{padding:10px 12px;text-align:center}.vid-foot a{color:#9fd0c9;font-size:12.5px}' +
@@ -756,6 +756,8 @@ window.IPCTraining = (function () {
       try {
         new YT.Player(stage, {
           videoId: id,
+          width: '100%',
+          height: '100%',
           host: 'https://www.youtube-nocookie.com',
           playerVars: { rel: 0, modestbranding: 1, playsinline: 1, autoplay: 1 },
           events: {
