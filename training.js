@@ -712,9 +712,29 @@ window.IPCTraining = (function () {
     stage.innerHTML = '<div class="vid-msg"><div>' + esc(msg) + '</div>' +
       '<a class="btn" href="https://www.youtube.com/watch?v=' + id + '" target="_blank" rel="noopener">افتح على يوتيوب</a></div>';
   }
+  var VID_CSS = '.vid-ov{position:fixed;inset:0;z-index:99999;background:rgba(8,16,20,.93);display:flex;align-items:center;justify-content:center;padding:0}' +
+    '.vid-box{position:relative;width:100%;max-width:900px;background:#0b1418}' +
+    '.vid-x{position:absolute;top:-46px;inset-inline-end:8px;width:40px;height:40px;border:0;border-radius:50%;background:rgba(255,255,255,.18);color:#fff;font-size:18px;line-height:1;cursor:pointer}' +
+    '.vid-stage{position:relative;padding-top:56.25%;background:#000}' +
+    '.vid-stage iframe,.vid-stage>div{position:absolute;inset:0;width:100%;height:100%;border:0}' +
+    '.vid-msg{position:absolute;inset:0;display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;color:#e8eef1;font-size:13.5px;text-align:center;padding:18px;background:#0b1418}' +
+    '.vid-msg .btn{background:#0f6b5f;color:#fff;border:0;border-radius:10px;padding:12px 16px;text-decoration:none;min-height:48px;display:inline-flex;align-items:center}' +
+    '.vid-foot{padding:10px 12px;text-align:center}.vid-foot a{color:#9fd0c9;font-size:12.5px}' +
+    '.vc-card{margin-top:8px}.vc-btn{position:relative;display:block;width:100%;border:0;padding:0;background:#000;border-radius:12px;overflow:hidden;cursor:pointer;min-height:48px}' +
+    '.vc-th{display:block;width:100%;height:auto;opacity:.86}' +
+    '.vc-play{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:34px;text-shadow:0 2px 10px rgba(0,0,0,.6)}' +
+    '.vc-lab{position:absolute;bottom:0;inset-inline:0;background:rgba(8,20,24,.72);color:#fff;font-size:12.5px;padding:7px 10px;text-align:center}' +
+    '.vc-link{margin-top:6px;font-size:12px}.vc-link a{color:#0f6b5f}';
+  function vidCSS() {
+    if (document.getElementById('vid-css')) return;
+    var st = document.createElement('style');
+    st.id = 'vid-css'; st.textContent = VID_CSS;
+    document.head.appendChild(st);
+  }
   function openVideo(url) {
     var id = ytId(url);
     if (!id) return;
+    vidCSS();
     closeVideo();
     var ov = document.createElement('div');
     ov.id = 'vid-ov';
