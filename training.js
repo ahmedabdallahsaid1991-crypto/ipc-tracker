@@ -709,8 +709,12 @@ window.IPCTraining = (function () {
   }
   function vidEsc(e) { if (e.key === 'Escape') closeVideo(); }
   function vidMsg(stage, msg, id) {
-    stage.innerHTML = '<div class="vid-msg"><div>' + esc(msg) + '</div>' +
-      '<a class="btn" href="https://www.youtube.com/watch?v=' + id + '" target="_blank" rel="noopener">افتح على يوتيوب</a></div>';
+    if (!stage) return;
+    var d = document.createElement('div');
+    d.className = 'vid-msg';
+    d.innerHTML = '<div>' + esc(msg) + '</div>' +
+      '<a class="btn" href="https://www.youtube.com/watch?v=' + id + '" target="_blank" rel="noopener">افتح على يوتيوب</a>';
+    stage.appendChild(d);
   }
   var VID_CSS = '.vid-ov{position:fixed;inset:0;z-index:99999;background:rgba(8,16,20,.93);display:flex;align-items:center;justify-content:center;padding:0}' +
     '.vid-box{position:relative;width:100%;max-width:900px;background:#0b1418;overflow:hidden}' +
@@ -751,7 +755,8 @@ window.IPCTraining = (function () {
     ov.addEventListener('click', function (e) { if (e.target === ov) closeVideo(); });
     ov.querySelector('.vid-x').addEventListener('click', closeVideo);
     var stage = ov.querySelector('#vid-slot');
-    if (!navigator.onLine) { vidMsg(stage, 'محتاج إنترنت لتشغيل الفيديو', id); return; }
+    var stageBox = ov.querySelector('.vid-stage');
+    if (!navigator.onLine) { vidMsg(stageBox, 'محتاج إنترنت لتشغيل الفيديو', id); return; }
     ytApi(function () {
       if (!document.getElementById('vid-ov')) return;
       try {
@@ -764,12 +769,12 @@ window.IPCTraining = (function () {
           events: {
             onError: function (e) {
               var code = e && e.data;
-              if (code === 101 || code === 150 || code === 100) vidMsg(stage, 'الفيديو ده مش متاح يتشغّل جوه التطبيق — صاحب الفيديو قافل التضمين', id);
-              else vidMsg(stage, 'مش قادر أشغّل الفيديو ده هنا', id);
+              if (code === 101 || code === 150 || code === 100) vidMsg(stageBox, 'الفيديو ده مش متاح يتشغّل جوه التطبيق — صاحب الفيديو قافل التضمين', id);
+              else vidMsg(stageBox, 'مش قادر أشغّل الفيديو ده هنا', id);
             }
           }
         });
-      } catch (err) { vidMsg(stage, 'مش قادر أشغّل الفيديو ده هنا', id); }
+      } catch (err) { vidMsg(stageBox, 'مش قادر أشغّل الفيديو ده هنا', id); }
     });
   }
   window.IPCPlayer = { open: openVideo, close: closeVideo };
