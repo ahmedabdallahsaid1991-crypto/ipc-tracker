@@ -657,6 +657,7 @@ window.IPCTraining = (function () {
     (uc.blocks || []).forEach(function (b) {
       h += '<div class="uc-h">' + isoNums(esc(b.h || '')) + (b.p ? ' <span class="uc-p">' + isoNums(esc(b.p)) + '</span>' : '') + '</div>';
       if (b.intro) h += '<div class="uc-i">' + isoNums(esc(b.intro)) + '</div>';
+      if (b.svg) h += '<div class="uc-svg">' + b.svg + '</div>';
       if ((b.items || []).length) h += '<ul class="uc-l">' + b.items.map(function (x) {
         if (typeof x === 'string' || x == null) return '<li>' + isoNums(esc(x)) + '</li>';
         var v = x.v || '', lbl = v === 'match' ? 'مطابق' : (v === 'conflict' ? 'مخالف — محتاج قرار أحمد' : (v === 'missing' ? 'مش موجود في الدليل' : ''));
@@ -670,7 +671,9 @@ window.IPCTraining = (function () {
     if (uc.foot) h += '<div class="uc-note">' + isoNums(esc(uc.foot)) + '</div>';
     return h;
   }
-  var UC_CSS = '.uc-cmp{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}' +
+  var UC_CSS = '.uc-svg{margin:9px 0;background:#fff;border:1px solid var(--line);border-radius:12px;padding:6px;overflow:hidden}' +
+    '.uc-svg svg{width:100%;height:auto;display:block}' +
+    '.uc-cmp{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}' +
     '.uc-b{display:inline-block;white-space:nowrap;font-size:10px;font-weight:700;padding:2px 7px;border-radius:99px}' +
     '.uc-b.ok{background:#e6f4f1;color:#0f766e}.uc-b.na{background:#fdf3e3;color:#8a5a12}.uc-b.bad{background:#fde8e8;color:#a11717}' +
     '.uc-b.pg{background:#eef3f6;color:#43555f}' +
