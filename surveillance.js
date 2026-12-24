@@ -3,9 +3,10 @@
 window.IPCSurv = (function () {
   'use strict';
 
-  var def = null, loadErr = '';
+  var def = null, D26 = null, loadErr = '';
+  var EV = 'old', EVREP = null;
   var data = { cases: [], abx: [], unit: '', months: {} };
-  var state = { view: 'cases', form: null, abxForm: false, month: '', dept: '' };
+  var state = { view: 'cases', form: null, abxForm: false, month: '', dept: '', diff: null };
 
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
@@ -26,10 +27,17 @@ window.IPCSurv = (function () {
   function ssiKey() { return monthKey() + '|' + (state.dept || '__all__'); }
   function ssiOf() { var k = ssiKey(), all = ssiBox(); if (!all[k] || typeof all[k] !== 'object') all[k] = {}; return all[k]; }
   function loadDef() {
+    loadEvalMode();
     return fetch('./surv.json?t=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
       .then(function (j) { def = j; loadErr = ''; })
-      .catch(function (e) { loadErr = 'مش قادر أحمّل تعريفات الترصد: ' + e.message; });
+      .catch(function (e) { loadErr = 'مش قادر أحمّل تعريفات الترصد: ' + e.message; })
+      .then(function () {
+        return fetch('./surv26.json?t=' + Date.now(), { cache: 'no-store' })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (j2) { if (j2 && j2.types) D26 = j2; })
+          .catch(function () {});
+      });
   }
 
   function typeOf(id) { if (!def) return null; for (var i = 0; i < def.types.length; i++) if (def.types[i].id === id) return def.types[i]; return null; }
@@ -52,7 +60,7 @@ window.IPCSurv = (function () {
     return null;
   }
 
-  function evaluate(c) {
+  function evalOld(c) {
     var t = typeOf(c.typeId), l = levelOf(t, c.levelId);
     if (!t || !l) return { verdict: 'incomplete', text: 'اختار نوع العدوى وتعريف الحالة' };
     var w = windowFor(c);
@@ -77,6 +85,138 @@ window.IPCSurv = (function () {
     else if (allOk) { out.verdict = 'match'; out.text = 'مطابق للتعريف'; }
     else { out.verdict = 'partial'; out.text = 'ناقص — لسه فيه معايير مطلوبة'; }
     return out;
+  }
+
+
+  /* ===== تعريفات تحديث ٢٠٢٦ — النموذج الآلي والترقية ===== */
+  function loadEvalMode() {
+    EV = 'old'; EVREP = null;
+    try {
+      var b = IPCStore.getBlob ? IPCStore.getBlob('survEval') : null;
+      if (b && b.mode === '2026') EV = '2026';
+      if (b && b.report) EVREP = b.report;
+    } catch (e) { EV = 'old'; EVREP = null; }
+  }
+  function saveEvalMode(mode, report) {
+    EV = mode; EVREP = report || null;
+    try { IPCStore.setBlob('survEval', { mode: mode, at: new Date().toISOString(), report: EVREP }); } catch (e) {}
+  }
+  function type26(id) {
+    if (!D26) return null;
+    for (var i = 0; i < D26.types.length; i++) if (D26.types[i].id === id) return D26.types[i];
+    return null;
+  }
+  function level26(t, id) {
+    if (!t) return null;
+    for (var i = 0; i < t.levels.length; i++) if (t.levels[i].id === id) return t.levels[i];
+    return null;
+  }
+  function allTypes() {
+    var base = (def && def.types) ? def.types.slice() : [];
+    if (EV !== '2026' || !D26) return base;
+    return D26.types.concat(base);
+  }
+  function evaluate(c) {
+    var t26 = type26(c.typeId);
+    if (t26) return evalNew(c, t26);
+    return evalOld(c);
+  }
+  function haCheck(c) {
+    if (!c.admDate || !c.onsetDate) return null;
+    var d = daysBetween(c.admDate, c.onsetDate);
+    if (d == null) return null;
+    return { day: d + 1 };
+  }
+  function evalNew(c, t) {
+    var l = level26(t, c.levelId);
+    if (!l) return { verdict: 'incomplete', text: 'اختار تعريف الحالة' };
+    var out = { groups: [], matched: false };
+    var ha = haCheck(c);
+    if (ha) {
+      out.day = ha.day;
+      if (ha.day === 1) { out.verdict = 'poa'; out.text = 'عدوى عند الدخول (POA) — مش مكتسبة من المنشأة'; return out; }
+      if (ha.day === 2) { out.verdict = 'early'; out.text = 'بدأت قبل اليوم التقويمي الثالث — مش مكتسبة من المنشأة'; return out; }
+    }
+    var allOk = true;
+    (l.groups || []).forEach(function (g) {
+      var picked = (c.checked || []).filter(function (k) { return k.indexOf(g.id + ':') === 0; }).length;
+      var total = g.criteria.length, quant = g.quant || 'any';
+      var ok = total ? (quant === 'all' ? picked === total : picked >= 1) : true;
+      if (!ok) allOk = false;
+      out.groups.push({ id: g.id, title: g.title, picked: picked, total: total, quant: quant, ok: ok });
+    });
+    out.matched = allOk;
+    out.verdict = allOk ? 'match' : 'partial';
+    out.text = allOk ? 'مطابق لتعريف ٢٠٢٦' : 'ناقص — لسه فيه معايير مطلوبة';
+    return out;
+  }
+  var MAP_CAUTI = { 'main:c1': 'sx:dys', 'main:c2': 'sx:freq', 'main:c4': 'sx:urg', 'main:c6': 'sx:fever', 'main:c7': 'sx:cva', 'main:c3': 'cx:cult' };
+  function mapCase(c) {
+    if (c.typeId === 'cauti') {
+      var ch = (c.checked || []).map(function (k) { return MAP_CAUTI[k]; }).filter(Boolean);
+      if ((c.devices || []).indexOf('قسطرة بولية') >= 0 && c.deviceDate && c.onsetDate) {
+        var d = daysBetween(c.deviceDate, c.onsetDate);
+        if (d != null && d + 1 > 2) { ch.push('cat:days'); ch.push('cat:present'); }
+      }
+      return { typeId: 'uti', levelId: 'suti-b', checked: ch };
+    }
+    if (c.typeId === 'bsi') {
+      return { typeId: 'lcbi', levelId: 'lcbi1', checked: (c.organism ? ['org:path'] : []) };
+    }
+    return null;
+  }
+  function diffCases() {
+    var rep = { at: new Date().toISOString(), total: data.cases.length, affected: 0, changed: 0, same: 0, untouched: 0, rows: [] };
+    data.cases.forEach(function (c) {
+      var oldE = evalOld(c);
+      var m = mapCase(c);
+      if (!m) { rep.untouched++; return; }
+      rep.affected++;
+      var c2 = Object.assign({}, c, m);
+      var newE = evalNew(c2, type26(m.typeId));
+      var ch = (oldE.verdict !== newE.verdict);
+      if (ch) rep.changed++; else rep.same++;
+      rep.rows.push({ id: c.id, name: c.name || '', dept: c.dept || '', from: oldE.text, to: newE.text, changed: ch });
+    });
+    return rep;
+  }
+  function backupCases() {
+    var key = 'survBackup_' + new Date().toISOString().slice(0, 10);
+    try {
+      IPCStore.setBlob(key, { at: new Date().toISOString(), cases: data.cases, abx: data.abx, months: data.months, ssi: data.ssi, unit: data.unit });
+    } catch (e) {}
+    return key;
+  }
+  function evalCard() {
+    var h = '<div class="card sv-block"><div class="sv-bh">تقييم الحالات — تعريفات ٢٠٢٦</div>';
+    if (EV === '2026') {
+      h += '<div class="sv-note">التقييم شغال على <b>تعريفات ٢٠٢٦</b>: عدوى مجرى البول (SUTI و ABUTI) وعدوى مجرى الدم (LCBI 1–3). الالتهاب الرئوي وعدوى المواضع الجراحية لسه على التعريفات القديمة.</div>';
+      if (EVREP && EVREP.at) h += '<div class="hint">تقرير التغيير المحفوظ: ' + esc(String(EVREP.at).slice(0, 10)) + ' — حالات مسجلة ' + esc(String(EVREP.total)) + '، اتغيّر حكم ' + esc(String(EVREP.changed)) + '.</div>';
+      h += '<button class="btn" type="button" data-ev-revert="1" style="width:100%;margin-top:6px">رجوع للتقييم القديم</button>';
+      return h + '</div>';
+    }
+    h += '<div class="sv-note">التقييم لسه على تعريفات الملف القديم. تعريفات ٢٠٢٦ جاهزة ومربوطة، لكن <b>مش مفعّلة</b>: تفعيلها بيغيّر حكم حالات مسجلة، فمحتاج نسخة احتياطية وتقرير تغيير الأول.</div>';
+    h += '<button class="btn btn-primary" type="button" data-ev-backup="1" style="width:100%">نسخة احتياطية + احسب الفرق</button>';
+    if (state.diff) {
+      var r = state.diff;
+      h += '<div class="sv-tbl" style="margin-top:9px">' +
+        '<div class="sv-tr"><span>حالات مسجلة</span><span>' + esc(String(r.total)) + '</span></div>' +
+        '<div class="sv-tr"><span>منها تعريفها اتغير في ٢٠٢٦</span><span>' + esc(String(r.affected)) + '</span></div>' +
+        '<div class="sv-tr"><span>هيتغير حكمها</span><span>' + esc(String(r.changed)) + '</span></div>' +
+        '<div class="sv-tr"><span>حكمها هيفضل زي ما هو</span><span>' + esc(String(r.same)) + '</span></div>' +
+        '<div class="sv-tr"><span>مش متأثرة (SSI / رئوي)</span><span>' + esc(String(r.untouched)) + '</span></div>' +
+        '</div>';
+      if (r.rows.length) {
+        h += '<div class="sv-sub">الحالات المتأثرة</div>';
+        r.rows.forEach(function (x) {
+          h += '<div class="sv-tr"><span>' + esc(x.name || 'بدون اسم') + ' · ' + esc(x.dept || '') + '<br><i style="color:#8a5b06">' + esc(x.from) + '</i> ← <i style="color:#0f5132">' + esc(x.to) + '</i></span><span>' + (x.changed ? 'اتغير' : 'ثابت') + '</span></div>';
+        });
+      }
+      h += '<div class="sv-two" style="margin-top:8px"><button class="btn btn-primary" type="button" data-ev-apply="1">طبّق تعريفات ٢٠٢٦</button><button class="btn" type="button" data-ev-cancel="1">سيبها زي ما هي</button></div>';
+      h += '<div class="hint" style="margin-top:6px">النسخة الاحتياطية اتحفظت على الجهاز باسم <b>' + esc(r.backupKey || '') + '</b>. التطبيق مش بيغيّر أي حكم في بيانات محفوظة — الحكم بيتحسب وقت العرض، والرجوع بزرار واحد.</div>';
+    }
+    h += '</div>';
+    return h;
   }
 
   /* ===== شاشة الحالات ===== */
@@ -105,6 +245,7 @@ window.IPCSurv = (function () {
     if (state.form) return html + caseForm();
     html += '<div class="sv-note">التعريفات اللي في الشاشة دي من ملف تعريف الحالات القديم (19 صفحة). دليل الترصد 2026 هو المرجع الأحدث وبيحل محله، والمعدلات محسوبة على قواعده.</div>';
     html += '<button class="btn btn-primary" type="button" data-sv-new="1" style="width:100%;margin-bottom:10px">حالة جديدة</button>';
+    html += evalCard();
     html += countsHTML();
     html += '<div class="card sv-block"><div class="sv-bh">الحالات (' + data.cases.length + ')</div>';
     if (!data.cases.length) html += '<div class="hint">مفيش حالات مسجلة لسه.</div>';
@@ -127,7 +268,7 @@ window.IPCSurv = (function () {
     var t = typeOf(f.typeId), l = levelOf(t, f.levelId);
     var html = '<button class="back" type="button" data-sv-cancel="1" style="padding:6px 0">→ إلغاء</button>';
     html += '<div class="card sv-block"><div class="sv-bh">١) نوع العدوى وتعريف الحالة</div>' +
-      '<div class="fld"><label>نوع العدوى</label><select id="sv-type">' + (def.types || []).map(function (x) {
+      '<div class="fld"><label>نوع العدوى</label><select id="sv-type">' + allTypes().map(function (x) {
         return '<option value="' + x.id + '"' + (x.id === f.typeId ? ' selected' : '') + '>' + esc(x.ar) + ' (' + esc(x.en) + ')</option>';
       }).join('') + '</select></div>';
     if (t) {
@@ -181,7 +322,8 @@ window.IPCSurv = (function () {
           return '<label class="sv-chk"><input type="checkbox" data-sv-crit="' + esc(g.id + ':' + c.id) + '"' + (on ? ' checked' : '') + '><span>' + esc(c.t) + '</span></label>';
         }).join('') + '</div></div>';
       });
-      html += '<button class="sv-src" type="button" data-sv-src="' + esc(t.id) + '|' + l.page + '">شوف صفحة التعريف الأصلية (ص ' + l.page + ')</button>';
+      if (l.img) html += '<a class="sv-src" style="display:block;text-align:center;text-decoration:none" href="' + esc(l.img) + '" target="_blank" rel="noopener">شوف صفحة التعريف الأصلية (ص ' + esc(l.page) + ')</a>';
+      else html += '<button class="sv-src" type="button" data-sv-src="' + esc(t.id) + '|' + l.page + '">شوف صفحة التعريف الأصلية (ص ' + l.page + ')</button>';
       html += '</div>';
     }
 
@@ -731,17 +873,31 @@ window.IPCSurv = (function () {
       if (e.target && e.target.hasAttribute && e.target.hasAttribute('data-ssi')) ssiRefresh();
     });
     root.addEventListener('click', function (e) {
-      var el = e.target.closest('[data-sv-tab],[data-sv-new],[data-sv-cancel],[data-sv-save],[data-sv-del],[data-sv-abxnew],[data-sv-abxcancel],[data-sv-abxsave],[data-sv-unitsave],[data-sv-src],[data-sv-dsave],[data-sv-tsv],[data-sv-govup],[data-ssi-example],[data-ssi-clear]');
+      var el = e.target.closest('[data-sv-tab],[data-sv-new],[data-sv-cancel],[data-sv-save],[data-sv-del],[data-sv-abxnew],[data-sv-abxcancel],[data-sv-abxsave],[data-sv-unitsave],[data-sv-src],[data-sv-dsave],[data-sv-tsv],[data-sv-govup],[data-ssi-example],[data-ssi-clear],[data-ev-backup],[data-ev-apply],[data-ev-cancel],[data-ev-revert]');
       if (!el) return;
       if (el.hasAttribute('data-ssi-example')) { ssiFill({'0':{d:45,n:1},'1':{d:28,n:3},'2':{d:12,n:2},'3':{d:4,n:2}}); toast('مثال محسوب — غيّره بأرقام شهرك'); return; }
       if (el.hasAttribute('data-ssi-clear')) { ssiFill({}); toast('أرقام الشهر اتمسحت'); return; }
       if (el.hasAttribute('data-sv-tab')) { state.view = el.getAttribute('data-sv-tab'); state.form = null; state.abxForm = false; render(); window.scrollTo(0, 0); return; }
       if (el.hasAttribute('data-sv-new')) {
-        var t = def.types[0];
+        var tl = allTypes(); var t = tl[0];
         state.form = { id: uid(), typeId: t.id, levelId: t.levels[0].id, checked: [], devices: [], createdAt: Date.now() };
         render(); window.scrollTo(0, 0); return;
       }
       if (el.hasAttribute('data-sv-cancel')) { state.form = null; render(); window.scrollTo(0, 0); return; }
+      if (el.hasAttribute('data-ev-backup')) {
+        var bk = backupCases();
+        state.diff = diffCases(); state.diff.backupKey = bk;
+        render(); toast('نسخة احتياطية اتحفظت: ' + bk); return;
+      }
+      if (el.hasAttribute('data-ev-apply')) {
+        if (!state.diff) { toast('اعمل النسخة والتقرير الأول'); return; }
+        saveEvalMode('2026', state.diff); state.diff = null; render();
+        toast('التقييم بقى على تعريفات ٢٠٢٦'); return;
+      }
+      if (el.hasAttribute('data-ev-cancel')) { state.diff = null; render(); return; }
+      if (el.hasAttribute('data-ev-revert')) {
+        saveEvalMode('old', EVREP); render(); toast('رجعنا للتقييم القديم'); return;
+      }
       if (el.hasAttribute('data-sv-save')) {
         var f = collectForm();
         if (!f.name) { toast('اكتب اسم المريض'); return; }
@@ -872,6 +1028,10 @@ window.IPCSurv = (function () {
       '.sv-verdict.sv-match{background:#e6f4ec;color:#0f5132}',
       '.sv-verdict.sv-outside{background:#fff3d6;color:#8a5b06}',
       '.sv-verdict.sv-partial{background:#fdeceb;color:var(--red)}',
+      '.sv-verdict.sv-poa{background:#eef2f7;color:#41586b}',
+      '.sv-verdict.sv-early{background:#eef2f7;color:#41586b}',
+      '.sv-v.sv-poa{background:#eef2f7;color:#41586b}',
+      '.sv-v.sv-early{background:#eef2f7;color:#41586b}',
       '.sv-rate{border:1px solid var(--line);border-radius:12px;padding:9px 11px;margin-bottom:7px}',
       '.sv-rl{font-size:11.5px;font-weight:800;line-height:1.55;margin-bottom:4px}',
       '.sv-rf{font-size:12px;font-weight:700;color:var(--teal-d)}',

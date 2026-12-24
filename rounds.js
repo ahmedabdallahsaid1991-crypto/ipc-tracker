@@ -6,7 +6,7 @@ window.IPCRounds = (function () {
 
   var D = null, loadErr = '';
   var data = { visits: [] };
-  var state = { view: 'daily', kind: 'daily_hosp', visit: null, noteOpen: {}, sec: 0, savedAt: '', alt: false };
+  var state = { view: 'daily', kind: 'daily_hosp', visit: null, noteOpen: {}, sec: 0, savedAt: '', alt: false, nform: false, nerr: '' };
 
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
@@ -153,6 +153,57 @@ window.IPCRounds = (function () {
     return { id: uid(), kind: kind, date: today(), facility: '', person: '', answers: {}, notes: {}, problems: [], createdAt: Date.now(), formRev: 3 };
   }
 
+
+  /* ===== ملاحظات المرور =====
+     ملاحظة تشغيلية بس: ممنوع أي اسم مريض أو رقم بطاقة أو رقم ملف أو صورة ملفات.
+     مفيش أي خانة معرّفات في الشاشة، وفي فحص على النص نفسه قبل الحفظ. */
+  var NOTE_KINDS = ['تأخير تحويل', 'توثيق ناقص', 'شيت إحصاء مش مستلم', 'خروج بناءً على طلب المريض', 'غير ذلك'];
+  var NOTE_SEED = [
+    { date: '2026-12-22', kind: 'توثيق ناقص', text: 'حالة وفاة بدون توثيق مراجعة المكافحة في الملف.' },
+    { date: '2026-12-22', kind: 'توثيق ناقص', text: 'حالة أنيميا من غير خطة علاج موثقة.' },
+    { date: '2026-12-22', kind: 'خروج بناءً على طلب المريض', text: 'حالة خرجت بناءً على طلبها قبل استكمال الخطة.' },
+    { date: '2026-12-22', kind: 'شيت إحصاء مش مستلم', text: 'شيت الإحصاء الشهري مش مستلم من القسم.' }
+  ];
+  function notesArr() {
+    if (!Array.isArray(data.notes)) {
+      data.notes = data.notesSeeded ? [] : NOTE_SEED.map(function (n) {
+        return { id: uid(), date: n.date, kind: n.kind, text: n.text, place: '', createdAt: Date.now() };
+      });
+      if (!data.notesSeeded) { data.notesSeeded = true; save(); }
+    }
+    return data.notes;
+  }
+  function privacyIssue(txt) {
+    var t = String(txt || '');
+    if (/\d{4,}/.test(t)) return 'فيه أرقام طويلة — ممكن تكون رقم ملف أو بطاقة. اكتب الملاحظة من غير أي رقم.';
+    if (/اسم\s*المريض|رقم\s*(ال)?ملف|رقم\s*(ال)?بطاقة|هوية|هويه/.test(t)) return 'ممنوع اسم مريض أو رقم ملف أو بطاقة. سجّل الملاحظة التشغيلية بس.';
+    return '';
+  }
+  function notesView() {
+    var arr = notesArr();
+    var html = '<div class="card rn-block"><div class="rn-bh">ملاحظات المرور (' + arr.length + ')</div>' +
+      '<div class="hint">ملاحظة تشغيلية بس: مفيش اسم مريض ولا رقم ملف ولا بطاقة ولا صورة ملفات. الأدلة الأصلية مكانها الملف الرسمي المقفول.</div>';
+    if (state.nerr) html += '<div class="sv-note" style="margin-top:8px">' + esc(state.nerr) + '</div>';
+    if (state.nform) {
+      html += '<div class="fld" style="margin-top:8px"><label>التاريخ</label><input id="rn-ndate" type="date" value="' + esc(today()) + '"></div>' +
+        '<div class="fld"><label>النوع</label><select id="rn-nkind">' + NOTE_KINDS.map(function (k) { return '<option>' + esc(k) + '</option>'; }).join('') + '</select></div>' +
+        '<div class="fld"><label>المكان / القسم (اختياري)</label><input id="rn-nplace" type="text" placeholder="مثال: العناية المركزة" autocomplete="off"></div>' +
+        '<div class="fld"><label>الملاحظة</label><textarea id="rn-ntext" class="rn-notein" rows="3" style="height:auto" placeholder="الملاحظة التشغيلية بس — من غير أي اسم أو رقم" autocomplete="off"></textarea></div>' +
+        '<div class="rn-two"><button class="btn btn-primary" type="button" data-rn-nsave="1">حفظ الملاحظة</button><button class="btn" type="button" data-rn-ncancel="1">إلغاء</button></div>';
+    } else {
+      html += '<button class="btn btn-primary" type="button" data-rn-nnew="1" style="width:100%;margin-top:8px">ملاحظة جديدة</button>';
+    }
+    html += '</div>';
+    html += '<div class="card rn-block"><div class="rn-bh">المسجل</div>';
+    if (!arr.length) html += '<div class="hint">مفيش ملاحظات مسجلة.</div>';
+    arr.slice().reverse().forEach(function (n) {
+      html += '<div class="rn-row"><div class="rn-r1"><b>' + esc(n.kind) + '</b><small>' + esc(dmy(n.date)) + (n.place ? ' · ' + esc(n.place) : '') + '</small><div style="font-size:11.5px;line-height:1.7">' + esc(n.text) + '</div></div>' +
+        '<button class="del-btn" type="button" data-rn-ndel="' + n.id + '">امسح</button></div>';
+    });
+    html += '</div>';
+    return html;
+  }
+
   function listView() {
     var html = '<div class="card rn-block"><div class="rn-bh">المرور اليومي</div>' +
       '<div class="rn-two"><button class="btn btn-primary" type="button" data-rn-new="daily_hosp">مرور جديد — المستشفيات</button>' +
@@ -273,11 +324,12 @@ window.IPCRounds = (function () {
   function render() {
     var root = $('rnRoot');
     if (!root) return;
-    var chips = [['daily', 'المرور اليومي'], ['monthly', 'الشهري'], ['nicu', 'الرعاية']]
+    var chips = [['daily', 'المرور اليومي'], ['notes', 'ملاحظات المرور'], ['monthly', 'الشهري'], ['nicu', 'الرعاية']]
       .map(function (c) { return '<button class="chip-btn' + (state.view === c[0] ? ' on' : '') + '" type="button" data-rn-view="' + c[0] + '">' + c[1] + '</button>'; }).join('');
     var html = '<div class="chips" style="margin-bottom:10px">' + chips + '</div>';
     if (loadErr) { root.innerHTML = html + '<div class="card rn-block">' + esc(loadErr) + '</div>'; return; }
     if (state.view === 'daily') html += state.visit ? visitView() : listView();
+    else if (state.view === 'notes') html += notesView();
     else if (state.view === 'monthly') html += '<div id="mnRoot"></div>';
     else if (state.view === 'nicu') html += '<div id="crRoot"></div>';
     else html += '<div id="isoRoot"></div>';
@@ -294,9 +346,27 @@ window.IPCRounds = (function () {
     if (!root || root._bound) return;
     root._bound = true;
     root.addEventListener('click', function (e) {
-      var t = e.target.closest('[data-rn-view],[data-rn-new],[data-rn-open],[data-rn-back],[data-rn-a],[data-rn-note],[data-rn-padd],[data-rn-pdel],[data-rn-save],[data-rn-sec],[data-rn-del],[data-rn-alt]');
+      var t = e.target.closest('[data-rn-view],[data-rn-new],[data-rn-open],[data-rn-back],[data-rn-a],[data-rn-note],[data-rn-padd],[data-rn-pdel],[data-rn-save],[data-rn-sec],[data-rn-del],[data-rn-alt],[data-rn-nnew],[data-rn-ncancel],[data-rn-nsave],[data-rn-ndel]');
       if (!t) return;
-      if (t.hasAttribute('data-rn-view')) { state.view = t.getAttribute('data-rn-view'); state.visit = null; render(); return; }
+      if (t.hasAttribute('data-rn-view')) { state.view = t.getAttribute('data-rn-view'); state.visit = null; state.nform = false; state.nerr = ''; render(); return; }
+      if (t.hasAttribute('data-rn-nnew')) { state.nform = true; state.nerr = ''; render(); return; }
+      if (t.hasAttribute('data-rn-ncancel')) { state.nform = false; state.nerr = ''; render(); return; }
+      if (t.hasAttribute('data-rn-nsave')) {
+        var nk = ($('rn-nkind') || {}).value || NOTE_KINDS[0];
+        var nd = ($('rn-ndate') || {}).value || today();
+        var np = ($('rn-nplace') || {}).value || '';
+        var nt = ($('rn-ntext') || {}).value || '';
+        var bad = privacyIssue(nt) || privacyIssue(np);
+        if (!nt.trim()) { state.nerr = 'اكتب الملاحظة.'; render(); return; }
+        if (bad) { state.nerr = bad; render(); return; }
+        notesArr().push({ id: uid(), date: nd, kind: nk, place: np.trim(), text: nt.trim(), createdAt: Date.now() });
+        save(); state.nform = false; state.nerr = ''; render(); toast('الملاحظة اتسجلت'); return;
+      }
+      if (t.hasAttribute('data-rn-ndel')) {
+        var nid = t.getAttribute('data-rn-ndel');
+        data.notes = notesArr().filter(function (x) { return x.id !== nid; });
+        save(); render(); return;
+      }
       if (t.hasAttribute('data-rn-new')) { state.visit = newVisit(t.getAttribute('data-rn-new')); state.sec = 0; state.savedAt = ''; render(); window.scrollTo(0, 0); return; }
       if (t.hasAttribute('data-rn-open')) {
         var id = t.getAttribute('data-rn-open');
