@@ -671,6 +671,13 @@ window.IPCTraining = (function () {
       h += '<div class="uc-h">' + isoNums(esc(b.h || '')) + (b.p ? ' <span class="uc-p">' + isoNums(esc(b.p)) + '</span>' : '') + '</div>';
       if (b.intro) h += '<div class="uc-i">' + isoNums(esc(b.intro)) + '</div>';
       if (b.svg) h += '<div class="uc-svg">' + b.svg + '</div>';
+      if (b.table && (b.table.rows || []).length) {
+        h += '<table class="uc-t"><thead><tr>' + (b.table.head || []).map(function (c) {
+          return '<th>' + isoNums(esc(c)) + '</th>';
+        }).join('') + '</tr></thead><tbody>' + b.table.rows.map(function (r) {
+          return '<tr>' + r.map(function (c) { return '<td>' + isoNums(esc(c)) + '</td>'; }).join('') + '</tr>';
+        }).join('') + '</tbody></table>';
+      }
       if ((b.items || []).length) h += '<ul class="uc-l">' + b.items.map(function (x) {
         if (typeof x === 'string' || x == null) return '<li>' + isoNums(esc(x)) + '</li>';
         var v = x.v || '', lbl = v === 'match' ? 'مطابق' : (v === 'conflict' ? 'مخالف — محتاج قرار أحمد' : (v === 'missing' ? 'مش موجود في الدليل' : ''));
@@ -684,7 +691,11 @@ window.IPCTraining = (function () {
     if (uc.foot) h += '<div class="uc-note">' + isoNums(esc(uc.foot)) + '</div>';
     return h;
   }
-  var UC_CSS = '.uc-chbar{display:flex;gap:6px;margin:6px 0 10px}' +
+  var UC_CSS = '.uc-t{width:100%;border-collapse:collapse;margin:8px 0;font-size:11.5px}' +
+    '.uc-t th{background:#0f6b5f;color:#fff;font-size:11px;padding:6px 5px;border:1px solid #0f6b5f}' +
+    '.uc-t td{padding:6px 5px;border:1px solid #d8e4e1;vertical-align:top;line-height:1.7}' +
+    '.uc-t tbody tr:nth-child(even) td{background:#f4faf9}' +
+    '.uc-chbar{display:flex;gap:6px;margin:6px 0 10px}' +
     '.uc-chb{flex:1;min-height:44px;border:1px solid var(--line);background:#eef6f5;color:#0f3f3a;border-radius:11px;font-family:inherit;font-size:11px;font-weight:800;cursor:pointer;padding:4px 6px;line-height:1.35}' +
     '.uc-ch{margin:14px 0 6px;padding:7px 10px;background:#0f6b5f;color:#fff;border-radius:10px;font-size:12.5px;font-weight:800;text-align:center}' +
     '.uc-svg{margin:9px 0;background:#fff;border:1px solid var(--line);border-radius:12px;padding:6px;overflow:hidden}' +

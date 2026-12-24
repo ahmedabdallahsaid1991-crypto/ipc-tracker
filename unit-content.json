@@ -3505,6 +3505,42 @@
     "ch": 2
    },
    {
+    "h": "تفسير المانتوكس — العتبات",
+    "intro": "القراءة بالمليمتر للجزء المتصلب البارز (مش الاحمرار)، والعتبة بتتغير حسب خطورة الشخص: كل ما خطورته أعلى، كل ما العتبة أقل.",
+    "table": {
+     "head": [
+      "العتبة",
+      "مين",
+      "أمثلة"
+     ],
+     "rows": [
+      [
+       "5 مم أو أكتر",
+       "المناعة ضعيفة أو تعرض قريب",
+       "HIV · مخالط قريب لحالة سل معدية · زرع أعضاء · مثبطات مناعة · أشعة فيها أثر سل قديم"
+      ],
+      [
+       "10 مم أو أكتر",
+       "خطورة عالية أو تجمعات",
+       "مولود في بلد انتشار السل فيه عالي · نزلاء وموظفين في السجون ودور الإيواء ومستشفيات الصدر · سكر أو فشل كلوي أو سيليكوز · أطفال أقل من 5 سنين"
+      ],
+      [
+       "15 مم أو أكتر",
+       "باقي الناس (خطورة أقل)",
+       "أي حد مش داخل في المجموعتين اللي فوق"
+      ]
+     ]
+    },
+    "items": [
+     "الطريقة: حقن في الجلد، ونستنى 48–72 ساعة، وبعدها الجزء المتصلب البارز بيتحس ويتقاس بمسطرة.",
+     {
+      "t": "العتبات دي مش موجودة في الدليل القومي — الدليل بيذكر اختبار التيوبركيولين ويحيل في مراجعه لـ ATS/CDC، والعتبات بالمليمتر من ATS/CDC.",
+      "n": "المصدر: CDC — Tuberculin Skin Test (Clinical Testing Guidance)؛ والدليل القومي (ج٢) بيحيل لـ ATS/CDC 2000 في قائمة المراجع."
+     }
+    ],
+    "ch": 2
+   },
+   {
     "h": "صبغة الزيل نيلسن (Ziehl-Neelsen) — ليه اسمه أسيد فاست؟",
     "intro": "السل مش جرام موجب ولا جرام سالب — الميكروب مش بيتصبغ بالجرام أصلًا، والسبب الميكوليك أسيد في جدار الخلية. والاختبار اللي بيكشفه اسمه الزيل نيلسن، وفكرته كلها إن الميكروب بيحتفظ بالصبغة.",
     "svg": "<svg viewBox=\"0 0 360 240\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"0\" y=\"0\" width=\"360\" height=\"240\" fill=\"#f7fbfa\"/><text x=\"267\" y=\"26\" text-anchor=\"middle\" font-size=\"9.5\" font-weight=\"700\" fill=\"#22343c\">1) عينة على الشريحة</text><rect x=\"188\" y=\"34\" width=\"158\" height=\"92\" rx=\"8\" fill=\"#ffffff\" stroke=\"#9fc4bf\" stroke-width=\"1.2\"/><circle cx=\"222\" cy=\"75\" r=\"2.2\" fill=\"#43555f\" opacity=\"0.55\"/><circle cx=\"261\" cy=\"46\" r=\"2.2\" fill=\"#43555f\" opacity=\"0.55\"/><circle cx=\"239\" cy=\"96\" r=\"2.2\" fill=\"#43555f\" opacity=\"0.55\"/><circle cx=\"269\" cy=\"68\" r=\"2.2\" fill=\"#43555f\" opacity=\"0.55\"/><circle cx=\"272\" cy=\"75\" r=\"2.2\" fill=\"#43555f\" opacity=\"0.55\"/><circle cx=\"200\" cy=\"76\" r=\"2.2\" fill=\"#43555f\" opacity=\"0.55\"/><circle cx=\"193\" cy=\"96\" r=\"2.2\" fill=\"#43555f\" opacity=\"0.55\"/><circle cx=\"299\" cy=\"68\" r=\"2.2\" fill=\"#43555f\" opacity=\"0.55\"/><circle cx=\"225\" cy=\"73\" r=\"2.2\" fill=\"#43555f\" opacity=\"0.55\"/><circle cx=\"221\" cy=\"50\" r=\"2.2\" fill=\"#43555f\" opacity=\"0.55\"/><circle cx=\"283\" cy=\"68\" r=\"2.2\" fill=\"#43555f\" opacity=\"0.55\"/><circle cx=\"261\" cy=\"91\" r=\"2.2\" fill=\"#43555f\" opacity=\"0.55\"/><circle cx=\"262\" cy=\"68\" r=\"2.2\" fill=\"#43555f\" opacity=\"0.55\"/><circle cx=\"242\" cy=\"78\" r=\"2.2\" fill=\"#43555f\" opacity=\"0.55\"/><circle cx=\"302\" cy=\"47\" r=\"2.2\" fill=\"#43555f\" opacity=\"0.55\"/><circle cx=\"221\" cy=\"78\" r=\"2.2\" fill=\"#43555f\" opacity=\"0.55\"/><circle cx=\"211\" cy=\"93\" r=\"2.2\" fill=\"#43555f\" opacity=\"0.55\"/><circle cx=\"310\" cy=\"71\" r=\"2.2\" fill=\"#43555f\" opacity=\"0.55\"/><circle cx=\"241\" cy=\"85\" r=\"2.2\" fill=\"#43555f\" opacity=\"0.55\"/><circle cx=\"193\" cy=\"80\" r=\"2.2\" fill=\"#43555f\" opacity=\"0.55\"/><circle cx=\"291\" cy=\"42\" r=\"2.2\" fill=\"#43555f\" opacity=\"0.55\"/><circle cx=\"212\" cy=\"86\" r=\"2.2\" fill=\"#43555f\" opacity=\"0.55\"/><circle cx=\"267\" cy=\"40\" r=\"2.2\" fill=\"#43555f\" opacity=\"0.55\"/><circle cx=\"230\" cy=\"87\" r=\"2.2\" fill=\"#43555f\" opacity=\"0.55\"/><circle cx=\"195\" cy=\"90\" r=\"2.2\" fill=\"#43555f\" opacity=\"0.55\"/><circle cx=\"302\" cy=\"55\" r=\"2.2\" fill=\"#43555f\" opacity=\"0.55\"/><text x=\"87\" y=\"26\" text-anchor=\"middle\" font-size=\"9.5\" font-weight=\"700\" fill=\"#22343c\">2) كاربول فوكسين: كله بينك</text><rect x=\"8\" y=\"34\" width=\"158\" height=\"92\" rx=\"8\" fill=\"#f6c3d6\" stroke=\"#9fc4bf\" stroke-width=\"1.2\"/><circle cx=\"42\" cy=\"75\" r=\"2.2\" fill=\"#8e2a52\" opacity=\"0.55\"/><circle cx=\"81\" cy=\"46\" r=\"2.2\" fill=\"#8e2a52\" opacity=\"0.55\"/><circle cx=\"59\" cy=\"96\" r=\"2.2\" fill=\"#8e2a52\" opacity=\"0.55\"/><circle cx=\"89\" cy=\"68\" r=\"2.2\" fill=\"#8e2a52\" opacity=\"0.55\"/><circle cx=\"92\" cy=\"75\" r=\"2.2\" fill=\"#8e2a52\" opacity=\"0.55\"/><circle cx=\"20\" cy=\"76\" r=\"2.2\" fill=\"#8e2a52\" opacity=\"0.55\"/><circle cx=\"13\" cy=\"96\" r=\"2.2\" fill=\"#8e2a52\" opacity=\"0.55\"/><circle cx=\"119\" cy=\"68\" r=\"2.2\" fill=\"#8e2a52\" opacity=\"0.55\"/><circle cx=\"45\" cy=\"73\" r=\"2.2\" fill=\"#8e2a52\" opacity=\"0.55\"/><circle cx=\"41\" cy=\"50\" r=\"2.2\" fill=\"#8e2a52\" opacity=\"0.55\"/><circle cx=\"103\" cy=\"68\" r=\"2.2\" fill=\"#8e2a52\" opacity=\"0.55\"/><circle cx=\"81\" cy=\"91\" r=\"2.2\" fill=\"#8e2a52\" opacity=\"0.55\"/><circle cx=\"82\" cy=\"68\" r=\"2.2\" fill=\"#8e2a52\" opacity=\"0.55\"/><circle cx=\"62\" cy=\"78\" r=\"2.2\" fill=\"#8e2a52\" opacity=\"0.55\"/><circle cx=\"122\" cy=\"47\" r=\"2.2\" fill=\"#8e2a52\" opacity=\"0.55\"/><circle cx=\"41\" cy=\"78\" r=\"2.2\" fill=\"#8e2a52\" opacity=\"0.55\"/><circle cx=\"31\" cy=\"93\" r=\"2.2\" fill=\"#8e2a52\" opacity=\"0.55\"/><circle cx=\"130\" cy=\"71\" r=\"2.2\" fill=\"#8e2a52\" opacity=\"0.55\"/><circle cx=\"61\" cy=\"85\" r=\"2.2\" fill=\"#8e2a52\" opacity=\"0.55\"/><circle cx=\"13\" cy=\"80\" r=\"2.2\" fill=\"#8e2a52\" opacity=\"0.55\"/><circle cx=\"111\" cy=\"42\" r=\"2.2\" fill=\"#8e2a52\" opacity=\"0.55\"/><circle cx=\"32\" cy=\"86\" r=\"2.2\" fill=\"#8e2a52\" opacity=\"0.55\"/><circle cx=\"87\" cy=\"40\" r=\"2.2\" fill=\"#8e2a52\" opacity=\"0.55\"/><circle cx=\"50\" cy=\"87\" r=\"2.2\" fill=\"#8e2a52\" opacity=\"0.55\"/><circle cx=\"15\" cy=\"90\" r=\"2.2\" fill=\"#8e2a52\" opacity=\"0.55\"/><circle cx=\"122\" cy=\"55\" r=\"2.2\" fill=\"#8e2a52\" opacity=\"0.55\"/><text x=\"87\" y=\"134\" text-anchor=\"middle\" font-size=\"9.5\" font-weight=\"700\" fill=\"#22343c\">3) أسيد كحول: اللون اتشال</text><rect x=\"8\" y=\"142\" width=\"158\" height=\"92\" rx=\"8\" fill=\"#ffffff\" stroke=\"#9fc4bf\" stroke-width=\"1.2\"/><circle cx=\"42\" cy=\"183\" r=\"2.2\" fill=\"#c9d6da\" opacity=\"0.55\"/><circle cx=\"81\" cy=\"154\" r=\"2.2\" fill=\"#c9d6da\" opacity=\"0.55\"/><circle cx=\"59\" cy=\"204\" r=\"2.2\" fill=\"#c9d6da\" opacity=\"0.55\"/><circle cx=\"89\" cy=\"176\" r=\"2.2\" fill=\"#c9d6da\" opacity=\"0.55\"/><circle cx=\"92\" cy=\"183\" r=\"2.2\" fill=\"#c9d6da\" opacity=\"0.55\"/><circle cx=\"20\" cy=\"184\" r=\"2.2\" fill=\"#c9d6da\" opacity=\"0.55\"/><circle cx=\"13\" cy=\"204\" r=\"2.2\" fill=\"#c9d6da\" opacity=\"0.55\"/><circle cx=\"119\" cy=\"176\" r=\"2.2\" fill=\"#c9d6da\" opacity=\"0.55\"/><circle cx=\"45\" cy=\"181\" r=\"2.2\" fill=\"#c9d6da\" opacity=\"0.55\"/><circle cx=\"41\" cy=\"158\" r=\"2.2\" fill=\"#c9d6da\" opacity=\"0.55\"/><g transform=\"translate(57,159) rotate(12)\"><rect x=\"-7\" y=\"-1.6\" width=\"14\" height=\"3.2\" rx=\"1.6\" fill=\"#d6336c\"/></g><g transform=\"translate(99,153) rotate(-25)\"><rect x=\"-7\" y=\"-1.6\" width=\"14\" height=\"3.2\" rx=\"1.6\" fill=\"#d6336c\"/></g><g transform=\"translate(121,184) rotate(-25)\"><rect x=\"-7\" y=\"-1.6\" width=\"14\" height=\"3.2\" rx=\"1.6\" fill=\"#d6336c\"/></g><text x=\"267\" y=\"134\" text-anchor=\"middle\" font-size=\"9.5\" font-weight=\"700\" fill=\"#22343c\">4) تحت الميكروسكوب</text><circle cx=\"267\" cy=\"188\" r=\"40\" fill=\"#ffffff\" stroke=\"#0f766e\" stroke-width=\"2.5\"/><g transform=\"translate(249,176) rotate(-20)\"><rect x=\"-6\" y=\"-1.5\" width=\"12\" height=\"3\" rx=\"1.5\" fill=\"#d6336c\"/></g><g transform=\"translate(263,172) rotate(10)\"><rect x=\"-6\" y=\"-1.5\" width=\"12\" height=\"3\" rx=\"1.5\" fill=\"#d6336c\"/></g><g transform=\"translate(277,182) rotate(-8)\"><rect x=\"-6\" y=\"-1.5\" width=\"12\" height=\"3\" rx=\"1.5\" fill=\"#d6336c\"/></g><g transform=\"translate(257,194) rotate(15)\"><rect x=\"-6\" y=\"-1.5\" width=\"12\" height=\"3\" rx=\"1.5\" fill=\"#d6336c\"/></g><g transform=\"translate(273,198) rotate(-15)\"><rect x=\"-6\" y=\"-1.5\" width=\"12\" height=\"3\" rx=\"1.5\" fill=\"#d6336c\"/></g><text x=\"267\" y=\"222\" text-anchor=\"middle\" font-size=\"8\" fill=\"#6b7b84\">الخلفية فاضية</text><path d=\"M182 80 L172 80 M176 76 L172 80 L176 84\" stroke=\"#0f766e\" stroke-width=\"1.6\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M87 132 L87 138 M83 134 L87 138 L91 134\" stroke=\"#0f766e\" stroke-width=\"1.6\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M172 188 L182 188 M178 184 L182 188 L178 192\" stroke=\"#0f766e\" stroke-width=\"1.6\" fill=\"none\" stroke-linecap=\"round\"/></svg>",
@@ -3563,6 +3599,15 @@
      "وعشان كده الحالة بتتوه: الأعراض الخفيفة التدريجية هي اللي بتخليها تتأخر في التشخيص."
     ],
     "ch": 2
+   },
+   {
+    "h": "قبل أي نظام علاج — الريفامبيسين هو السؤال الأول",
+    "intro": "الريفامبيسين أكتر دواء بيأثر على السل، فالسؤال اللي بيحدد النظام كله: المريض حساس للريفامبيسين ولا مقاوم؟",
+    "items": [
+     "حساس للريفامبيسين: ينفع نظام فيه ريفامبيسين (النظام القياسي).",
+     "مقاوم للريفامبيسين: النظام بيتغير من الأول، وبيتبني على نتيجة الحساسية من المزرعة."
+    ],
+    "ch": 3
    },
    {
     "h": "العبء العالمي — 8 بلاد عليهم تلت حالات العالم",
@@ -3708,7 +3753,8 @@
       "الزيل نيلسن: عصيات بينك على خلفية فاضية",
       "تلات عينات في تلات أيام — أي واحدة إيجابية يكفي",
       "IGRA: دم، ومش بيتأثر بالـBCG",
-      "المزرعة: 6–8 أسابيع وتحدد الحساسية"
+      "المزرعة: 6–8 أسابيع وتحدد الحساسية",
+      "المانتوكس: عتبات 5 و10 و15 مم"
      ]
     },
     {
