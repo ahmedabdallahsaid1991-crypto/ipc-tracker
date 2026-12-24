@@ -834,7 +834,7 @@ window.IPCTraining = (function () {
     var BC = { fill: '#eef6f5', stroke: '#0f766e', ink: '#0f3f3a' };
     var KC = { fill: '#ffffff', stroke: '#9fc4bf', ink: '#22343c' };
     var ltr = mode === 'ltr';
-    var W = mode === 'v' ? 360 : 374;
+    var W = mode === 'v' ? 360 : 380;
     var nodes = '', lines = '', H = 300;
     function MX(x) { return ltr ? (W - x) : x; }
     function box(xR, cy, w, label, cls, ref, maxc) {
@@ -875,7 +875,7 @@ window.IPCTraining = (function () {
       var rootR = W - 6, rootW = 68;
       var rt2 = box(rootR, cy0, rootW, m.root || '', R, 'root', 10);
       var spineX = rt2.xL - 14;
-      var bR = spineX - 14, bW = 104;
+      var bR = spineX - 14, bW = 100;
       seg(rt2.xL, cy0, spineX, cy0);
       var ys = [];
       B.forEach(function (b, bi) { ys.push(cy0 + (bi - (n - 1) / 2) * step2); });
@@ -884,7 +884,7 @@ window.IPCTraining = (function () {
         var bn = box(bR, ys[bi], bW, b.t, BC, 'b' + bi, 18);
         seg(spineX, ys[bi], bn.xR, ys[bi]);
         if (openBi === bi) {
-          var ks = b.k || [], kR = bn.xL - 18, kW = 148, kstep2 = 46;
+          var ks = b.k || [], kR = bn.xL - 16, kW = 142, kstep2 = 46;
           var ky0 = ys[bi] - ((ks.length - 1) * kstep2) / 2;
           ky0 = Math.max(14, Math.min(H - 14 - (ks.length - 1) * kstep2, ky0));
           var ksp = bn.xL - 8;
