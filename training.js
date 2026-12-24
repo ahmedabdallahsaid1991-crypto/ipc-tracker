@@ -554,7 +554,7 @@ window.IPCTraining = (function () {
       else status = 'فاضية';
       html += '<button class="tr-row" type="button" data-tr-unit="' + u.id + '">' +
         '<span class="tr-num">' + unitLabel(u) + '</span>' +
-        '<span class="tr-t">' + esc(u.t) + '<small>' + pageTxt(u) + (qn ? ' · ' + qn + ' سؤال' : '') + (qp ? ' · ' + qp + ' مقترح' : '') + '</small>' + (u.d ? '<small style="color:#6b7b84">' + esc(u.d) + '</small>' : '') + '</span>' +
+        '<span class="tr-t">' + esc(u.t) + '<small>' + pageTxt(u) + (qn ? ' · ' + qn + ' سؤال' : '') + (qp ? ' · ' + qp + ' مقترح' : '') + '</small>' + (u.d && u.p ? '<small style="color:#6b7b84">' + esc(u.d) + '</small>' : '') + '</span>' +
         '<span class="tr-s ' + cls + '">' + esc(status) + '</span></button>';
     });
     html += '</div>';
