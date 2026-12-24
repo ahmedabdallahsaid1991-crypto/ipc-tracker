@@ -793,12 +793,12 @@ window.IPCTraining = (function () {
   /* ===== خريطة المحاضرة (مايند مابنج) =====
      خريطة تفاعلية: عقدة في النص، فروع حواليها، والدخول على أي فرع يفتح بنوده.
      كل النصوص جاية من محتوى الوحدة نفسه. سحب للتحريك وزرارين للتكبير. */
-  var MM_CSS = '.mm-ov{position:fixed;inset:0;z-index:99998;background:rgba(8,16,20,.95);display:flex;flex-direction:column}' +
+  var MM_CSS = '.mm-ov{position:fixed;inset:0;z-index:99998;background:#0b1418;display:flex;flex-direction:column}' +
     '.mm-top{display:flex;align-items:center;gap:8px;padding:10px 12px;color:#e8eef1}' +
-    '.mm-top b{flex:1;font-size:13.5px}' +
+    '.mm-top b{flex:1;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
     '.mm-x{width:40px;height:40px;border:0;border-radius:50%;background:rgba(255,255,255,.18);color:#fff;font-size:18px;line-height:1;cursor:pointer}' +
     '.mm-z{width:40px;height:40px;border:0;border-radius:10px;background:rgba(255,255,255,.14);color:#fff;font-size:17px;font-weight:800;cursor:pointer}' +
-    '.mm-body{flex:1;position:relative;overflow:hidden}' +
+    '.mm-body{flex:1;position:relative;overflow:hidden;padding:4px 0 8px}' +
     '.mm-body svg{width:100%;height:100%;display:block;touch-action:none}' +
     '.mm-foot{padding:8px 12px 12px;color:#9fb3bd;font-size:11.5px;text-align:center;line-height:1.7}' +
     '.mm-card{margin:0 0 10px}' +
@@ -857,7 +857,7 @@ window.IPCTraining = (function () {
     var old = document.getElementById('mm-ov'); if (old) old.parentNode.removeChild(old);
     var ov = document.createElement('div');
     ov.id = 'mm-ov'; ov.className = 'mm-ov';
-    ov.innerHTML = '<div class="mm-top"><b>خريطة المحاضرة — ' + esc(uc.title || '') + '</b>' +
+    ov.innerHTML = '<div class="mm-top"><b>خريطة المحاضرة</b>' +
       '<button type="button" class="mm-z" data-mm-zoom="out">−</button>' +
       '<button type="button" class="mm-z" data-mm-zoom="in">+</button>' +
       '<button type="button" class="mm-x" data-mm-close="1" aria-label="إغلاق">✕</button></div>' +
