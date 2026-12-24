@@ -1,6 +1,6 @@
 {
  "version": "2.0",
- "updated": "2026-12-22",
+ "updated": "2026-12-24",
  "sources": [
   {
    "id": "ar-gahar",
@@ -454,6 +454,174 @@
    "label": "CDC — Sharps Safety: safe handling and disposal of sharps",
    "label_en": "CDC — Sharps Safety: safe handling and disposal of sharps",
    "url": "https://www.cdc.gov/sharps-safety/index.html"
+  },
+  {
+   "id": "ar-moh-ipc-harm-hh",
+   "lang": "ar",
+   "label": "وزارة الصحة والسكان — قطاع الطب الوقائي والصحة العامة، الإدارة المركزية للصحة العامة، الإدارة العامة لمكافحة العدوى · الأضرار الناجمة عن انتشار العدوى والاحتياطات القياسية ونظافة اليدين (40 صفحة)",
+   "label_en": "moh ipc harm hh (40 slides)",
+   "url": "./refs/moh-ipc-harm-hh.pdf"
+  },
+  {
+   "id": "ar-moh-ipc-ppe",
+   "lang": "ar",
+   "label": "وزارة الصحة والسكان — قطاع الطب الوقائي والصحة العامة، الإدارة المركزية للصحة العامة، الإدارة العامة لمكافحة العدوى · أدوات الوقاية الشخصية وتقييم المخاطر (34 صفحة)",
+   "label_en": "moh ipc ppe (34 slides)",
+   "url": "./refs/moh-ipc-ppe.pdf"
+  },
+  {
+   "id": "ar-moh-ipc-cssd-cleaning",
+   "lang": "ar",
+   "label": "وزارة الصحة والسكان — قطاع الطب الوقائي والصحة العامة، الإدارة المركزية للصحة العامة، الإدارة العامة لمكافحة العدوى · إعادة معالجة الآلات — تصميم قسم خدمات التعقيم والتنظيف (28 صفحة)",
+   "label_en": "moh ipc cssd cleaning (28 slides)",
+   "url": "./refs/moh-ipc-cssd-cleaning.pdf"
+  },
+  {
+   "id": "ar-moh-ipc-disinfection",
+   "lang": "ar",
+   "label": "وزارة الصحة والسكان — قطاع الطب الوقائي والصحة العامة، الإدارة المركزية للصحة العامة، الإدارة العامة لمكافحة العدوى · إعادة معالجة الآلات — التطهير ومستوياته (19 صفحة)",
+   "label_en": "moh ipc disinfection (19 slides)",
+   "url": "./refs/moh-ipc-disinfection.pdf"
+  },
+  {
+   "id": "ar-moh-ipc-sterilization",
+   "lang": "ar",
+   "label": "وزارة الصحة والسكان — قطاع الطب الوقائي والصحة العامة، الإدارة المركزية للصحة العامة، الإدارة العامة لمكافحة العدوى · إعادة معالجة الآلات — التعقيم (25 صفحة)",
+   "label_en": "moh ipc sterilization (25 slides)",
+   "url": "./refs/moh-ipc-sterilization.pdf"
+  },
+  {
+   "id": "ar-moh-ipc-sterilization-monitoring",
+   "lang": "ar",
+   "label": "وزارة الصحة والسكان — قطاع الطب الوقائي والصحة العامة، الإدارة المركزية للصحة العامة، الإدارة العامة لمكافحة العدوى · مراقبة فعالية التعقيم — مؤشرات عملية التعقيم (30 صفحة)",
+   "label_en": "moh ipc sterilization monitoring (30 slides)",
+   "url": "./refs/moh-ipc-sterilization-monitoring.pdf"
+  },
+  {
+   "id": "ar-moh-ipc-textiles",
+   "lang": "ar",
+   "label": "وزارة الصحة والسكان — قطاع الطب الوقائي والصحة العامة، الإدارة المركزية للصحة العامة، الإدارة العامة لمكافحة العدوى · التعامل مع المنسوجات (13 صفحة)",
+   "label_en": "moh ipc textiles (13 slides)",
+   "url": "./refs/moh-ipc-textiles.pdf"
+  },
+  {
+   "id": "ar-moh-ipc-surfaces",
+   "lang": "ar",
+   "label": "وزارة الصحة والسكان — قطاع الطب الوقائي والصحة العامة، الإدارة المركزية للصحة العامة، الإدارة العامة لمكافحة العدوى · إعادة معالجة الأسطح ونظافة البيئة (32 صفحة)",
+   "label_en": "moh ipc surfaces (32 slides)",
+   "url": "./refs/moh-ipc-surfaces.pdf"
+  },
+  {
+   "id": "ar-moh-ipc-hemodialysis",
+   "lang": "ar",
+   "label": "وزارة الصحة والسكان — قطاع الطب الوقائي والصحة العامة، الإدارة المركزية للصحة العامة، الإدارة العامة لمكافحة العدوى · مكافحة العدوى في قسم الغسيل الكلوي (55 صفحة)",
+   "label_en": "moh ipc hemodialysis (55 slides)",
+   "url": "./refs/moh-ipc-hemodialysis.pdf"
+  },
+  {
+   "id": "ar-moh-ipc-endoscopy",
+   "lang": "ar",
+   "label": "وزارة الصحة والسكان — قطاع الطب الوقائي والصحة العامة، الإدارة المركزية للصحة العامة، الإدارة العامة لمكافحة العدوى · مكافحة العدوى داخل وحدات المناظير المرنة (40 صفحة)",
+   "label_en": "moh ipc endoscopy (40 slides)",
+   "url": "./refs/moh-ipc-endoscopy.pdf"
+  },
+  {
+   "id": "ar-moh-ipc-dental",
+   "lang": "ar",
+   "label": "وزارة الصحة والسكان — قطاع الطب الوقائي والصحة العامة، الإدارة المركزية للصحة العامة، الإدارة العامة لمكافحة العدوى · مكافحة العدوى في قسم الأسنان (29 صفحة)",
+   "label_en": "moh ipc dental (29 slides)",
+   "url": "./refs/moh-ipc-dental.pdf"
+  },
+  {
+   "id": "ar-moh-ipc-operating-rooms",
+   "lang": "ar",
+   "label": "وزارة الصحة والسكان — قطاع الطب الوقائي والصحة العامة، الإدارة المركزية للصحة العامة، الإدارة العامة لمكافحة العدوى · مكافحة العدوى داخل غرف العمليات (38 صفحة)",
+   "label_en": "moh ipc operating rooms (38 slides)",
+   "url": "./refs/moh-ipc-operating-rooms.pdf"
+  },
+  {
+   "id": "ar-moh-ipc-icu",
+   "lang": "ar",
+   "label": "وزارة الصحة والسكان — قطاع الطب الوقائي والصحة العامة، الإدارة المركزية للصحة العامة، الإدارة العامة لمكافحة العدوى · مكافحة العدوى في قسم الرعاية المركزة (33 صفحة)",
+   "label_en": "moh ipc icu (33 slides)",
+   "url": "./refs/moh-ipc-icu.pdf"
+  },
+  {
+   "id": "ar-moh-ipc-nicu",
+   "lang": "ar",
+   "label": "وزارة الصحة والسكان — قطاع الطب الوقائي والصحة العامة، الإدارة المركزية للصحة العامة، الإدارة العامة لمكافحة العدوى · الوقاية من العدوى في وحدة الرعاية المركزة للأطفال حديثي الولادة (43 صفحة)",
+   "label_en": "moh ipc nicu (43 slides)",
+   "url": "./refs/moh-ipc-nicu.pdf"
+  },
+  {
+   "id": "ar-moh-ipc-isolation",
+   "lang": "ar",
+   "label": "وزارة الصحة والسكان — قطاع الطب الوقائي والصحة العامة، الإدارة المركزية للصحة العامة، الإدارة العامة لمكافحة العدوى · احتياطات العزل (21 صفحة)",
+   "label_en": "moh ipc isolation (21 slides)",
+   "url": "./refs/moh-ipc-isolation.pdf"
+  },
+  {
+   "id": "ar-moh-ipc-laboratory",
+   "lang": "ar",
+   "label": "وزارة الصحة والسكان — قطاع الطب الوقائي والصحة العامة، الإدارة المركزية للصحة العامة، الإدارة العامة لمكافحة العدوى · مكافحة العدوى في المعمل (26 صفحة)",
+   "label_en": "moh ipc laboratory (26 slides)",
+   "url": "./refs/moh-ipc-laboratory.pdf"
+  },
+  {
+   "id": "ar-moh-ipc-safe-injection",
+   "lang": "ar",
+   "label": "وزارة الصحة والسكان — قطاع الطب الوقائي والصحة العامة، الإدارة المركزية للصحة العامة، الإدارة العامة لمكافحة العدوى · الحقن الآمن (25 صفحة)",
+   "label_en": "moh ipc safe injection (25 slides)",
+   "url": "./refs/moh-ipc-safe-injection.pdf"
+  },
+  {
+   "id": "ar-moh-ipc-respiratory",
+   "lang": "ar",
+   "label": "وزارة الصحة والسكان — قطاع الطب الوقائي والصحة العامة، الإدارة المركزية للصحة العامة، الإدارة العامة لمكافحة العدوى · الاحتياطات الصحية التنفسية وآداب السعال (10 صفحة)",
+   "label_en": "moh ipc respiratory (10 slides)",
+   "url": "./refs/moh-ipc-respiratory.pdf"
+  },
+  {
+   "id": "ar-moh-ipc-work-practices",
+   "lang": "ar",
+   "label": "وزارة الصحة والسكان — قطاع الطب الوقائي والصحة العامة، الإدارة المركزية للصحة العامة، الإدارة العامة لمكافحة العدوى · تطبيقات أساليب العمل على الإجراءات الإكلينيكية والجراحة (15 صفحة)",
+   "label_en": "moh ipc work practices (15 slides)",
+   "url": "./refs/moh-ipc-work-practices.pdf"
+  },
+  {
+   "id": "ar-moh-ipc-waste",
+   "lang": "ar",
+   "label": "وزارة الصحة والسكان — قطاع الطب الوقائي والصحة العامة، الإدارة المركزية للصحة العامة، الإدارة العامة لمكافحة العدوى · إدارة المخلفات الناتجة عن المنشآت الصحية (32 صفحة)",
+   "label_en": "moh ipc waste (32 slides)",
+   "url": "./refs/moh-ipc-waste.pdf"
+  },
+  {
+   "id": "ar-moh-ipc-hh-compliance",
+   "lang": "ar",
+   "label": "وزارة الصحة والسكان — قطاع الطب الوقائي والصحة العامة، الإدارة المركزية للصحة العامة، الإدارة العامة لمكافحة العدوى · Case study — قياس معدلات الالتزام بغسل الأيدي (20 صفحة)",
+   "label_en": "moh ipc hh compliance (20 slides)",
+   "url": "./refs/moh-ipc-hh-compliance.pdf"
+  },
+  {
+   "id": "ar-who-hh-training-films",
+   "lang": "en",
+   "label": "منظمة الصحة العالمية — Save Lives: Clean Your Hands · منظمة الصحة العالمية — شرائح مرافقة لأفلام تدريب نظافة اليدين (Save Lives: Clean Your Hands) (18 صفحة)",
+   "label_en": "who hh training films (18 slides)",
+   "url": "./refs/who-hh-training-films.pdf"
+  },
+  {
+   "id": "ar-mc-day3",
+   "lang": "ar",
+   "label": "وزارة الصحة والسكان — قطاع الطب الوقائي والصحة العامة، الإدارة المركزية للصحة العامة، الإدارة العامة لمكافحة العدوى · IPC Masterclass 2026-2027 — اليوم التدريبي الثالث (٨٨ صفحة)",
+   "label_en": "MOH IPC Masterclass 2026-2027 — Training Day 3 (88 slides)",
+   "url": "./refs/ipc-masterclass-2026-27-day3.pdf"
+  },
+  {
+   "id": "ar-mc-day4",
+   "lang": "ar",
+   "label": "وزارة الصحة والسكان — قطاع الطب الوقائي والصحة العامة، الإدارة المركزية للصحة العامة، الإدارة العامة لمكافحة العدوى · IPC Masterclass 2026-2027 — اليوم التدريبي الرابع (٥٩ صفحة)",
+   "label_en": "MOH IPC Masterclass 2026-2027 — Training Day 4 (59 slides)",
+   "url": "./refs/ipc-masterclass-2026-27-day4.pdf"
   }
  ]
 }
