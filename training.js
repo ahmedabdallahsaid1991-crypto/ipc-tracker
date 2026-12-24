@@ -639,13 +639,15 @@ window.IPCTraining = (function () {
   }
 
   /* محتوى المحاضرات المنقول من الدليل القومي (ملف ثابت في التطبيق) — بيظهر لو المشرف محطّش محتوى */
-  var UCDEF = null;
+  var UCDEF = null, UCP = null, UCTRY = 0;
   function loadUnitContent() {
-    if (UCDEF) return Promise.resolve();
-    return fetch('./unit-content.json?t=' + Date.now(), { cache: 'no-store' })
+    if (UCDEF) return Promise.resolve(UCDEF);
+    if (UCP) return UCP;
+    UCP = fetch('./unit-content.json?t=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
-      .then(function (j) { UCDEF = (j && typeof j === 'object') ? j : {}; })
-      .catch(function () { UCDEF = {}; });
+      .then(function (j) { UCDEF = (j && typeof j === 'object') ? j : {}; UCP = null; return UCDEF; })
+      .catch(function () { UCP = null; return null; });
+    return UCP;
   }
   /* أرقام ومجالات زي 1000–5000 أو 10–12 بتتقلب في نص عربي RTL — بتتحط في bdi ltr */
   function isoNums(s) {
@@ -1015,6 +1017,10 @@ window.IPCTraining = (function () {
   function unitView() {
     var u = unitOf(state.unitId), t = cur();
     if (!u) return unitsView();
+    if (!UCDEF && UCTRY < 4) {
+      UCTRY++;
+      loadUnitContent().then(function () { if (UCDEF && state.view === 'unit') render(); });
+    }
     var c = contentOf(u.id), items = itemsForUnit(u.id), p = unitProgress(t, u.id);
     var html = '<button class="back" type="button" data-tr-nav="units" style="padding:6px 0">→ كل المحاضرات</button>';
     html += '<div class="card tr-head"><b>' + unitLabel(u) + ' · ' + esc(u.t) + '</b>' + (u.d ? '<div style="font-size:11.5px;color:#4a5b64;margin:2px 0 4px">' + esc(u.d) + '</div>' : '') + '<small>' + (u.p ? ('صفحة ' + u.p + ' من البرنامج') : 'محاضرة إضافية — مش في البرنامج الورقي') + (t ? ' · ' + esc(t.name) : '') + '</small></div>';
