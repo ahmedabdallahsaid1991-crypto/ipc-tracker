@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-24T21:44:00Z",
+ "updated": "2026-12-24T21:46:00Z",
  "release": "decks",
  "items": {
   "u00": {
@@ -22,9 +22,9 @@
    "n": 2,
    "t": "برنامج مكافحة العدوى والهيكل التنظيمي",
    "file": "lecture-02-u30.pptx",
-   "size": 10688791,
-   "slides": 28,
-   "sha": "04b06e2eee41e3becf746d8f390fb679dbb6ebef67423677437e0f7a027c9282",
+   "size": 10690979,
+   "slides": 29,
+   "sha": "3c95d61c183391f08351cb5216dd6a85adc622c3fc2f5ca78b421145b796226a",
    "thumb": "./decks/thumbs/u30.webp",
    "url": "https://github.com/ahmedabdallahsaid1991-crypto/ipc-tracker/releases/download/decks/lecture-02-u30.pptx",
    "added": "2026-12-23"
