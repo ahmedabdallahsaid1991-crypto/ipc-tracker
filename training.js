@@ -789,6 +789,137 @@ window.IPCTraining = (function () {
   }
   window.IPCPlayer = { open: openVideo, close: closeVideo };
 
+
+  /* ===== خريطة المحاضرة (مايند مابنج) =====
+     خريطة تفاعلية: عقدة في النص، فروع حواليها، والدخول على أي فرع يفتح بنوده.
+     كل النصوص جاية من محتوى الوحدة نفسه. سحب للتحريك وزرارين للتكبير. */
+  var MM_CSS = '.mm-ov{position:fixed;inset:0;z-index:99998;background:rgba(8,16,20,.95);display:flex;flex-direction:column}' +
+    '.mm-top{display:flex;align-items:center;gap:8px;padding:10px 12px;color:#e8eef1}' +
+    '.mm-top b{flex:1;font-size:13.5px}' +
+    '.mm-x{width:40px;height:40px;border:0;border-radius:50%;background:rgba(255,255,255,.18);color:#fff;font-size:18px;line-height:1;cursor:pointer}' +
+    '.mm-z{width:40px;height:40px;border:0;border-radius:10px;background:rgba(255,255,255,.14);color:#fff;font-size:17px;font-weight:800;cursor:pointer}' +
+    '.mm-body{flex:1;position:relative;overflow:hidden}' +
+    '.mm-body svg{width:100%;height:100%;display:block;touch-action:none}' +
+    '.mm-foot{padding:8px 12px 12px;color:#9fb3bd;font-size:11.5px;text-align:center;line-height:1.7}' +
+    '.mm-card{margin:0 0 10px}' +
+    '.mm-btn{width:100%;min-height:48px;border:1px solid var(--line);background:#0f6b5f;color:#fff;border-radius:12px;font-size:13px;font-weight:800;font-family:inherit;cursor:pointer}' +
+    '.mm-card .mm-sub{font-size:11px;color:#6b7b84;margin-top:6px;text-align:center}';
+  function mmCSS() {
+    if (document.getElementById('mm-css')) return;
+    var st = document.createElement('style'); st.id = 'mm-css'; st.textContent = MM_CSS; document.head.appendChild(st);
+  }
+  function mmWrap(txt, max) {
+    var w = String(txt || '').split(/\s+/), lines = [], cur = '';
+    for (var i = 0; i < w.length; i++) {
+      var t = cur ? (cur + ' ' + w[i]) : w[i];
+      if (t.length > (max || 16) && cur) { lines.push(cur); cur = w[i]; } else { cur = t; }
+    }
+    if (cur) lines.push(cur);
+    return lines.slice(0, 4);
+  }
+  function mmNode(cx, cy, w, h, label, cls, ref, maxc) {
+    var lines = mmWrap(label, maxc || 15);
+    var lh = 13, top = cy - ((lines.length - 1) * lh) / 2 + 4;
+    var t = lines.map(function (l, i) { return '<tspan x="' + cx + '" y="' + (top + i * lh) + '">' + esc(l) + '</tspan>'; }).join('');
+    return '<g class="mm-n" data-mm-node="' + ref + '" style="cursor:pointer">' +
+      '<rect x="' + (cx - w / 2) + '" y="' + (cy - h / 2) + '" width="' + w + '" height="' + h + '" rx="10" fill="' + cls.fill + '" stroke="' + cls.stroke + '" stroke-width="1.3"/>' +
+      '<text text-anchor="middle" font-size="10.5" font-weight="700" fill="' + cls.ink + '">' + t + '</text></g>';
+  }
+  function mmDraw(uc, bi) {
+    var m = uc.map, W = 360, H = 430;
+    var branches = m.branches || [];
+    var nodes = '', lines = '', center = '';
+    if (bi == null) {
+      var n = branches.length, rx = 128, ry = 168, cx0 = W / 2, cy0 = H / 2;
+      center = mmNode(cx0, cy0, 96, 40, m.root || '', { fill: '#0f6b5f', stroke: '#0f6b5f', ink: '#fff' }, 'root', 12);
+      branches.forEach(function (b, i) {
+        var a = (-90 + (360 / n) * i) * Math.PI / 180;
+        var x = cx0 + Math.cos(a) * rx, y = cy0 + Math.sin(a) * ry;
+        lines += '<line x1="' + cx0 + '" y1="' + cy0 + '" x2="' + x + '" y2="' + y + '" stroke="#4d6b72" stroke-width="1.2"/>';
+        nodes += mmNode(x, y, 104, 44, b.t, { fill: '#eef6f5', stroke: '#0f766e', ink: '#0f3f3a' }, 'b' + i, 14);
+      });
+    } else {
+      var b = branches[bi], ks = b.k || [], cx1 = W / 2, cy1 = H / 2;
+      var rx2 = 120, ry2 = 150;
+      center = mmNode(cx1, cy1, 110, 44, b.t, { fill: '#0f6b5f', stroke: '#0f6b5f', ink: '#fff' }, 'back', 14);
+      ks.forEach(function (k, i) {
+        var a = (-90 + (360 / Math.max(ks.length, 3)) * i) * Math.PI / 180;
+        var x = cx1 + Math.cos(a) * rx2, y = cy1 + Math.sin(a) * ry2;
+        lines += '<line x1="' + cx1 + '" y1="' + cy1 + '" x2="' + x + '" y2="' + y + '" stroke="#4d6b72" stroke-width="1.1"/>';
+        nodes += mmNode(x, y, 132, 62, k, { fill: '#fff', stroke: '#9fc4bf', ink: '#22343c' }, 'k' + i, 20);
+      });
+    }
+    return '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMid meet">' +
+      '<g id="mm-g" transform="translate(0,0) scale(1)">' + lines + center + nodes + '</g></svg>';
+  }
+  function openMap(uc) {
+    mmCSS();
+    var old = document.getElementById('mm-ov'); if (old) old.parentNode.removeChild(old);
+    var ov = document.createElement('div');
+    ov.id = 'mm-ov'; ov.className = 'mm-ov';
+    ov.innerHTML = '<div class="mm-top"><b>خريطة المحاضرة — ' + esc(uc.title || '') + '</b>' +
+      '<button type="button" class="mm-z" data-mm-zoom="out">−</button>' +
+      '<button type="button" class="mm-z" data-mm-zoom="in">+</button>' +
+      '<button type="button" class="mm-x" data-mm-close="1" aria-label="إغلاق">✕</button></div>' +
+      '<div class="mm-body" id="mm-body">' + mmDraw(uc, null) + '</div>' +
+      '<div class="mm-foot">دوس على أي فرع تشوف بنوده · اسحب بإصبعك تحرّك الخريطة · + و − للتكبير</div>';
+    document.body.appendChild(ov);
+    document.body.style.overflow = 'hidden';
+    var cur = null, sc = 1, tx = 0, ty = 0, drag = null;
+    function apply() {
+      var g = ov.querySelector('#mm-g');
+      if (g) g.setAttribute('transform', 'translate(' + tx + ',' + ty + ') scale(' + sc + ')');
+    }
+    function redraw(bi) {
+      cur = bi;
+      ov.querySelector('#mm-body').innerHTML = mmDraw(uc, bi);
+      apply();
+      bindSvg();
+    }
+    function bindSvg() {
+      var svg = ov.querySelector('#mm-body svg');
+      if (!svg) return;
+      svg.addEventListener('pointerdown', function (e) {
+        drag = { x: e.clientX - tx, y: e.clientY - ty, moved: false };
+      });
+      svg.addEventListener('pointermove', function (e) {
+        if (!drag) return;
+        tx = e.clientX - drag.x; ty = e.clientY - drag.y; drag.moved = true; apply();
+      });
+      svg.addEventListener('pointerup', function () { setTimeout(function () { drag = null; }, 30); });
+      svg.addEventListener('pointercancel', function () { drag = null; });
+      Array.prototype.forEach.call(svg.querySelectorAll('[data-mm-node]'), function (g) {
+        g.addEventListener('click', function () {
+          if (drag && drag.moved) return;
+          var ref = g.getAttribute('data-mm-node');
+          if (ref === 'root') return;
+          if (ref === 'back') { tx = 0; ty = 0; sc = 1; redraw(null); return; }
+          if (ref.charAt(0) === 'b') { tx = 0; ty = 0; sc = 1; redraw(Number(ref.slice(1))); }
+        });
+      });
+    }
+    ov.addEventListener('click', function (e) {
+      var z = e.target.closest('[data-mm-zoom]');
+      if (z) { sc = z.getAttribute('data-mm-zoom') === 'in' ? Math.min(2.2, sc + 0.25) : Math.max(0.6, sc - 0.25); apply(); return; }
+      if (e.target.closest('[data-mm-close]') || e.target === ov) { closeMap(); }
+    });
+    document.addEventListener('keydown', mmEsc);
+    bindSvg();
+    function closeMap() {
+      var o = document.getElementById('mm-ov'); if (o) o.parentNode.removeChild(o);
+      document.body.style.overflow = '';
+      document.removeEventListener('keydown', mmEsc);
+    }
+    window.__mmClose = closeMap;
+  }
+  function mmEsc(e) { if (e.key === 'Escape' && window.__mmClose) window.__mmClose(); }
+  function mapCard(u, uc) {
+    if (!uc || !uc.map) return '';
+    return '<div class="card tr-block mm-card"><div class="tr-bh">خريطة المحاضرة</div>' +
+      '<button type="button" class="mm-btn" data-mm-open="' + esc(u.id) + '">افتح الخريطة</button>' +
+      '<div class="mm-sub">ملخص المحاضرة كخريطة: فروع تتفتح، وتتحرك وتتكبر على الموبايل.</div></div>';
+  }
+
   function videoCard(url) {
     var id = ytId(url);
     if (!id) return '';
@@ -825,6 +956,8 @@ window.IPCTraining = (function () {
     }
 
     var adm = isAdmin();
+    var uc0 = contentOf(u.id) ? null : (UCDEF ? UCDEF[u.id] : null);
+    html += mapCard(u, uc0);
     html += '<div class="card tr-block"><div class="tr-bh">المحتوى' + (adm ? '' : ' <span style="font-weight:400;font-size:10.5px;color:#6b7b84">(قراءة بس — التعديل للمشرف)</span>') + '</div>';
     if (c && (c.updatedBy || c.updatedAt)) {
       html += '<div class="hint" style="margin-bottom:6px">آخر تعديل: ' + esc(String(c.updatedAt || '').slice(0, 10)) + (c.updatedBy ? ' — بواسطة ' + esc(c.updatedBy) : '') + (c.cloud ? ' · محفوظ على سيرفر المستشفى' : ' · على الجهاز بس') + '</div>';
@@ -1742,7 +1875,7 @@ window.IPCTraining = (function () {
     }, true);
 
     root.addEventListener('click', function (e) {
-      var el = e.target.closest('[data-tr-nav],[data-tr-unit],[data-tr-pick],[data-tr-del],[data-tr-add],[data-tr-ans],[data-tr-reveal],[data-tr-link],[data-tr-done],[data-tr-deptdone],[data-tr-setyt],[data-tr-clear],[data-tr-up],[data-tr-open],[data-key-set],[data-key-approve],[data-key-unit],[data-key-unitall],[data-tr-lang],[data-tr-match],[data-tr-bflag],[data-tr-bng],[data-tr-bans],[data-tr-bgroup],[data-tr-btoggle],[data-tr-bprint],[data-tr-bxls],[data-kng],[data-ktoggle],[data-ksec],[data-bq-mode],[data-reg-tab],[data-reg-cat],[data-reg-open],[data-tr-unmark],[data-tr-rm],[data-tr-rmall],[data-tr-rmmark],[data-tr-rmno],[data-tr-restore],[data-prep-day],[data-prep-unit]');
+      var el = e.target.closest('[data-tr-nav],[data-tr-unit],[data-tr-pick],[data-tr-del],[data-tr-add],[data-tr-ans],[data-tr-reveal],[data-tr-link],[data-tr-done],[data-tr-deptdone],[data-tr-setyt],[data-tr-clear],[data-tr-up],[data-tr-open],[data-key-set],[data-key-approve],[data-key-unit],[data-key-unitall],[data-tr-lang],[data-tr-match],[data-tr-bflag],[data-tr-bng],[data-tr-bans],[data-tr-bgroup],[data-tr-btoggle],[data-tr-bprint],[data-tr-bxls],[data-kng],[data-ktoggle],[data-ksec],[data-bq-mode],[data-reg-tab],[data-reg-cat],[data-reg-open],[data-tr-unmark],[data-tr-rm],[data-tr-rmall],[data-tr-rmmark],[data-tr-rmno],[data-tr-restore],[data-prep-day],[data-prep-unit],[data-mm-open]');
       if (!el) return;
       var t = cur();
       var f0 = bq();
@@ -1811,6 +1944,12 @@ window.IPCTraining = (function () {
         applyKeys(); save(); render(); return;
       }
       if (el.getAttribute('data-tr-nav') === 'prog') { if (window.IPCHeadTeam) IPCHeadTeam.openProg(); return; }
+      if (el.hasAttribute('data-mm-open')) {
+        var mid = el.getAttribute('data-mm-open');
+        var muc = UCDEF ? UCDEF[mid] : null;
+        if (muc && muc.map) openMap(muc); else toast('الخريطة لسه ما وصلتش');
+        return;
+      }
       if (el.hasAttribute('data-tr-nav')) { state.view = el.getAttribute('data-tr-nav'); render(); window.scrollTo(0, 0); return; }
       if (el.hasAttribute('data-tr-unit')) { state.view = 'unit'; state.unitId = el.getAttribute('data-tr-unit'); render(); window.scrollTo(0, 0); return; }
 
