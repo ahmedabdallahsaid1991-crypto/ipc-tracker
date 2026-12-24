@@ -930,7 +930,7 @@ window.IPCTraining = (function () {
       '<div class="mm-foot">دوس على أي فرع يفتح بنوده · دوس على «السل» ترجع · اسحب تحرّك · + و − تكبير</div>';
     document.body.appendChild(ov);
     document.body.style.overflow = 'hidden';
-    var mode = 'rtl', openBi = null, sc = 1, tx = 0, ty = 0, drag = null;
+    var mode = 'v', openBi = null, sc = 1, tx = 0, ty = 0, drag = null;
     function apply() {
       var g = ov.querySelector('#mm-g');
       if (g) g.setAttribute('transform', 'translate(' + tx + ',' + ty + ') scale(' + sc + ')');
