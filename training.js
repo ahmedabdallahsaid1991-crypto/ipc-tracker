@@ -767,6 +767,7 @@ window.IPCTraining = (function () {
           host: 'https://www.youtube-nocookie.com',
           playerVars: { rel: 0, modestbranding: 1, playsinline: 1, autoplay: 1 },
           events: {
+            onReady: function () { window.__vidOk = true; },
             onError: function (e) {
               var code = e && e.data;
               if (code === 101 || code === 150 || code === 100) vidMsg(stageBox, 'الفيديو ده مش متاح يتشغّل جوه التطبيق — صاحب الفيديو قافل التضمين', id);
@@ -775,6 +776,12 @@ window.IPCTraining = (function () {
           }
         });
       } catch (err) { vidMsg(stageBox, 'مش قادر أشغّل الفيديو ده هنا', id); }
+      window.__vidOk = false;
+      setTimeout(function () {
+        var box = document.getElementById('vid-ov');
+        if (!box || window.__vidOk || box.querySelector('.vid-msg')) return;
+        vidMsg(box.querySelector('.vid-stage'), 'الفيديو مش ظاهر هنا — تقدر تفتحه على يوتيوب', id);
+      }, 12000);
     });
   }
   window.IPCPlayer = { open: openVideo, close: closeVideo };
