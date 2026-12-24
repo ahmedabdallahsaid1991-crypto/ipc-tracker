@@ -800,7 +800,10 @@ window.IPCTraining = (function () {
     '.mm-z{width:40px;height:40px;border:0;border-radius:10px;background:rgba(255,255,255,.14);color:#fff;font-size:17px;font-weight:800;cursor:pointer}' +
     '.mm-body{flex:1;position:relative;overflow:hidden;padding:4px 0 8px}' +
     '.mm-body svg{width:100%;height:100%;display:block;touch-action:none}' +
-    '.mm-foot{padding:8px 12px 12px;color:#9fb3bd;font-size:11.5px;text-align:center;line-height:1.7}' +
+    '.mm-sw{display:flex;gap:6px;padding:0 10px 8px}' +
+    '.mm-swb{flex:1;min-height:44px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);color:#cfe0e6;border-radius:11px;font-family:inherit;font-size:11.5px;font-weight:700;cursor:pointer}' +
+    '.mm-swb.on{background:#0f6b5f;border-color:#0f6b5f;color:#fff}' +
+    '.mm-foot{padding:0 12px 12px;color:#9fb3bd;font-size:11.5px;text-align:center;line-height:1.7}' +
     '.mm-card{margin:0 0 10px}' +
     '.mm-btn{width:100%;min-height:48px;border:1px solid var(--line);background:#0f6b5f;color:#fff;border-radius:12px;font-size:13px;font-weight:800;font-family:inherit;cursor:pointer}' +
     '.mm-card .mm-sub{font-size:11px;color:#6b7b84;margin-top:6px;text-align:center}';
@@ -825,32 +828,76 @@ window.IPCTraining = (function () {
       '<rect x="' + (cx - w / 2) + '" y="' + (cy - h / 2) + '" width="' + w + '" height="' + h + '" rx="10" fill="' + cls.fill + '" stroke="' + cls.stroke + '" stroke-width="1.3"/>' +
       '<text text-anchor="middle" font-size="10.5" font-weight="700" fill="' + cls.ink + '">' + t + '</text></g>';
   }
-  function mmDraw(uc, bi) {
-    var m = uc.map, W = 360, H = 430;
-    var branches = m.branches || [];
-    var nodes = '', lines = '', center = '';
-    if (bi == null) {
-      var n = branches.length, rx = 134, ry = 176, cx0 = W / 2, cy0 = H / 2;
-      center = mmNode(cx0, cy0, 96, 40, m.root || '', { fill: '#0f6b5f', stroke: '#0f6b5f', ink: '#fff' }, 'root', 12);
-      branches.forEach(function (b, i) {
-        var a = (-90 + (360 / n) * i) * Math.PI / 180;
-        var x = cx0 + Math.cos(a) * rx, y = cy0 + Math.sin(a) * ry;
-        lines += '<line x1="' + cx0 + '" y1="' + cy0 + '" x2="' + x + '" y2="' + y + '" stroke="#4d6b72" stroke-width="1.2"/>';
-        nodes += mmNode(x, y, 104, 44, b.t, { fill: '#eef6f5', stroke: '#0f766e', ink: '#0f3f3a' }, 'b' + i, 14);
+  function mmTree(uc, openBi, mode) {
+    var m = uc.map, B = m.branches || [], i;
+    var R = { fill: '#0f6b5f', stroke: '#0f6b5f', ink: '#fff' };
+    var BC = { fill: '#eef6f5', stroke: '#0f766e', ink: '#0f3f3a' };
+    var KC = { fill: '#ffffff', stroke: '#9fc4bf', ink: '#22343c' };
+    var ltr = mode === 'ltr';
+    var W = mode === 'v' ? 360 : 374;
+    var nodes = '', lines = '', H = 300;
+    function MX(x) { return ltr ? (W - x) : x; }
+    function box(xR, cy, w, label, cls, ref, maxc) {
+      var ls = mmWrap(label, maxc || 16);
+      var h = Math.max(36, 18 + ls.length * 13);
+      var cx = MX(xR - w / 2);
+      nodes += mmNode(cx, cy, w, h, label, cls, ref, maxc);
+      return { xR: xR, xL: xR - w, cy: cy, h: h, bot: cy + h / 2, top: cy - h / 2 };
+    }
+    function seg(x1, y1, x2, y2, wd) {
+      lines += '<line x1="' + MX(x1) + '" y1="' + y1 + '" x2="' + MX(x2) + '" y2="' + y2 + '" stroke="#4d6b72" stroke-width="' + (wd || 1.2) + '" stroke-linecap="round"/>';
+    }
+    if (mode === 'v') {
+      var pad = 8, y0 = 26;
+      var rt = box(W - pad, y0, 130, m.root || '', R, 'root', 14);
+      var spine = W - pad - 14, startY = rt.bot + 30, step = 46, yy = startY, lastY = startY;
+      B.forEach(function (b, bi) {
+        var bn = box(W - pad - 26, yy, 186, b.t, BC, 'b' + bi, 28);
+        seg(spine, rt.bot, spine, yy); seg(spine, yy, bn.xR, yy);
+        lastY = yy;
+        yy += step;
+        if (openBi === bi) {
+          var ks = b.k || [], kx = W - pad - 46, kw = 286, ky = yy + 2, ksp = W - pad - 34, kstep = 46;
+          seg(ksp, bn.bot, ksp, ky + (ks.length - 1) * kstep);
+          ks.forEach(function (k, ki) {
+            var kn = box(kx, ky + ki * kstep, kw, k, KC, 'k' + bi + '_' + ki, 44);
+            seg(ksp, kn.cy, kn.xR, kn.cy, 1);
+            lastY = kn.cy;
+          });
+          yy = ky + (ks.length - 1) * kstep + kstep + 4;
+        }
       });
+      H = Math.max(300, lastY + 40);
     } else {
-      var b = branches[bi], ks = b.k || [], cx1 = W / 2, cy1 = H / 2;
-      var rx2 = 120, ry2 = 150;
-      center = mmNode(cx1, cy1, 110, 44, b.t, { fill: '#0f6b5f', stroke: '#0f6b5f', ink: '#fff' }, 'back', 14);
-      ks.forEach(function (k, i) {
-        var a = (-90 + (360 / Math.max(ks.length, 2)) * i) * Math.PI / 180;
-        var x = cx1 + Math.cos(a) * rx2, y = cy1 + Math.sin(a) * ry2;
-        lines += '<line x1="' + cx1 + '" y1="' + cy1 + '" x2="' + x + '" y2="' + y + '" stroke="#4d6b72" stroke-width="1.1"/>';
-        nodes += mmNode(x, y, 132, 62, k, { fill: '#fff', stroke: '#9fc4bf', ink: '#22343c' }, 'k' + i, 20);
+      var n = Math.max(B.length, 1), step2 = 44;
+      H = Math.max(320, n * step2 + 30);
+      var cy0 = H / 2;
+      var rootR = W - 6, rootW = 68;
+      var rt2 = box(rootR, cy0, rootW, m.root || '', R, 'root', 10);
+      var spineX = rt2.xL - 14;
+      var bR = spineX - 14, bW = 104;
+      seg(rt2.xL, cy0, spineX, cy0);
+      var ys = [];
+      B.forEach(function (b, bi) { ys.push(cy0 + (bi - (n - 1) / 2) * step2); });
+      seg(spineX, ys[0], spineX, ys[ys.length - 1]);
+      B.forEach(function (b, bi) {
+        var bn = box(bR, ys[bi], bW, b.t, BC, 'b' + bi, 18);
+        seg(spineX, ys[bi], bn.xR, ys[bi]);
+        if (openBi === bi) {
+          var ks = b.k || [], kR = bn.xL - 18, kW = 148, kstep2 = 46;
+          var ky0 = ys[bi] - ((ks.length - 1) * kstep2) / 2;
+          ky0 = Math.max(14, Math.min(H - 14 - (ks.length - 1) * kstep2, ky0));
+          var ksp = bn.xL - 8;
+          seg(ksp, Math.min(ys[bi], ky0), ksp, Math.max(ys[bi], ky0 + (ks.length - 1) * kstep2));
+          ks.forEach(function (k, ki) {
+            var kn = box(kR, ky0 + ki * kstep2, kW, k, KC, 'k' + bi + '_' + ki, 22);
+            seg(ksp, kn.cy, kn.xR, kn.cy, 1);
+          });
+        }
       });
     }
     return '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMid meet">' +
-      '<g id="mm-g" transform="translate(0,0) scale(1)">' + lines + center + nodes + '</g></svg>';
+      '<g id="mm-g" transform="translate(0,0) scale(1)">' + lines + nodes + '</g></svg>';
   }
   function openMap(uc) {
     mmCSS();
@@ -861,27 +908,32 @@ window.IPCTraining = (function () {
       '<button type="button" class="mm-z" data-mm-zoom="out">−</button>' +
       '<button type="button" class="mm-z" data-mm-zoom="in">+</button>' +
       '<button type="button" class="mm-x" data-mm-close="1" aria-label="إغلاق">✕</button></div>' +
-      '<div class="mm-body" id="mm-body">' + mmDraw(uc, null) + '</div>' +
-      '<div class="mm-foot">دوس على أي فرع تشوف بنوده · اسحب بإصبعك تحرّك الخريطة · + و − للتكبير</div>';
+      '<div class="mm-body" id="mm-body"></div>' +
+      '<div class="mm-sw" id="mm-sw">' +
+      '<button type="button" class="mm-swb" data-mm-mode="rtl">أفقي (من اليمين)</button>' +
+      '<button type="button" class="mm-swb" data-mm-mode="v">رأسي</button>' +
+      '<button type="button" class="mm-swb" data-mm-mode="ltr">أفقي (من الشمال)</button></div>' +
+      '<div class="mm-foot">دوس على أي فرع يفتح بنوده · دوس على «السل» ترجع · اسحب تحرّك · + و − تكبير</div>';
     document.body.appendChild(ov);
     document.body.style.overflow = 'hidden';
-    var cur = null, sc = 1, tx = 0, ty = 0, drag = null;
+    var mode = 'rtl', openBi = null, sc = 1, tx = 0, ty = 0, drag = null;
     function apply() {
       var g = ov.querySelector('#mm-g');
       if (g) g.setAttribute('transform', 'translate(' + tx + ',' + ty + ') scale(' + sc + ')');
     }
-    function redraw(bi) {
-      cur = bi;
-      ov.querySelector('#mm-body').innerHTML = mmDraw(uc, bi);
-      apply();
-      bindSvg();
+    function marks() {
+      Array.prototype.forEach.call(ov.querySelectorAll('[data-mm-mode]'), function (b) {
+        b.classList.toggle('on', b.getAttribute('data-mm-mode') === mode);
+      });
+    }
+    function redraw() {
+      ov.querySelector('#mm-body').innerHTML = mmTree(uc, openBi, mode);
+      apply(); marks(); bindSvg();
     }
     function bindSvg() {
       var svg = ov.querySelector('#mm-body svg');
       if (!svg) return;
-      svg.addEventListener('pointerdown', function (e) {
-        drag = { x: e.clientX - tx, y: e.clientY - ty, moved: false };
-      });
+      svg.addEventListener('pointerdown', function (e) { drag = { x: e.clientX - tx, y: e.clientY - ty, moved: false }; });
       svg.addEventListener('pointermove', function (e) {
         if (!drag) return;
         tx = e.clientX - drag.x; ty = e.clientY - drag.y; drag.moved = true; apply();
@@ -892,19 +944,22 @@ window.IPCTraining = (function () {
         g.addEventListener('click', function () {
           if (drag && drag.moved) return;
           var ref = g.getAttribute('data-mm-node');
-          if (ref === 'root') return;
-          if (ref === 'back') { tx = 0; ty = 0; sc = 1; redraw(null); return; }
-          if (ref.charAt(0) === 'b') { tx = 0; ty = 0; sc = 1; redraw(Number(ref.slice(1))); }
+          if (ref === 'root') { openBi = null; }
+          else if (ref.charAt(0) === 'b') { var bi = Number(ref.slice(1)); openBi = (openBi === bi) ? null : bi; }
+          else return;
+          tx = 0; ty = 0; sc = 1; redraw();
         });
       });
     }
     ov.addEventListener('click', function (e) {
       var z = e.target.closest('[data-mm-zoom]');
       if (z) { sc = z.getAttribute('data-mm-zoom') === 'in' ? Math.min(2.2, sc + 0.25) : Math.max(0.6, sc - 0.25); apply(); return; }
+      var md = e.target.closest('[data-mm-mode]');
+      if (md) { mode = md.getAttribute('data-mm-mode'); tx = 0; ty = 0; sc = 1; redraw(); return; }
       if (e.target.closest('[data-mm-close]') || e.target === ov) { closeMap(); }
     });
     document.addEventListener('keydown', mmEsc);
-    bindSvg();
+    redraw();
     function closeMap() {
       var o = document.getElementById('mm-ov'); if (o) o.parentNode.removeChild(o);
       document.body.style.overflow = '';
