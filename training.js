@@ -716,6 +716,7 @@ window.IPCTraining = (function () {
     '.vid-box{position:relative;width:100%;max-width:900px;background:#0b1418;overflow:hidden}' +
     '.vid-x{position:absolute;top:-46px;inset-inline-end:8px;width:40px;height:40px;border:0;border-radius:50%;background:rgba(255,255,255,.18);color:#fff;font-size:18px;line-height:1;cursor:pointer}' +
     '.vid-stage{position:relative;width:100%;padding-top:56.25%;background:#000;overflow:hidden}' +
+    '.vid-slot{position:absolute;inset:0}' +
     '.vid-stage iframe,.vid-stage>div{position:absolute;inset:0;width:100% !important;height:100% !important;max-width:100%;border:0}' +
     '.vid-msg{position:absolute;inset:0;display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;color:#e8eef1;font-size:13.5px;text-align:center;padding:18px;background:#0b1418}' +
     '.vid-msg .btn{background:#0f6b5f;color:#fff;border:0;border-radius:10px;padding:12px 16px;text-decoration:none;min-height:48px;display:inline-flex;align-items:center}' +
@@ -741,7 +742,7 @@ window.IPCTraining = (function () {
     ov.className = 'vid-ov';
     ov.innerHTML = '<div class="vid-box" role="dialog" aria-modal="true">' +
       '<button type="button" class="vid-x" aria-label="إغلاق">✕</button>' +
-      '<div class="vid-stage" id="vid-stage"></div>' +
+      '<div class="vid-stage"><div class="vid-slot" id="vid-slot"></div></div>' +
       '<div class="vid-foot"><a href="https://www.youtube.com/watch?v=' + id + '" target="_blank" rel="noopener">افتح على يوتيوب</a></div>' +
       '</div>';
     document.body.appendChild(ov);
@@ -749,7 +750,7 @@ window.IPCTraining = (function () {
     document.addEventListener('keydown', vidEsc);
     ov.addEventListener('click', function (e) { if (e.target === ov) closeVideo(); });
     ov.querySelector('.vid-x').addEventListener('click', closeVideo);
-    var stage = ov.querySelector('#vid-stage');
+    var stage = ov.querySelector('#vid-slot');
     if (!navigator.onLine) { vidMsg(stage, 'محتاج إنترنت لتشغيل الفيديو', id); return; }
     ytApi(function () {
       if (!document.getElementById('vid-ov')) return;
