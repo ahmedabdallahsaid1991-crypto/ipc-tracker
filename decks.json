@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-24T21:46:00Z",
+ "updated": "2026-12-25T06:08:00Z",
  "release": "decks",
  "items": {
   "u00": {
@@ -494,7 +494,7 @@
      "file": "lecture-35-u39.pptx",
      "size": 6018867,
      "slides": 11,
-     "sha": "e00908aa3757f9ab",
+     "sha": "e00908aa3757f9ab7e60ce133a67d8fe6c08fa72ed6917b6f92314c6a9ba5288",
      "thumb": "./decks/thumbs/u39.webp",
      "url": "https://github.com/ahmedabdallahsaid1991-crypto/ipc-tracker/releases/download/decks/lecture-35-u39.pptx",
      "added": "2026-12-24",
@@ -681,7 +681,7 @@
      "file": "lecture-47-u48.pptx",
      "size": 8335401,
      "slides": 20,
-     "sha": "db216e92afb60409",
+     "sha": "db216e92afb60409741d7cd9d0aaad2b6fdf70e89daaa076e87e9fd50ca6d734",
      "thumb": "./decks/thumbs/u48.webp",
      "url": "https://github.com/ahmedabdallahsaid1991-crypto/ipc-tracker/releases/download/decks/lecture-47-u48.pptx",
      "added": "2026-12-24",
