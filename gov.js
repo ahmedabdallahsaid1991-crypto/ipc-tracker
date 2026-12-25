@@ -19,7 +19,8 @@ window.IPCGov = (function () {
     try {
       if (window.IPCCloud && IPCCloud.isAdmin && IPCCloud.isAdmin()) {
         var b = document.getElementById('nav-gov');
-        if (b) b.style.display = '';
+        /* الزرار بيتخفي بـhidden (شريط التبويبات بيستخدم hidden مش style)، فلازم نشيل الاتنين */
+        if (b) { b.hidden = false; b.style.display = ''; }
         return true;
       }
     } catch (e) {}
