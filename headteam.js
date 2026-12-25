@@ -322,11 +322,9 @@ window.IPCHeadTeam = (function () {
         '<div class="ht-note" style="margin-top:6px">بيفتح شاشة المرورات ويسجّل النتيجة هناك — نفس بيانات المرور اللي التقرير الشهري بيقراها.</div>' +
         '<button type="button" class="btn" data-ht-capaopen="1" style="width:100%;margin-top:8px;min-height:46px">سجّل خطة تصحيحية من المرور</button>';
     } else if (i === 4) {
-      h += '<button type="button" class="btn btn-primary" data-ht-go="surveillance" style="width:100%;min-height:48px">افتح شاشة الترصد</button>' +
-        '<div class="ht-note" style="margin-top:6px">الترصد وتسجيل الحالات واستهلاك المضادات في تاب «المتابعة والنتائج».</div>';
+      h += '<div class="ht-note">الترصد التشغيلي مكانه ابلكيشن الترصد. هنا في التراكر: سياسة الترصد ومحاضرة شرح الترصد بس.</div>';
     } else if (i === 5) {
-      h += '<button type="button" class="btn btn-primary" data-ht-go="surveillance" style="width:100%;min-height:48px">افتح الترصد والتحقيقات</button>' +
-        '<button type="button" class="btn" data-ht-capaopen="1" style="width:100%;margin-top:8px;min-height:46px">سجّل خطة تصحيحية للتفشي</button>';
+      h += '<button type="button" class="btn" data-ht-capaopen="1" style="width:100%;margin-top:8px;min-height:46px">سجّل خطة تصحيحية للتفشي</button>';
     } else if (i === 6) {
       h += capaForm('') + '<div style="margin-top:8px">' + capaRows() + '</div>';
     } else if (i === 7) {
