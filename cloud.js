@@ -332,7 +332,7 @@ import {
      مفيش أي بيانات مريض — بنود المرور والدرجات والتاريخ وبس. */
   function pushRound(r) {
     if (!db || !user) return Promise.reject(new Error('مفيش اتصال'));
-    if (!member || member.status !== 'active' || !member.facilityId) return Promise.reject(new Error('مش عضو معتمد'));
+    if (!member || (member.status !== 'active' && member.role !== 'admin') || !member.facilityId) return Promise.reject(new Error('مش عضو معتمد'));
     var body = {
       facilityId: member.facilityId, facilityName: member.facilityName || '', facilityGov: member.facilityGov || '',
       govId: govKey(member.facilityGov || ''),
@@ -407,7 +407,7 @@ import {
   /* ===== نصوص السياسات والاقتراحات: على السيرفر بس، ومحدش يقراها غير عضو مفعّل في منشأة الحمام ===== */
   var TEXT_FACILITY = 'el-hamam-markazi';
   function canReadTexts() {
-    return !!(db && user && member && member.status === 'active' && member.facilityId === TEXT_FACILITY);
+    return !!(db && user && member && (member.status === 'active' || member.role === 'admin') && member.facilityId === TEXT_FACILITY);
   }
   function loadPolicies() {
     if (!canReadTexts()) return Promise.reject(new Error('مش مسجل دخول بحساب معتمد في المنشأة'));
@@ -585,7 +585,7 @@ import {
   }
   function saveAmrLayer(payload) {
     if (!db || !user) return Promise.reject(new Error('لازم تسجيل دخول'));
-    if (!member || member.status !== 'active') return Promise.reject(new Error('مش عضو معتمد'));
+    if (!member || (member.status !== 'active' && member.role !== 'admin')) return Promise.reject(new Error('مش عضو معتمد'));
     return setDoc(doc(db, 'suggmeta', 'amrlayer'), {
       v: 1, updatedAt: serverTimestamp(), by: (user && user.email) || '',
       amr: (payload && payload.amr) || null, policy: (payload && payload.policy) || null
@@ -885,6 +885,7 @@ import {
   api.loadUnitContent = loadUnitContent;
   api.saveUnitContent = saveUnitContent;
   api.myFacility = function () { return (member && member.facilityId) || ''; };
+  api.member = function () { return member; };
   api.myName = function () { return (member && (member.name || member.email)) || ''; };
 
   api.loadTraining = loadTraining;
