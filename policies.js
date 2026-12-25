@@ -65,6 +65,13 @@ window.IPCPolicies = (function () {
   }
   function signedIn() { try { return !!(window.IPCCloud && IPCCloud.user && IPCCloud.user()); } catch (e) { return false; } }
   function canReadTexts() { try { return !!(window.IPCCloud && IPCCloud.canReadTexts && IPCCloud.canReadTexts()); } catch (e) { return false; } }
+  function facLabel() {
+    try {
+      var m = (window.IPCCloud && IPCCloud.member) ? IPCCloud.member() : null;
+      var n = m && (m.facilityName || m.facilityId);
+      return n ? (' في منشأة ' + esc(n)) : '';
+    } catch (e) { return ''; }
+  }
 
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
@@ -526,7 +533,7 @@ window.IPCPolicies = (function () {
         (im.errs.length ? '<br>ملفات فشلت: ' + esc(im.errs.join(' · ')) : '') + '</div>';
     }
     if (state.needAuth) {
-      h += '<div class="pl-warn"><b>' + (state.needAuth === 'denied' ? 'الحساب ده مش مفعّل في منشأة الحمام المركزي.' : 'سجّل الدخول عشان تشوف سياسات المستشفى.') + '</b><br>' +
+      h += '<div class="pl-warn"><b>' + (state.needAuth === 'denied' ? ('الحساب ده مش مفعّل' + facLabel() + '.') : 'سجّل الدخول عشان تشوف سياسات المستشفى.') + '</b><br>' +
         'نصوص السياسات والاقتراحات بقت على سيرفر المستشفى، ومحدش يقراها غير حساب مفعّل في المنشأة.' +
         (state.needAuth === 'signin' ? '<button class="btn btn-primary" type="button" data-pl="login" style="width:100%;margin-top:9px">تسجيل الدخول</button>' : '') +
         '</div>';
