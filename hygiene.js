@@ -19,7 +19,7 @@ window.IPCHygiene = (function () {
   var ROWS = 16;
 
   var data = { header: { gov: '', hosp: '' }, pages: [], demoPages: [] };
-  var state = { view: 'form1', page: null, showDemo: false, confirm: null };
+  var state = { view: 'form1', page: null, showDemo: false, confirm: null, step: 0 };
 
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
@@ -366,17 +366,31 @@ window.IPCHygiene = (function () {
     html += '<div class="card rn-block rn-sum"><div><b>' + filled + '</b><small>فرص</small></div><div><b>' + acts + '</b><small>إجراءات</small></div>' +
       '<div><b>' + fmt(rate(acts, filled)) + '</b><small>المعدل</small></div><div><b>' + (n - filled) + '</b><small>فاضل</small></div></div>';
 
-    html += '<div class="card rn-block"><div class="rn-bh">الفرص</div>';
-    for (var i = 0; i < n; i++) {
+    var PER = 8, steps = Math.max(1, Math.ceil(n / PER));
+    var step = Math.min(Math.max(0, state.step || 0), steps - 1);
+    state.step = step;
+    var from = step * PER, to = Math.min(n, from + PER);
+    function pager() {
+      if (steps < 2) return '';
+      return '<div class="hy-pager">' +
+        '<button class="btn" type="button" data-hy-step="' + (step - 1) + '"' + (step === 0 ? ' disabled' : '') + '>السابق</button>' +
+        '<div class="hy-pnum">فرص ' + (from + 1) + '–' + to + ' من ' + n + '</div>' +
+        '<button class="btn" type="button" data-hy-step="' + (step + 1) + '"' + (step >= steps - 1 ? ' disabled' : '') + '>التالي</button>' +
+        '</div>';
+    }
+    html += '<div class="card rn-block"><div class="rn-bh">الفرص</div>' + pager();
+    for (var i = from; i < to; i++) {
       var r = (p.rows || [])[i] || { m: '', a: '' };
       html += '<div class="hy-row"><div class="hy-rn">' + (i + 1) + '</div><div class="hy-rb">' +
-        '<select class="rn-in hy-sel" data-hy-rm="' + i + '"><option value="">الدواعي</option>' +
+        '<div class="hy-rt2">فرصة ' + (i + 1) + '</div>' +
+        '<select class="rn-in hy-sel" data-hy-rm="' + i + '" aria-label="الدواعي — فرصة ' + (i + 1) + '"><option value="">الدواعي</option>' +
         MOMENTS.map(function (m) { return '<option value="' + m[0] + '"' + (r.m === m[0] ? ' selected' : '') + '>' + m[1] + '</option>'; }).join('') +
         '</select><div class="hy-acts">' +
         ACTIONS.map(function (a) {
-          return '<button class="hy-ab' + (r.a === a[0] ? ' on ' + a[0] : '') + '" type="button" data-hy-ra="' + a[0] + '" data-hy-ri="' + i + '">' + a[1] + '</button>';
+          return '<button class="hy-ab' + (r.a === a[0] ? ' on ' + a[0] : '') + '" type="button" data-hy-ra="' + a[0] + '" data-hy-ri="' + i + '" aria-label="فرصة ' + (i + 1) + ': ' + a[1] + '">' + a[1] + '</button>';
         }).join('') + '</div></div></div>';
     }
+    html += pager();
     html += '<button class="btn" type="button" data-hy-morerows="1" style="width:100%;margin-top:8px">+ زوّد صفوف</button></div>';
 
     html += '<div class="rn-two"><button class="btn btn-primary" type="button" data-hy-savepage="1">حفظ الصفحة</button>' +
@@ -546,6 +560,8 @@ window.IPCHygiene = (function () {
   function render() {
     var root = $('hyRoot');
     if (!root) return;
+    /* الشريط الثابت تحت بيغطي الاستمارة الطويلة — بنخبيه وهو فاتح صفحة رصد */
+    try { var dk = document.getElementById('dock'); if (dk) dk.style.display = (state.page && state.view === 'form1') ? 'none' : ''; } catch (e) {}
     var body;
     if (state.view === 'f2') body = form2();
     else if (state.view === 'f3') body = form3();
@@ -763,16 +779,17 @@ window.IPCHygiene = (function () {
     root._bound = true;
 
     root.addEventListener('click', function (e) {
-      var t = e.target.closest('[data-hy-view],[data-hy-newpage],[data-hy-openpage],[data-hy-ra],[data-hy-morerows],[data-hy-savepage],[data-hy-demo],[data-hy-cleardemo],[data-hy-showdemo],[data-hy-clear],[data-hy-cfyes],[data-hy-cfno],[data-hy-xl],[data-hy-print]');
+      var t = e.target.closest('[data-hy-view],[data-hy-newpage],[data-hy-openpage],[data-hy-ra],[data-hy-morerows],[data-hy-savepage],[data-hy-demo],[data-hy-cleardemo],[data-hy-showdemo],[data-hy-clear],[data-hy-cfyes],[data-hy-cfno],[data-hy-xl],[data-hy-print],[data-hy-step]');
       if (!t) return;
+      if (t.hasAttribute('data-hy-step')) { state.step = Math.max(0, Number(t.getAttribute('data-hy-step')) || 0); render(); window.scrollTo(0, 0); return; }
       if (t.hasAttribute('data-hy-xl')) { exportXlsx(); return; }
       if (t.hasAttribute('data-hy-print')) { printForms(); return; }
       if (t.hasAttribute('data-hy-view')) { state.view = t.getAttribute('data-hy-view'); state.page = null; render(); window.scrollTo(0, 0); return; }
-      if (t.hasAttribute('data-hy-newpage')) { state.page = newPage(); state.view = 'form1'; render(); window.scrollTo(0, 0); return; }
+      if (t.hasAttribute('data-hy-newpage')) { state.page = newPage(); state.view = 'form1'; state.step = 0; render(); window.scrollTo(0, 0); return; }
       if (t.hasAttribute('data-hy-openpage')) {
         var id = t.getAttribute('data-hy-openpage');
         data.pages.concat(data.demoPages || []).forEach(function (p) { if (p.id === id) state.page = p; });
-        state.view = 'form1'; render(); window.scrollTo(0, 0); return;
+        state.view = 'form1'; state.step = 0; render(); window.scrollTo(0, 0); return;
       }
       if (t.hasAttribute('data-hy-ra')) {
         var p = state.page; if (!p) return;
@@ -920,6 +937,13 @@ window.IPCHygiene = (function () {
       '.hy-ab.on.rub{background:#e6f4ec;border-color:#8fcfae;color:#0f5132}',
       '.hy-ab.on.soap{background:#e8f1fa;border-color:#9dc0de;color:#14456b}',
       '.hy-ab.on.none{background:#fdeceb;border-color:#e3a9a4;color:#9b1c1c}',
+      '.hy-ab[data-hy-ra="none"]{border-color:#e3a9a4;background:#fff7f6;color:#9b1c1c}',
+      '.hy-ab[data-hy-ra="none"].on{background:#c62828;border-color:#c62828;color:#fff}',
+      '.hy-rt2{font-size:10.5px;font-weight:800;color:var(--muted);margin-bottom:4px}',
+      '.hy-pager{display:flex;align-items:center;gap:8px;margin:4px 0 8px}',
+      '.hy-pager .btn{flex:0 0 auto;min-height:44px;padding:0 12px;font-size:12px}',
+      '.hy-pager .btn[disabled]{opacity:.45}',
+      '.hy-pager .hy-pnum{flex:1;text-align:center;font-size:11.5px;font-weight:800;color:var(--teal-d)}',
       '.hy-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:4px}',
       '.hy-cf{position:fixed;inset:0;z-index:90;background:#0b1a1f99;display:grid;place-items:center;padding:18px}',
       '.hy-cfb{background:#fff;border-radius:16px;padding:16px;max-width:420px;width:100%;box-shadow:0 18px 40px -20px #0009}',
