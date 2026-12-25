@@ -123,34 +123,7 @@ window.IPCGov = (function () {
       h += '</tbody></table></div>';
       h += '<div class="gv-note">الإجمالي: ' + tot.staff + ' عامل · ' + tot.rounds + ' مرور · ' + tot.trainees + ' متدرب (أتم ' + tot.done + ') · ' + tot.exams + ' امتحان.</div>';
     }
-    /* الترصد: آخر ملخص شهري لكل مستشفى (أرقام مجمعة، من غير أسماء مرضى) */
-    var svRows = (d.surv || []).slice();
-    h += '<div class="gv-card"><div class="gv-h">الترصد — معدلات العدوى</div>' +
-      '<div class="gv-sub">آخر ملخص شهري رفعه كل مستشفى. المعدل لكل ١٠٠٠ يوم، واللي مقامه مش مسجل بيظهر «—».</div>';
-    if (!svRows.length) {
-      h += '<div class="gv-empty">مفيش ملخصات ترصد مرفوعة لسه.</div>';
-    } else {
-      var latest = {};
-      svRows.forEach(function (s) {
-        var f = String(s.facilityId || '');
-        var cur = latest[f];
-        if (!cur || String(s.month || '') > String(cur.month || '') || (String(s.month || '') === String(cur.month || '') && String(s.uploadedAt || '') > String(cur.uploadedAt || ''))) latest[f] = s;
-      });
-      h += '<div class="gv-wrap"><table class="gv-tbl"><thead><tr><th>المستشفى</th><th>الشهر</th><th>حالات</th><th>CLABSI</th><th>CAUTI</th><th>VAP</th></tr></thead><tbody>';
-      Object.keys(latest).forEach(function (f) {
-        var s = latest[f], rr = {};
-        (s.rates || []).forEach(function (x) { rr[x.key] = x.value; });
-        function vv(k) { var x = rr[k]; return (x == null) ? '—' : x; }
-        h += '<tr><td class="gv-name">' + esc(s.facilityName || 'منشأة غير مسجلة') + (s.dept ? '<small>' + esc(s.dept) + '</small>' : '') + '</td>' +
-          '<td class="n">' + esc(s.month || '—') + '</td>' +
-          '<td class="n"><b>' + (s.cases == null ? '—' : s.cases) + '</b></td>' +
-          '<td class="n">' + vv('clabsi') + '</td><td class="n">' + vv('cauti') + '</td><td class="n">' + vv('vap') + '</td></tr>';
-      });
-      h += '</tbody></table></div>';
-      h += '<div class="gv-note">الأرقام من ملخصات المستشفيات نفسها؛ المستشفى اللي مرفعش لسه بيبان «—».</div>';
-    }
-    h += '</div>';
-    h += '<div class="gv-note">الشاشة دي للمشرف: بتقرا سجل العاملين (الاسم والوظيفة والحالة) والمرورات والتدريب والامتحانات وملخصات الترصد لكل المستشفيات. أرقام التليفونات مش موجودة هنا خالص.</div>';
+    h += '<div class="gv-note">الشاشة دي للمشرف: بتقرا سجل العاملين (الاسم والوظيفة والحالة) والمرورات والتدريب والامتحانات لكل المستشفيات. أرقام التليفونات مش موجودة هنا خالص.</div>';
     h += '</div>';
     root.innerHTML = h;
   }
