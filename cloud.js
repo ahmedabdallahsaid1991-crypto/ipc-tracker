@@ -494,25 +494,6 @@ import {
     }
     return Promise.reject(new Error('مش مسجل دخول بحساب معتمد في المنشأة'));
   }
-  /* ملخص ترصد شهري لمستشفى واحد — بيتقرا في شاشة المشرف. أرقام مجمعة بس، مفيش أسماء مرضى. */
-  function saveSurv(sum) {
-    if (!db || !user) return Promise.reject(new Error('مش مسجل دخول'));
-    if (!sum || !sum.month) return Promise.reject(new Error('مفيش ملخص'));
-    var id = String((member && member.facilityId) || 'fac') + '_' + String(sum.month) + '_' + String(sum.dept || 'all');
-    var body = Object.assign({}, sum, {
-      id: id,
-      facilityId: (member && member.facilityId) || '',
-      facilityName: (member && member.facilityName) || '',
-      facilityGov: (member && member.facilityGov) || '',
-      govId: govKey((member && member.facilityGov) || '')
-    });
-    return setDoc(doc(db, 'surv', id), body, { merge: true }).then(function () { return id; })
-      .catch(function (e) {
-        var code = (e && (e.code || e.name)) || '';
-        throw new Error('القواعد رفضت الكتابة في «surv»' + (code ? ' (' + code + ')' : '') + (e && e.message ? ' — ' + e.message : ''));
-      });
-  }
-  api.saveSurv = saveSurv;
   api.saveAbx = saveAbx;
   api.loadAbx = loadAbx;
   api.canReadTexts = canReadTexts;
@@ -578,13 +559,13 @@ import {
   function loadGovDashboard() {
     if (!db || !user) return Promise.reject(new Error('مفيش اتصال'));
     if (!isAdminMember()) return Promise.reject(new Error('الشاشة دي للمشرف بس'));
-    var cols = ['facilities', 'staff', 'rounds', 'training', 'attempts', 'surv'];
+    var cols = ['facilities', 'staff', 'rounds', 'training', 'attempts'];
     return Promise.all(cols.map(function (name) {
       return getDocs(collection(db, name))
         .then(function (s) { return s.docs.map(function (d) { var x = d.data() || {}; x.id = d.id; return x; }); })
         .catch(function () { return []; });
     })).then(function (r) {
-      return { all: true, facilities: r[0], staff: r[1], rounds: r[2].map(normRound), training: r[3], attempts: r[4], surv: r[5] };
+      return { all: true, facilities: r[0], staff: r[1], rounds: r[2].map(normRound), training: r[3], attempts: r[4] };
     });
   }
   api.loadGovDashboard = loadGovDashboard;
