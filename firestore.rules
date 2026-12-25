@@ -10,7 +10,6 @@ rules_version = '2';
 //   4) تأكيد مطابقة المحاولات القديمة (attempts)
 //   5) المسح الميداني (field)
 //   6) محتوى وحدات التدريب (unitcontent) — قراءة لكل عضو معتمد، كتابة للمشرف بس
-//   7) ملخصات الترصد الشهرية (surv) — كتابة لعضو المنشأة، قراءة للمشرف ولكل منشأة على سجلها
 // الفكرة: العضوية والموافقة عليهم على السيرفر. العضو المعتمد بيقرا سجل مستشفاه بس.
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -193,18 +192,6 @@ service cloud.firestore {
                     && request.resource.data.diff(resource.data).affectedKeys()
                        .hasOnly(['staffId', 'staffName', 'linkedName', 'linkedAt', 'linkedBy']);
       allow delete: if isAdmin();
-    }
-
-    // ===== ملخصات الترصد الشهرية (surv) =====
-    // مستند لكل منشأة/شهر/قسم. أرقام مجمعة بس، مفيش أسماء مرضى.
-    // القراءة: المشرف (كل المستشفيات) أو عضو مفعّل لمنشأته. الكتابة: عضو مفعّل على منشأته بس.
-    match /surv/{sid} {
-      allow get, list: if isAdmin() || (isFull() && resource.data.facilityId == myFacility());
-      allow create, update: if isFull()
-                    && request.resource.data.facilityId == myFacility()
-                    && request.resource.data.month is string
-                    && request.resource.data.month.size() > 0;
-      allow delete: if isAdmin() && resource.data.facilityId == myFacility();
     }
 
     // بيانات آخر استيراد لكل مستشفى.
