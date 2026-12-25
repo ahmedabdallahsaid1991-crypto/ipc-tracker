@@ -190,7 +190,11 @@ window.IPCAdmin = (function () {
     return st.then(function (r) {
       var m = r && r.member;
       /* المشرف بقى اللي السيرفر بيقوله، مش هاش الإيميل على الجهاز */
-      if (m) adminFlag = (m.role === 'admin' && m.status === 'active');
+      if (m) adminFlag = (m.role === 'admin');
+      /* المشرف مبيتقفلش أبدًا: لو حالته على السيرفر اتغيّرت بالغلط نرجّعها active (أول محاولة بس) */
+      if (m && m.role === 'admin' && m.status !== 'active' && window.IPCCloud.setMember) {
+        try { window.IPCCloud.setMember((window.IPCCloud.user && IPCCloud.user() || {}).uid, { status: 'active' }).catch(function () {}); } catch (e) {}
+      }
       if (!m || m.role !== 'admin' || m.status !== 'active') {
         cloudMembers = null; cloudFacs = null;
         return loadDash().then(function () { render(); });
