@@ -52,9 +52,8 @@ import {
     var g = normPlace(govName);
     return g ? ('g_' + b64url(g).slice(0, 60)) : '';
   }
-  function isGov() { return !!(member && member.status === 'active' && member.role === 'gov'); }
-  function myGovId() { return (member && member.govId) || ''; }
-  function myGovKey() { return govKey((member && (member.govName || member.facilityGov)) || ''); }
+  /* مفيش دور مديرية خلاص: المشرف هو الوحيد اللي بيشوف كل المستشفيات. */
+  function isAdminMember() { return !!(member && member.status === 'active' && member.role === 'admin'); }
   function normPlace(s) {
     return String(s || '')
       .replace(/\u0640/g, '')
@@ -131,19 +130,6 @@ import {
       out.sort(function (a, b) { return String(a.name).localeCompare(String(b.name), 'ar'); });
       return out;
     }).catch(function () { return []; });
-  }
-
-  /* طلب عضوية مديرية: govId جاي من مستند المحافظة المختار، مش من كتابة المستخدم */
-  function requestGovMembership(govId, govName) {
-    if (!db || !user) return Promise.reject(new Error('مش مسجل دخول'));
-    var gid = String(govId || '').trim(), gnm = String(govName || '').trim();
-    if (!gid || !gnm) return Promise.reject(new Error('اختار المحافظة'));
-    var ref = doc(db, 'members', user.uid);
-    return getDoc(ref).then(function (snap) {
-      if (snap.exists()) return snap.data();
-      var body = { email: user.email || '', role: 'gov', status: 'pending', govId: gid, govName: gnm, requestedAt: serverTimestamp() };
-      return setDoc(ref, body).then(function () { member = Object.assign({ uid: user.uid }, body); return member; });
-    });
   }
 
   /* المشرف وقت الموافقة: لو فيه مستشفى بنفس المفتاح نربطه بيه، وإلا ينشئ واحد جديد */
@@ -506,15 +492,9 @@ import {
         return snap.docs.map(function (d) { var x = d.data() || {}; x.id = d.id; return x; });
       });
     }
-    if (isGov()) {
-      var gid = myGovId() || myGovKey();
-      return getDocs(query(collection(db, 'abx'), where('govId', '==', String(gid)))).then(function (snap) {
-        return snap.docs.map(function (d) { var x = d.data() || {}; x.id = d.id; return x; });
-      });
-    }
     return Promise.reject(new Error('مش مسجل دخول بحساب معتمد في المنشأة'));
   }
-  /* ملخص ترصد شهري لمستشفى واحد — بيتقرا في شاشة المديرية. أرقام مجمعة بس، مفيش أسماء مرضى. */
+  /* ملخص ترصد شهري لمستشفى واحد — بيتقرا في شاشة المشرف. أرقام مجمعة بس، مفيش أسماء مرضى. */
   function saveSurv(sum) {
     if (!db || !user) return Promise.reject(new Error('مش مسجل دخول'));
     if (!sum || !sum.month) return Promise.reject(new Error('مفيش ملخص'));
@@ -569,11 +549,7 @@ import {
   function loadFieldPages() {
     if (!db || !user) return Promise.reject(new Error('مفيش اتصال'));
     var q;
-    if (isGov()) {
-      var gid = String(myGovId() || '');
-      if (!gid) return Promise.reject(new Error('حسابك مالوش govId'));
-      q = query(collection(db, 'field'), where('govId', '==', gid));
-    } else if (member && member.status === 'active' && member.facilityId) {
+    if (member && member.status === 'active' && member.facilityId) {
       q = query(collection(db, 'field'), where('facilityId', '==', String(member.facilityId)));
     } else {
       return Promise.reject(new Error('مش عضو معتمد'));
@@ -597,25 +573,22 @@ import {
   api.pushFieldPages = pushFieldPages;
   api.loadFieldPages = loadFieldPages;
 
-  /* لوحة المحافظة: كل مستندات المحافظة اللي govId بتاعها مطابق لحساب المديرية */
+  /* لوحة المشرف على كل المستشفيات: كل مستندات النظام. مفيش دور مديرية.
+     القراءة دي مسموحة للمشرف بس في القواعد (isAdmin)، فأي حساب تاني بيترفض من هنا. */
   function loadGovDashboard() {
     if (!db || !user) return Promise.reject(new Error('مفيش اتصال'));
-    if (!isGov()) return Promise.reject(new Error('الشاشة دي لمسؤول المديرية بس'));
-    var gid = String(myGovId() || '');
-    if (!gid) return Promise.reject(new Error('حسابك مالوش govId — لازم يتحدد من لوحة المشرف'));
+    if (!isAdminMember()) return Promise.reject(new Error('الشاشة دي للمشرف بس'));
     var cols = ['facilities', 'staff', 'rounds', 'training', 'attempts', 'surv'];
     return Promise.all(cols.map(function (name) {
-      return getDocs(query(collection(db, name), where('govId', '==', gid)))
+      return getDocs(collection(db, name))
         .then(function (s) { return s.docs.map(function (d) { var x = d.data() || {}; x.id = d.id; return x; }); })
         .catch(function () { return []; });
     })).then(function (r) {
-      return { govId: gid, facilities: r[0], staff: r[1], rounds: r[2].map(normRound), training: r[3], attempts: r[4] };
+      return { all: true, facilities: r[0], staff: r[1], rounds: r[2].map(normRound), training: r[3], attempts: r[4], surv: r[5] };
     });
   }
   api.loadGovDashboard = loadGovDashboard;
-  api.isGov = isGov;
   api.govKey = govKey;
-  api.myGovId = myGovId;
   api.loadPolicies = loadPolicies;
   api.loadSuggestions = loadSuggestions;
   api.seedPolicies = seedPolicies;
@@ -876,7 +849,8 @@ import {
   api.myQuestions = myQuestions;
   api.listQuestions = listQuestions;
   api.setQuestion = setQuestion;
-  api.isAdmin = function () { return !!(member && member.status === 'active' && member.role === 'admin'); };
+  api.isAdmin = function () { return isAdminMember(); };
+  api.isGov = function () { return false; }; /* مفيش دور مديرية — سايبين الاسم عشان أي نداء قديم ميكسرش */
 
   api.mergeSuggestions = mergeSuggestions;
   api.seedSuggestions = seedSuggestions;
@@ -891,7 +865,6 @@ import {
   api.requestMembership = requestMembership;
   api.listFacilities = listFacilities;
   api.listGovs = listGovs;
-  api.requestGovMembership = requestGovMembership;
   api.saveFacility = saveFacility;
   api.ensureFacility = ensureFacility;
   api.matchFacility = matchFacility;

@@ -12,7 +12,7 @@ window.IPCRegister = (function () {
   var CATS = ['أطباء', 'تمريض', 'فنيين', 'صيادلة', 'أسنان', 'علاج طبيعي', 'إداريين', 'عمال', 'غير محدد'];
   var KEY = 'register';
 
-  var data = null, state = { q: '', filter: 'all', seedErr: '', adding: false, edit: null, msg: '', review: null, changes: null, bulk: null, sel: {}, cloud: null, cloudErr: '', signedIn: false, govReq: false, govs: null };
+  var data = null, state = { q: '', filter: 'all', seedErr: '', adding: false, edit: null, msg: '', review: null, changes: null, bulk: null, sel: {}, cloud: null, cloudErr: '', signedIn: false };
 
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
@@ -408,37 +408,9 @@ window.IPCRegister = (function () {
       '<div id="rg-join-near" style="margin-top:6px"></div>' +
       '<div id="rg-join-hint" class="hint" style="margin-top:6px"></div>' +
       '<button class="btn btn-primary" type="button" data-rg-join="1" style="width:100%;margin-top:8px">اطلب الانضمام</button>' +
-      '<div class="hint" style="margin-top:10px">مش تابع لمستشفى؟ <button class="btn" type="button" data-rg-govmode="1" style="min-height:40px;padding:0 12px;margin-top:6px">طلب عضوية مديرية</button></div>' +
-      govReqCard() + '</div>';
+      '</div>';
   }
 
-  /* طلب عضوية مديرية: المحافظة بتتختار من قايمة govs عشان govId يبقى واحد في كل النظام */
-  function govReqCard() {
-    if (!state.govReq) return '';
-    var list = state.govs;
-    if (list === null) {
-      if (window.IPCCloud && window.IPCCloud.listGovs) {
-        state.govs = [];
-        window.IPCCloud.listGovs().then(function (l) {
-          state.govs = Array.isArray(l) ? l : [];
-          try { render(); } catch (e) {}
-        }).catch(function () { state.govs = []; try { render(); } catch (e) {} });
-      } else { state.govs = []; }
-      return '<div id="rg-gov-box" class="hint" style="margin-top:8px">بيحمّل المحافظات…</div>';
-    }
-    if (!list.length) {
-      return '<div id="rg-gov-box" class="hint" style="margin-top:8px">قايمة المحافظات مش متاحة دلوقتي. جرّب تاني بعد شوية، أو اطلب الانضمام لمستشفى.</div>';
-    }
-    return '<div id="rg-gov-box" style="margin-top:8px;border-top:1px solid var(--line);padding-top:10px">' +
-      '<div class="tf-bh" style="font-size:13px">طلب عضوية مديرية</div>' +
-      '<div class="hint" style="margin-bottom:8px">اختار محافظتك من القايمة. المشرف بيراجع الطلب، وبعد الموافقة بتظهر لك شاشة «مستشفيات المحافظة».</div>' +
-      '<select id="rg-gov-sel" class="tf-in">' +
-      '<option value="">— اختار المحافظة —</option>' +
-      list.map(function (g) { return '<option value="' + String(g.id).replace(/"/g, '&quot;') + '">' + String(g.name).replace(/</g, '&lt;') + '</option>'; }).join('') +
-      '</select>' +
-      '<button class="btn btn-primary" type="button" data-rg-govreq="1" style="width:100%;margin-top:8px">اطلب عضوية المديرية</button>' +
-      '<button class="btn" type="button" data-rg-govcancel="1" style="width:100%;margin-top:6px">إلغاء</button></div>';
-  }
   var RG_GOVS = ['مطروح','الإسكندرية','البحيرة','الجيزة','القاهرة','القليوبية','الشرقية','الدقهلية','المنوفية','الغربية','كفر الشيخ','دمياط','بورسعيد','الإسماعيلية','السويس','شمال سيناء','جنوب سيناء','بني سويف','الفيوم','المنيا','أسيوط','سوهاج','قنا','الأقصر','أسوان','البحر الأحمر','الوادي الجديد'];
   function joinLists() {
     if (!window.IPCCloud || !window.IPCCloud.listFacilities) return;
@@ -546,7 +518,7 @@ window.IPCRegister = (function () {
     if (!root || root._bound) return;
     root._bound = true;
     root.addEventListener('click', function (e) {
-      var t = e.target.closest('[data-rg-govmode],[data-rg-govreq],[data-rg-govcancel],[data-rg-join],[data-rg-t],[data-rg-add],[data-rg-save],[data-rg-cancel],[data-rg-bulk],[data-rg-bapply],[data-rg-bcancel],[data-rg-rvapply],[data-rg-chg],[data-rg-pend]');
+      var t = e.target.closest('[data-rg-join],[data-rg-t],[data-rg-add],[data-rg-save],[data-rg-cancel],[data-rg-bulk],[data-rg-bapply],[data-rg-bcancel],[data-rg-rvapply],[data-rg-chg],[data-rg-pend]');
       if (!t) return;
       if (t.hasAttribute('data-rg-t')) {
         var id = t.getAttribute('data-rg-p'), k = t.getAttribute('data-rg-t');
@@ -568,22 +540,6 @@ window.IPCRegister = (function () {
             toast('التدريب مش اترفع للسحابة: ' + String((e && e.code) || '') + ' — محفوظ على الجهاز.');
           });
         }
-        return;
-      }
-      if (t.hasAttribute('data-rg-govmode')) { state.govReq = true; state.govs = null; render(); return; }
-      if (t.hasAttribute('data-rg-govcancel')) { state.govReq = false; render(); return; }
-      if (t.hasAttribute('data-rg-govreq')) {
-        var sel = document.getElementById('rg-gov-sel');
-        var gid = sel ? sel.value : '';
-        if (!gid) { toast('اختار المحافظة من القايمة'); return; }
-        var gname = sel.options[sel.selectedIndex] ? sel.options[sel.selectedIndex].text : '';
-        var CN = window.IPCCloud;
-        if (!CN || !CN.requestGovMembership) { toast('السحابة مش محمّلة'); return; }
-        CN.requestGovMembership(gid, gname).then(function () {
-          toast('طلب عضوية المديرية اتبعت للمشرف');
-          state.govReq = false;
-          return cloudPull();
-        }).catch(function (e) { toast('الطلب مش اتبعت: ' + String((e && e.code) || (e && e.message) || '')); });
         return;
       }
       if (t.hasAttribute('data-rg-join')) {

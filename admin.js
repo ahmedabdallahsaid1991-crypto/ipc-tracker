@@ -278,10 +278,15 @@ window.IPCAdmin = (function () {
   /* ---------- الرسم ---------- */
   function pill() {
     var a = myAccount();
+    /* المشرف على الجهاز ده: «مشرف — مدخل · مفعل» مش «غير مدخل» */
+    if (isAdmin()) {
+      var facA = a && a.facility ? ' · ' + esc(a.facility) : '';
+      return '<div class="ad-bar"><button type="button" class="ad-exit" data-ad="exit">خروج</button>' +
+        '<div class="ad-pill"><b>مشرف</b> — مدخل · مفعل' + facA + '</div></div>';
+    }
     var facName = a && a.facility ? a.facility : (profile().name || 'غير مدخل');
-    var role = isAdmin() ? 'مشرف' : 'منشأة';
     return '<div class="ad-bar"><button type="button" class="ad-exit" data-ad="exit">خروج</button>' +
-      '<div class="ad-pill"><b>' + role + '</b> — ' + esc(facName) + ' · ' + esc(!a ? '' : (a.status === 'active' ? 'مفعل' : (a.status === 'revoked' ? 'موقوف' : 'بانتظار الموافقة'))) + '</div></div>';
+      '<div class="ad-pill"><b>منشأة</b> — ' + esc(facName) + ' · ' + esc(!a ? '' : (a.status === 'active' ? 'مفعل' : (a.status === 'revoked' ? 'موقوف' : 'بانتظار الموافقة'))) + '</div></div>';
   }
 
   /* ===== لوحة المستشفيات: بيانات من السيرفر ===== */

@@ -398,7 +398,7 @@ body.gs-lock{overflow:hidden}
     <button class="btn" id="au-up" type="button">إنشاء حساب جديد</button>
     <button class="btn" id="au-reset" type="button">نسيت الباسورد</button>
     <button class="authskip" id="au-skip" type="button">كمّل من غير حساب على الجهاز ده</button>
-    <button class="authskip" id="au-admin" type="button" style="color:#8a5a12">إعداد مشرف الجهاز (مرة واحدة)</button>
+    <button class="authskip" id="au-admin" type="button" style="color:#8a5a12">إعدادات المشرف (مرة واحدة على الجهاز ده)</button>
     <div id="au-member" style="display:none;margin-top:10px">
       <div id="au-mstate" style="font-size:12px;color:#5b6b6b;line-height:1.8;margin-bottom:8px"></div>
       <div id="au-facwrap" style="display:none">
@@ -500,7 +500,7 @@ body.gs-lock{overflow:hidden}
       <button type="button" data-screen="summary">الملخص</button>
       <button type="button" data-screen="status">حالة المنشأة</button>
       <button type="button" data-screen="admin">لوحة المشرف</button>
-      <button type="button" data-screen="gov" id="nav-gov" style="display:none">مستشفيات المحافظة</button>
+      <button type="button" data-screen="gov" id="nav-gov" style="display:none">كل المستشفيات</button>
       <button type="button" data-screen="facility">بيانات المنشأة</button>
       <button type="button" data-screen="facreg" id="nav-facreg" style="display:none">سجل المنشآت</button>
       <button type="button" data-screen="ucmp" id="nav-ucmp" style="display:none">مراجعة المحتوى</button>
@@ -786,8 +786,8 @@ body.gs-lock{overflow:hidden}
 <div class="upd" id="upd"><span>فيه نسخة جديدة من التطبيق</span><button type="button" id="updBtn">تحديث</button></div>
 
 <script>
-window.__IPC_BUILD_ID = '202612242545';
-window.__IPC_VERSION = "3.19.281";
+window.__IPC_BUILD_ID = '202612251620';
+window.__IPC_VERSION = "3.19.284";
 /* مصدر بنوك الأسئلة: false = الملفات (الوضع الحالي)، true = السيرفر (بيتحول في نفس الكوميت اللي بيشيل الملفين) */
 window.IPC_BANK_SERVER = true;
 </script>
@@ -2547,17 +2547,40 @@ window.IPC_BANK_SERVER = true;
     try { localStorage.setItem('ipc.auth.skip', '1'); } catch (e) {}
     hide(); setAuthBtn(null);
   });
-  /* إعداد مشرف الجهاز: يحفظ هاش الإيميل على الجهاز بس — مفيش إيميل مكتوب في ملفات التطبيق */
+  /* إعدادات المشرف: مرة واحدة على الجهاز ده، ومحمية — لازم الحساب نفسه يبقى مشرف على السيرفر
+     (members/{uid}.role == 'admin'). مش أي حد يقدر يفعّلها بإيميله. بيتحفظ هاش الإيميل بس على الجهاز. */
   var admBtn = document.getElementById('au-admin');
+  var ADM_SETUP_KEY = 'ipc.admin.setup.v1';
+  function admSetupDone() { try { return localStorage.getItem(ADM_SETUP_KEY) === '1'; } catch (e) { return false; } }
+  function admSetupMark() {
+    try { localStorage.setItem(ADM_SETUP_KEY, '1'); } catch (e) {}
+    if (admBtn) { admBtn.textContent = 'إعدادات المشرف: متعملة على الجهاز ده'; admBtn.disabled = true; }
+  }
+  if (admBtn && admSetupDone()) admSetupMark();
   if (admBtn) admBtn.addEventListener('click', function () {
+    if (admSetupDone()) { msg('إعدادات المشرف اتعملت مرة واحدة على الجهاز ده خلاص.'); return; }
     if (!window.IPCAdmin || !window.IPCAdmin.addAllow) { msg('الإعدادات مش محمّلة — أعد تحميل الصفحة وجرب.'); return; }
-    var em = val('au-email');
-    if (!em) { msg('اكتب إيميلك في خانة الإيميل فوق، وبعدين اضغط الزرار ده.'); return; }
-    window.IPCAdmin.addAllow(em).then(function () {
+    var em = val('au-email'), pw = val('au-pass');
+    if (!em || !pw) { msg('اكتب إيميل المشرف وباسوره فوق، وبعدين اضغط الزرار ده.'); return; }
+    busy(true); msg('بيتحقق من حساب المشرف…');
+    window.IPCAuth.signIn(em, pw).then(function () {
+      return (window.IPCCloud && window.IPCCloud.reload) ? window.IPCCloud.reload() : null;
+    }).then(function (r) {
+      var m = r && r.member;
+      if (!(m && m.status === 'active' && m.role === 'admin')) { var e1 = new Error('notadmin'); e1.code = 'ipc/not-admin'; throw e1; }
+      return window.IPCAdmin.addAllow(em);
+    }).then(function (ok) {
+      if (!ok) { var e2 = new Error('noadd'); e2.code = 'ipc/add-failed'; throw e2; }
+      admSetupMark();
       var u = null; try { u = window.IPCAuth && IPCAuth.current ? IPCAuth.current() : null; } catch (e) {}
-      if (u) { msg('الإيميل ده بقى مشرف على الجهاز ده.'); setAuthBtn(u); }
-      else msg('اتحفظ. سجّل دخول بالإيميل ده وهو هيبقى مشرف على الجهاز ده.');
-    }).catch(function () { msg('مش قادر يحفظ — جرب تاني.'); });
+      msg('الجهاز ده بقى مشرف — مدخل · مفعل.');
+      if (u) setAuthBtn(u);
+    }).catch(function (e) {
+      var c = (e && e.code) || '';
+      if (c === 'ipc/not-admin') msg('الحساب ده مش مشرف على السيرفر — الإعداد مرفوض.');
+      else if (c === 'ipc/add-failed') msg('مش قادر يحفظ — جرب تاني.');
+      else msg(window.IPCAuth && IPCAuth.msgOf ? IPCAuth.msgOf(e) : 'مش قادر أكمّل الإعداد — جرب تاني.');
+    }).then(function () { busy(false); });
   });
   function done() {
     msg(''); hide();

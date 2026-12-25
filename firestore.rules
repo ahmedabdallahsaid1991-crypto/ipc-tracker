@@ -1,15 +1,16 @@
 rules_version = '2';
 // IPC tracker — ملف القواعد النهائي الواحد (v3.19.28)
-// تغييرات v3.19.28: (أ) قفل المنشأة — التطبيق كله لمنشأة «مستشفى الحمام المركزي» بس،
-//   (ب) دور المديرية (gov) مقفول خالص: مفيش سجل ولا متدربين ولا تحليل ولا نتايج امتحانات ولا إحصاءات.
+// تغييرات v3.19.284: (أ) قفل المنشأة — التطبيق كله لمنشأة «مستشفى الحمام المركزي» بس،
+//   (ب) دور المديرية اتشال خالص: مفيش دور ولا طلب عضوية ولا قراءة للمحافظة. المشرف (isAdmin) هو المسار الوحيد لرؤية كل المنشآت.
 // كل حاجة تانية زي v3.19.02 بالحرف.
 // بيشمل كل حاجة في ملف واحد بدل ما تترفع مرات:
 //   1) العضوية والموافقة والصلاحيات الأساسية
 //   2) فصل أرقام التليفونات (staff_contact) عن سجل العاملين (staff)
-//   3) قراءة المديرية (gov) للأسماك والمرضى والتدريب والامتحانات
+//   3) قراءة المشرف (isAdmin) لكل المنشآت
 //   4) تأكيد مطابقة المحاولات القديمة (attempts)
 //   5) المسح الميداني (field)
 //   6) محتوى وحدات التدريب (unitcontent) — قراءة لكل عضو معتمد، كتابة للمشرف بس
+//   7) ملخصات الترصد الشهرية (surv) — كتابة لعضو المنشأة، قراءة للمشرف ولكل منشأة على سجلها
 // الفكرة: العضوية والموافقة عليهم على السيرفر. العضو المعتمد بيقرا سجل مستشفاه بس.
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -20,13 +21,10 @@ service cloud.firestore {
     function isActive() { return hasMember() && me().status == 'active'; }
     // العضو المفتوح (سجّل نفسه للامتحان) مش عضو كامل: مالوش وصول لسجل ولا سياسات ولا بنك.
     function isOpenRole() { return isActive() && me().role == 'open'; }
-    // «عضو كامل» = عضو مفعّل، مش دور مفتوح، مش مديرية، وعلى منشأة الحمام المركزي.
-    // دور المديرية مش داخل هنا خالص، فكل الشاشات اللي بتقرا بسجل/تدريب/محاولات مقفولة عليه.
-    function isFull() { return isActive() && me().role != 'open' && me().role != 'gov' && atHome(); }
+    // «عضو كامل» = عضو مفعّل، مش دور مفتوح، وعلى منشأة الحمام المركزي.
+    function isFull() { return isActive() && me().role != 'open' && atHome(); }
+    // المشرف هو المسار الوحيد لرؤية كل المنشآت. مفيش دور مديرية.
     function isAdmin() { return isActive() && me().role == 'admin'; }
-    // مسؤول مديرية: الدور موجود، بس مقفول دلوقتي — مفيش أي قراءة للسجل ولا التدريب ولا المحاولات ولا الإحصاءات.
-    function isGov() { return isActive() && me().role == 'gov'; }
-    function myGov() { return isActive() ? me().govId : 'x'; }
     function myFacility() { return isActive() ? me().facilityId : 'x'; }
 
     // قفل المنشأة: منشأة الحمام المركزي بس (نفس المعرّف المستخدم في نصوص السياسات، أو الاسم بالحرف).
@@ -51,13 +49,6 @@ service cloud.firestore {
                           && request.resource.data.facilityKey.size() > 0
                           && request.resource.data.facilityName is string
                           && request.resource.data.facilityName.size() > 0)
-                         ||
-                         (request.resource.data.status == 'pending'
-                          && request.resource.data.role == 'gov'
-                          && request.resource.data.govId is string
-                          && request.resource.data.govId.size() > 0
-                          && request.resource.data.govName is string
-                          && request.resource.data.govName.size() > 0)
                        );
       // مفيش تسجيل بيفعّل الحساب فورًا: كل طلب بيقعد pending لحد ما المشرف يقبله،
       // والقبول هو اللي بيكتب المنشأة اللي العضو هيشوف بياناتها.
@@ -76,7 +67,7 @@ service cloud.firestore {
 
     // السجل: العضو المعتمد بيقرا سجل مستشفاه بس، والمشرف بيقرا أي مستشفى (لوحة المشرف).
     // سجل العاملين: الاسم والوظيفة والحالة بس — مفيش أرقام تليفونات هنا.
-    // العضو المعتمد بيقرا سجل منشأته، والمديرية بتقرا سجلات محافظتها.
+    // العضو المعتمد بيقرا سجل منشأته، والمشرف بيقرا الكل.
     match /staff/{sid} {
       allow get, list: if isAdmin() || (isFull() && resource.data.facilityId == myFacility());
       allow create: if isAdmin() && request.resource.data.facilityId == myFacility();
@@ -87,7 +78,7 @@ service cloud.firestore {
     }
 
     // بيانات الاتصال (أرقام التليفونات): مجموعة منفصلة، لأعضاء المنشأة المعتمدين بس.
-    // المديرية ممنوعة هنا تمامًا — القواعد مبتخبيش حقول، فالفرق لازم يكون في مكان التخزين.
+    // أرقام التليفونات ممنوعة على شاشة «كل المستشفيات» — القواعد مبتخبيش حقول، فالفرق لازم يكون في مكان التخزين.
     match /staff_contact/{sid} {
       allow get, list: if isAdmin() || (isFull() && resource.data.facilityId == myFacility());
       allow create, update: if isAdmin() && request.resource.data.facilityId == myFacility();
@@ -148,7 +139,7 @@ service cloud.firestore {
     // تقييم استهلاك المضادات الحيوية: بيانات مرضى — نفس بوابة نصوص السياسات
     // (قراءة لعضو مفعّل في منشأة الحمام المركزي، كتابة لكل عضو مفعّل في المنشأة، مسح للمشرف بس).
     match /abx/{rid} {
-      // سجلات المرضى: أعضاء المنشأة (زي الأول) + المديرية اللي govId بتاعها مطابق.
+      // سجلات المرضى: أعضاء المنشأة المعتمدين + المشرف.
       allow get, list: if canReadTexts();
       allow create, update: if isFull() && myFacility() == textFacility();
       allow delete: if isAdmin() && myFacility() == textFacility();
@@ -204,6 +195,18 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    // ===== ملخصات الترصد الشهرية (surv) =====
+    // مستند لكل منشأة/شهر/قسم. أرقام مجمعة بس، مفيش أسماء مرضى.
+    // القراءة: المشرف (كل المستشفيات) أو عضو مفعّل لمنشأته. الكتابة: عضو مفعّل على منشأته بس.
+    match /surv/{sid} {
+      allow get, list: if isAdmin() || (isFull() && resource.data.facilityId == myFacility());
+      allow create, update: if isFull()
+                    && request.resource.data.facilityId == myFacility()
+                    && request.resource.data.month is string
+                    && request.resource.data.month.size() > 0;
+      allow delete: if isAdmin() && resource.data.facilityId == myFacility();
+    }
+
     // بيانات آخر استيراد لكل مستشفى.
     match /meta/{fid} {
       allow get: if isAdmin() || (isFull() && fid == myFacility());
@@ -234,7 +237,7 @@ service cloud.firestore {
 
     // ===== محتوى وحدات التدريب (unitcontent) =====
     // مستند لكل وحدة. معرّف المستند = facilityId + '__' + unitId
-    // القراءة: كل عضو معتمد في المنشأة (كل الأجهزة تشوف نفس المحتوى) + المديرية لمحافظتها.
+    // القراءة: كل عضو معتمد في المنشأة (كل الأجهزة تشوف نفس المحتوى) + المشرف.
     // الكتابة/التعديل/الحذف: مشرف المنشأة بس، وعلى منشأته هو.
     // أثر التعديل: updatedAt + updatedBy + updatedByStaffId + updatedByUid بيتكتبوا مع كل تعديل.
     match /unitcontent/{uid} {

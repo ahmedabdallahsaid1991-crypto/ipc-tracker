@@ -432,10 +432,9 @@ window.IPCTraining = (function () {
     /* مفيش زرار EN في شريط التدريب: مفيش محتوى إنجليزي للوحدات.
        الترجمة موجودة في بنك الأسئلة بس، فمفتاحها هناك. */
     var tgl = '';
-    var gv = isGovRole();
     return '<div class="chips" style="margin-bottom:10px">' + b('units', 'المحاضرات') + b('bank', 'بنك الأسئلة') +
-      (gv ? '' : b('exams', 'الامتحانات')) + b('ask', 'اسأل وافهم مكافحة') +
-      (gv ? '' : b('register', 'السجل')) + tgl + '</div>';
+      b('exams', 'الامتحانات') + b('ask', 'اسأل وافهم مكافحة') +
+      b('register', 'السجل') + tgl + '</div>';
   }
 
   function whoCard() {
@@ -562,8 +561,6 @@ window.IPCTraining = (function () {
   }
 
   function isAdmin() { try { return !!(window.IPCCloud && IPCCloud.isAdmin && IPCCloud.isAdmin()); } catch (e) { return false; } }
-  /* حساب المديرية مالوش سجل ولا امتحانات — الشاشات دي بتختفي من عنده */
-  function isGovRole() { try { return !!(window.IPCCloud && IPCCloud.isGov && IPCCloud.isGov()); } catch (e) { return false; } }
   function myFac() { try { return (window.IPCCloud && IPCCloud.myFacility) ? IPCCloud.myFacility() : ''; } catch (e) { return ''; } }
   function myName() { try { return (window.IPCCloud && IPCCloud.myName) ? IPCCloud.myName() : ''; } catch (e) { return ''; } }
   function stamp(obj) { obj.updatedAt = new Date().toISOString(); obj.updatedBy = myName() || 'مشرف'; return obj; }

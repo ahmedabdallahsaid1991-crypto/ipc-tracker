@@ -1,6 +1,6 @@
-/* IPC tracker — «مستشفيات المحافظة»: شاشة مسؤول المديرية.
-   بتقرا مستندات المحافظة اللي govId بتاعها مطابق لحساب المديرية: المنشآت، العاملين (من غير تليفونات)،
-   المرورات، التدريب، الامتحانات. مفيش أي رقم تليفون هنا — الأرقام في staff_contact وممنوعة على المديرية. */
+/* IPC tracker — «كل المستشفيات»: شاشة المشرف.
+   بتقرا كل مستندات النظام: المنشآت، العاملين (من غير تليفونات)، المرورات، التدريب، الامتحانات، الترصد.
+   مفيش أي رقم تليفون هنا — الأرقام في staff_contact وممنوعة على الشاشة دي. مفيش دور مديرية. */
 window.IPCGov = (function () {
   'use strict';
   var st = { busy: false, err: '', data: null, tried: 0 };
@@ -17,7 +17,7 @@ window.IPCGov = (function () {
 
   function reveal() {
     try {
-      if (window.IPCCloud && IPCCloud.isGov && IPCCloud.isGov()) {
+      if (window.IPCCloud && IPCCloud.isAdmin && IPCCloud.isAdmin()) {
         var b = document.getElementById('nav-gov');
         if (b) b.style.display = '';
         return true;
@@ -97,17 +97,17 @@ window.IPCGov = (function () {
     if (!root) return;
     var d = st.data, h = '';
     if (st.err) {
-      h += '<div class="gv-card"><div class="gv-h">مستشفيات المحافظة</div><div class="gv-empty">' + esc(st.err) + '</div></div>';
+      h += '<div class="gv-card"><div class="gv-h">كل المستشفيات</div><div class="gv-empty">' + esc(st.err) + '</div></div>';
       root.innerHTML = h; return;
     }
     if (st.busy && !d) { root.innerHTML = '<div class="gv-card"><div class="gv-empty">بيحمّل…</div></div>'; return; }
     var rws = rows();
     var tot = { staff: 0, rounds: 0, trainees: 0, done: 0, exams: 0 };
     rws.forEach(function (r) { tot.staff += r.staff; tot.rounds += r.rounds; tot.trainees += r.trainees; tot.done += r.done; tot.exams += r.exams; });
-    h += '<div class="gv-card"><div class="gv-h">مستشفيات المحافظة (' + rws.length + ')</div>' +
-      '<div class="gv-sub">أرقام التدريب والامتحانات والمرورات لكل مستشفى في محافظتك</div>';
+    h += '<div class="gv-card"><div class="gv-h">كل المستشفيات (' + rws.length + ')</div>' +
+      '<div class="gv-sub">أرقام التدريب والامتحانات والمرورات لكل مستشفى على النظام</div>';
     if (!rws.length) {
-      h += '<div class="gv-empty">مفيش مستشفيات مربوطة بالمحافظة دي لسه.</div>';
+      h += '<div class="gv-empty">مفيش مستشفيات مسجلة لسه.</div>';
     } else {
       h += '<div class="gv-wrap"><table class="gv-tbl"><thead><tr>' +
         '<th>المستشفى</th><th>العاملون</th><th>المرورات</th><th>التدريب</th><th>الامتحانات</th>' +
@@ -127,7 +127,7 @@ window.IPCGov = (function () {
     h += '<div class="gv-card"><div class="gv-h">الترصد — معدلات العدوى</div>' +
       '<div class="gv-sub">آخر ملخص شهري رفعه كل مستشفى. المعدل لكل ١٠٠٠ يوم، واللي مقامه مش مسجل بيظهر «—».</div>';
     if (!svRows.length) {
-      h += '<div class="gv-empty">مفيش ملخصات ترصد مرفوعة من مستشفيات المحافظة لسه.</div>';
+      h += '<div class="gv-empty">مفيش ملخصات ترصد مرفوعة لسه.</div>';
     } else {
       var latest = {};
       svRows.forEach(function (s) {
@@ -149,7 +149,7 @@ window.IPCGov = (function () {
       h += '<div class="gv-note">الأرقام من ملخصات المستشفيات نفسها؛ المستشفى اللي مرفعش لسه بيبان «—».</div>';
     }
     h += '</div>';
-    h += '<div class="gv-note">الشاشة دي بتقرا سجل العاملين (الاسم والوظيفة والحالة) والمرورات والتدريب والامتحانات وملخصات الترصد لمحافظتك. أرقام التليفونات مش موجودة هنا ومش متاحة لحساب المديرية.</div>';
+    h += '<div class="gv-note">الشاشة دي للمشرف: بتقرا سجل العاملين (الاسم والوظيفة والحالة) والمرورات والتدريب والامتحانات وملخصات الترصد لكل المستشفيات. أرقام التليفونات مش موجودة هنا خالص.</div>';
     h += '</div>';
     root.innerHTML = h;
   }
@@ -161,7 +161,7 @@ window.IPCGov = (function () {
     else render();
   }
 
-  /* إظهار زر الشاشة لما يبقى الحساب مديرية */
+  /* إظهار زر الشاشة لما يبقى الحساب مشرف */
   (function waitGov() {
     if (reveal()) return;
     st.tried++;
