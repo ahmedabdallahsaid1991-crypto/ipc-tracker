@@ -33,7 +33,7 @@ html,body{margin:0;padding:0}
 body{
   background:var(--bg); color:var(--ink); font-family:'Cairo',Tahoma,Arial,sans-serif;
   font-size:15px; line-height:1.6; -webkit-text-size-adjust:100%; overscroll-behavior-y:contain;
-  padding-bottom:calc(96px + env(safe-area-inset-bottom));
+  padding-bottom:calc(112px + env(safe-area-inset-bottom));
 }
 input,select,button,textarea{font-family:inherit;font-size:16px}
 .fld input,.fld select{background:#fff;border:1px solid var(--line);border-radius:12px;min-height:48px;padding:11px 13px}
@@ -229,11 +229,12 @@ body.editing .edit-banner{display:flex}
 .gnav::-webkit-scrollbar-thumb{background:#cfdad8;border-radius:4px}
 .gnav button{flex:0 0 auto;border:1px solid var(--line);background:#fff;color:var(--muted);font-weight:800;font-size:11.5px;padding:7px 11px;border-radius:99px;min-height:48px;font-family:inherit}
 .gnav button.on{background:var(--teal-d);border-color:var(--teal-d);color:#fff}
-.tabs{display:flex;flex-wrap:nowrap;gap:6px;margin-top:7px;padding:6px;overflow-x:auto;overflow-y:hidden;background:#edebf2;border:1px solid #d9d4e4;border-radius:14px;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px;padding:6px;overflow:visible;background:#edebf2;border:1px solid #d9d4e4;border-radius:14px;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
 .tabs::-webkit-scrollbar{height:4px}
 .tabs::-webkit-scrollbar-thumb{background:#c3bdd3;border-radius:4px}
 .tabs button[hidden]{display:none}
-.tabs button{flex:0 0 auto;max-width:100%;border:1px solid #d5cfe2;background:#fff;color:#4a4560;font-weight:700;font-size:12px;padding:8px 11px;border-radius:11px;min-height:48px;white-space:nowrap}
+.tabs button{flex:1 1 auto;max-width:100%;border:1px solid #d5cfe2;background:#fff;color:#4a4560;font-weight:700;font-size:12px;padding:8px 11px;border-radius:11px;min-height:48px;white-space:nowrap}
+@media (max-width:560px){.tabs{gap:5px}.tabs button{flex:1 1 calc(25% - 5px);min-width:0;white-space:normal;font-size:11px;line-height:1.35;padding:7px 6px;min-height:44px;text-align:center}}
 .tabs button.on{background:#4a3f66;border-color:#4a3f66;color:#fff;box-shadow:0 1px 3px #4a3f6633}
 /* ===== بنود نعم / لا ===== */
 .item{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 12px;margin-bottom:7px}
@@ -680,7 +681,7 @@ body.gs-lock{overflow:hidden}
       <b style="font-size:13px">نسخة احتياطية</b>
       <div class="small muted">البيانات على الجهاز ده بس. نزّل نسخة من وقت لتاني.</div>
       <div class="row"><button class="btn" type="button" id="expBtn">نزّل نسخة</button><button class="btn" type="button" id="impBtn">رجّع من ملف</button></div>
-      <input type="file" id="impFile" accept="application/json,.json" class="hide">
+      <input type="file" id="impFile" accept="application/json,.json" class="hide" aria-label="استيراد ملف JSON">
     </div>
     <div class="card data-card">
       <b style="font-size:13px">تصدير كامل</b>
@@ -787,8 +788,8 @@ body.gs-lock{overflow:hidden}
 <div class="upd" id="upd"><span>فيه نسخة جديدة من التطبيق</span><button type="button" id="updBtn">تحديث</button></div>
 
 <script>
-window.__IPC_BUILD_ID = '202612251930';
-window.__IPC_VERSION = "3.19.287";
+window.__IPC_BUILD_ID = '202612252115';
+window.__IPC_VERSION = "3.19.288";
 /* مصدر بنوك الأسئلة: false = الملفات (الوضع الحالي)، true = السيرفر (بيتحول في نفس الكوميت اللي بيشيل الملفين) */
 window.IPC_BANK_SERVER = true;
 </script>
@@ -1434,6 +1435,29 @@ window.IPC_BANK_SERVER = true;
   }
 
   window.__ipcGo = function (s) { try { go(s); } catch (e) {} };
+
+/* ===== ربط الـlabel بالخانة اللي جنبه (قارئ الشاشة) ===== */
+(function () {
+  function fixLabels(root) {
+    var flds = (root || document).querySelectorAll('.fld');
+    for (var i = 0; i < flds.length; i++) {
+      var l = flds[i].querySelector('label'), c = flds[i].querySelector('input,select,textarea');
+      if (!l || !c) continue;
+      if (c.getAttribute('aria-label') || c.getAttribute('aria-labelledby')) continue;
+      if (!c.id) c.id = 'fld-' + Math.random().toString(36).slice(2, 9);
+      if (!l.getAttribute('for')) l.setAttribute('for', c.id);
+    }
+  }
+  window.__ipcFixLabels = fixLabels;
+  fixLabels(document);
+  try {
+    var t = null;
+    new MutationObserver(function () {
+      clearTimeout(t);
+      t = setTimeout(function () { fixLabels(document); }, 150);
+    }).observe(document.body, { childList: true, subtree: true });
+  } catch (e) {}
+})();
   function go(s) {
     screen = s;
     document.body.setAttribute('data-screen', s);
@@ -2420,7 +2444,7 @@ window.IPC_BANK_SERVER = true;
       var u = r && r.user, m = r && r.member;
       if (!u) { box.style.display = 'none'; return; }
       box.style.display = '';
-      if (m && m.status === 'active') {
+      if (m && (m.status === 'active' || m.role === 'admin')) {
         st.textContent = 'عضو معتمد — ' + (m.facilityName || m.facilityId || '') + (m.role === 'admin' ? ' (مشرف)' : '');
         wrap.style.display = 'none'; req.style.display = 'none'; return;
       }
@@ -2429,7 +2453,7 @@ window.IPC_BANK_SERVER = true;
         wrap.style.display = 'none'; req.style.display = 'none'; return;
       }
       if (m && m.status === 'revoked') {
-        st.textContent = 'العضوية موقوفة — كلم مشرف المستشفى.';
+        st.textContent = 'العضوية موقوفة — اطلب من مشرف المنشأة إعادة التفعيل.';
         wrap.style.display = 'none'; req.style.display = 'none'; return;
       }
       st.textContent = 'اختار مستشفاك من القايمة، أو اكتب اسمها لو مش موجودة.';
