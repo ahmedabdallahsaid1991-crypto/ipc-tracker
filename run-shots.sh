@@ -7,5 +7,5 @@ google-chrome --headless=new --no-sandbox --disable-gpu --hide-scrollbars --remo
   --user-data-dir=/tmp/cdp-prof "about:blank" >/tmp/chrome.log 2>&1 &
 CPID=$!
 sleep 1.6
-node shot.mjs "http://127.0.0.1:8899/preview/index.html$Q" "$W" "$H" "shots/${SUF}.png" "$MODE" "$EV"
+node shot.mjs "http://127.0.0.1:8899/preview-rwd/index.html$Q" "$W" "$H" "shots/${SUF}.png" "$MODE" "$EV"
 kill $CPID 2>/dev/null; wait $CPID 2>/dev/null
