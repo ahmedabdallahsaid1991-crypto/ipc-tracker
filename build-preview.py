@@ -1,14 +1,19 @@
-import io, re, sys
+import io, re, sys, hashlib
 src = io.open('/tmp/ipcwork/index.html', encoding='utf-8').read()
+# كسر الكاش: بصمة على ملفات المعاينة عشان أي تعديل يظهر فورًا للمراجع
+_h = hashlib.md5()
+for _f in ('preview/theme.css', 'preview/theme.js', 'preview/demo.js'):
+    _h.update(io.open('/tmp/ipcwork/' + _f, 'rb').read())
+VER = _h.hexdigest()[:8]
 s = src
 
 # 1) base href + demo shim
 s = s.replace('<meta charset="utf-8">',
-  '<meta charset="utf-8">\n<base href="../">\n<script src="preview/demo.js"></script>', 1)
+  '<meta charset="utf-8">\n<base href="../">\n<script src="preview/demo.js?v=' + VER + '"></script>', 1)
 
 # 2) theme css before </head>
 s = s.replace('</head>',
-  '<link rel="stylesheet" href="preview/theme.css">\n</head>', 1)
+  '<link rel="stylesheet" href="preview/theme.css?v=__VER__">\n</head>', 1)
 
 # 3) preview banner inside the header wrap
 s = s.replace('<div class="top">\n  <div class="wrap">',
@@ -19,7 +24,7 @@ s = re.sub(r"if \('serviceWorker' in navigator\) \{\s*window\.addEventListener\(
            "/* معاينة: الـservice worker متوقف */", s, count=1)
 
 # 5) theme.js + guard before </body>
-s = s.replace('</body>', '''<script src="preview/theme.js"></script>
+s = s.replace('</body>', '''<script src="preview/theme.js?v=__VER__"></script>
 <script>
 (function(){
   if (!window.__IPC_DEMO_BLOCKED) return;
@@ -37,5 +42,6 @@ s = s.replace('</body>', '''<script src="preview/theme.js"></script>
 s = s.replace('<title>IPC tracker — متابعة مكافحة العدوى</title>',
               '<title>معاينة التصميم — IPC tracker</title>', 1)
 
+s = s.replace('__VER__', VER)
 io.open('/tmp/ipcwork/preview/index.html', 'w', encoding='utf-8').write(s)
 print('wrote preview/index.html', len(s))
