@@ -15,6 +15,8 @@ s = s.replace('<meta charset="utf-8">',
 s = s.replace('</head>',
   '<link rel="stylesheet" href="preview/theme.css?v=__VER__">\n</head>', 1)
 
+s = re.sub(r'<link rel="stylesheet" href="\./rwd\.css[^>]*>\n', '', s)
+
 # 3) preview banner inside the header wrap
 s = s.replace('<div class="top">\n  <div class="wrap">',
   '<div class="top">\n  <div class="wrap">\n    <div class="pv-banner"><span class="pv-dot"></span><span><b>نسخة معاينة</b> — بيانات تجريبية · التصميم الجديد</span></div>', 1)

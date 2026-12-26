@@ -1,15 +1,16 @@
 import io, re, hashlib
 src = io.open('/tmp/ipcwork/index.html', encoding='utf-8').read()
 h = hashlib.md5()
-for f in ('preview-rwd/rwd.css', 'preview/demo.js'):
+for f in ('rwd.css', 'preview/demo.js'):
     h.update(io.open('/tmp/ipcwork/' + f, 'rb').read())
 VER = h.hexdigest()[:8]
 s = src
 
 s = s.replace('<meta charset="utf-8">',
   '<meta charset="utf-8">\n<base href="../">\n<script src="preview/demo.js?v=__VER__"></script>', 1)
+s = re.sub(r'<link rel="stylesheet" href="\./rwd\.css[^>]*>\n', '', s)
 s = s.replace('</head>',
-  '<link rel="stylesheet" href="preview-rwd/rwd.css?v=__VER__">\n</head>', 1)
+  '<link rel="stylesheet" href="rwd.css?v=__VER__">\n</head>', 1)
 s = s.replace('<div class="top">\n  <div class="wrap">',
   '<div class="top">\n  <div class="wrap">\n    <div class="pv-banner"><span class="pv-dot"></span><span><b>نسخة معاينة</b> — بيانات تجريبية · نفس التصميم الحالي مع تحسين التوافق</span></div>', 1)
 s = re.sub(r"if \('serviceWorker' in navigator\) \{\s*window\.addEventListener\('load', function \(\) \{ navigator\.serviceWorker\.register\('\./sw\.js'\)\.catch\(function \(\) \{\}\); \}\);\s*\}",
