@@ -10,6 +10,10 @@
    "count": 15,
    "parts": 4
   },
+  "u39": {
+   "count": 10,
+   "parts": 3
+  },
   "u02": {
    "count": 15,
    "parts": 4
@@ -26,9 +30,21 @@
    "count": 14,
    "parts": 3
   },
-  "u39": {
-   "count": 10,
-   "parts": 3
+  "u06": {
+   "count": 14,
+   "parts": 4
+  },
+  "u07": {
+   "count": 14,
+   "parts": 4
+  },
+  "u08": {
+   "count": 15,
+   "parts": 4
+  },
+  "u09": {
+   "count": 14,
+   "parts": 4
   }
  }
 }
