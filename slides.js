@@ -47,6 +47,20 @@ window.IPCSlides = (function () {
   }
   function urlsFor(u) {
     var m = metaOf(u);
+    if (m && m.parts) {
+      var ps = [];
+      for (var k = 1; k <= (parseInt(m.parts, 10) || 0); k++) ps.push(k);
+      return Promise.all(ps.map(function (k) {
+        return fetch('./slides/' + encodeURIComponent(u) + '-' + k + '.json?t=' + Date.now(), { cache: 'no-store' })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (j) { return (j && j.slides) || []; })
+          .catch(function () { return []; });
+      })).then(function (lists) {
+        var all = [];
+        lists.forEach(function (l) { all = all.concat(l); });
+        return all;
+      });
+    }
     if (m && m.json) return loadUnitJson(u);
     return Promise.resolve(urlsOf(u));
   }
