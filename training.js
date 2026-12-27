@@ -656,6 +656,19 @@ window.IPCTraining = (function () {
           })).then(function () { return UCDEF; });
         }).catch(function () { return UCDEF; });
       })
+      .then(function (x) {
+        /* خرائط SVG: ملف لكل وحدة في mind/maps/ — بتتحمّل في UCDEF[u].map */
+        return fetch('./mind/maps/index.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (mi2) {
+          var us2 = (mi2 && mi2.units) ? mi2.units : [];
+          if (!us2.length) return x;
+          return Promise.all(us2.map(function (u) {
+            return fetch('./mind/maps/' + encodeURIComponent(u) + '.json', { cache: 'no-store' })
+              .then(function (r) { return r.ok ? r.json() : null; })
+              .then(function (m) { if (m && m.branches && UCDEF[u] && !UCDEF[u].map) UCDEF[u].map = m; })
+              .catch(function () {});
+          })).then(function () { return UCDEF; });
+        }).catch(function () { return x; });
+      })
       .catch(function () { UCP = null; return null; });
     return UCP;
   }
