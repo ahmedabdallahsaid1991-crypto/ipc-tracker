@@ -670,7 +670,7 @@ window.IPCTraining = (function () {
           return Promise.all(us.map(function (u) {
             return fetch('./mind/' + encodeURIComponent(u) + '.json', { cache: 'no-store' })
               .then(function (r) { return r.ok ? r.json() : null; })
-              .then(function (m) { if (m && UCDEF[u] && !(UCDEF[u].blocks || []).some(function (b) { return b.mind; })) UCDEF[u].__mind = m; })
+              .then(function (m) { if (m && UCDEF[u] && !(UCDEF[u].blocks || []).some(function (b) { return b.mind; })) { UCDEF[u].__mind = m; if (UCDEF[u].map) UCDEF[u].map = null; } })
               .catch(function () {});
           })).then(function () { return UCDEF; });
         }).catch(function () { return UCDEF; });
@@ -683,7 +683,7 @@ window.IPCTraining = (function () {
           return Promise.all(us2.map(function (u) {
             return fetch('./mind/maps/' + encodeURIComponent(u) + '.json', { cache: 'no-store' })
               .then(function (r) { return r.ok ? r.json() : null; })
-              .then(function (m) { if (m && m.branches && UCDEF[u] && !UCDEF[u].map) UCDEF[u].map = m; })
+              .then(function (m) { if (m && m.branches && UCDEF[u] && !UCDEF[u].map && !UCDEF[u].__mind) UCDEF[u].map = m; })
               .catch(function () {});
           })).then(function () { return UCDEF; });
         }).catch(function () { return x; });
