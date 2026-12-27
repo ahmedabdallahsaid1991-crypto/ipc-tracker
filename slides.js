@@ -111,7 +111,7 @@ window.IPCSlides = (function () {
     var last = lastOf(u), o = outlineOf(u), withSlides = o.filter(function (x) { return x.n; }).length;
     return '<div class="card tr-block"><div class="tr-bh">العرض المبسط <small style="font-weight:400;color:#6b7b84">' + n + ' سلايد' +
       (withSlides ? ' · ' + withSlides + ' قسم' : '') + '</small></div>' +
-      '<button class="btn btn-primary" type="button" data-sl-open="' + esc(u) + '" style="width:100%">' +
+      '<button class="btn btn-primary" type="button" data-sl-open="' + esc(u) + '" onclick="IPCSlides.open(\'' + esc(u) + '\')" style="width:100%">' +
       (last ? 'كمّل العرض' : 'افتح العرض') + '</button>' +
       '<div class="hint" data-sl-hint="' + esc(u) + '" style="margin-top:8px">' +
       (last ? ('آخر سلايد فتحته: ' + last + ' من ' + n) : 'العرض بيتقلب بالسحب، وبيشتغل من غير نت بعد أول فتح.') + '</div></div>';
