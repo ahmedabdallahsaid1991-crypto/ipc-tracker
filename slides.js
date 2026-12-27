@@ -35,7 +35,21 @@ window.IPCSlides = (function () {
   function metaOf(u) { return (man && man[u]) || null; }
   function countOf(u) { var x = metaOf(u); if (!x) return 0; return (typeof x === 'number') ? x : (parseInt(x.count, 10) || 0); }
   function pad(i) { return (i < 10 ? '0' : '') + i; }
-  function urlsOf(u) { var n = countOf(u), a = []; for (var i = 1; i <= n; i++) a.push('./slides/' + encodeURIComponent(u) + '/p-' + pad(i) + '.png'); return a; }
+  function urlsOf(u) { var n = countOf(u), a = []; for (var i = 1; i <= n; i++) a.push('./slides/' + encodeURIComponent(u) + '/p-' + pad(i) + '.jpg'); return a; }
+  /* بعض الوحدات بتيجي كملف واحد فيه السلايدات base64 (slides/<unit>.json) بدل صور منفصلة */
+  var DATA = {};
+  function loadUnitJson(u) {
+    if (DATA[u]) return Promise.resolve(DATA[u]);
+    return fetch('./slides/' + encodeURIComponent(u) + '.json?t=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) { DATA[u] = (j && j.slides) || []; return DATA[u]; })
+      .catch(function () { DATA[u] = []; return DATA[u]; });
+  }
+  function urlsFor(u) {
+    var m = metaOf(u);
+    if (m && m.json) return loadUnitJson(u);
+    return Promise.resolve(urlsOf(u));
+  }
   function lastOf(u) { var n = countOf(u), v = 0; try { v = parseInt(localStorage.getItem(KEY + u) || '0', 10) || 0; } catch (e) {} if (v > n) v = n; if (v < 0) v = 0; return v; }
   function setLast(u, i) { try { localStorage.setItem(KEY + u, String(i)); } catch (e) {} }
 
@@ -174,8 +188,9 @@ window.IPCSlides = (function () {
   function open(u, override, starts) {
     return Promise.all([load(), loadContent()]).then(function () {
       ensure();
-      var list = override || urlsOf(u);
-      if (!list.length) return;
+      return override ? override : urlsFor(u);
+    }).then(function (list) {
+      if (!list || !list.length) return;
       $('slDr').style.display = 'none';
       cur = { unit: u, urls: list, i: Math.max(1, Math.min(list.length, lastOf(u) || 1)), starts: starts || null };
       $('slOv').style.display = 'flex';
