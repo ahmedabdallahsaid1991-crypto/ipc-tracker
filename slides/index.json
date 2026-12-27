@@ -1,18 +1,18 @@
 {
  "v": 1,
- "how": "كل وحدة: slides/<unit>-N.json (سلايدات base64، parts=عدد الأجزاء) أو slides/<unit>/p-01.jpg. count = عدد السلايدات.",
+ "how": "الصور: slides/ /p-01.png ... p-NN.png — PNG طولية 1080x1350، من غير فراغات. count = عدد السلايدات. sections = رقم أول سلايد لكل قسم بترتيب أقسام unit-content.json (العناوين مش بتتكتب هنا؛ مصدرها محتوى الوحدة).",
  "units": {
   "u00": {
    "count": 14,
-   "parts": 4,
-   "w": 1152,
-   "h": 648
+   "parts": 4
   },
   "u01": {
    "count": 15,
-   "parts": 4,
-   "w": 1152,
-   "h": 648
+   "parts": 4
+  },
+  "u39": {
+   "count": 10,
+   "parts": 3
   }
  }
 }
