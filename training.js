@@ -646,7 +646,20 @@ window.IPCTraining = (function () {
         UCDEF = (j && typeof j === 'object') ? j : {};
         UCP = null;
         /* خرائط الوحدات: ملف صغير لكل وحدة (mind/<unit>.json) عشان منضخّمش unit-content.json */
-        return fetch('./mind/index.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (mi) {
+        /* محتوى الوحدات اللي لسه فاضية: ملف صغير لكل وحدة في uc/<unit>.json
+           بيملأ الوحدة بس لو ملهاش محتوى أصلاً، فمش بيغطي على أي محتوى محطوط من الإدارة */
+        return fetch('./uc/index.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (ui) {
+          var us3 = (ui && ui.units) ? ui.units : [];
+          if (!us3.length) return null;
+          return Promise.all(us3.map(function (u) {
+            return fetch('./uc/' + encodeURIComponent(u) + '.json', { cache: 'no-store' })
+              .then(function (r) { return r.ok ? r.json() : null; })
+              .then(function (c) { if (c && c.blocks && c.blocks.length && (!UCDEF[u] || !((UCDEF[u].blocks || []).length))) UCDEF[u] = c; })
+              .catch(function () {});
+          }));
+        }).catch(function () { return null; })
+        .then(function () { return fetch('./mind/index.json', { cache: 'no-store' }); })
+        .then(function (r) { return r.ok ? r.json() : null; }).then(function (mi) {
           var us = (mi && mi.units) ? Object.keys(mi.units) : [];
           return Promise.all(us.map(function (u) {
             return fetch('./mind/' + encodeURIComponent(u) + '.json', { cache: 'no-store' })
