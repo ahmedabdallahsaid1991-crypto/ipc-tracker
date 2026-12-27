@@ -578,7 +578,13 @@ window.IPCTraining = (function () {
       return (rows || []).length;
     }).catch(function () { return 0; });
   }
-  function contentOf(unitId) { return data.content[unitId] || null; }
+  function contentOf(unitId) {
+    var c = data.content[unitId];
+    if (!c || typeof c !== 'object') return null;
+    /* سجل فاضي أو مالوش أي محتوى حقيقي مايحجبش محتوى الوحدة الجاهز (uc/<unit>.json). */
+    if (!(c.blocks && c.blocks.length) && !c.url && !c.name && !c.type && !c.yt && !c.file) return null;
+    return c;
+  }
   /* ===== العروض التقديمية (PPTX) =====
      الفهرس decks.json ثابت في التطبيق، والملفات نفسها على إصدارات المستودع (مش في تاريخ git).
      التطبيق مابينزّلش أي عرض غير لما المستخدم يدوس. */
