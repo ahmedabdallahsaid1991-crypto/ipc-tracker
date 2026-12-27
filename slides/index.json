@@ -2,10 +2,6 @@
  "v": 1,
  "how": "الصور: slides/ /p-01.png ... p-NN.png — PNG طولية 1080x1350، من غير فراغات. count = عدد السلايدات. sections = رقم أول سلايد لكل قسم بترتيب أقسام unit-content.json (العناوين مش بتتكتب هنا؛ مصدرها محتوى الوحدة).",
  "units": {
-  "u39": {
-   "count": 10,
-   "parts": 2
-  },
   "u00": {
    "count": 14,
    "parts": 4
@@ -110,6 +106,10 @@
    "count": 14,
    "parts": 4
   },
+  "u26": {
+   "count": 35,
+   "parts": 8
+  },
   "u27": {
    "count": 14,
    "parts": 3
@@ -154,6 +154,10 @@
    "count": 14,
    "parts": 4
   },
+  "u39": {
+   "count": 10,
+   "parts": 2
+  },
   "u40": {
    "count": 14,
    "parts": 3
@@ -163,6 +167,42 @@
    "parts": 3
   },
   "u42": {
+   "count": 16,
+   "parts": 4
+  },
+  "u43": {
+   "count": 14,
+   "parts": 4
+  },
+  "u44": {
+   "count": 11,
+   "parts": 3
+  },
+  "u45": {
+   "count": 15,
+   "parts": 4
+  },
+  "u46": {
+   "count": 31,
+   "parts": 8
+  },
+  "u47": {
+   "count": 18,
+   "parts": 4
+  },
+  "u48": {
+   "count": 19,
+   "parts": 5
+  },
+  "u49": {
+   "count": 43,
+   "parts": 11
+  },
+  "u50": {
+   "count": 19,
+   "parts": 4
+  },
+  "u51": {
    "count": 16,
    "parts": 4
   }
