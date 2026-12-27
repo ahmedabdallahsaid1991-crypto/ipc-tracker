@@ -941,6 +941,8 @@ window.IPCTraining = (function () {
     '.mm-z{width:40px;height:40px;border:0;border-radius:10px;background:rgba(255,255,255,.14);color:#fff;font-size:17px;font-weight:800;cursor:pointer}' +
     '.mm-body{flex:1;position:relative;overflow:hidden;padding:4px 0 8px}' +
     '.mm-body svg{width:100%;height:100%;display:block;touch-action:none}' +
+    '.mm-inline{overflow:hidden;background:#f6fbfa;border-radius:14px;padding:6px;margin:4px 0 8px}' +
+    '.mm-inline svg{width:100%;height:auto;display:block;touch-action:manipulation}' +
     '.mm-sw{display:flex;gap:6px;padding:0 10px 8px}' +
     '.mm-swb{flex:1;min-height:44px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);color:#cfe0e6;border-radius:11px;font-family:inherit;font-size:11.5px;font-weight:700;cursor:pointer}' +
     '.mm-swb.on{background:#0f6b5f;border-color:#0f6b5f;color:#fff}' +
@@ -1111,9 +1113,30 @@ window.IPCTraining = (function () {
   function mmEsc(e) { if (e.key === 'Escape' && window.__mmClose) window.__mmClose(); }
   function mapCard(u, uc) {
     if (!uc || !uc.map) return '';
+    mmCSS(); mmInlineBind();
     return '<div class="card tr-block mm-card"><div class="tr-bh">خريطة المحاضرة</div>' +
-      '<button type="button" class="mm-btn" data-mm-open="' + esc(u.id) + '">افتح الخريطة</button>' +
-      '<div class="mm-sub">ملخص المحاضرة كخريطة: فروع تتفتح، وتتحرك وتتكبر على الموبايل.</div></div>';
+      '<div class="mm-inline" data-mmi="' + esc(u.id) + '" data-bi="">' + mmTree(uc, null, 'v') + '</div>' +
+      '<button type="button" class="mm-btn" data-mm-open="' + esc(u.id) + '">افتح الخريطة كبيرة</button>' +
+      '<div class="mm-sub">دوس على أي فرع يفتح بنوده · وافتحها كبيرة لو حبيت تتحرك فيها.</div></div>';
+  }
+  function mmInlineBind() {
+    if (window.__mmiBind) return;
+    window.__mmiBind = 1;
+    document.addEventListener('click', function (e) {
+      var g = e.target && e.target.closest ? e.target.closest('.mm-inline [data-mm-node]') : null;
+      if (!g) return;
+      var box = g.closest('.mm-inline');
+      var uid = box.getAttribute('data-mmi');
+      var uc = (typeof UCDEF !== 'undefined' && UCDEF) ? UCDEF[uid] : null;
+      if (!uc || !uc.map) return;
+      var ref = g.getAttribute('data-mm-node'), cur = box.getAttribute('data-bi') || '', next;
+      if (ref === 'root') next = '';
+      else if (ref.charAt(0) === 'b') { var n = String(Number(ref.slice(1))); next = (cur === n) ? '' : n; }
+      else return;
+      box.setAttribute('data-bi', next);
+      box.innerHTML = mmTree(uc, next === '' ? null : Number(next), 'v');
+      e.preventDefault(); e.stopPropagation();
+    }, true);
   }
 
   function videoCard(url) {
