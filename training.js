@@ -642,7 +642,20 @@ window.IPCTraining = (function () {
     if (UCP) return UCP;
     UCP = fetch('./unit-content.json?t=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
-      .then(function (j) { UCDEF = (j && typeof j === 'object') ? j : {}; UCP = null; return UCDEF; })
+      .then(function (j) {
+        UCDEF = (j && typeof j === 'object') ? j : {};
+        UCP = null;
+        /* خرائط الوحدات: ملف صغير لكل وحدة (mind/<unit>.json) عشان منضخّمش unit-content.json */
+        return fetch('./mind/index.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (mi) {
+          var us = (mi && mi.units) ? Object.keys(mi.units) : [];
+          return Promise.all(us.map(function (u) {
+            return fetch('./mind/' + encodeURIComponent(u) + '.json', { cache: 'no-store' })
+              .then(function (r) { return r.ok ? r.json() : null; })
+              .then(function (m) { if (m && UCDEF[u] && !(UCDEF[u].blocks || []).some(function (b) { return b.mind; })) UCDEF[u].__mind = m; })
+              .catch(function () {});
+          })).then(function () { return UCDEF; });
+        }).catch(function () { return UCDEF; });
+      })
       .catch(function () { UCP = null; return null; });
     return UCP;
   }
@@ -654,10 +667,10 @@ window.IPCTraining = (function () {
     var hasKids = !!(n.kids && n.kids.length);
     var chip = n.b ? '<button type="button" class="uc-mmb" data-mm-go="' + n.b + '" aria-label="' + esc('بلوك ' + n.b) + '">' + n.b + '</button>' : '';
     var title = '<button type="button" class="uc-mmt' + (hasKids ? ' br' : ' lf') + '" ' +
-      (hasKids ? 'data-mm="1" aria-expanded="false"' : 'data-mm-go="' + (n.b || '') + '"') + '>' +
+      (hasKids ? 'data-mm="1" aria-expanded="' + (depth === 0 ? 'true' : 'false') + '"' : 'data-mm-go="' + (n.b || '') + '"') + '>' +
       '<span class="uc-mmk">' + isoNums(esc(n.t || '')) + '</span>' +
       (hasKids ? '<span class="uc-mmico" aria-hidden="true">+</span>' : '') + '</button>';
-    var out = '<div class="uc-mmn"><div class="uc-mmh">' + title + chip + '</div>';
+    var out = '<div class="uc-mmn' + ((hasKids && depth === 0) ? ' open' : '') + '"><div class="uc-mmh">' + title + chip + '</div>';
     if (hasKids) out += '<div class="uc-mmch">' + n.kids.map(function (k) { return mindRowHTML(k, depth + 1); }).join('') + '</div>';
     return out + '</div>';
   }
@@ -686,6 +699,7 @@ window.IPCTraining = (function () {
       h += '<div class="uc-h" id="uc-b-' + (bi + 1) + '">' + isoNums(esc(b.h || '')) + (b.p ? ' <span class="uc-p">' + isoNums(esc(b.p)) + '</span>' : '') + '</div>';
       if (b.intro) h += '<div class="uc-i">' + isoNums(esc(b.intro)) + '</div>';
       if (b.mind) h += mindHTML(b.mind);
+      if (bi === 0 && uc.__mind) h += mindHTML(uc.__mind);
       if (b.svg) h += '<div class="uc-svg">' + b.svg + '</div>';
       if (b.img) h += '<div class="uc-img"><img src="' + esc(b.img) + '" alt="' + isoNums(esc(b.alt || b.h || '')) + '" loading="lazy">' + (b.cap ? '<div class="uc-cap">' + isoNums(esc(b.cap)) + '</div>' : '') + '</div>';
       if (b.table && (b.table.rows || []).length) {
