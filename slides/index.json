@@ -125,6 +125,38 @@
   "u31": {
    "count": 14,
    "parts": 3
+  },
+  "u32": {
+   "count": 14,
+   "parts": 3
+  },
+  "u33": {
+   "count": 12,
+   "parts": 3
+  },
+  "u34": {
+   "count": 14,
+   "parts": 4
+  },
+  "u35": {
+   "count": 13,
+   "parts": 3
+  },
+  "u36": {
+   "count": 14,
+   "parts": 3
+  },
+  "u37": {
+   "count": 14,
+   "parts": 3
+  },
+  "u38": {
+   "count": 14,
+   "parts": 4
+  },
+  "u40": {
+   "count": 14,
+   "parts": 3
   }
  }
 }
