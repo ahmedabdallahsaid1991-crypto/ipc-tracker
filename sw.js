@@ -13,6 +13,11 @@ self.addEventListener('install', function (e) {
         var units = (j && j.units) || {}, urls = [];
         Object.keys(units).forEach(function (u) {
           var m = units[u], n = (typeof m === 'number') ? m : (parseInt(m && m.count, 10) || 0);
+          if (m && m.parts) {
+            var np = parseInt(m.parts, 10) || 0;
+            for (var k = 1; k <= np; k++) urls.push('./slides/' + encodeURIComponent(u) + '-' + k + '.json');
+            return;
+          }
           if (m && m.json) { urls.push('./slides/' + encodeURIComponent(u) + '.json'); return; }
           for (var i = 1; i <= n; i++) urls.push('./slides/' + encodeURIComponent(u) + '/p-' + (i < 10 ? '0' : '') + i + '.jpg');
         });
