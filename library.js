@@ -765,7 +765,7 @@ window.IPCLibrary = (function () {
 
     var list = shown();
     if (!list.length) h += '<div class="hint">مفيش مرجع بالاسم ده.</div>';
-    var order = ['الدليل القومي', 'العروض', 'السياسات', 'WHO', 'CDC'];
+    var order = GROUPS.filter(function (g) { return g !== 'الكل'; });
     order.forEach(function (g) {
       var rows = list.filter(function (i) { return i.g === g; });
       if (!rows.length) return;
